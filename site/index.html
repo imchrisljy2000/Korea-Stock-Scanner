@@ -21,8 +21,9 @@ main,.in{max-width:760px;margin:0 auto;padding-inline:16px}
 </head>
 <body>
 <style>
-.bk{background:#131211;color:#f5f2ed}#board{padding:14px 0 8px}#mapbox{padding:2px 0 16px}
-#kinds{position:sticky;top:0;z-index:4;padding-block:8px 10px}#kinds .seg{background:#2b2825}#kinds .seg button{color:#cfc8bd}#kinds .seg button[aria-pressed=true]{background:#f5f2ed;color:#131211}
+.bk{background:#131211;color:#f5f2ed}#board{padding:14px 0 6px}#mapbox{padding:2px 0 16px}
+nav{position:sticky;top:0;z-index:5;border-bottom:1px solid #34312d}nav .in{display:flex;padding:0 8px}nav button{flex:1 1 auto;height:50px;font-size:16px;white-space:nowrap;color:#b3aca1}nav button[aria-current=page]{color:#fff;font-weight:700;box-shadow:inset 0 -3px #f5f2ed}
+#kinds{padding-block:12px 10px}#kinds .seg{background:#2b2825}#kinds .seg button{color:#cfc8bd}#kinds .seg button[aria-pressed=true]{background:#f5f2ed;color:#131211}
 #board .top{display:flex;justify-content:space-between;align-items:center;gap:12px}#re{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:1px solid #57514a;border-radius:9px;font-size:15px;white-space:nowrap;flex:none}#re.on svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #board h1{font-size:22px;line-height:1.2;margin:0}#asof{color:#b3aca1;font-size:13px}
 #map{display:block;width:100%;margin-top:10px;touch-action:manipulation;cursor:pointer}
@@ -33,6 +34,7 @@ main,.in{max-width:760px;margin:0 auto;padding-inline:16px}
 <header id="board" class="bk"><div class="in">
   <div class="top"><div><h1>국장 스캐너</h1><div id="asof">불러오는 중</div></div><button id="re" aria-label="화면 새로고침"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>새로고침</button></div>
 </div></header>
+<nav class="bk" aria-label="메뉴"><div class="in" id="tabs"></div></nav>
 <div id="kinds" class="bk"><div class="in"><div class="seg" role="group" aria-label="매매 방식" id="kseg"></div></div></div>
 <section id="mapbox" class="bk" aria-label="시장 한눈에 보기"><div class="in">
   <canvas id="map" role="img" aria-label="전 종목 등락 지도"></canvas>
@@ -41,9 +43,7 @@ main,.in{max-width:760px;margin:0 auto;padding-inline:16px}
 </div></section>
 
 <style>
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav .in{display:flex;padding:0 8px}nav button{flex:1 1 auto;height:54px;font-size:15px;white-space:nowrap;color:var(--sub)}nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--ink)}
-main{padding-block:16px 96px}h2{font-size:20px;line-height:1.3;margin:26px 0 8px}h2:first-child{margin-top:0}
+main{padding-block:16px calc(32px + env(safe-area-inset-bottom,0px))}h2{font-size:20px;line-height:1.3;margin:26px 0 8px}h2:first-child{margin-top:0}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:4px}.seg button{flex:1;height:44px;border-radius:7px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--bti);font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px;width:100%;font-size:16px}textarea{height:90px;padding:10px}
@@ -64,13 +64,12 @@ td button{text-decoration:underline;text-underline-offset:3px;min-height:32px}
 label.f{font-size:14px;color:var(--sub);display:block}label.f input,label.f select{margin-top:3px;color:var(--ink)}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <main id="view"><p class="sub">전 종목 데이터를 불러오고 있습니다.</p></main>
-<nav><div class="in" id="tabs"></div></nav>
 
 <style>
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:760px;max-height:92dvh;margin:auto auto 0;border-radius:16px 16px 0 0}dialog::backdrop{background:rgb(0 0 0/.55)}
 dialog .bd{padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}#dlg .x{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);z-index:1}.x b{font-size:20px}.x button{height:44px;padding:0 10px}
 #ch{width:100%;height:250px;display:block;margin:8px 0}.pt{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}.pt span:last-child{white-space:nowrap}
-#toast{position:fixed;inset:auto 16px 76px;margin:auto;max-width:420px;background:#2b2825;color:#fff;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;z-index:20}#toast button{font-weight:700;text-decoration:underline}
+#toast{position:fixed;inset:auto 16px calc(20px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:#2b2825;color:#fff;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;z-index:20}#toast button{font-weight:700;text-decoration:underline}
 a{color:inherit}.lk{display:flex;gap:18px;flex-wrap:wrap}.lk a{padding:10px 0}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div class="x"><b id="dt"></b><button id="dx">닫기</button></div><div class="bd" id="db"></div></dialog>
