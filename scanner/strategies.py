@@ -78,6 +78,18 @@ def allowed(m: Market, f) -> dict[str, pd.DataFrame]:
     return {"swing": ok, "overnight": ok}
 
 
+def market_return(tech, day: int = -1) -> float:
+    """그날 시장 전체 등락."""
+    return float(tech["m_ret1"].iloc[day].median())
+
+
+def close_type(tech, day: int = -1) -> pd.Series:
+    """종가에 사는 쪽이 나았던 강한 종목: 60일 고점 2% 안쪽이거나, 2% 넘게 올라 고가 근처에서 마감. 시장 급락일에는 없음."""
+    t = {k: tech[k].iloc[day] for k in ("hi60", "ret1", "clv")}
+    strong = (t["hi60"] >= -.02) | ((t["ret1"] > .02) & (t["clv"] > .7))
+    return strong & (market_return(tech, day) > config.MARKET_DROP)
+
+
 def plans(m: Market, f) -> dict[str, dict[str, pd.DataFrame]]:
     """매매별 살 가격·손절·목표(호가단위 반올림 전). 스윙은 다음 날 아침 동시호가에 넣는 지정가입니다."""
     c, atr = m.px["Close"], f["atr"].clip(.015, .12)

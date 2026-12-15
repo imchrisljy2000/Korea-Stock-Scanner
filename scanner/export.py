@@ -11,7 +11,7 @@ import pandas as pd
 from . import backtest, config, model, risk
 from .data import ROOT, Market
 from .model import CAL, KINDS, PARTS
-from .strategies import allowed, exclusions, features, overheated, plans
+from .strategies import allowed, close_type, exclusions, features, market_return, overheated, plans
 
 SITE = ROOT / "site"
 KST = timezone(timedelta(hours=9))
@@ -29,7 +29,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     partial = mode == "live" if partial is None else partial
     tech = model.features(m)
     table = {k: model.score(tech, ok[k].iloc[-1], k) for k in PARTS}
-    names, i = list(ex), -1
+    names, i, strong, mret = list(ex), -1, close_type(tech), market_return(tech)
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
     amt = m.px["Amount"].iloc[i]
@@ -55,6 +55,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
                 e, st, t = (pl[k][x].iloc[i][code] for x in ("entry", "stop", "target"))
                 if np.isfinite(e + st + t):
                     d[k] = dict(p=[risk.to_tick(e) if k == "swing" else int(c[code]), risk.to_tick(st), risk.to_tick(t)], why=[])
+                    if k == "swing":
+                        d[k]["close"] = int(bool(strong.get(code, False)))      # 1 종가형, 0 아침 지정가형
             detail[code] = d
     gate = {}
     for k in KINDS:
@@ -75,7 +77,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         asof=m.dates[i], mode=mode, generated=datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
         cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, pick=config.PICK_N),
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
-                    flat=int((r[live] == 0).sum()), median=_n(r[live].median())),
+                    flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
         reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial))
 

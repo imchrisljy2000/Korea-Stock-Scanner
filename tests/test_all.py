@@ -125,6 +125,15 @@ def test_simulation_rules():
     assert sim("swing", [d0] + [flat] * 4, 100, 90, 120).empty                         # 아직 끝나지 않은 매매는 제외
 
 
+def test_close_type_needs_strength_and_calm_market():
+    def t(hi, r, c, mk):
+        f = lambda v: pd.DataFrame({"A": [v]})
+        return bool(strategies.close_type(dict(hi60=f(hi), ret1=f(r), clv=f(c), m_ret1=f(mk)))["A"])
+    assert t(-.01, 0, .1, .0) and t(-.3, .03, .9, .0)                                  # 신고가 근처, 강한 양봉 마감
+    assert not t(-.3, .03, .5, .0) and not t(-.3, -.05, .9, .0)
+    assert not t(-.01, .03, .9, -.015)                                                 # 시장 급락일에는 종가 매수 없음
+
+
 def test_plans_are_ordered(market):
     r = export.scan(market)
     assert len(r["stocks"]) == 60 and r["detail"]
