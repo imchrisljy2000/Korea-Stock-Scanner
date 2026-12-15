@@ -1,7 +1,8 @@
-"""전 종목 일별 시세.
+"""전 종목 일별 시세. 로그인·키가 필요 없는 공개 자료 두 가지를 함께 씁니다.
 
-출처: FinanceDataReader가 쓰는 공개 저장소(FinanceData/fdr_krx_data_cache).
-거래일마다 저녁에 그날의 전 종목 시세 파일이 하나씩 올라옵니다. 로그인·키가 필요 없습니다.
+1. 연도별 파일: 공식 종가와 맞는지 확인한 자료. 보통 며칠에서 몇 주 늦게 올라옵니다.
+2. 하루치 파일(FinanceData/fdr_krx_data_cache): 매일 밤 올라오지만, 장중에 저장된 덜 끝난 시세가 섞여 있습니다.
+   다음 날 기준가로 확인해 틀린 종가를 바로잡습니다(repair).
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import requests
 from . import config
 
 BASE = "https://raw.githubusercontent.com/FinanceData/fdr_krx_data_cache/refs/heads/master/data/listing"
+OFFICIAL = "https://raw.githubusercontent.com/Horororong/quant-marcap-runner/main/data/krx_equities/yearly/marcap-{}.parquet"
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "cache"
 FIELDS = ["Open", "High", "Low", "Close", "Volume", "Amount"]
@@ -54,6 +56,9 @@ def update(today: date | None = None, log=print) -> None:
     today = today or date.today()
     days = [today - timedelta(d) for d in range(config.HISTORY_DAYS)]
     days = [d for d in days if d.weekday() < 5]
+    _official(today, log)
+    known = _official_last()
+    days = [d for d in days if str(d) > known]                # 공식 자료가 있는 날은 하루치 파일이 필요 없음
     todo = [d for d in days if not (CACHE / f"{d}.csv.gz").exists()]
     if todo:
         log(f"시세 파일 {len(todo)}일치 확인 중... (처음 한 번만 1~3분 걸립니다)")
@@ -64,6 +69,47 @@ def update(today: date | None = None, log=print) -> None:
     for p in CACHE.glob("*.csv.gz"):            # 오래된 파일 정리
         if date.fromisoformat(p.name[:10]) < today - timedelta(config.HISTORY_DAYS + 30):
             p.unlink()
+
+
+def _official(today: date, log) -> None:
+    for y in sorted({today.year, (today - timedelta(config.HISTORY_DAYS)).year}):
+        path = CACHE / f"official-{y}.parquet"
+        if path.exists() and time.time() - path.stat().st_mtime < (2 if y == today.year else 60) * 86400:
+            continue
+        try:
+            r = requests.get(OFFICIAL.format(y), timeout=120)
+            r.raise_for_status()
+            df = pd.read_parquet(io.BytesIO(r.content), columns=["Date", "Code", "Name", "Market", "Dept", "Changes", "Marcap", "Stocks", *FIELDS])
+            df["Date"] = pd.to_datetime(df.Date).dt.strftime("%Y-%m-%d")
+            df.to_parquet(path, index=False)
+            log(f"공식 종가 자료 {y}년: {df.Date.max()}까지")
+        except (requests.RequestException, ValueError, KeyError, OSError) as e:
+            log(f"공식 종가 자료 {y}년을 받지 못해 하루치 파일로 대신합니다({type(e).__name__}).")
+
+
+def _official_last() -> str:
+    last = [pd.read_parquet(p, columns=["Date"]).Date.max() for p in CACHE.glob("official-*.parquet")]
+    return max(last, default="")
+
+
+def repair(raw: pd.DataFrame, holes=frozenset(), log=print) -> pd.DataFrame:
+    """다음 날 기준가(종가-전일대비)와 어긋난 날의 종가를 바로잡음. 절반 이상 종목이 어긋나면 덜 끝난 파일로 봅니다.
+    바로 다음 거래일 파일이 통째로 없으면(holes) 기준가가 다른 날 것이라 고치지 않습니다."""
+    c, ch = (raw.pivot_table(index="Date", columns="Code", values=k) for k in ("Close", "Changes"))
+    base = (c - ch).shift(-1)
+    ratio = base / c
+    off = ((ratio - 1).abs() > 1e-6) & (ratio > .69) & (ratio < 1.31)
+    bad = [d for d, nxt in zip(c.index[:-1], c.index[1:]) if off.loc[d].sum() > .5 * ratio.loc[d].notna().sum() and not any(d < h < nxt for h in holes)]
+    if not bad:
+        return raw
+    log(f"덜 끝난 시세가 저장된 {len(bad)}일의 종가를 바로잡았습니다.")
+    fix = base.loc[bad].where(off.loc[bad]).stack().dropna().rename("fix")
+    raw = raw.merge(fix, how="left", left_on=["Date", "Code"], right_index=True)
+    m = raw.fix.notna() & (raw.Volume > 0)
+    raw.loc[m, "Changes"] += raw.fix[m] - raw.Close[m]
+    raw.loc[m, "Close"] = raw.fix[m]
+    raw.loc[m, "High"], raw.loc[m, "Low"] = raw.loc[m, ["High", "Close"]].max(axis=1), raw.loc[m, ["Low", "Close"]].min(axis=1)
+    return raw.drop(columns="fix")
 
 
 def industries() -> pd.Series:
@@ -99,25 +145,33 @@ class Market:
         return Market({k: v.iloc[:n] for k, v in self.px.items()}, self.info)
 
 
-def build(raw: pd.DataFrame, industry: pd.Series | None = None) -> Market:
-    """원본(하루 × 종목 행)을 정리해 Market으로 변환."""
-    raw = raw[raw.Market.isin(MARKETS)].drop_duplicates(["Date", "Code"], keep="last")
-    p = {f: raw.pivot(index="Date", columns="Code", values=f).sort_index() for f in [*FIELDS, "Changes", "Stocks", "Marcap"]}
-
-    # 휴장일·잘못 올라온 파일 제거: 가격이 비었거나, 가까운 다른 날과 거래량이 똑같은 파일
-    close, vol = p["Close"], p["Volume"]
+def drop_copies(raw: pd.DataFrame, holes: set | None = None) -> pd.DataFrame:
+    """휴장일에 올라온 복사본과 다른 날 자료가 잘못 들어간 파일을 뺍니다."""
+    close, vol, chg = (raw.drop_duplicates(["Date", "Code"], keep="last").pivot(index="Date", columns="Code", values=k).sort_index() for k in ("Close", "Volume", "Changes"))
     alive = close.notna().sum(axis=1) > 0.5 * close.shape[1]
     vv = vol[alive]
-    chain = ((close - p["Changes"]).loc[vv.index] == close.loc[vv.index].ffill().shift()).mean(axis=1)
-    drop = set()
+    chain = ((close - chg).loc[vv.index] == close.loc[vv.index].ffill().shift()).mean(axis=1)
+    drop, holes = set(), holes if holes is not None else set()
     for lag in range(1, 6):
         prev_v = vv.shift(lag)
         same = ((vv == prev_v) & (vv > 0)).sum(axis=1) / (vv > 0).sum(axis=1)
         for i in np.flatnonzero(same.to_numpy() > 0.9):
             a, b = vv.index[i - lag], vv.index[i]
             # 바로 다음 날이면 휴장일 복사본(뒤), 떨어져 있으면 전날과 이어지지 않는 쪽이 잘못된 파일
-            drop.add(b if lag == 1 or chain[b] < chain[a] else a)
+            wrong = b if lag == 1 or chain[b] < chain[a] else a
+            drop.add(wrong)
+            if lag > 1:
+                holes.add(wrong)
     good = [d for d in vv.index if d not in drop]
+    return raw[raw.Date.isin(good)]
+
+
+def build(raw: pd.DataFrame, industry: pd.Series | None = None) -> Market:
+    """원본(하루 × 종목 행)을 정리해 Market으로 변환."""
+    raw = raw[raw.Market.isin(MARKETS)].drop_duplicates(["Date", "Code"], keep="last")
+    p = {f: raw.pivot(index="Date", columns="Code", values=f).sort_index() for f in [*FIELDS, "Changes", "Stocks", "Marcap"]}
+
+    good = list(p["Close"].index)
     p = {k: v.loc[good] for k, v in p.items()}
 
     # 거래정지일은 시가·고가·저가가 0으로 옵니다 → 빈 값 처리
@@ -139,6 +193,7 @@ def build(raw: pd.DataFrame, industry: pd.Series | None = None) -> Market:
     px = {f: (p[f] * adj).mask(halted) for f in ["Open", "High", "Low", "Close"]}
     px["Volume"] = (p["Volume"] / adj).mask(halted)
     px["Amount"] = p["Amount"].mask(halted)
+    px["Marcap"] = p["Marcap"]
 
     last = raw[raw.Date == good[-1]].set_index("Code")
     info = last[["Name", "Market", "Dept", "Marcap", "Close"]].copy()
@@ -151,15 +206,23 @@ def build(raw: pd.DataFrame, industry: pd.Series | None = None) -> Market:
 
 
 def load() -> Market:
-    files = sorted(CACHE.glob("*.csv.gz"))
-    if len(files) < 80:
+    start = str(date.today() - timedelta(config.HISTORY_DAYS))
+    frames = [pd.read_parquet(p) for p in sorted(CACHE.glob("official-*.parquet"))]
+    frames = [f[f.Date >= start] for f in frames]
+    known = max((f.Date.max() for f in frames if len(f)), default="")
+    for f in sorted(CACHE.glob("*.csv.gz")):
+        if f.name[:10] > known:
+            df = pd.read_csv(f, dtype={"Code": str, "Dept": str})
+            df["Date"] = f.name[:10]
+            frames.append(df)
+    raw = pd.concat([f for f in frames if len(f)], ignore_index=True) if any(len(f) for f in frames) else pd.DataFrame(columns=["Date"])
+    if raw.Date.nunique() < config.MIN_HISTORY:
         raise DataError("시세 파일이 부족합니다. 먼저 데이터를 받아야 합니다.")
-    frames = []
-    for f in files:
-        df = pd.read_csv(f, dtype={"Code": str, "Dept": str})
-        df["Date"] = f.name[:10]
-        frames.append(df)
-    return build(pd.concat(frames, ignore_index=True), industries())
+    have = set(raw.Date.unique())
+    holes = {d for d in pd.bdate_range(known or min(have), max(have)).strftime("%Y-%m-%d") if d > known and d not in have}
+    m = build(repair(drop_copies(raw, holes), holes), industries())
+    m.known = known
+    return m
 
 
 def overlay_live(m: Market, live: pd.DataFrame, day: str) -> Market:
@@ -174,6 +237,10 @@ def overlay_live(m: Market, live: pd.DataFrame, day: str) -> Market:
     px = {}
     for k, v in m.px.items():
         v = v * f if k in ("Open", "High", "Low", "Close") else v / f if k == "Volume" else v
+        if k == "Marcap":                                   # 시가총액은 어제 값에 오늘 등락을 곱함
+            row = v.ffill().iloc[-1] * (live["Close"] / live["base"]).fillna(1)
+            px[k] = pd.concat([v, pd.DataFrame([row], index=[day])])
+            continue
         row = live[k].where((live["Volume"] > 0) & (live["Open"] > 0)).astype(float)
         px[k] = pd.concat([v, pd.DataFrame([row], index=[day])])
     info = m.info.copy()

@@ -52,11 +52,11 @@ def exclusions(m: Market, f) -> dict[str, pd.DataFrame]:
     """제외 사유별 True/False 표."""
     c, idx = m.px["Close"], m.px["Close"].index
     info = m.info
-    wide = lambda s: pd.DataFrame(np.repeat(s.values[None, :], len(idx), 0), idx, c.columns)
+    wide = lambda s: pd.DataFrame(np.repeat(s.to_numpy(bool)[None, :], len(idx), 0), idx, c.columns)
     return {
         "거래정지": c.isna(),
         "관리·투자주의환기 종목": wide(info.Dept.str.contains("관리종목|투자주의환기")),
-        "스팩": wide(info.Dept.str.contains("SPAC") | info.Name.str.contains(r"스팩\d*호?$|스팩$")),
+        "스팩·리츠": wide(info.Dept.str.contains("SPAC") | info.Name.str.contains(r"스팩\d*호?$|스팩$|리츠$")),
         "우선주": wide(pd.Series(~info.index.str.endswith("0"), info.index)),
         "상장 초기": f["hist"] < config.MIN_HISTORY,
         "주가 1,000원 미만": c < config.MIN_PRICE,
@@ -72,18 +72,14 @@ def overheated(m: Market, f) -> pd.DataFrame:
 
 
 def allowed(m: Market, f) -> dict[str, pd.DataFrame]:
-    """추천해도 되는 종목 표. 상한가 마감은 종가에 살 수 없으므로 오버나잇에서 뺍니다."""
+    """추천해도 되는 종목 표. 상한가로 마감한 종목은 살 수 없어 뺍니다. 단타는 검증에서 손실이라 추천하지 않습니다."""
     ok = ~sum(v.fillna(True).astype(int) for v in exclusions(m, f).values()).astype(bool) & ~overheated(m, f)
-    return {"day": ok, "overnight": ok & (f["ret1"] < .29), "swing": ok}
+    ok &= ~((f["ret1"] > .285) & (f["clv"] > .97))
+    return {"swing": ok, "overnight": ok}
 
 
 def plans(m: Market, f) -> dict[str, dict[str, pd.DataFrame]]:
-    """매매별 진입·손절·목표 가격(호가단위 반올림 전)."""
-    c = m.px["Close"]
-    atr = f["atr"].clip(.015, .12)
-    out = {}
-    out["day"] = dict(entry=c, stop=c * (1 - (.6 * atr).clip(.015, .04)), target=c * (1 + (1.0 * atr).clip(.024, .08)))
-    out["overnight"] = dict(entry=c, stop=c * (1 - (.6 * atr).clip(.02, .04)), target=c * (1 + (.6 * atr).clip(.02, .05)))
-    s = np.maximum(c * (1 - (2.0 * atr).clip(.04, .10)), np.minimum(f["ma20"] * .97, c * .96))
-    out["swing"] = dict(entry=c, stop=s, target=c + 2 * (c - s))
-    return out
+    """매매별 기준가·손절·목표 가격(호가단위 반올림 전)."""
+    c, atr = m.px["Close"], f["atr"].clip(.015, .12)
+    return {"swing": dict(entry=c, stop=c * (1 - 2 * atr), target=c * (1 + atr)),
+            "overnight": dict(entry=c, stop=c * (1 - (.6 * atr).clip(.02, .04)), target=c * (1 + (.6 * atr).clip(.02, .05)))}

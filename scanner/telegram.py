@@ -25,18 +25,18 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         out += ["• " + html.escape(x["t"]) for x in news["market"][:3]]
     for k in kinds:
         out.append(f"\n<b>{KINDS[k]}</b>")
-        good = [c for c in r["picks"][k] if not (c in by and by[c]["d"] < 0)]      # 악재가 나온 종목은 빼고 다음 순위로
+        good = [c for c in r["picks"][k] if c in r["gate"][k] and not (c in by and by[c]["d"] < 0)]      # 악재가 나온 종목은 빼고 다음 순위로
         for code in good[:r["cfg"]["pick"]]:
             s, p = names[code], r["detail"][code][k]["p"]
-            out.append(f"• <b>{html.escape(s[1])}</b> 확률 {s[12][list(KINDS).index(k)]:.0f}%\n   기준 {p[0]:,} / 손절 {p[1]:,} / 목표 {p[2]:,}")
+            out.append(f"• <b>{html.escape(s[1])}</b> 승률 추정 {s[12][list(KINDS).index(k)]:.0f}%\n   기준 {p[0]:,} / 손절 {p[1]:,} / 목표 {p[2]:,}")
             if code in by:
                 x = by[code]
                 out.append(f"   호재: {html.escape(x['t'])}")
-        for code in [c for c in r["picks"][k][:r["cfg"]["pick"]] if c not in good]:
+        for code in [c for c in r["picks"][k][:r["cfg"]["pick"]] if c in by and by[c]["d"] < 0]:
             out.append(f"✕ {html.escape(names[code][1])} 제외: {html.escape(by[code]['t'])}")
         if not good:
-            out.append("조건에 맞는 종목이 없습니다.")
-    out.append("\n확률은 비용을 빼고도 이익일 가능성의 추정치입니다. 공시와 투자경고를 확인하세요.")
+            out.append("단타는 검증에서 손실이라 추천하지 않습니다." if k == "day" else "오늘은 기준을 넘은 종목이 없습니다. 쉬는 날입니다.")
+    out.append("\n승률은 과거 같은 순위대 종목이 비용을 빼고 이익이었던 비율입니다. 공시와 투자경고를 확인하세요.")
     if site:
         out.append(html.escape(site))
     return "\n".join(out)

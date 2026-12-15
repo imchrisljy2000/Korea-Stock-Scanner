@@ -5,7 +5,7 @@
   python scan.py --live             증권사 현재가로 장중 스캔 (오버나잇은 15:00~15:15 권장)
   python scan.py --check            한국투자증권 연결과 키 확인
   python scan.py --intraday         GitHub 장중 자동 실행용
-  python scan.py --watch            추천 종목에 새 호재·악재가 나오거나(5분마다) 단타 손절·목표가에 닿으면(증권사 연결 필요) 알림
+  python scan.py --watch            추천 종목에 새 호재·악재가 나오거나(5분마다) 스윙 손절·목표가에 닿으면(증권사 연결 필요) 알림
   python scan.py --telegram         결과를 텔레그램으로도 보내기
   python scan.py --send             마지막 스캔 결과를 텔레그램으로 보내기(자동 실행용)
   python scan.py --telegram-setup   내 텔레그램 채팅 ID 찾기
@@ -104,7 +104,7 @@ def run(live=False):
     result["news"] = save_news(result)
     for k, name in export.KINDS.items():
         n = {s[0]: s[1] for s in result["stocks"]}
-        print(f"  {name}: " + (", ".join(n[c] for c in result["picks"][k][:5]) or "후보 없음"))
+        print(f"  {name}: " + (", ".join(n[c] + ("" if c in result["gate"][k] else "(기준 미달)") for c in result["picks"][k][:5]) or "추천 안 함"))
     return result
 
 
@@ -121,7 +121,7 @@ def check():
         print("서버 접속은 됩니다. 앱키만 넣으면 됩니다." if reached and not has else f"연결 확인 실패: {e}")
 
 
-# 장중 알림 시각과 내용. 단타는 다음 날 아침용이라 밤 알림에만 넣습니다.
+# 장중 알림 시각과 내용
 SLOTS = [("11:30", "swing"), ("14:50", "overnight")]
 
 
@@ -225,14 +225,14 @@ def watch(seconds=30):
         sys.exit("먼저 python scan.py 를 실행해 후보를 만들어 주세요.")
     r = json.loads(f.read_text(encoding="utf-8"))
     names, mine = {s[0]: s[1] for s in r["stocks"]}, top_codes(r, reserve=False)
-    plan = {c: r["detail"][c]["day"]["p"] for c in r["picks"]["day"][:r["cfg"]["pick"]]}
+    plan = {c: r["detail"][c]["swing"]["p"] for c in r["picks"]["swing"][:r["cfg"]["pick"]]}
     kw = broker()
     last, checked = news.gather(names), time.time()
 
     def say(text):
         print(text)
         telegram.send(html.escape(text))
-    print(f"추천 {len(mine)}개의 소식을 5분마다 확인합니다." + (f" 단타 {len(plan)}개는 손절·목표가도 봅니다." if kw else " 가격 알림은 증권사 연결이 필요합니다.") + " 멈추려면 Ctrl+C")
+    print(f"추천 {len(mine)}개의 소식을 5분마다 확인합니다." + (f" 스윙 {len(plan)}개는 손절·목표가도 봅니다." if kw else " 가격 알림은 증권사 연결이 필요합니다.") + " 멈추려면 Ctrl+C")
     while True:
         if kw and plan and market_open():
             q = kw.quotes(plan)
@@ -321,7 +321,7 @@ def main():
             return send_daily()
         r = run(a.live)
         if a.telegram:
-            kinds = ["overnight"] if a.live else list(export.KINDS)
+            kinds = ["overnight", "swing"] if a.live else list(export.KINDS)
             ok = telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), kinds))
             print("텔레그램 전송 완료" if ok else "텔레그램 설정이 없어 전송을 건너뜁니다.")
         if a.serve:

@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import backtest, config, risk
+from . import backtest, config, model, risk
 from .data import ROOT, Market
-from .model import KINDS, estimate, reasons
+from .model import CAL, KINDS, PARTS
 from .strategies import allowed, exclusions, features, overheated, plans
 
 SITE = ROOT / "site"
@@ -27,9 +27,9 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     f = features(m)
     pl, ok, ex, hot = plans(m, f), allowed(m, f), exclusions(m, f), overheated(m, f)
     partial = mode == "live" if partial is None else partial
-    probs, weights, row = estimate(m, f, ok, partial)
+    tech = model.features(m)
+    table = {k: model.score(tech, ok[k].iloc[-1], k) for k in PARTS}
     names, i = list(ex), -1
-    pos = {x: j for j, x in enumerate(m.px["Close"].columns)}
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
     amt = m.px["Amount"].iloc[i]
@@ -44,23 +44,27 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
             c[code] = info.Close
         why = [j for j, n in enumerate(names) if bool(ex[n].iloc[i][code])]
         warn = warnings.get(code, "")
-        s = [None if why else _n(probs[k].iloc[i][code] * 100, 1) for k in KINDS]
+        s = [_n(table[k].prob.get(code, np.nan) * 100, 1) if k in table else None for k in KINDS]
         stocks.append([code, info.Name, "P" if info.Market == "KOSPI" else "Q", int(c[code]), _n(last["ret1"][code]),
                        _n(last["ret5"][code]), _n(last["ret20"][code]), _n(last["atr"][code]),
                        _n(amt[code] / 1e8, 1), _n(last["amt_ratio"][code], 2), _n(info.Marcap / 1e8, 0),
                        ind_id.get(info.Industry, -1), s, why, int(bool(hot.iloc[i][code])), warn])
         if not why:
             d = {}
-            for k in KINDS:
+            for k in PARTS:
                 e, st, t = (pl[k][x].iloc[i][code] for x in ("entry", "stop", "target"))
-                if not np.isfinite(e + st + t):
-                    continue
-                p = probs[k].iloc[i][code]
-                d[k] = dict(p=[int(c[code]), risk.to_tick(st), risk.to_tick(t)], why=reasons(weights[k], row[pos[code]], p) if np.isfinite(p) else [])
+                if np.isfinite(e + st + t):
+                    d[k] = dict(p=[int(c[code]), risk.to_tick(st), risk.to_tick(t)], why=[])
             detail[code] = d
+    gate = {}
     for k in KINDS:
-        s = probs[k].iloc[i].where(ok[k].iloc[i]).drop(labels=[x for x in warnings if x in pos], errors="ignore")
-        picks[k] = [x for x in s.dropna().nlargest(config.RESERVE_N).index if k in detail.get(x, {})]
+        t = table[k].drop(index=[x for x in warnings if x in table[k].index]) if k in table else pd.DataFrame(columns=["gate"])
+        picks[k] = [x for x in t.index if k in detail.get(x, {})][:config.RESERVE_N]
+        gate[k] = [x for x in picks[k] if t.gate[x]]          # 확신 기준을 넘은 종목. 없으면 그 방식은 쉬는 날
+        for code, why in (model.reasons(tech, picks[k], k) if k in table else {}).items():
+            detail[code][k]["why"] = why
+        for w in warnings:
+            detail.get(w, {}).pop(k, None)
 
     r = last["ret1"]
     live = m.px["Close"].iloc[i].notna()
@@ -73,25 +77,28 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median())),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, flows={}, perf=_perf(m, probs, pl, ok, partial))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial))
 
 
-def _perf(m: Market, probs, pl, ok, partial) -> dict:
-    if partial:                                             # 끝나지 않은 오늘은 성적 계산에서 제외
-        cut = lambda d: {k: v.iloc[:-1] for k, v in d.items()}
-        m, probs, ok, pl = m.upto(len(m.dates) - 1), cut(probs), cut(ok), {k: cut(v) for k, v in pl.items()}
-    res, trades = backtest.run(m, probs, pl, ok)
+def _perf(m: Market, tech, pl, ok, partial, days: int = 40) -> dict:
+    """최근 추천의 실제 결과. 모델은 2025년까지만 학습했으므로 2026년 결과는 모두 처음 보는 자료입니다."""
+    n = len(m.dates) - (1 if partial else 0)                  # 끝나지 않은 오늘은 성적에서 제외
     out = {}
-    for k, r in res.items():
-        t = trades[k]
-        if not len(t):
-            out[k] = dict(n=0, avg=None, recent=[], **{"from": "", "to": ""})
+    for k in KINDS:
+        out[k] = dict(n=0, recent=[])
+        if k not in PARTS:
             continue
-        rows = [[x.date, x.code, m.info.Name.get(x.code, x.code), _n(x.score * 100, 1), _n(x.ret), x.why] for x in t.tail(25).itertuples()][::-1]
-        out[k] = {a: (_n(b) if isinstance(b, float) else b) for a, b in r.items()} | dict(recent=rows)
-        cal = r.get("calib") or []
-        out[k]["calib"] = [[_n(a, 3), _n(b, 3)] for a, b in cal]
-        out[k]["trust"] = bool(cal) and cal[-1][1] > cal[0][1]        # 확률이 높을수록 실제로도 더 올랐나
+        chosen = []
+        for i in range(max(config.MIN_HISTORY + 5, n - days), n):
+            t = model.score(tech, ok[k].iloc[i], k, i).head(config.PICK_N)
+            chosen += [(i, code, (p, g)) for code, p, g in zip(t.index, t.prob, t.gate)]
+        t = backtest.simulate(m.upto(n), k, chosen, {a: b.iloc[:n] for a, b in pl[k].items()})
+        if not len(t):
+            continue
+        g = t[[x[1] for x in t.prob]]
+        out[k] = {a: _n(b) if isinstance(b, float) else b for a, b in backtest.summary(t).items()}
+        out[k]["gated"] = {a: _n(b) if isinstance(b, float) else b for a, b in backtest.summary(g).items()}
+        out[k]["recent"] = [[x.date, x.code, m.info.Name.get(x.code, x.code), int(x.prob[1]), _n(x.ret), x.why] for x in t.tail(25).itertuples()][::-1]
         out[k]["from"], out[k]["to"] = t.date.min(), t.date.max()
     return out
 

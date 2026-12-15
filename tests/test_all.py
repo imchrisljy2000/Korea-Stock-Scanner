@@ -21,7 +21,7 @@ def raw(days=140, codes=60, seed=1):
         h, l = np.maximum(o, c) * 1.012, np.minimum(o, c) * .988
         v = g.integers(200_000, 2_000_000, days)
         out.append(pd.DataFrame(dict(Date=dates, Code=f"{j:05d}0", Name=f"종목{j}", Market="KOSPI" if j % 2 else "KOSDAQ", Dept="",
-                                     Changes=np.r_[0, np.diff(c)], Marcap=1e12, Stocks=1e7, Open=o, High=np.round(h), Low=np.round(l),
+                                     Changes=np.r_[0, np.diff(c)], Marcap=c * 6e7, Stocks=1e7, Open=o, High=np.round(h), Low=np.round(l),
                                      Close=c, Volume=v, Amount=v * c)))
     return pd.concat(out, ignore_index=True)
 
@@ -60,31 +60,47 @@ def test_bad_files_removed():
         x = r[r.Date == src].assign(Date=dst); r = pd.concat([r[r.Date != dst], x], ignore_index=True)
     copy(ds[60], ds[61])          # 휴장일: 앞날 복사
     copy(ds[92], ds[90])          # 이틀 뒤 파일이 잘못 들어감
-    x = data.build(r).dates
+    holes = set(); x = data.build(data.drop_copies(r, holes)).dates
+    assert ds[90] in holes and ds[61] not in holes
     assert ds[61] not in x and ds[90] not in x and ds[60] in x and ds[92] in x and len(x) == len(ds) - 2
 
 
-def test_no_future_information(market, monkeypatch):
-    """과거 날짜의 확률·가격은 그 뒤 데이터가 있든 없든 같아야 합니다."""
-    cut = 125
-    def at(m):
-        f = strategies.features(m); ok = strategies.allowed(m, f)
-        return model.estimate(m, f, ok)[0], strategies.plans(m, f), ok
-    (s1, p1, a1), (s2, p2, a2) = at(market), at(market.upto(cut))
+def test_unfinished_day_is_repaired():
+    """장중에 저장된 날은 다음 날 기준가로 종가를 바로잡고, 다음 날 파일이 없으면 건드리지 않습니다."""
+    r = raw(); ds = sorted(r.Date.unique()); d = ds[80]; m = r.Date == d
+    true = r[m].set_index("Code").Close
+    r.loc[m, "Changes"] += (r.loc[m, "Close"] * .98).round() - r.loc[m, "Close"]
+    r.loc[m, "Close"] = (r.loc[m, "Close"] * .98).round()
+    fixed = data.repair(r.copy(), log=lambda s: None)
+    assert np.allclose(fixed[fixed.Date == d].set_index("Code").Close, true)
+    gone = r[r.Date != ds[81]]
+    same = data.repair(gone.copy(), {ds[81]}, log=lambda s: None)
+    assert np.allclose(same[same.Date == d].Close, r[m].Close)
+
+
+def test_no_future_information(market):
+    """과거 날짜의 특징·순위·가격은 그 뒤 데이터가 있든 없든 같아야 합니다."""
+    cut = 130
+    def at(m, i):
+        f = strategies.features(m); ok = strategies.allowed(m, f); t = model.features(m)
+        return {k: model.score(t, ok[k].iloc[i], k, i) for k in ok}, {k: {x: v.iloc[i] for x, v in p.items()} for k, p in strategies.plans(m, f).items()}
+    (s1, p1), (s2, p2) = at(market, cut - 1), at(market.upto(cut), -1)
     for k in s1:
-        # 마지막 날은 늘 최신 자료로 다시 학습하므로, 그 전날까지 비교
-        x, y = s1[k].iloc[:cut - 1], s2[k].iloc[:cut - 1]
-        assert x.notna().to_numpy().any() and np.allclose(x, y, equal_nan=True)
-        assert (a1[k].iloc[cut - 1] == a2[k].iloc[-1]).all()
-        for z in p1[k]:
-            assert np.allclose(p1[k][z].iloc[cut - 1], p2[k][z].iloc[-1], equal_nan=True)
+        assert len(s1[k]) > 30 and list(s1[k].index) == list(s2[k].index) and np.allclose(s1[k].conf, s2[k].conf)
+        assert all(np.allclose(p1[k][x], p2[k][x], equal_nan=True) for x in p1[k])
 
 
-def test_model_learns_real_signal():
-    g = np.random.default_rng(0); x = np.c_[np.ones(20000), g.uniform(-.5, .5, (20000, 3))]
-    y = (g.random(20000) < 1 / (1 + np.exp(-(-.5 + 2 * x[:, 1])))).astype(float)
-    w = model.fit(x, y)
-    assert abs(w[0] + .5) < .08 and abs(w[1] - 2) < .25 and abs(w[2]) < .15
+def test_trees_match_original_library():
+    """직접 짠 결정나무 계산이 학습에 쓴 LightGBM의 답과 같은지(빈 값 포함)."""
+    g = json.loads((Path(__file__).parent / "golden.json").read_text())
+    x = np.array([[np.nan if v is None else v for v in r] for r in g["x"]])
+    for name, want in g["y"].items():
+        got, part = model.MODELS[name].run(x, True)
+        assert np.allclose(got, want, atol=1e-9) and np.isfinite(part).all()
+
+
+def test_every_feature_has_words():
+    assert all(f.removeprefix("r_") in model.SAY for f in model.FEATURES)
 
 
 def sim(kind, bars, entry, stop, target, **kw):
@@ -98,12 +114,14 @@ def test_simulation_rules():
     d0 = (100, 100, 100, 100)
     t = sim("overnight", [d0, (103, 110, 90, 95)], 100, 98, 102)
     assert t.ret[0] == pytest.approx(.03 - config.ROUND_TRIP)
-    both = [d0, (100, 105, 98, 103)]
-    assert sim("day", both, 100, 98.5, 104).why[0] == "손절" and sim("day", both, 100, 98.5, 104, pessimistic=False).why[0] == "목표"
-    assert sim("day", [d0, (100, 101, 99, 100.5)], 100, 98, 104).why[0] == "종가"
-    bars = [d0, (100, 101, 99, 100), (90, 92, 89, 91)] + [(91, 92, 90, 91)] * 10
-    t = sim("swing", bars, 100, 95, 110)
-    assert t.sell[0] == 90 and t.why[0] == "손절"                                      # 갭하락은 시가로 손절
+    flat = (100, 101, 99, 100)
+    t = sim("swing", [d0, (100, 106, 94, 100)] + [flat] * 9, 100, 95, 105)
+    assert t.why[0] == "손절" and t.sell[0] == 95                                       # 둘 다 닿은 날은 불리하게
+    t = sim("swing", [d0, flat, (90, 92, 89, 91)] + [(91, 92, 90, 91)] * 8, 100, 95, 110)
+    assert t.sell[0] == 90                                                             # 갭하락은 시가로 손절
+    t = sim("swing", [d0] + [flat] * 5 + [(103, 104, 102, 103)] + [flat] * 4, 100, 90, 120)
+    assert t.sell[0] == 103 and t.why[0] == "기간"                                      # 5거래일을 채운 다음 날 시가
+    assert sim("swing", [d0] + [flat] * 4, 100, 90, 120).empty                         # 아직 끝나지 않은 매매는 제외
 
 
 def test_plans_are_ordered(market):
@@ -117,7 +135,7 @@ def test_plans_are_ordered(market):
 
 
 def test_warned_stock_is_never_picked(market):
-    code = next(c for k in model.KINDS for c in export.scan(market)["picks"][k])
+    code = next(c for k in model.PARTS for c in export.scan(market)["picks"][k])
     r = export.scan(market, warnings={code: "투자경고"})
     assert all(code not in p for p in r["picks"].values())
 
@@ -128,7 +146,8 @@ def test_live_overlay_matches_close_data(market):
     live = pd.DataFrame({k: market.px[k].iloc[-1] for k in data.FIELDS}); live["base"] = market.px["Close"].iloc[-2]
     a, b = export.scan(market), export.scan(data.overlay_live(market.upto(n - 1), live, market.dates[-1]), "live", partial=False)
     assert a["picks"] == b["picks"] and a["detail"] == b["detail"]
-    assert all(len(p) == config.RESERVE_N for p in a["picks"].values())
+    assert all(len(a["picks"][k]) == config.RESERVE_N for k in model.PARTS) and a["picks"]["day"] == []
+    assert all(set(a["gate"][k]) <= set(a["picks"][k]) for k in a["gate"])
 
 
 class Fake:
@@ -168,7 +187,8 @@ def test_kiwoom_parsing(monkeypatch):
 def test_telegram_escapes_names(market):
     r = export.scan(market)
     r["stocks"][0][1] = "A&B<전자>"
-    for k in r["picks"]: r["picks"][k] = [r["stocks"][0][0]] if r["stocks"][0][0] in r["detail"] else []
+    code = r["stocks"][0][0]; assert code in r["detail"]
+    for k in model.PARTS: r["picks"][k] = r["gate"][k] = [code]
     text = telegram.message(r)
     assert "A&amp;B&lt;전자&gt;" in text and len(text) < 4000
 
@@ -226,13 +246,12 @@ def test_dart(monkeypatch):
 
 
 def test_telegram_includes_news(market):
-    r = export.scan(market); code = next(c for k in r["picks"] for c in r["picks"][k])
+    r = export.scan(market); code = r["picks"]["swing"][0]
+    r["gate"]["swing"], r["gate"]["overnight"] = r["picks"]["swing"][:3], []
     r["news"] = dict(market=[dict(t="환율 <급등>")], stocks=[dict(c=code, d=-1, s=2, t="유상증자 결정")])
-    text = telegram.message(r)
-    k = next(k for k in r["picks"] if code in r["picks"][k][:5])
-    assert "환율 &lt;급등&gt;" in text and "제외: 유상증자 결정" in text
-    name = next(s[1] for s in r["stocks"] if s[0] == code)
-    assert f"<b>{name}</b>" not in text and text.count("•") == 1 + 15                 # 빠진 자리는 다음 순위가 채움
+    text = telegram.message(r); name = next(s[1] for s in r["stocks"] if s[0] == code)
+    assert "환율 &lt;급등&gt;" in text and "제외: 유상증자 결정" in text and f"<b>{name}</b>" not in text
+    assert "쉬는 날입니다" in text and "단타는 검증에서 손실" in text and text.count("•") == 1 + 2
 
 
 def test_market_hours_and_live(market, monkeypatch, tmp_path):
