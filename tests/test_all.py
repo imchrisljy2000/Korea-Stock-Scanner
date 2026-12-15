@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scan
-from scanner import backtest, config, data, export, kiwoom, model, risk, strategies, telegram
+from scanner import backtest, config, data, export, kis, kiwoom, model, risk, strategies, telegram
 
 
 def raw(days=140, codes=60, seed=1):
@@ -126,7 +126,7 @@ def test_live_overlay_matches_close_data(market):
     """장 마감 값으로 장중 스캔을 하면 종가 스캔과 같은 결과가 나와야 합니다."""
     n = len(market.dates)
     live = pd.DataFrame({k: market.px[k].iloc[-1] for k in data.FIELDS}); live["base"] = market.px["Close"].iloc[-2]
-    a, b = export.scan(market), export.scan(data.overlay_live(market.upto(n - 1), live, market.dates[-1]), "live")
+    a, b = export.scan(market), export.scan(data.overlay_live(market.upto(n - 1), live, market.dates[-1]), "live", partial=False)
     assert a["picks"] == b["picks"] and a["detail"] == b["detail"]
     assert all(len(p) == config.RESERVE_N for p in a["picks"].values())
 
@@ -260,3 +260,66 @@ def test_feed_retries_after_one_failure(monkeypatch):
         return R()
     monkeypatch.setattr(news.requests, "get", get); monkeypatch.setattr(news, "FEEDS", {"테스트": "https://x.kr"})
     assert len(news.rss(NOW, 72)) == 3 and len(n) == 2
+
+
+# ── 한국투자증권 ──────────────────────────────────
+class FakeKis:
+    def __init__(self, over=0): self.calls, self.over = [], over
+    def _r(self, body):
+        class R:
+            status_code = 200
+            def json(s): return body
+        return R()
+    def post(self, url, json=None, timeout=None):
+        self.calls.append(("POST", url)); return self._r(dict(access_token="T"))
+    def get(self, url, params=None, headers=None, timeout=None):
+        self.calls.append(("GET", url))
+        if self.over: self.over -= 1; return self._r(dict(rt_cd="1", msg_cd="EGW00201"))
+        if "multprice" in url:
+            cs = [v for k, v in params.items() if "ISCD" in k]
+            return self._r(dict(rt_cd="0", output=[dict(inter_shrn_iscd=c, inter2_oprc="100", inter2_hgpr="110", inter2_lwpr="95", inter2_prpr="105", acml_vol="10", acml_tr_pbmn="1050", inter2_sdpr="100") for c in cs]))
+        if "investor" in url:
+            return self._r(dict(rt_cd="0", output=[dict(frgn_ntby_tr_pbmn="", orgn_ntby_tr_pbmn=""), dict(frgn_ntby_tr_pbmn="1200", orgn_ntby_tr_pbmn="-300"), dict(frgn_ntby_tr_pbmn="-200", orgn_ntby_tr_pbmn="0")]))
+        return self._r(dict(rt_cd="0", output=dict(mrkt_warn_cls_code="02", temp_stop_yn="N", sltr_yn="N", short_over_yn="N")))
+
+
+def test_kis_is_read_only_and_parses(monkeypatch):
+    monkeypatch.setattr(kis.time, "sleep", lambda s: None)
+    h = FakeKis(over=2); k = kis.Kis("a", "b", False, h)
+    q = k.quotes([f"{i:06d}" for i in range(65)])
+    assert len(q) == 65 and q.iloc[0].to_dict() == dict(Open=100, High=110, Low=95, Close=105, Volume=10, Amount=1050, base=100)
+    assert k.warning("005930") == "투자경고" and k.flow("005930") == dict(foreign=10.0, inst=-3.0, streak=1)
+    with pytest.raises(kis.KisError): k.get("/uapi/domestic-stock/v1/trading/order-cash", {})
+    assert [u for m, u in h.calls if m == "POST"] == [k.host + "/oauth2/tokenP"]      # POST는 로그인뿐
+    assert not any("trading" in u or "order" in u for _, u in h.calls)
+
+
+def test_kis_errors_never_show_keys(monkeypatch):
+    class Bad:
+        def post(self, *a, **k): raise kis.requests.ConnectionError("appkey=SECRETKEY")
+    with pytest.raises(kis.KisError) as e: kis.Kis("SECRETKEY", "S2", False, Bad())._login()
+    assert "SECRETKEY" not in str(e.value) and e.value.__cause__ is None
+
+
+def test_intraday_flow(market, monkeypatch, tmp_path):
+    monkeypatch.setattr(data, "CACHE", tmp_path); monkeypatch.setattr(scan, "run", lambda live: export.scan(market))
+    sent = []; monkeypatch.setattr(telegram, "send", lambda t: sent.append(t) or True)
+    class At(datetime):
+        t = "11:40"
+        @classmethod
+        def now(cls, tz=None): return datetime.fromisoformat(f"2026-12-16T{cls.t}").replace(tzinfo=news.KST)
+    monkeypatch.setattr(scan, "datetime", At)
+    monkeypatch.delenv("KIS_APP_KEY", raising=False); assert scan.intraday() is False
+    monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
+    assert scan.intraday() and scan.intraday() and len(sent) == 1 and "<b>스윙</b>" in sent[0]
+    At.t = "15:05"; scan.intraday(); assert len(sent) == 2 and "<b>오버나잇</b>" in sent[1]
+    At.t = "16:00"; assert scan.intraday() is False
+
+
+def test_live_holiday_is_detected(market, monkeypatch):
+    n = len(market.dates)
+    class B:
+        def quotes(self, codes, log=None):
+            q = pd.DataFrame({k: market.px[k].iloc[-1] for k in data.FIELDS}); q["base"] = q.Close; return q
+    monkeypatch.setattr(scan, "broker", lambda: B()); monkeypatch.setattr(data, "update", lambda: None); monkeypatch.setattr(data, "load", lambda: market)
+    with pytest.raises(scan.Closed): scan.run(live=True)

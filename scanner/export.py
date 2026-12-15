@@ -21,12 +21,13 @@ def _n(x, d=4):
     return None if x is None or not np.isfinite(x) else round(float(x), d)
 
 
-def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None) -> dict:
+def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None) -> dict:
     """마지막 날 기준으로 전 종목 확률과 추천을 계산하고, 같은 방식으로 과거를 검증."""
     warnings = warnings or {}
     f = features(m)
     pl, ok, ex, hot = plans(m, f), allowed(m, f), exclusions(m, f), overheated(m, f)
-    probs, weights, row = estimate(m, f, ok)
+    partial = mode == "live" if partial is None else partial
+    probs, weights, row = estimate(m, f, ok, partial)
     names, i = list(ex), -1
     pos = {x: j for j, x in enumerate(m.px["Close"].columns)}
     c = m.px["Close"].ffill().iloc[i].copy()
@@ -72,10 +73,13 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None)
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median())),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, flows={}, perf=_perf(m, probs, pl, ok))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, flows={}, perf=_perf(m, probs, pl, ok, partial))
 
 
-def _perf(m: Market, probs, pl, ok) -> dict:
+def _perf(m: Market, probs, pl, ok, partial) -> dict:
+    if partial:                                             # 끝나지 않은 오늘은 성적 계산에서 제외
+        cut = lambda d: {k: v.iloc[:-1] for k, v in d.items()}
+        m, probs, ok, pl = m.upto(len(m.dates) - 1), cut(probs), cut(ok), {k: cut(v) for k, v in pl.items()}
     res, trades = backtest.run(m, probs, pl, ok)
     out = {}
     for k, r in res.items():

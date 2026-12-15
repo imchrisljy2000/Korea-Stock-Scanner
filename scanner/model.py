@@ -46,8 +46,8 @@ def inputs(m: Market, f) -> np.ndarray:
 def outcomes(m: Market) -> dict[str, np.ndarray]:
     o, c = m.px["Open"], m.px["Close"]
     h = config.SWING_HOLD
-    return {"day": (c / o - 1).shift(-1).to_numpy(), "overnight": (o.shift(-1) / c - 1).to_numpy(),
-            "swing": (c.ffill(limit=5).shift(-h) / o.shift(-1) - 1).to_numpy()}
+    return {"day": (c / o - 1).shift(-1).to_numpy(copy=True), "overnight": (o.shift(-1) / c - 1).to_numpy(copy=True),
+            "swing": (c.ffill(limit=5).shift(-h) / o.shift(-1) - 1).to_numpy(copy=True)}
 
 
 def fit(x: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -63,9 +63,12 @@ def fit(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return w
 
 
-def estimate(m: Market, f, ok: dict[str, pd.DataFrame]):
+def estimate(m: Market, f, ok: dict[str, pd.DataFrame], partial: bool = False):
     """매매별 확률표, 마지막 날 가중치, 마지막 날 입력값."""
     x, ys = inputs(m, f), outcomes(m)
+    if partial:                                             # 장중: 오늘 종가가 아직 아니므로 결과로 쓰지 않음
+        ys["day"][-2] = np.nan
+        ys["swing"][-(config.SWING_HOLD + 1)] = np.nan
     n, idx, cols = len(m.dates), m.dates, m.px["Close"].columns
     full = np.isfinite(x).all(axis=2)
     probs, weights = {}, {}

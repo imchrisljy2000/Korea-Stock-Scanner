@@ -2,8 +2,10 @@
 
   python scan.py                    전 종목 스캔 → site/ 폴더에 저장
   python scan.py --serve            스캔 후 같은 와이파이의 휴대폰에서 열기(10초마다 갱신)
-  python scan.py --live             키움 현재가로 장중 스캔 (오버나잇은 15:00~15:15 권장)
-  python scan.py --watch            추천 종목에 새 호재·악재가 나오거나(5분마다) 단타 손절·목표가에 닿으면(키움 필요) 알림
+  python scan.py --live             증권사 현재가로 장중 스캔 (오버나잇은 15:00~15:15 권장)
+  python scan.py --check            한국투자증권 연결과 키 확인
+  python scan.py --intraday         GitHub 장중 자동 실행용
+  python scan.py --watch            추천 종목에 새 호재·악재가 나오거나(5분마다) 단타 손절·목표가에 닿으면(증권사 연결 필요) 알림
   python scan.py --telegram         결과를 텔레그램으로도 보내기
   python scan.py --send             마지막 스캔 결과를 텔레그램으로 보내기(자동 실행용)
   python scan.py --telegram-setup   내 텔레그램 채팅 ID 찾기
@@ -24,9 +26,14 @@ from datetime import datetime
 from pathlib import Path
 
 from scanner import data, export, news, telegram
+from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
 ROOT = Path(__file__).resolve().parent
+
+
+class Closed(Exception):
+    """휴장일"""
 
 
 def load_env():
@@ -43,30 +50,53 @@ def add_flows(result, kw, day):
     for c in sorted(codes):
         try:
             result["flows"][c] = kw.flow(c, day)
-        except KiwoomError as e:
+        except (KiwoomError, KisError) as e:
             print("  수급 조회 건너뜀:", c, e)
+
+
+def broker():
+    """시세를 가져올 증권사. 한국투자증권 키가 있으면 먼저 사용."""
+    if os.getenv("KIS_APP_KEY"):
+        return Kis()
+    if os.getenv("KIWOOM_APP_KEY"):
+        return Kiwoom()
+    return None
 
 
 def run(live=False):
     data.update()
     m = data.load()
     kw, warn, mode = None, {}, "close"
-    if os.getenv("KIWOOM_APP_KEY"):
-        try:
-            kw = Kiwoom()
+    try:
+        kw = broker()
+        if isinstance(kw, Kiwoom):
             print("키움: 투자경고 종목 확인 중...")
             warn = kw.warnings()
-        except (KiwoomError, OSError) as e:
-            kw = None
-            print("키움 연결 안 됨 →", e)
+    except (KiwoomError, KisError, OSError) as e:
+        kw = None
+        print("증권사 연결 안 됨 →", e)
     if live:
         if not kw:
-            raise KiwoomError("장중 스캔에는 키움 연결이 필요합니다.")
-        print(f"키움: 전 종목 {len(m.info):,}개 현재가 조회 중... (약 1분)")
-        today = datetime.now(export.KST).strftime("%Y-%m-%d")
-        m, mode = data.overlay_live(m, kw.quotes(m.info.index, print), today), "live"
+            raise KisError("장중 스캔에는 증권사 연결이 필요합니다.")
+        print(f"전 종목 {len(m.info):,}개 현재가 조회 중...")
+        today, q = datetime.now(export.KST).strftime("%Y-%m-%d"), kw.quotes(m.info.index, print)
+        if len(q) < 0.8 * len(m.info):
+            raise KisError(f"현재가를 {len(q)}종목밖에 받지 못해 중단합니다.")
+        last = m.px["Volume"].iloc[-1].reindex(q.index)
+        if today not in m.dates and (q.Volume == last).mean() > 0.6:
+            raise Closed("오늘은 휴장일입니다.")
+        m, mode = data.overlay_live(m, q, today), "live"
     print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
     result = export.scan(m, mode, warn)
+    if isinstance(kw, Kis):                                   # 후보만 투자경고를 확인하고, 해당되면 빼고 다시 채움
+        try:
+            found = {c: w for c in sorted(top_codes(result)) if (w := kw.warning(c))}
+        except KisError as e:
+            found = {}
+            print("  투자경고 확인 건너뜀:", e)
+        if found:
+            print(f"  투자경고 등 {len(found)}개 제외")
+            result = export.scan(m, mode, found)
     if kw:
         add_flows(result, kw, m.dates[-1])
     export.save(result, export.charts(m, result["detail"]))
@@ -76,6 +106,49 @@ def run(live=False):
         n = {s[0]: s[1] for s in result["stocks"]}
         print(f"  {name}: " + (", ".join(n[c] for c in result["picks"][k][:5]) or "후보 없음"))
     return result
+
+
+def check():
+    """키가 없으면 서버에 닿는지만, 있으면 로그인과 시세 조회까지 확인. 키는 출력하지 않습니다."""
+    has = os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")
+    k = Kis(None if has else "connection-test", None if has else "connection-test")
+    try:
+        k._login()
+        q = k.quotes(["005930", "000660"])
+        print("한국투자증권 연결 정상. 삼성전자", f"{int(q.Close['005930']):,}원")
+    except KisError as e:
+        reached = "로그인 실패" in str(e)
+        print("서버 접속은 됩니다. 앱키만 넣으면 됩니다." if reached and not has else f"연결 확인 실패: {e}")
+
+
+# 장중 알림 시각과 내용. 단타는 다음 날 아침용이라 밤 알림에만 넣습니다.
+SLOTS = [("11:30", "swing"), ("14:50", "overnight")]
+
+
+def intraday():
+    """GitHub에서 장중에 15분마다 실행. 정한 시각이 지나면 그 목록을 하루 한 번 알립니다."""
+    now = datetime.now(export.KST)
+    if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")):
+        print("한국투자증권 키가 없어 장중 스캔을 건너뜁니다.")
+        return False
+    if not (now.weekday() < 5 and "09:10" <= now.strftime("%H:%M") <= "15:25"):
+        print("장중이 아니라 건너뜁니다.")
+        return False
+    try:
+        r = run(live=True)
+    except Closed as e:
+        print(e)
+        return False
+    mark = data.CACHE / "intraday_sent.json"
+    sent = json.loads(mark.read_text()) if mark.exists() else {}
+    sent = sent if sent.get("day") == r["asof"] else {"day": r["asof"], "done": []}
+    due = [k for t, k in SLOTS if t <= now.strftime("%H:%M") and k not in sent["done"]]
+    if due:                                                   # 늦게 시작했으면 가장 최근 것만
+        if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), due[-1:])):
+            print("텔레그램 전송:", export.KINDS[due[-1]])
+        sent["done"] += due
+        mark.write_text(json.dumps(sent))
+    return True
 
 
 def save_news(result):
@@ -108,7 +181,7 @@ class Live:
         self.names = {x[0]: x[1] for x in result["stocks"]}
         self.news, self.news_at, self.lock = result.get("news"), time.time() if result.get("news") else 0.0, threading.Lock()
         self.error = ""
-        if os.getenv("KIWOOM_APP_KEY"):
+        if os.getenv("KIS_APP_KEY") or os.getenv("KIWOOM_APP_KEY"):
             threading.Thread(target=self._loop, args=(self._quote, self.QUOTE_EVERY), daemon=True).start()
             threading.Thread(target=self._loop, args=(self._rescan, self.RESCAN_EVERY), daemon=True).start()
 
@@ -120,13 +193,13 @@ class Live:
                     job()
                     self.error = ""
                 except Exception as e:                      # 한 번 실패해도 계속 돌아야 함
-                    self.error = "키움 시세를 받지 못하고 있습니다."
+                    self.error = "증권사 시세를 받지 못하고 있습니다."
                     print("실시간 갱신 오류:", type(e).__name__)
                     time.sleep(20)
             time.sleep(max(1, every - (time.time() - t)))
 
     def _quote(self):
-        self.kw = getattr(self, "kw", None) or Kiwoom()
+        self.kw = getattr(self, "kw", None) or broker()
         q = self.kw.quotes(sorted(top_codes(self.r)))
         self.quotes = {c: [int(x.Close), round(x.Close / x.base - 1, 4)] for c, x in q.iterrows() if x.Close > 0 and x.base > 0}
         self.quoted = datetime.now(export.KST).strftime("%H:%M:%S")
@@ -153,13 +226,13 @@ def watch(seconds=30):
     r = json.loads(f.read_text(encoding="utf-8"))
     names, mine = {s[0]: s[1] for s in r["stocks"]}, top_codes(r, reserve=False)
     plan = {c: r["detail"][c]["day"]["p"] for c in r["picks"]["day"][:r["cfg"]["pick"]]}
-    kw = Kiwoom() if os.getenv("KIWOOM_APP_KEY") else None
+    kw = broker()
     last, checked = news.gather(names), time.time()
 
     def say(text):
         print(text)
         telegram.send(html.escape(text))
-    print(f"추천 {len(mine)}개의 소식을 5분마다 확인합니다." + (f" 단타 {len(plan)}개는 손절·목표가도 봅니다." if kw else " 가격 알림은 키움 연결이 필요합니다.") + " 멈추려면 Ctrl+C")
+    print(f"추천 {len(mine)}개의 소식을 5분마다 확인합니다." + (f" 단타 {len(plan)}개는 손절·목표가도 봅니다." if kw else " 가격 알림은 증권사 연결이 필요합니다.") + " 멈추려면 Ctrl+C")
     while True:
         if kw and plan and market_open():
             q = kw.quotes(plan)
@@ -226,7 +299,7 @@ def serve(result, port=8080):
 def main():
     load_env()
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for x in ("serve", "live", "watch", "telegram", "send", "telegram-setup"):
+    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "telegram-setup"):
         a.add_argument("--" + x, action="store_true")
     a = a.parse_args()
     try:
@@ -236,6 +309,14 @@ def main():
             return
         if a.watch:
             return watch()
+        if a.check:
+            return check()
+        if a.intraday:
+            ok = intraday()
+            if os.getenv("GITHUB_OUTPUT"):
+                with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                    f.write(f"updated={'true' if ok else 'false'}\n")
+            return
         if a.send:
             return send_daily()
         r = run(a.live)
@@ -247,7 +328,9 @@ def main():
             serve(r)
     except KeyboardInterrupt:
         print("\n종료했습니다.")
-    except (data.DataError, KiwoomError, RuntimeError) as e:
+    except Closed as e:
+        print(e)
+    except (data.DataError, RuntimeError) as e:
         sys.exit(f"오류: {e}")
 
 

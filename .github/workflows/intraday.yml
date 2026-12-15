@@ -1,0 +1,42 @@
+name: 장중 스캔
+on:
+  schedule:                          # 한국 09:07 ~ 15:22, 15분 간격
+    - cron: "7,22,37,52 0-5 * * 1-5"
+    - cron: "7,22 6 * * 1-5"
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: false}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v6
+        with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - run: pip install -q -r requirements.txt
+      - if: github.event_name == 'workflow_dispatch'
+        run: python scan.py --check
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - id: scan
+        run: python scan.py --intraday
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
+      - if: steps.scan.outputs.updated == 'true'
+        uses: actions/configure-pages@v6
+      - if: steps.scan.outputs.updated == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with: {path: site}
+      - if: steps.scan.outputs.updated == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v5

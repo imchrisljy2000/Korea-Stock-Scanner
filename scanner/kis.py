@@ -1,0 +1,105 @@
+"""한국투자증권 Open API: 시세 조회 전용.
+
+이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 세 개만 호출할 수 있게 막아 두었습니다.
+주소와 필드 이름은 공식 저장소(koreainvestment/open-trading-api)를 따랐습니다.
+"""
+from __future__ import annotations
+
+import os
+import time
+
+import pandas as pd
+import requests
+
+QUOTE = "/uapi/domestic-stock/v1/quotations/"
+ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 현재가(최대 30개)
+           QUOTE + "inquire-price": "FHKST01010100",          # 종목 상태(투자경고 등)
+           QUOTE + "inquire-investor": "FHKST01010900"}       # 투자자별 매매동향
+WARN = {"02": "투자경고", "03": "투자위험"}
+
+
+class KisError(RuntimeError):
+    pass
+
+
+def num(x) -> float:
+    try:
+        return float(str(x).strip() or "nan")
+    except ValueError:
+        return float("nan")
+
+
+class Kis:
+    BATCH, DELAY = 30, 0.12            # 실전 키 기준 초당 약 8회(한도 20회보다 여유 있게)
+
+    def __init__(self, key=None, secret=None, mock=None, session=None):
+        self.key = key or os.getenv("KIS_APP_KEY", "")
+        self.secret = secret or os.getenv("KIS_APP_SECRET", "")
+        mock = mock if mock is not None else os.getenv("KIS_MOCK", "0") == "1"
+        self.host = "https://openapivts.koreainvestment.com:29443" if mock else "https://openapi.koreainvestment.com:9443"
+        self.delay = 0.6 if mock else self.DELAY
+        self.http, self.token = session or requests.Session(), None
+        if not (self.key and self.secret):
+            raise KisError("KIS_APP_KEY 와 KIS_APP_SECRET 이 없습니다.")
+
+    def _login(self):
+        try:
+            r = self.http.post(self.host + "/oauth2/tokenP", timeout=20,
+                               json=dict(grant_type="client_credentials", appkey=self.key, appsecret=self.secret))
+            body = r.json()
+        except (requests.RequestException, ValueError):
+            raise KisError("한국투자증권 서버에 연결하지 못했습니다.") from None      # 오류 문구에 키가 섞이지 않게
+        if not body.get("access_token"):
+            raise KisError(f"한국투자증권 로그인 실패({body.get('error_code') or r.status_code}): 앱키와 앱시크릿을 확인해 주세요.")
+        self.token = body["access_token"]
+
+    def get(self, path: str, params: dict) -> dict:
+        if path not in ALLOWED:
+            raise KisError("허용되지 않은 주소입니다.")
+        if not self.token:
+            self._login()
+        for attempt in range(5):
+            time.sleep(self.delay * (1 + 4 * attempt))
+            try:
+                r = self.http.get(self.host + path, params=params, timeout=20, headers={
+                    "content-type": "application/json; charset=utf-8", "authorization": f"Bearer {self.token}",
+                    "appkey": self.key, "appsecret": self.secret, "tr_id": ALLOWED[path], "custtype": "P"})
+                body = r.json()
+            except (requests.RequestException, ValueError):
+                continue
+            if str(body.get("rt_cd")) == "0":
+                return body
+            if body.get("msg_cd") != "EGW00201":              # 호출 한도 초과만 다시 시도
+                raise KisError(f"조회 실패({body.get('msg_cd')}): {str(body.get('msg1', '')).strip()}")
+        raise KisError("한국투자증권 응답이 없거나 호출 한도를 넘었습니다.")
+
+    def quotes(self, codes, log=lambda s: None) -> pd.DataFrame:
+        rows, codes = {}, list(codes)
+        for i in range(0, len(codes), self.BATCH):
+            q = {}
+            for j, c in enumerate(codes[i:i + self.BATCH], 1):
+                q[f"FID_COND_MRKT_DIV_CODE_{j}"], q[f"FID_INPUT_ISCD_{j}"] = "J", c
+            out = self.get(QUOTE + "intstock-multprice", q).get("output") or []
+            for x in out if isinstance(out, list) else [out]:
+                if x.get("inter_shrn_iscd"):
+                    rows[x["inter_shrn_iscd"]] = dict(
+                        Open=num(x["inter2_oprc"]), High=num(x["inter2_hgpr"]), Low=num(x["inter2_lwpr"]), Close=num(x["inter2_prpr"]),
+                        Volume=num(x["acml_vol"]), Amount=num(x["acml_tr_pbmn"]), base=num(x["inter2_sdpr"]))
+        log(f"  {len(rows)} / {len(codes)} 종목 현재가 수신")
+        return pd.DataFrame.from_dict(rows, orient="index")
+
+    def warning(self, code: str) -> str:
+        x = self.get(QUOTE + "inquire-price", dict(FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD=code)).get("output") or {}
+        if x.get("temp_stop_yn") == "Y":
+            return "거래정지"
+        if x.get("sltr_yn") == "Y":
+            return "정리매매"
+        return WARN.get(str(x.get("mrkt_warn_cls_code")), "") or ("단기과열" if x.get("short_over_yn") == "Y" else "")
+
+    def flow(self, code: str, day: str = "") -> dict:
+        """최근 5거래일 외국인·기관 순매수(억 원). 당일 값은 장이 끝난 뒤 나옵니다."""
+        rows = self.get(QUOTE + "inquire-investor", dict(FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD=code)).get("output") or []
+        rows = [x for x in rows if str(x.get("frgn_ntby_tr_pbmn", "")).strip()][:5]
+        f, o = ([num(x[k]) for x in rows] for k in ("frgn_ntby_tr_pbmn", "orgn_ntby_tr_pbmn"))
+        streak = next((i for i, v in enumerate(f) if not v > 0), len(f))
+        return dict(foreign=round(sum(f) / 100, 1), inst=round(sum(o) / 100, 1), streak=streak)

@@ -133,7 +133,7 @@ picks(){const L=pickList(),H=ranked().filter(x=>x.hold&&pass(x)),b=D.market.brea
  <h2>지금 시장에 영향을 주는 소식</h2><p class="sub" style="margin:0">${when()}</p>${status()}${m.map(x=>line(x)).join('')||(seek||nerr?'':'<p class="sub">아직 모은 소식이 없습니다.</p>')}<button class="b2" data-tab="news" style="width:100%;margin:12px 0 22px">시장·종목 소식 모두 보기</button>
  <div class="seg" role="group" aria-label="매매 방식">${KS.map(k=>`<button data-kind="${k}" aria-pressed="${k==kind}">${KIND[k]}</button>`).join('')}</div>
  ${pf.trust===false?`<div class="note"><b class="up">${KIND[kind]} 확률은 과거에 맞지 않았습니다</b>확률이 높았던 종목이 오히려 덜 올랐습니다. 순서를 믿지 말고 참고만 하세요.</div>`:''}
- <div class="note"><b>${HOW[kind][0]}</b>${HOW[kind][1]}</div>
+ <div class="note"><b>${HOW[kind][0]}</b>${HOW[kind][1]}${D.mode=='live'?` <b style="margin-top:6px">${esc(D.generated.slice(-5))} 장중 시세로 계산했습니다</b>${kind=='overnight'?'종가와 가까운 15시 전후의 목록이 가장 정확합니다.':'장이 끝나면 순위와 가격이 달라질 수 있습니다.'}`:''}</div>
  ${pf.n?`<p class="sub" style="margin:0">이 방식으로 매일 5종목을 샀다면 비용을 빼고 회당 평균 <b class="${cls(pf.avg)}">${pct(pf.avg,2)}</b>였습니다. <button data-tab="perf" style="text-decoration:underline">검증 보기</button></p>`:''}
  ${b<.4||mood()<=-4?`<div class="note"><b class="up">${b<.4?'시장이 약합니다':'시장에 부담스러운 소식이 많습니다'}</b>${b<.4?`20일선 위에 있는 종목이 ${Math.round(b*100)}%뿐입니다. `:''}비중을 줄이거나 쉬는 것도 방법입니다.</div>`:''}
  <div class="row"><select id="f-mk" aria-label="시장"><option value="">코스피+코스닥</option>${['코스피','코스닥'].map(m=>`<option ${flt.mk==m?'selected':''}>${m}</option>`).join('')}</select><select id="f-pr" aria-label="주가"><option value="0">모든 가격</option>${[10000,30000,50000,100000].map(v=>`<option value="${v}" ${flt.pr==v?'selected':''}>${v/10000}만원 이하</option>`).join('')}</select></div>
