@@ -54,7 +54,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
             for k in PARTS:
                 e, st, t = (pl[k][x].iloc[i][code] for x in ("entry", "stop", "target"))
                 if np.isfinite(e + st + t):
-                    d[k] = dict(p=[int(c[code]), risk.to_tick(st), risk.to_tick(t)], why=[])
+                    d[k] = dict(p=[risk.to_tick(e) if k == "swing" else int(c[code]), risk.to_tick(st), risk.to_tick(t)], why=[])
             detail[code] = d
     gate = {}
     for k in KINDS:

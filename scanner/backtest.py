@@ -12,7 +12,7 @@ from .data import Market
 
 
 def simulate(m: Market, kind: str, chosen, plan) -> pd.DataFrame:
-    """chosen: [(날짜 위치, 종목코드, 확률)]. 오버나잇은 종가 매수·다음 시가 매도, 스윙은 다음 시가 매수."""
+    """chosen: [(날짜 위치, 종목코드, 확률)]. 오버나잇은 종가 매수·다음 시가 매도, 스윙은 다음 시가가 지정가(entry) 이하일 때만 그 시가에 매수."""
     O, H, L, C = (m.px[k].to_numpy() for k in ("Open", "High", "Low", "Close"))
     col, last = {k: j for j, k in enumerate(m.px["Close"].columns)}, len(m.dates) - 1
     E, S, T = (plan[k].to_numpy() for k in ("entry", "stop", "target"))
@@ -28,6 +28,8 @@ def simulate(m: Market, kind: str, chosen, plan) -> pd.DataFrame:
             if end > last:
                 continue
             buy = O[n, j]
+            if not buy <= E[i, j]:                          # 시가가 지정가보다 높으면 체결되지 않음
+                continue
             s, t = buy * S[i, j] / E[i, j], buy * T[i, j] / E[i, j]
             sell, why = None, "기간"
             for d in range(n, end + 1):

@@ -4,7 +4,7 @@ on:
     - cron: "47 12 * * 1-5"       # 한국 21:47
     - cron: "47 14 * * 1-5"       # 한국 23:47 (첫 실행 때 시세가 늦었을 경우 대비)
   workflow_dispatch:
-permissions: {contents: read, pages: write, id-token: write}
+permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   scan:
@@ -21,6 +21,15 @@ jobs:
       - run: python scan.py
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - name: Claude 앱이 가져갈 시세를 data 브랜치에 저장
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" && cp site/data.json site/charts.json site/version.json "$RUNNER_TEMP/out/"
+          if [ -f site/news.json ]; then cp site/news.json "$RUNNER_TEMP/out/"; fi
+          cd "$RUNNER_TEMP/out" && git init -q -b data && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "시세 $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: {path: site}

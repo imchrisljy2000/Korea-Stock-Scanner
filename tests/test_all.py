@@ -121,6 +121,7 @@ def test_simulation_rules():
     assert t.sell[0] == 90                                                             # 갭하락은 시가로 손절
     t = sim("swing", [d0] + [flat] * 5 + [(103, 104, 102, 103)] + [flat] * 4, 100, 90, 120)
     assert t.sell[0] == 103 and t.why[0] == "기간"                                      # 5거래일을 채운 다음 날 시가
+    assert sim("swing", [d0, (101, 106, 94, 100)] + [flat] * 9, 100, 95, 105).empty              # 시가가 지정가보다 높으면 사지 않음
     assert sim("swing", [d0] + [flat] * 4, 100, 90, 120).empty                         # 아직 끝나지 않은 매매는 제외
 
 

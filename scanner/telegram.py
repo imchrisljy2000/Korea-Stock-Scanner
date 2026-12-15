@@ -26,9 +26,11 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     for k in kinds:
         out.append(f"\n<b>{KINDS[k]}</b>")
         good = [c for c in r["picks"][k] if c in r["gate"][k] and not (c in by and by[c]["d"] < 0)]      # 악재가 나온 종목은 빼고 다음 순위로
+        if k == "swing" and good:
+            out.append("다음 거래일 8:30~9:00 동시호가에 지정가로 넣고, 9시에 체결되지 않으면 취소하세요.")
         for code in good[:r["cfg"]["pick"]]:
             s, p = names[code], r["detail"][code][k]["p"]
-            out.append(f"• <b>{html.escape(s[1])}</b> 승률 추정 {s[12][list(KINDS).index(k)]:.0f}%\n   기준 {p[0]:,} / 손절 {p[1]:,} / 목표 {p[2]:,}")
+            out.append(f"• <b>{html.escape(s[1])}</b> 승률 추정 {s[12][list(KINDS).index(k)]:.0f}%\n   {'지정가' if k == 'swing' else '기준'} {p[0]:,} / 손절 {p[1]:,} / 목표 {p[2]:,}")
             if code in by:
                 x = by[code]
                 out.append(f"   호재: {html.escape(x['t'])}")
