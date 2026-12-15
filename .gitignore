@@ -1,0 +1,8 @@
+.env
+cache/
+__pycache__/
+.pytest_cache/
+.venv/
+site/data.json
+site/charts.json
+site/news.json

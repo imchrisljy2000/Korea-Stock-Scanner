@@ -1,0 +1,248 @@
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import scan
+from scanner import backtest, config, data, export, kiwoom, model, risk, strategies, telegram
+
+
+def raw(days=140, codes=60, seed=1):
+    g = np.random.default_rng(seed)
+    dates = pd.bdate_range("2026-03-02", periods=days).strftime("%Y-%m-%d")
+    out = []
+    for j in range(codes):
+        c = np.round(20000 * np.exp(np.cumsum(g.normal(.001, .03, days))))
+        o = np.round(np.r_[c[0], c[:-1]] * np.exp(g.normal(0, .01, days)))
+        h, l = np.maximum(o, c) * 1.012, np.minimum(o, c) * .988
+        v = g.integers(200_000, 2_000_000, days)
+        out.append(pd.DataFrame(dict(Date=dates, Code=f"{j:05d}0", Name=f"종목{j}", Market="KOSPI" if j % 2 else "KOSDAQ", Dept="",
+                                     Changes=np.r_[0, np.diff(c)], Marcap=1e12, Stocks=1e7, Open=o, High=np.round(h), Low=np.round(l),
+                                     Close=c, Volume=v, Amount=v * c)))
+    return pd.concat(out, ignore_index=True)
+
+
+@pytest.fixture(scope="module")
+def market():
+    return data.build(raw(), pd.Series({f"{j:05d}0": f"업종{j % 5}" for j in range(60)}))
+
+
+def test_tick():
+    assert [risk.tick(p) for p in (1999, 2000, 4999, 5000, 20000, 50000, 200000, 500000)] == [1, 5, 5, 10, 50, 100, 500, 1000]
+    assert risk.to_tick(20049) == 20000 and risk.to_tick(20001, up=True) == 20050
+
+
+def test_position_size_never_exceeds_risk():
+    n = risk.position_size(10_000_000, .01, 10_000, 9_700)
+    assert n * (300 + 10_000 * config.ROUND_TRIP) <= 100_000
+    assert risk.position_size(10_000_000, .01, 10_000, 9_990) * 10_000 <= 3_000_000
+    assert risk.position_size(10_000_000, .01, 10_000, 10_100) == 0
+
+
+def test_split_is_adjusted():
+    r = raw(); d = sorted(r.Date.unique())[100]
+    before = data.build(r.copy()).px["Close"]["000000"]
+    m = (r.Code == "000000") & (r.Date >= d)
+    r.loc[m, ["Open", "High", "Low", "Close", "Changes"]] /= 5
+    r.loc[m, "Volume"] *= 5
+    after = data.build(r).px["Close"]["000000"]
+    assert np.allclose(after.pct_change().dropna(), before.pct_change().dropna(), atol=.002)
+
+
+def test_bad_files_removed():
+    r = raw(); ds = sorted(r.Date.unique())
+    def copy(src, dst):
+        nonlocal r
+        x = r[r.Date == src].assign(Date=dst); r = pd.concat([r[r.Date != dst], x], ignore_index=True)
+    copy(ds[60], ds[61])          # 휴장일: 앞날 복사
+    copy(ds[92], ds[90])          # 이틀 뒤 파일이 잘못 들어감
+    x = data.build(r).dates
+    assert ds[61] not in x and ds[90] not in x and ds[60] in x and ds[92] in x and len(x) == len(ds) - 2
+
+
+def test_no_future_information(market, monkeypatch):
+    """과거 날짜의 확률·가격은 그 뒤 데이터가 있든 없든 같아야 합니다."""
+    cut = 125
+    def at(m):
+        f = strategies.features(m); ok = strategies.allowed(m, f)
+        return model.estimate(m, f, ok)[0], strategies.plans(m, f), ok
+    (s1, p1, a1), (s2, p2, a2) = at(market), at(market.upto(cut))
+    for k in s1:
+        # 마지막 날은 늘 최신 자료로 다시 학습하므로, 그 전날까지 비교
+        x, y = s1[k].iloc[:cut - 1], s2[k].iloc[:cut - 1]
+        assert x.notna().to_numpy().any() and np.allclose(x, y, equal_nan=True)
+        assert (a1[k].iloc[cut - 1] == a2[k].iloc[-1]).all()
+        for z in p1[k]:
+            assert np.allclose(p1[k][z].iloc[cut - 1], p2[k][z].iloc[-1], equal_nan=True)
+
+
+def test_model_learns_real_signal():
+    g = np.random.default_rng(0); x = np.c_[np.ones(20000), g.uniform(-.5, .5, (20000, 3))]
+    y = (g.random(20000) < 1 / (1 + np.exp(-(-.5 + 2 * x[:, 1])))).astype(float)
+    w = model.fit(x, y)
+    assert abs(w[0] + .5) < .08 and abs(w[1] - 2) < .25 and abs(w[2]) < .15
+
+
+def sim(kind, bars, entry, stop, target, **kw):
+    idx = [str(i) for i in range(len(bars))]
+    px = {n: pd.DataFrame({"A": [float(b[i]) for b in bars]}, idx) for i, n in enumerate(["Open", "High", "Low", "Close"])}
+    plan = {k: pd.DataFrame({"A": [float(v)] * len(bars)}, idx) for k, v in dict(entry=entry, stop=stop, target=target).items()}
+    return backtest.simulate(data.Market(px, None), kind, [(0, "A", 80)], plan, **kw)
+
+
+def test_simulation_rules():
+    d0 = (100, 100, 100, 100)
+    t = sim("overnight", [d0, (103, 110, 90, 95)], 100, 98, 102)
+    assert t.ret[0] == pytest.approx(.03 - config.ROUND_TRIP)
+    both = [d0, (100, 105, 98, 103)]
+    assert sim("day", both, 100, 98.5, 104).why[0] == "손절" and sim("day", both, 100, 98.5, 104, pessimistic=False).why[0] == "목표"
+    assert sim("day", [d0, (100, 101, 99, 100.5)], 100, 98, 104).why[0] == "종가"
+    bars = [d0, (100, 101, 99, 100), (90, 92, 89, 91)] + [(91, 92, 90, 91)] * 10
+    t = sim("swing", bars, 100, 95, 110)
+    assert t.sell[0] == 90 and t.why[0] == "손절"                                      # 갭하락은 시가로 손절
+
+
+def test_plans_are_ordered(market):
+    r = export.scan(market)
+    assert len(r["stocks"]) == 60 and r["detail"]
+    for d in r["detail"].values():
+        for x in d.values():
+            e, s, t = x["p"]
+            assert s < e < t and all(p % risk.tick(p) == 0 for p in (s, t))
+    json.dumps(r, allow_nan=False)
+
+
+def test_warned_stock_is_never_picked(market):
+    code = next(c for k in model.KINDS for c in export.scan(market)["picks"][k])
+    r = export.scan(market, warnings={code: "투자경고"})
+    assert all(code not in p for p in r["picks"].values())
+
+
+def test_live_overlay_matches_close_data(market):
+    """장 마감 값으로 장중 스캔을 하면 종가 스캔과 같은 결과가 나와야 합니다."""
+    n = len(market.dates)
+    live = pd.DataFrame({k: market.px[k].iloc[-1] for k in data.FIELDS}); live["base"] = market.px["Close"].iloc[-2]
+    a, b = export.scan(market), export.scan(data.overlay_live(market.upto(n - 1), live, market.dates[-1]), "live")
+    assert a["picks"] == b["picks"] and a["detail"] == b["detail"]
+    assert all(len(p) == config.RESERVE_N for p in a["picks"].values())
+
+
+class Fake:
+    """키움 공식 명세의 응답 예시 모양을 흉내 낸 가짜 서버."""
+    def __init__(self): self.calls = []
+    def post(self, url, json=None, headers=None, timeout=None):
+        api = (headers or {}).get("api-id", "token"); self.calls.append((api, json))
+        body, head = dict(return_code=0), {}
+        if api == "token": body["token"] = "T"
+        if api == "ka10099":
+            more = json["mrkt_tp"] == "0" and headers["cont-yn"] == "N"
+            body["list"] = [dict(code="000010", orderWarning="0"), dict(code="000020", orderWarning="5")] if more else [dict(code="000030", orderWarning="4")]
+            head = {"cont-yn": "Y", "next-key": "k"} if more else {}
+        if api == "ka10095":
+            body["atn_stk_infr"] = [dict(stk_cd=c, open_pric="121700", high_pric="+158200", low_pric="-85200", cur_prc="-78900", trde_qty="10",
+                                         trde_prica="14889", base_pric="121700", cntr_str="172.01") for c in json["stk_cd"].split("|")]
+        if api == "ka10059":
+            body["stk_invsr_orgn"] = [dict(frgnr_invsr="+1200", orgn="--28837"), dict(frgnr_invsr="300", orgn="37"), dict(frgnr_invsr="-100", orgn="0")]
+        class R:
+            ok, status_code = True, 200
+            def __init__(s): s.headers = head
+            def json(s): return body
+        return R()
+
+
+def test_kiwoom_parsing(monkeypatch):
+    monkeypatch.setattr(kiwoom.Kiwoom, "DELAY", 0)
+    s = Fake(); k = kiwoom.Kiwoom("a", "b", False, s)
+    assert k.warnings() == {"000020": "투자경고", "000030": "투자위험"}
+    q = k.quotes([f"{i:06d}" for i in range(45)])
+    assert len(q) == 45 and q.iloc[0].Close == 78900 and q.iloc[0].Amount == 14889e6
+    assert sum(a == "ka10095" for a, _ in s.calls) == 3
+    assert k.flow("005930", "2026-12-14") == dict(foreign=14.0, inst=-288.0, streak=2)
+    assert not any("ord" in json_key for _, b in s.calls for json_key in b)      # 주문 요청 없음
+
+
+def test_telegram_escapes_names(market):
+    r = export.scan(market)
+    r["stocks"][0][1] = "A&B<전자>"
+    for k in r["picks"]: r["picks"][k] = [r["stocks"][0][0]] if r["stocks"][0][0] in r["detail"] else []
+    text = telegram.message(r)
+    assert "A&amp;B&lt;전자&gt;" in text and len(text) < 4000
+
+
+# ── 소식 ─────────────────────────────────────────
+from datetime import datetime, timedelta
+
+from scanner import news
+
+NOW = datetime(2026, 12, 15, 21, 0, tzinfo=news.KST)
+FEED = """<?xml version="1.0" encoding="utf-8"?><rss><channel>
+<item><title><![CDATA[[속보] 샌즈랩, 500억 규모 유상증자 결정]]></title><link>https://x.kr/1</link><pubDate>Tue, 15 Dec 2026 18:00:00 +0900</pubDate></item>
+<item><title>LG전자, 사상 최대 수주</title><link>https://x.kr/2</link><pubDate>Tue, 15 Dec 2026 10:00:00 +0900</pubDate></item>
+<item><title>코스피 2% 급락…외국인 매도</title><link>https://x.kr/3</link><pubDate>Tue, 15 Dec 2026 16:00:00 +0900</pubDate></item>
+<item><title>샌즈랩 옛날 기사</title><link>https://x.kr/4</link><pubDate>Tue, 01 Dec 2026 16:00:00 +0900</pubDate></item>
+<item><title>나쁜 주소</title><link>javascript:alert(1)</link><pubDate>Tue, 15 Dec 2026 16:00:00 +0900</pubDate></item>
+</channel></rss>""".encode()
+
+
+def test_judge():
+    assert news.judge("A사 유상증자 결정") == (-1, 2)
+    assert news.judge("A사 유상증자 철회")[0] == 0 and news.judge("거래정지 해제")[0] == 0
+    assert news.judge("대규모 공급계약 체결")[0] == 1 and news.judge("정기 주주총회 소집")[0] == 0
+
+
+def test_news_matches_right_stock(monkeypatch):
+    class R:
+        content = FEED
+        def raise_for_status(self): pass
+    monkeypatch.setattr(news.requests, "get", lambda *a, **k: R())
+    monkeypatch.setattr(news, "FEEDS", {"테스트": "https://x.kr"})
+    monkeypatch.delenv("DART_API_KEY", raising=False)
+    n = news.gather({"411080": "샌즈랩", "003550": "LG", "066570": "LG전자"}, NOW)
+    assert [(x["c"], x["d"], x["s"]) for x in n["stocks"]] == [("411080", -1, 2), ("066570", 1, 1)]      # 'LG'는 걸리지 않음
+    assert [x["u"] for x in n["market"]] == ["https://x.kr/3"]
+    assert news.alerts(dict(stocks=[]), n, {"411080"})[0]["t"].startswith("샌즈랩") and not news.alerts(n, n, {"411080"})
+
+
+def test_news_failure_is_harmless(monkeypatch):
+    def boom(*a, **k): raise news.requests.ConnectionError
+    monkeypatch.setattr(news.requests, "get", boom)
+    monkeypatch.setenv("DART_API_KEY", "x")
+    assert news.gather({"005930": "삼성전자"}, NOW)["ok"] is False
+
+
+def test_dart(monkeypatch):
+    class R:
+        def json(self): return dict(status="000", total_page=1, list=[
+            dict(stock_code="411080", report_nm="주요사항보고서(유상증자결정)", rcept_no="20261215000001", rcept_dt="20261215"),
+            dict(stock_code="411080", report_nm="분기보고서 (2026.09)", rcept_no="2", rcept_dt="20261215")])
+    monkeypatch.setattr(news.requests, "get", lambda *a, **k: R()); monkeypatch.setenv("DART_API_KEY", "x")
+    d = news.dart(NOW)["411080"]
+    assert {x["s"] for x in d} == {2} and all("20261215000001" in x["u"] for x in d)
+
+
+def test_telegram_includes_news(market):
+    r = export.scan(market); code = next(c for k in r["picks"] for c in r["picks"][k])
+    r["news"] = dict(market=[dict(t="환율 <급등>")], stocks=[dict(c=code, d=-1, s=2, t="유상증자 결정")])
+    text = telegram.message(r)
+    k = next(k for k in r["picks"] if code in r["picks"][k][:5])
+    assert "환율 &lt;급등&gt;" in text and "제외: 유상증자 결정" in text
+    name = next(s[1] for s in r["stocks"] if s[0] == code)
+    assert f"<b>{name}</b>" not in text and text.count("•") == 1 + 15                 # 빠진 자리는 다음 순위가 채움
+
+
+def test_market_hours_and_live(market, monkeypatch, tmp_path):
+    at = lambda s: datetime.fromisoformat(s).replace(tzinfo=news.KST)
+    assert scan.market_open(at("2026-12-15T10:00")) and not scan.market_open(at("2026-12-15T16:00")) and not scan.market_open(at("2026-12-19T10:00"))
+    r = export.scan(market)
+    monkeypatch.setattr(export, "SITE", tmp_path); (tmp_path / "version.json").write_text('{"v":"1"}')
+    monkeypatch.delenv("KIWOOM_APP_KEY", raising=False)
+    calls = []
+    monkeypatch.setattr(scan.news, "gather", lambda n: calls.append(1) or dict(ok=True, market=[], stocks=[]))
+    live = scan.Live(r); live.snapshot(); live.snapshot()
+    assert len(calls) == 1                                                             # 2분 안에는 다시 수집하지 않음
+    monkeypatch.setattr(kiwoom.Kiwoom, "DELAY", 0); live.kw = kiwoom.Kiwoom("a", "b", False, Fake()); live._quote()
+    assert set(live.snapshot()["quotes"]) == scan.top_codes(r)

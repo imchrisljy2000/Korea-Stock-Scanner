@@ -1,0 +1,255 @@
+"""국장 스캐너 실행 파일.
+
+  python scan.py                    전 종목 스캔 → site/ 폴더에 저장
+  python scan.py --serve            스캔 후 같은 와이파이의 휴대폰에서 열기(10초마다 갱신)
+  python scan.py --live             키움 현재가로 장중 스캔 (오버나잇은 15:00~15:15 권장)
+  python scan.py --watch            추천 종목에 새 호재·악재가 나오거나(5분마다) 단타 손절·목표가에 닿으면(키움 필요) 알림
+  python scan.py --telegram         결과를 텔레그램으로도 보내기
+  python scan.py --send             마지막 스캔 결과를 텔레그램으로 보내기(자동 실행용)
+  python scan.py --telegram-setup   내 텔레그램 채팅 ID 찾기
+"""
+from __future__ import annotations
+
+import argparse
+import functools
+import html
+import http.server
+import json
+import os
+import socket
+import sys
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+from scanner import data, export, news, telegram
+from scanner.kiwoom import Kiwoom, KiwoomError
+
+ROOT = Path(__file__).resolve().parent
+
+
+def load_env():
+    f = ROOT / ".env"
+    if f.exists():
+        for line in f.read_text(encoding="utf-8-sig").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
+
+
+def add_flows(result, kw, day):
+    codes = {c for k in result["picks"] for c in result["picks"][k]}
+    for c in sorted(codes):
+        try:
+            result["flows"][c] = kw.flow(c, day)
+        except KiwoomError as e:
+            print("  수급 조회 건너뜀:", c, e)
+
+
+def run(live=False):
+    data.update()
+    m = data.load()
+    kw, warn, mode = None, {}, "close"
+    if os.getenv("KIWOOM_APP_KEY"):
+        try:
+            kw = Kiwoom()
+            print("키움: 투자경고 종목 확인 중...")
+            warn = kw.warnings()
+        except (KiwoomError, OSError) as e:
+            kw = None
+            print("키움 연결 안 됨 →", e)
+    if live:
+        if not kw:
+            raise KiwoomError("장중 스캔에는 키움 연결이 필요합니다.")
+        print(f"키움: 전 종목 {len(m.info):,}개 현재가 조회 중... (약 1분)")
+        today = datetime.now(export.KST).strftime("%Y-%m-%d")
+        m, mode = data.overlay_live(m, kw.quotes(m.info.index, print), today), "live"
+    print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
+    result = export.scan(m, mode, warn)
+    if kw:
+        add_flows(result, kw, m.dates[-1])
+    export.save(result, export.charts(m, result["detail"]))
+    print("소식 모으는 중...")
+    result["news"] = save_news(result)
+    for k, name in export.KINDS.items():
+        n = {s[0]: s[1] for s in result["stocks"]}
+        print(f"  {name}: " + (", ".join(n[c] for c in result["picks"][k][:5]) or "후보 없음"))
+    return result
+
+
+def save_news(result):
+    n = news.gather({s[0]: s[1] for s in result["stocks"]})
+    (export.SITE / "news.json").write_text(json.dumps(n, ensure_ascii=False), encoding="utf-8")
+    print(f"  시장 {len(n['market'])}건, 종목 {len(n['stocks'])}건" if n["ok"] else "  소식을 가져오지 못했습니다(후보 계산에는 영향 없음).")
+    return n
+
+
+def market_open(now=None) -> bool:
+    now = now or datetime.now(export.KST)
+    return now.weekday() < 5 and "09:00" <= now.strftime("%H:%M") <= "15:30"
+
+
+def top_codes(r, reserve=True):
+    n = len(r["detail"]) if reserve else r["cfg"]["pick"]
+    return {c for k in r["picks"] for c in r["picks"][k][:n]}
+
+
+class Live:
+    """PC에서 앱을 열어 둔 동안의 실시간 갱신.
+
+    키움 연결 시(정규장): 추천·예비 후보 현재가는 10초마다, 전 종목 재계산은 5분마다.
+    소식: 화면이 물어볼 때 2분이 지났으면 새로 수집.
+    """
+    QUOTE_EVERY, RESCAN_EVERY, NEWS_EVERY = 10, 300, 120
+
+    def __init__(self, result):
+        self.r, self.quotes, self.quoted = result, {}, ""
+        self.names = {x[0]: x[1] for x in result["stocks"]}
+        self.news, self.news_at, self.lock = result.get("news"), time.time() if result.get("news") else 0.0, threading.Lock()
+        self.error = ""
+        if os.getenv("KIWOOM_APP_KEY"):
+            threading.Thread(target=self._loop, args=(self._quote, self.QUOTE_EVERY), daemon=True).start()
+            threading.Thread(target=self._loop, args=(self._rescan, self.RESCAN_EVERY), daemon=True).start()
+
+    def _loop(self, job, every):
+        while True:
+            t = time.time()
+            if market_open():
+                try:
+                    job()
+                    self.error = ""
+                except Exception as e:                      # 한 번 실패해도 계속 돌아야 함
+                    self.error = "키움 시세를 받지 못하고 있습니다."
+                    print("실시간 갱신 오류:", type(e).__name__)
+                    time.sleep(20)
+            time.sleep(max(1, every - (time.time() - t)))
+
+    def _quote(self):
+        self.kw = getattr(self, "kw", None) or Kiwoom()
+        q = self.kw.quotes(sorted(top_codes(self.r)))
+        self.quotes = {c: [int(x.Close), round(x.Close / x.base - 1, 4)] for c, x in q.iterrows() if x.Close > 0 and x.base > 0}
+        self.quoted = datetime.now(export.KST).strftime("%H:%M:%S")
+
+    def _rescan(self):
+        if datetime.now(export.KST).strftime("%H:%M") >= "09:10":
+            self.r = run(live=True)
+
+    def snapshot(self) -> dict:
+        with self.lock:
+            if time.time() - self.news_at > self.NEWS_EVERY:
+                new = news.gather(self.names)
+                self.news_at = time.time()
+                if new["ok"] or not self.news:
+                    self.news = new
+        v = json.loads((export.SITE / "version.json").read_text(encoding="utf-8"))["v"]
+        return dict(v=v, quotes=self.quotes, quoted=self.quoted, news=self.news, error=self.error, live=bool(self.quotes) and market_open())
+
+
+def watch(seconds=30):
+    f = export.SITE / "data.json"
+    if not f.exists():
+        sys.exit("먼저 python scan.py 를 실행해 후보를 만들어 주세요.")
+    r = json.loads(f.read_text(encoding="utf-8"))
+    names, mine = {s[0]: s[1] for s in r["stocks"]}, top_codes(r, reserve=False)
+    plan = {c: r["detail"][c]["day"]["p"] for c in r["picks"]["day"][:r["cfg"]["pick"]]}
+    kw = Kiwoom() if os.getenv("KIWOOM_APP_KEY") else None
+    last, checked = news.gather(names), time.time()
+
+    def say(text):
+        print(text)
+        telegram.send(html.escape(text))
+    print(f"추천 {len(mine)}개의 소식을 5분마다 확인합니다." + (f" 단타 {len(plan)}개는 손절·목표가도 봅니다." if kw else " 가격 알림은 키움 연결이 필요합니다.") + " 멈추려면 Ctrl+C")
+    while True:
+        if kw and plan and market_open():
+            q = kw.quotes(plan)
+            for c, (_, stop, target) in list(plan.items()):
+                if c not in q.index:
+                    continue
+                if q.Low[c] <= stop or q.High[c] >= target:
+                    what = "손절가 도달" if q.Low[c] <= stop else "목표가 도달"
+                    say(f"[{what}] {names[c]} 현재 {int(q.Close[c]):,}\n손절 {stop:,} / 목표 {target:,}")
+                    del plan[c]
+        if time.time() - checked >= 300:
+            new, checked = news.gather(names), time.time()
+            if new["ok"]:
+                for x in news.alerts(last, new, mine):
+                    label = "호재" if x["d"] > 0 else "큰 악재, 매수 보류" if x["s"] == 2 else "악재"
+                    say(f"[{label}] {names[x['c']]}\n{x['t']}\n{x['u']}")
+                last = new
+        time.sleep(seconds)
+
+
+def send_daily():
+    """오늘 데이터일 때만, 하루 한 번만 보냅니다."""
+    r = json.loads((export.SITE / "data.json").read_text(encoding="utf-8"))
+    today, mark = datetime.now(export.KST).strftime("%Y-%m-%d"), data.CACHE / "last_sent.txt"
+    if (export.SITE / "news.json").exists():
+        r["news"] = json.loads((export.SITE / "news.json").read_text(encoding="utf-8"))
+    if r["asof"] != today:
+        print(f"최신 데이터가 {r['asof']} 이라 보내지 않습니다(휴장일이거나 아직 올라오지 않음).")
+    elif mark.exists() and mark.read_text() == today:
+        print("오늘은 이미 보냈습니다.")
+    elif telegram.send(telegram.message(r, os.getenv("SITE_URL", ""))):
+        mark.write_text(today)
+        print("텔레그램 전송 완료")
+    else:
+        print("텔레그램 설정이 없어 전송을 건너뜁니다.")
+
+
+def serve(result, port=8080):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("10.255.255.255", 1)); ip = s.getsockname()[0]
+        except OSError:
+            ip = "127.0.0.1"
+    live = Live(json.loads((export.SITE / "data.json").read_text(encoding="utf-8")) | {"news": result.get("news")})
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            if self.path.split("?")[0] != "/api/live":
+                return super().do_GET()
+            body = json.dumps(live.snapshot(), ensure_ascii=False).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a): pass
+
+    h = functools.partial(Handler, directory=str(export.SITE))
+    print(f"\n휴대폰에서 열기(같은 와이파이): http://{ip}:{port}\n이 PC에서 열기: http://localhost:{port}\n끄려면 Ctrl+C")
+    http.server.ThreadingHTTPServer(("0.0.0.0", port), h).serve_forever()
+
+
+def main():
+    load_env()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for x in ("serve", "live", "watch", "telegram", "send", "telegram-setup"):
+        a.add_argument("--" + x, action="store_true")
+    a = a.parse_args()
+    try:
+        if a.telegram_setup:
+            found = telegram.find_chat()
+            print("\n".join(f"TELEGRAM_CHAT_ID={i}   ({n})" for i, n in found) or "봇에게 아무 메시지나 보낸 뒤 다시 실행해 주세요.")
+            return
+        if a.watch:
+            return watch()
+        if a.send:
+            return send_daily()
+        r = run(a.live)
+        if a.telegram:
+            kinds = ["overnight"] if a.live else list(export.KINDS)
+            ok = telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), kinds))
+            print("텔레그램 전송 완료" if ok else "텔레그램 설정이 없어 전송을 건너뜁니다.")
+        if a.serve:
+            serve(r)
+    except KeyboardInterrupt:
+        print("\n종료했습니다.")
+    except (data.DataError, KiwoomError, RuntimeError) as e:
+        sys.exit(f"오류: {e}")
+
+
+if __name__ == "__main__":
+    main()

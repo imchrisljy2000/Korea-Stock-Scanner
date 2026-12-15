@@ -1,0 +1,63 @@
+"""텔레그램으로 후보 목록 보내기."""
+from __future__ import annotations
+
+import html
+import os
+
+import requests
+
+from .model import KINDS
+
+
+def message(r: dict, site: str = "", kinds=KINDS) -> str:
+    names = {s[0]: s for s in r["stocks"]}
+    b = r["market"]["breadth"][-1] or 0
+    when = r["asof"] + (" 장중 " + r["generated"][-5:] if r["mode"] == "live" else " 종가 기준")
+    out = [f"<b>국장 스캐너</b> · {when}", f"{len(r['stocks']):,}개 종목 확인 · 상승 {r['market']['up']:,} / 하락 {r['market']['down']:,}",
+           f"20일선 위 종목 {b:.0%}" + (" · 시장이 약합니다" if b < .4 else "")]
+    news = r.get("news") or {}
+    by = {}
+    for x in news.get("stocks", []):
+        if x["d"]:
+            by.setdefault(x["c"], x)
+    if news.get("market"):
+        out.append("\n<b>시장 소식</b>")
+        out += ["• " + html.escape(x["t"]) for x in news["market"][:3]]
+    for k in kinds:
+        out.append(f"\n<b>{KINDS[k]}</b>")
+        good = [c for c in r["picks"][k] if not (c in by and by[c]["d"] < 0)]      # 악재가 나온 종목은 빼고 다음 순위로
+        for code in good[:r["cfg"]["pick"]]:
+            s, p = names[code], r["detail"][code][k]["p"]
+            out.append(f"• <b>{html.escape(s[1])}</b> 확률 {s[12][list(KINDS).index(k)]:.0f}%\n   기준 {p[0]:,} / 손절 {p[1]:,} / 목표 {p[2]:,}")
+            if code in by:
+                x = by[code]
+                out.append(f"   호재: {html.escape(x['t'])}")
+        for code in [c for c in r["picks"][k][:r["cfg"]["pick"]] if c not in good]:
+            out.append(f"✕ {html.escape(names[code][1])} 제외: {html.escape(by[code]['t'])}")
+        if not good:
+            out.append("조건에 맞는 종목이 없습니다.")
+    out.append("\n확률은 비용을 빼고도 이익일 가능성의 추정치입니다. 공시와 투자경고를 확인하세요.")
+    if site:
+        out.append(html.escape(site))
+    return "\n".join(out)
+
+
+def send(text: str, token=None, chat=None) -> bool:
+    token, chat = token or os.getenv("TELEGRAM_TOKEN"), chat or os.getenv("TELEGRAM_CHAT_ID")
+    if not (token and chat):
+        return False
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=15,
+                          json=dict(chat_id=chat, text=text[:4000], parse_mode="HTML", disable_web_page_preview=True))
+    except requests.RequestException:
+        raise RuntimeError("텔레그램 서버에 연결하지 못했습니다.") from None      # 오류 문구에 토큰이 섞이지 않게
+    if not r.ok:
+        raise RuntimeError(f"텔레그램 전송 실패({r.status_code}): 토큰과 채팅 ID를 확인해 주세요.")
+    return True
+
+
+def find_chat(token=None) -> list[tuple[str, str]]:
+    token = token or os.getenv("TELEGRAM_TOKEN")
+    r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=15).json()
+    seen = {str(u["message"]["chat"]["id"]): u["message"]["chat"].get("first_name", "") for u in r.get("result", []) if "message" in u}
+    return list(seen.items())
