@@ -15,7 +15,7 @@ from email.utils import parsedate_to_datetime
 import requests
 
 KST = timezone(timedelta(hours=9))
-FEEDS = {"한국경제": "https://www.hankyung.com/feed/finance", "세계파이낸스": "https://www.segyefn.com/views/rss/stock.xml"}
+FEEDS = {"한국경제": "https://www.hankyung.com/feed/finance"}
 
 RETRY_WAIT = 5
 
