@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -15,6 +16,8 @@ import requests
 
 KST = timezone(timedelta(hours=9))
 FEEDS = {"한국경제": "https://www.hankyung.com/feed/finance", "세계파이낸스": "https://www.segyefn.com/views/rss/stock.xml"}
+
+RETRY_WAIT = 5
 
 # 계획을 다시 세워야 하는 일 / 보통 악재 / 보통 호재
 SEVERE = r"유상증자|횡령|배임|감사의견|의견거절|상장폐지|거래정지|매매거래정지|불성실공시|부도|회생절차|임상\s*\S*\s*(실패|중단)|계약\s*해지|전환사채|신주인수권부사채|감자결정|영업정지"
@@ -45,22 +48,39 @@ def _item(title, url, when, src):
     return dict(t=_line(title), d=d, s=s, w=when.strftime("%Y-%m-%d %H:%M"), u=url, n=src, v=1)
 
 
+def _feed(url: str) -> bytes:
+    """잠깐 막히거나 느릴 수 있어 세 번까지 다시 시도."""
+    for attempt in range(3):
+        try:
+            r = requests.get(url, timeout=15, headers={"User-Agent": "stock-scanner (personal use)"})
+            r.raise_for_status()
+            return r.content
+        except requests.RequestException:
+            if attempt == 2:
+                raise
+            time.sleep(RETRY_WAIT * (attempt + 1))
+
+
 def rss(now: datetime, hours: int) -> list[dict]:
     out = []
     for src, url in FEEDS.items():
         try:
-            r = requests.get(url, timeout=12, headers={"User-Agent": "stock-scanner (personal use)"})
-            r.raise_for_status()
-            for x in ET.fromstring(r.content).iter("item"):
-                title, link, pub = ((x.findtext(k) or "").strip() for k in ("title", "link", "pubDate"))
-                if not (title and link.startswith("http") and pub):
-                    continue
-                when = parsedate_to_datetime(pub)
-                when = when.astimezone(KST) if when.tzinfo else when.replace(tzinfo=KST)
-                if timedelta(minutes=-10) <= now - when <= timedelta(hours=hours):
-                    out.append(_item(title, link, when, src))
-        except (requests.RequestException, ET.ParseError, TypeError, ValueError):
+            rows = list(ET.fromstring(_feed(url)).iter("item"))
+        except (requests.RequestException, ET.ParseError) as e:
+            code = getattr(getattr(e, "response", None), "status_code", "")
+            print(f"  {src} 뉴스를 받지 못했습니다: {type(e).__name__} {code or ''}")
             continue
+        for x in rows:
+            title, link, pub = ((x.findtext(k) or "").strip() for k in ("title", "link", "pubDate"))
+            if not (title and link.startswith("http") and pub):
+                continue
+            try:
+                when = parsedate_to_datetime(pub)
+            except (TypeError, ValueError):
+                continue
+            when = when.astimezone(KST) if when.tzinfo else when.replace(tzinfo=KST)
+            if timedelta(minutes=-10) <= now - when <= timedelta(hours=hours):
+                out.append(_item(title, link, when, src))
     return out
 
 

@@ -179,6 +179,7 @@ from datetime import datetime, timedelta
 from scanner import news
 
 NOW = datetime(2026, 12, 15, 21, 0, tzinfo=news.KST)
+news.RETRY_WAIT = 0
 FEED = """<?xml version="1.0" encoding="utf-8"?><rss><channel>
 <item><title><![CDATA[[속보] 샌즈랩, 500억 규모 유상증자 결정]]></title><link>https://x.kr/1</link><pubDate>Tue, 15 Dec 2026 18:00:00 +0900</pubDate></item>
 <item><title>LG전자, 사상 최대 수주</title><link>https://x.kr/2</link><pubDate>Tue, 15 Dec 2026 10:00:00 +0900</pubDate></item>
@@ -246,3 +247,16 @@ def test_market_hours_and_live(market, monkeypatch, tmp_path):
     assert len(calls) == 1                                                             # 2분 안에는 다시 수집하지 않음
     monkeypatch.setattr(kiwoom.Kiwoom, "DELAY", 0); live.kw = kiwoom.Kiwoom("a", "b", False, Fake()); live._quote()
     assert set(live.snapshot()["quotes"]) == scan.top_codes(r)
+
+
+def test_feed_retries_after_one_failure(monkeypatch):
+    n = []
+    class R:
+        content = FEED
+        def raise_for_status(self): pass
+    def get(*a, **k):
+        n.append(1)
+        if len(n) == 1: raise news.requests.ConnectionError
+        return R()
+    monkeypatch.setattr(news.requests, "get", get); monkeypatch.setattr(news, "FEEDS", {"테스트": "https://x.kr"})
+    assert len(news.rss(NOW, 72)) == 3 and len(n) == 2
