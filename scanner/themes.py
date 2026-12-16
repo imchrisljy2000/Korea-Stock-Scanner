@@ -49,5 +49,5 @@ def load(log=print) -> pd.DataFrame:
 def grouped(codes, log=print) -> list:
     """[[이름, [종목코드...]]]. 앱에 있는 종목이 3개 이상인 테마만."""
     t = load(log)
-    t = t[t.code.isin(set(codes))]
+    t = t[t.code.isin(set(codes)) & ~t.theme.str.contains("신규 상장주")]
     return [[g.theme.iloc[0], list(g.code)] for _, g in t.groupby("id", sort=False) if len(g) >= 3]

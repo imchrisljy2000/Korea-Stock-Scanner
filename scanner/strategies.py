@@ -71,10 +71,14 @@ def overheated(m: Market, f) -> pd.DataFrame:
     return (c / c.shift(5) > 1.6) | (c / c.shift(15) > 2.0)
 
 
+def universe(m: Market, f) -> pd.DataFrame:
+    """제외 조건에 걸리지 않은 종목 표(상한가 마감 포함). 무리를 찾을 때 씁니다."""
+    return ~sum(v.fillna(True).astype(int) for v in exclusions(m, f).values()).astype(bool) & ~overheated(m, f)
+
+
 def allowed(m: Market, f) -> dict[str, pd.DataFrame]:
     """추천해도 되는 종목 표. 상한가로 마감한 종목은 살 수 없어 뺍니다. 단타는 검증에서 손실이라 추천하지 않습니다."""
-    ok = ~sum(v.fillna(True).astype(int) for v in exclusions(m, f).values()).astype(bool) & ~overheated(m, f)
-    ok &= ~((f["ret1"] > .285) & (f["clv"] > .97))
+    ok = universe(m, f) & ~((f["ret1"] > .285) & (f["clv"] > .97))
     return {"swing": ok, "overnight": ok}
 
 

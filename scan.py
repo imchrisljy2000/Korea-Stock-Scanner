@@ -322,7 +322,7 @@ def main():
             return send_daily()
         r = run(a.live)
         if a.telegram:
-            kinds = ["overnight", "swing"] if a.live else list(export.KINDS)
+            kinds = ["overnight", "lead", "swing"] if a.live else list(export.KINDS)
             ok = telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), kinds))
             print("텔레그램 전송 완료" if ok else "텔레그램 설정이 없어 전송을 건너뜁니다.")
         if a.serve:

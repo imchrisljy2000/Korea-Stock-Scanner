@@ -10,8 +10,8 @@ import pandas as pd
 
 from . import backtest, config, model, risk
 from .data import ROOT, Market
-from .model import CAL, KINDS, PARTS
-from .strategies import allowed, close_type, exclusions, features, market_return, overheated, plans
+from .model import CAL, KINDS, PARTS, SCORED
+from .strategies import allowed, close_type, exclusions, features, market_return, overheated, plans, universe
 
 SITE = ROOT / "site"
 KST = timezone(timedelta(hours=9))
@@ -28,7 +28,10 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     pl, ok, ex, hot = plans(m, f), allowed(m, f), exclusions(m, f), overheated(m, f)
     partial = mode == "live" if partial is None else partial
     tech = model.features(m)
-    table = {k: model.score(tech, ok[k].iloc[-1], k) for k in PARTS}
+    near = model.Peers(m, tech, universe(m, f))
+    group, mates = near.at(-1)
+    table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group) for k in PARTS}
+    table["lead"] = model.leaders(table["swing"], group)
     names, i, strong, mret = list(ex), -1, close_type(tech), market_return(tech)
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
@@ -44,7 +47,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
             c[code] = info.Close
         why = [j for j, n in enumerate(names) if bool(ex[n].iloc[i][code])]
         warn = warnings.get(code, "")
-        s = [_n(table[k].prob.get(code, np.nan) * 100, 1) if k in table else None for k in KINDS]
+        s = [_n(table[k].prob.get(code, np.nan) * 100, 1) if k in table else None for k in SCORED]
         stocks.append([code, info.Name, "P" if info.Market == "KOSPI" else "Q", int(c[code]), _n(last["ret1"][code]),
                        _n(last["ret5"][code]), _n(last["ret20"][code]), _n(last["atr"][code]),
                        _n(amt[code] / 1e8, 1), _n(last["amt_ratio"][code], 2), _n(info.Marcap / 1e8, 0),
@@ -57,13 +60,17 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
                     d[k] = dict(p=[risk.to_tick(e) if k == "swing" else int(c[code]), risk.to_tick(st), risk.to_tick(t)], why=[])
                     if k == "swing":
                         d[k]["close"] = int(bool(strong.get(code, False)))      # 1 종가형, 0 아침 지정가형
+            if code in mates:                                  # 함께 움직이는 종목과 그 무리의 강도(위에서 몇 %)
+                d["mates"] = dict(c=mates[code], r5=_n(1 - group.p_rank5[code], 3), r20=_n(1 - group.p_rank20[code], 3))
+            if code in table["lead"].index and "swing" in d:
+                d["lead"] = dict(d["swing"], pr=_n(table["lead"].prob[code] * 100, 1))
             detail[code] = d
     gate = {}
     for k in KINDS:
         t = table[k].drop(index=[x for x in warnings if x in table[k].index]) if k in table else pd.DataFrame(columns=["gate"])
         picks[k] = [x for x in t.index if k in detail.get(x, {})][:config.RESERVE_N]
         gate[k] = [x for x in picks[k] if t.gate[x]]          # 확신 기준을 넘은 종목. 없으면 그 방식은 쉬는 날
-        for code, why in (model.reasons(tech, picks[k], k) if k in table else {}).items():
+        for code, why in (model.reasons(tech, picks[k], "swing" if k == "lead" else k, group=group) if k in table else {}).items():
             detail[code][k]["why"] = why
         for w in warnings:
             detail.get(w, {}).pop(k, None)
@@ -75,26 +82,29 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     g = g[(g.n >= 4) & (g.a > 3e10)].sort_values("r", ascending=False)
     return dict(
         asof=m.dates[i], mode=mode, generated=datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
-        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, pick=config.PICK_N),
+        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, pick=config.PICK_N, lead=CAL["lead"]["pick"]),
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near))
 
 
-def _perf(m: Market, tech, pl, ok, partial, days: int = 40) -> dict:
+def _perf(m: Market, tech, pl, ok, partial, near, days: int = 40) -> dict:
     """최근 추천의 실제 결과. 모델은 2025년까지만 학습했으므로 2026년 결과는 모두 처음 보는 자료입니다."""
     n = len(m.dates) - (1 if partial else 0)                  # 끝나지 않은 오늘은 성적에서 제외
     out = {}
     for k in KINDS:
         out[k] = dict(n=0, recent=[])
-        if k not in PARTS:
+        if k == "day":
             continue
+        base = "swing" if k == "lead" else k
         chosen = []
         for i in range(max(config.MIN_HISTORY + 5, n - days), n):
-            t = model.score(tech, ok[k].iloc[i], k, i).head(config.PICK_N)
+            g = near.at(i)[0]
+            t = model.score(tech, ok[base].iloc[i], base, i, g)
+            t = model.leaders(t, g).head(CAL["lead"]["pick"]) if k == "lead" else t.head(config.PICK_N)
             chosen += [(i, code, (p, g)) for code, p, g in zip(t.index, t.prob, t.gate)]
-        t = backtest.simulate(m.upto(n), k, chosen, {a: b.iloc[:n] for a, b in pl[k].items()})
+        t = backtest.simulate(m.upto(n), base, chosen, {a: b.iloc[:n] for a, b in pl[base].items()})
         if not len(t):
             continue
         g = t[[x[1] for x in t.prob]]

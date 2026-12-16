@@ -83,7 +83,8 @@ def test_no_future_information(market):
     cut = 130
     def at(m, i):
         f = strategies.features(m); ok = strategies.allowed(m, f); t = model.features(m)
-        return {k: model.score(t, ok[k].iloc[i], k, i) for k in ok}, {k: {x: v.iloc[i] for x, v in p.items()} for k, p in strategies.plans(m, f).items()}
+        g = model.Peers(m, t, strategies.universe(m, f)).at(i)[0]
+        return {k: model.score(t, ok[k].iloc[i], k, i, g) for k in ok}, {k: {x: v.iloc[i] for x, v in p.items()} for k, p in strategies.plans(m, f).items()}
     (s1, p1), (s2, p2) = at(market, cut - 1), at(market.upto(cut), -1)
     for k in s1:
         assert len(s1[k]) > 30 and list(s1[k].index) == list(s2[k].index) and np.allclose(s1[k].conf, s2[k].conf)
@@ -94,9 +95,10 @@ def test_trees_match_original_library():
     """직접 짠 결정나무 계산이 학습에 쓴 LightGBM의 답과 같은지(빈 값 포함)."""
     g = json.loads((Path(__file__).parent / "golden.json").read_text())
     x = np.array([[np.nan if v is None else v for v in r] for r in g["x"]])
-    for name, want in g["y"].items():
-        got, part = model.MODELS[name].run(x, True)
-        assert np.allclose(got, want, atol=1e-9) and np.isfinite(part).all()
+    for kind, parts in model.PARTS.items():
+        for name in parts:
+            got, part = model.MODELS[name].run(x[:, :len(model.USES[kind])], True)
+            assert np.allclose(got, g["y"][name], atol=1e-9) and np.isfinite(part).all()
 
 
 def test_every_feature_has_words():
@@ -125,6 +127,30 @@ def test_simulation_rules():
     assert sim("swing", [d0] + [flat] * 4, 100, 90, 120).empty                         # 아직 끝나지 않은 매매는 제외
 
 
+def test_groups_follow_moves_and_never_peek():
+    from scanner import peers
+    rng = np.random.default_rng(0)
+    theme = rng.normal(0, .02, (140, 6)); r = np.repeat(theme, 10, axis=1) + rng.normal(0, .006, (140, 60))
+    c = 100 * np.cumprod(1 + r, axis=0); a = np.ones(60)
+    f, top = peers.day(c, a, 130, np.arange(60))
+    assert (top // 10 == (np.arange(60) // 10)[:, None]).all()                         # 같은 테마끼리 묶임
+    later = c.copy(); later[131:] *= 3
+    assert np.allclose(peers.day(later, a, 130, np.arange(60))[0], f)                   # 나중 시세는 보지 않음
+
+
+def test_leaders_come_only_from_strong_groups():
+    t = pd.DataFrame(dict(s=[5, 4, 3, 2, 1], prob=.6, conf=1., gate=False), index=list("ABCDE"))
+    g = pd.DataFrame(dict(p_rank20=[.5, .95, .9, .99, .85], p_rank5=[.9, .9, .2, .8, .7]), index=list("ABCDE"))
+    x = model.leaders(t, g)
+    assert list(x.index) == ["B", "D", "E"] and x.gate.all() and not t.gate.any()
+
+
+def test_theme_file_is_parsed():
+    from scanner import themes
+    raw = "143로봇                  277810    \n143로봇                  454910    \n짧은 줄\n".encode("cp949")
+    assert themes.parse(raw).values.tolist() == [["143", "로봇", "277810"], ["143", "로봇", "454910"]]
+
+
 def test_close_type_needs_strength_and_calm_market():
     def t(hi, r, c, mk):
         f = lambda v: pd.DataFrame({"A": [v]})
@@ -138,7 +164,7 @@ def test_plans_are_ordered(market):
     r = export.scan(market)
     assert len(r["stocks"]) == 60 and r["detail"]
     for d in r["detail"].values():
-        for x in d.values():
+        for x in (v for k, v in d.items() if k != "mates"):
             e, s, t = x["p"]
             assert s < e < t and all(p % risk.tick(p) == 0 for p in (s, t))
     json.dumps(r, allow_nan=False)
@@ -257,7 +283,7 @@ def test_dart(monkeypatch):
 
 def test_telegram_includes_news(market):
     r = export.scan(market); code = r["picks"]["swing"][0]
-    r["gate"]["swing"], r["gate"]["overnight"] = r["picks"]["swing"][:3], []
+    r["gate"]["swing"], r["gate"]["overnight"], r["gate"]["lead"] = r["picks"]["swing"][:3], [], []
     r["news"] = dict(market=[dict(t="환율 <급등>")], stocks=[dict(c=code, d=-1, s=2, t="유상증자 결정")])
     text = telegram.message(r); name = next(s[1] for s in r["stocks"] if s[0] == code)
     assert "환율 &lt;급등&gt;" in text and "제외: 유상증자 결정" in text and f"<b>{name}</b>" not in text

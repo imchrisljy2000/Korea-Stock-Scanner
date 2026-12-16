@@ -14,15 +14,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config, technical
+from . import config, peers, technical
 from .data import Market
 
-KINDS = {"swing": "스윙", "overnight": "오버나잇", "day": "단타"}
+KINDS = {"lead": "주도 테마", "swing": "스윙", "overnight": "오버나잇", "day": "단타"}
+SCORED = ["swing", "overnight", "day"]                    # 전 종목 확률을 저장하는 순서
 PARTS = {"overnight": ["on_dm", "on_beat"], "swing": ["co5_dm", "co3_dm", "co5_beat"]}
 ASSETS = Path(__file__).resolve().parent / "assets"
 _npz = np.load(ASSETS / "models.npz")
 CAL = json.loads((ASSETS / "calib.json").read_text(encoding="utf-8"))
-FEATURES = CAL["features"]
+FEATURES = CAL["features"]                              # 스윙
+USES = {"swing": FEATURES, "overnight": FEATURES + peers.NAMES}      # 오버나잇은 같은 무리의 강도도 봅니다
 
 # 이유 설명: 특징 → (값이 높은 편, 낮은 편)
 SAY = {
@@ -38,6 +40,8 @@ SAY = {
     "squeeze": ("변동폭이 벌어졌다", "변동폭이 좁혀졌다(응축)"), "vol20": ("한 달 변동성이 크다", "한 달 변동성이 작다"), "clv": ("고가 근처에서 마감했다", "저가 근처에서 마감했다"), "body": ("양봉 몸통이 크다", "음봉 몸통이 크다"),
     "up_wick": ("윗꼬리가 길다", "윗꼬리가 짧다"), "low_wick": ("아랫꼬리가 길다", "아랫꼬리가 짧다"), "gap_open": ("갭 상승으로 시작했다", "갭 하락으로 시작했다"), "engulf": ("상승 장악형 캔들이다", "하락 장악형 캔들이다"), "hammer": ("망치형 캔들이다", "망치형 캔들은 아니다"),
     "streak": ("연속으로 올랐다", "연속으로 내렸다"), "dry": ("최근 거래량이 늘었다", "거래량이 말랐다"), "updown_vol": ("오른 날 거래량이 많았다", "내린 날 거래량이 많았다"), "obv20": ("거래량이 매수 쪽으로 쌓였다", "거래량이 매도 쪽으로 쌓였다"),
+    "p_ret1": ("함께 움직이는 종목들이 오늘 강했다", "함께 움직이는 종목들이 오늘 약했다"), "p_ret5": ("같은 무리가 5일 동안 강했다", "같은 무리가 5일 동안 약했다"), "p_ret20": ("같은 무리가 한 달 동안 강했다", "같은 무리가 한 달 동안 약했다"), "p_up2": ("같은 무리에 크게 오른 종목이 많다", "같은 무리에 크게 오른 종목이 적다"), "p_corr": ("무리와 뚜렷하게 함께 움직인다", "혼자 움직이는 편이다"), "p_amt": ("같은 무리에 거래가 몰렸다", "같은 무리의 거래가 줄었다"),
+    "p_lead1": ("오늘 무리보다 앞서 올랐다", "오늘 무리보다 덜 올랐다"), "p_lead5": ("5일 동안 무리보다 앞섰다", "5일 동안 무리보다 뒤처졌다"), "p_lead20": ("한 달 동안 무리보다 앞섰다", "한 달 동안 무리보다 뒤처졌다"), "p_rank5": ("5일 강한 무리에 속한다", "5일 약한 무리에 속한다"), "p_rank20": ("한 달 강한 무리에 속한다", "한 달 약한 무리에 속한다"),
     "macd": ("MACD가 개선되고 있다", "MACD가 나빠지고 있다"), "on20": ("밤사이 잘 오르던 종목이다", "밤사이 약하던 종목이다"), "id20": ("장중에 잘 오르던 종목이다", "장중에 약하던 종목이다"), "limit20": ("최근 상한가가 있었다", "최근 상한가가 없었다"), "kosdaq": ("코스닥 종목이다", "코스피 종목이다"),
 }
 
@@ -78,14 +82,35 @@ def features(m: Market) -> dict[str, pd.DataFrame]:
     return technical.compute(m.px, m.px["Marcap"], m.info.Market.eq("KOSDAQ"), gap)
 
 
-def matrix(tech, ok: pd.Series, day: int) -> tuple[pd.Index, np.ndarray]:
-    codes = ok.index[ok.fillna(False)]
-    return codes, np.stack([tech[k].iloc[day].reindex(codes).to_numpy("float64") for k in FEATURES], axis=1) if len(codes) else np.zeros((0, len(FEATURES)))
+class Peers:
+    """날마다 종목별 무리 강도 표를 만들어 둡니다. universe: 날짜×종목, 그날 살 만한 종목(상한가 마감 포함)."""
+
+    def __init__(self, m: Market, tech, universe: pd.DataFrame):
+        self.close, self.codes = m.px["Close"].ffill(limit=5).to_numpy("float64"), m.px["Close"].columns
+        self.amt, self.ok, self.done = tech["amt_r20"].to_numpy("float64"), universe.reindex(columns=self.codes).fillna(False).to_numpy(bool), {}
+
+    def at(self, day: int) -> tuple[pd.DataFrame, dict]:
+        """(특징 표, {종목: 함께 움직인 8종목})"""
+        d = day % len(self.close)
+        if d not in self.done:
+            cols = np.flatnonzero(self.ok[d])
+            if d < peers.W or len(cols) < 50:
+                self.done[d] = pd.DataFrame(index=self.codes[cols], columns=peers.NAMES, dtype="float64"), {}
+            else:
+                f, top = peers.day(self.close, self.amt[d], d, cols)
+                self.done[d] = pd.DataFrame(f.astype("float64"), self.codes[cols], peers.NAMES), dict(zip(self.codes[cols], (list(self.codes[t]) for t in top)))
+        return self.done[d]
 
 
-def score(tech, ok: pd.Series, kind: str, day: int = -1) -> pd.DataFrame:
+def matrix(tech, codes, day: int, names, group: pd.DataFrame | None = None) -> np.ndarray:
+    col = lambda k: (tech[k].iloc[day] if k in tech else group[k]).reindex(codes).to_numpy("float64")
+    return np.stack([col(k) for k in names], axis=1) if len(codes) else np.zeros((0, len(names)))
+
+
+def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | None = None) -> pd.DataFrame:
     """하루치 순위표: prob(과거 같은 순위대의 실제 승률), gate(확신 기준 통과), rank 점수."""
-    codes, x = matrix(tech, ok, day)
+    codes = ok.index[ok.fillna(False)]
+    x = matrix(tech, codes, day, USES[kind], group)
     cal = CAL[kind]
     if not len(codes):
         return pd.DataFrame(columns=["s", "prob", "conf", "gate"])
@@ -99,18 +124,30 @@ def score(tech, ok: pd.Series, kind: str, day: int = -1) -> pd.DataFrame:
     return d.sort_values("s", ascending=False)
 
 
-def reasons(tech, codes: list[str], kind: str, day: int = -1, n: int = 6) -> dict[str, list]:
+def leaders(swing: pd.DataFrame, group: pd.DataFrame) -> pd.DataFrame:
+    """주도 테마: 한 달 강도 상위 20%이면서 5일 강도도 평균 이상인 무리 안에서, 스윙 순위가 높은 종목."""
+    c = CAL["lead"]
+    g = group.reindex(swing.index)
+    t = swing[(g.p_rank20 > c["rank20"]) & (g.p_rank5 > c["rank5"])].copy()
+    r = np.arange(1, len(t) + 1)
+    t["prob"] = np.where(r <= 3, c["win"][0], np.where(r <= 6, c["win"][1], c["win"][2]))
+    t["gate"] = r <= c["pick"]                             # 검증한 것은 상위 3종목
+    return t
+
+
+def reasons(tech, codes: list[str], kind: str, day: int = -1, n: int = 6, group: pd.DataFrame | None = None) -> dict[str, list]:
     """기대수익 예측을 가장 많이 움직인 특징(단위: %p)."""
     if not codes:
         return {}
-    x = np.stack([tech[k].iloc[day].reindex(codes).to_numpy("float64") for k in FEATURES], axis=1)
-    mid = np.array([np.nanmedian(tech[k].iloc[day]) for k in FEATURES])
+    names = USES[kind]
+    x = matrix(tech, codes, day, names, group)
+    mid = np.array([np.nanmedian(tech[k].iloc[day] if k in tech else group[k]) for k in names])
     part = MODELS[PARTS[kind][0]].run(x, True)[1] * 100
     out = {}
     for r, c in enumerate(codes):
         agg: dict[str, float] = {}
-        for j, f in enumerate(FEATURES):
+        for j, f in enumerate(names):
             agg[f.removeprefix("r_")] = agg.get(f.removeprefix("r_"), 0) + part[r, j]
         top = sorted((f for f in agg if f in SAY), key=lambda f: -abs(agg[f]))[:n]
-        out[c] = [[SAY[f][0 if x[r, FEATURES.index(f)] >= mid[FEATURES.index(f)] else 1], round(agg[f], 2)] for f in top]
+        out[c] = [[SAY[f][0 if x[r, names.index(f)] >= mid[names.index(f)] else 1], round(agg[f], 2)] for f in top]
     return out
