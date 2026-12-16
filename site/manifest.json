@@ -1,1 +1,1 @@
-{"name": "KOSCAN", "short_name": "KOSCAN", "start_url": "./", "display": "standalone", "background_color": "#131211", "theme_color": "#131211", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "KOSCAN", "short_name": "KOSCAN", "start_url": "./", "display": "standalone", "background_color": "#0d2a23", "theme_color": "#0d2a23", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
