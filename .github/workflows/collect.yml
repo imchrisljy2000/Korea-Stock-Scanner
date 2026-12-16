@@ -1,5 +1,5 @@
 name: 과거 공시 모으기(연구용)
-on: {push: {branches: [research], paths: [collect.py]}}
+on: {push: {branches: [research], paths: [collect2.py]}}
 permissions: {contents: write}
 jobs:
   go:
@@ -9,9 +9,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - run: pip install -q requests && python collect.py
+      - run: pip install -q requests && python collect2.py
         env: {DART_API_KEY: "${{ secrets.DART_API_KEY }}"}
-      - run: |
-          git add dart.csv.gz
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "공시 제목"
-          git push -q
