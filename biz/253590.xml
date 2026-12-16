@@ -1,0 +1,2592 @@
+<TITLE ATOC="Y" AASSOCNOTE="D-0-2-0-0" ENG="II. Business Description" ATOCID="9">II. 사업의 내용</TITLE>
+<P></P>
+
+<LIBRARY>
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="L-0-2-1-L1" ENG="1. Business overview" ATOCID="49">1. 사업의 개요</TITLE>
+<P></P>
+<P>당사는 2002년 4월 설립된 반도체 후공정 검사장비 전문기업으로, 메모리반도체 및 메모리 모듈의 성능과 신뢰성을 검사하는 장비의 개발·제조를 주된 사업으로 영위하고 있습니다.</P>
+<P>당사의 주요 사업은 크게 SSD 검사장비 사업과 MBT(Monitoring Burn-in Tester) 장비 사업으로 나누어집니다. SSD 검사장비 사업은 SSD(Solid State Drive), CXL(Compute Express Link) 메모리, 서버용 DIMM 등 메모리 모듈의 성능과 신뢰성을 검사하는 장비 사업으로, PCIe Gen5·Gen6 SSD 검사장비와 CXL 메모리 검사장비 등을 공급하고 있으며, 검사장비와 자동화 설비를 결합한 턴키(Turn-key) 방식의 테스트 자동화 장비도 함께 공급하고 있습니다. MBT 장비 사업은 DRAM, NAND 등 메모리반도체에 고온·저온 등 가혹 조건을 적용하여 성능과 신뢰성을 검사하는 번인(Burn-in) 검사장비 사업입니다.</P>
+<P>이 외에 기타 사업으로 반도체 및 정밀산업에 적용되는 해외 기업의 Assembly Machine, Particle Detector 등에 대한 총판 사업을 영위하고 있습니다.</P>
+<P></P>
+
+<P>
+<SPAN USERMARK="B">가. 산업의 특성</SPAN>
+<SPAN>      1) 산업 개요         반도체 후공정 검사장비 산업은 반도체 제조 공정 중 패키징이 완료된 반도체 제품과 이를 기반으로 한 메모리 모듈 및 저장장치의 성능, 신뢰성 및 기능을 검증하기 위한 검사장비를 공급하는 산업입니다. 동 산업은 웨이퍼 공정에 투입되는 전공정 장비와는 달리, 반도체 후공정의 최종 단계에서 제품의 품질을 확인하는 역할을 수행하며, 최종 제품 출하 및 고객사 공급과 직접적으로 연계되어 있습니다.</SPAN>
+</P>
+<P>      후공정 검사장비는 패키징이 완료된 메모리 반도체 및 이를 기반으로 한 메모리 모듈(서버용 DIMM, CXL 메모리 등) 및 저장장치(SSD 등)에 대해 전기적 특성, 동작 안정성, 신뢰성 및 성능을 종합적으로 검증함으로써, 제품의 품질 확보와 불량 제거에 기여하는 필수 설비입니다. 특히 메모리 반도체는 고속화·고용량화가 지속됨에 따라 제품 사양이 복잡해지고 있으며, 이에 따라 모듈 단위에서의 정밀한 검사 및 테스트 공정의 중요성이 점차 확대되고 있습니다.</P>
+<P>       반도체 후공정 검사장비 산업은 반도체 산업 전반의 생산량 증가, 제품 고도화 및 응용처 다변화와 연동하여 수요가 형성되는 구조를 가지고 있으며, 전방산업인 메모리 반도체 및 저장장치 시장의 수요 변화에 영향을 받는 특성을 보이고 있습니다.   최근 인공지능(AI), 데이터센터, 클라우드 인프라 확대 등에 따라 고성능 메모리 및 저장장치 수요가 증가하면서 패키징 완료 제품 및 모듈의 품질과 신뢰성을 확보하기 위한 검사장비의 역할과 중요성도 함께 부각되고 있습니다.  2) 시장 상황     현재 메모리반도체 시장은 인공지능(AI), 클라우드 및 데이터센터 인프라 투자의 확대와 메모리 가격 상승에 힘입어 유례없는 성장세를 보이고 있습니다. 시장조사기관 가트너(Gartner)에 따르면 2026년 세계 메모리반도체 매출은 전년 대비 약 280% 증가한 8,373억 달러에 이를 것으로 전망되며, 이에 따라 전체 반도체 시장에서 메모리가 차지하는 비중은 2025년 27%에서 2026년 54%로 확대될 것으로 예상됩니다. 품목별로는 DRAM 매출이 전년 대비 246.6%, NAND Flash 매출이 371.9% 증가할 것으로 전망됩니다. 또한 2027년에는 신규 생산능력이 가동되더라도 AI 인프라 구축에 따른 메모리 수요 증가로 빠듯한 수급 상황이 이어지면서, 메모리 매출이 1조 755억 달러 규모에 이를 것으로 예상되고 있습니다.</P>
+
+<IMAGE>
+<IMG WIDTH="600" HEIGHT="225" ALIGN="CENTER" HSPACE="0">세계 반도체 시장 전망(gartner_20260825).jpg</IMG>
+<IMG-CAPTION ATOC="N">세계 반도체 시장 전망(Gartner_20260825)</IMG-CAPTION>
+</IMAGE>
+<P>   DRAM 부문에서는 AI 서버 시장 확대와 함께 고대역폭 메모리(HBM) 및 DDR5 등 서버용 DRAM 수요가 빠르게 증가하고 있습니다. AI 학습 및 추론 과정에서 대규모 데이터 처리 능력이 요구됨에 따라 서버당 메모리 탑재량이 지속적으로 증가하고 있으며, 주요 메모리 제조업체들은 첨단 공정 전환과 고부가 제품 중심의 생산 전략을 강화하고 있습니다. 이에 따라 HBM과 서버용 DRAM은 메모리반도체 시장 성장의 핵심 동력으로 자리매김하고 있습니다.</P>
+<P>NAND 부문 역시 클라우드 서비스와 데이터센터 투자 확대를 바탕으로 기업용 SSD 수요가 꾸준히 증가하고 있습니다. 대용량 데이터 저장 및 처리 수요가 확대되면서 고용량 SSD 채용이 증가하고 있으며, 이에 따라 메모리반도체 시장은 기존 PC 및 모바일 중심의 수요 구조에서 AI 및 데이터센터 중심의 수요 구조로 빠르게 전환되고 있습니다.</P>
+<P>이와 같은 시장 성장과 메모리 제조업체들의 생산능력 확대 투자에 따라 반도체 후공정 검사 수요 역시 증가하고 있습니다. 특히 DDR5, CXL 메모리 및 고성능 SSD 등 고부가가치 제품의 생산 확대에 따라 품질과 신뢰성 확보의 중요성이 높아지고 있어, 이들 제품에 대한 후공정 검사장비 수요도 함께 증가할 것으로 예상됩니다.</P>
+
+<P>
+<SPAN USERMARK="B">나. 산업의 성장성</SPAN>
+<SPAN></SPAN>
+</P>
+<P>  반도체 장비 산업은 반도체 생산능력 확대와 기술 고도화에 필수적으로 수반되는 산업으로, 반도체 산업의 성장과 함께 지속적으로 발전하고 있습니다. 최근에는 생성형 AI, 클라우드 컴퓨팅, 데이터센터 및 고성능 컴퓨팅(HPC)의 확산으로 고성능 메모리반도체 수요가 증가하면서 반도체 장비 산업의 성장 기반 또한 강화되고 있습니다.</P>
+<P>특히 메모리반도체 산업은 기존 모바일 및 PC 중심의 수요 구조에서 AI 서버, 데이터센터 및 엔터프라이즈 스토리지 중심으로 빠르게 변화하고 있습니다. AI 서버는 기존 서버 대비 더 많은 메모리와 스토리지를 필요로 하며, 이에 따라 HBM, DDR5, 고적층 NAND Flash, CXL 메모리 등 고성능 제품의 생산 비중과 메모리 모듈 및 SSD 생산량이 함께 확대되고 있습니다. 제품이 고도화될수록 출하 전 성능과 신뢰성을 검증하기 위한 정밀한 검사의 중요성도 높아지고 있습니다.</P>
+<P> 한편 메모리 제조업체들은 AI 인프라 확대에 따른 수요 증가에 대응하기 위해 생산능력 확대와 함께 첨단 공정 전환 및 고부가가치 제품 중심의 투자를 병행하고 있습니다. 이러한 투자 기조는 생산량 증가에 따른 검사장비 수요 확대와 함께, 공정 난이도가 높고 품질 확보에 직접적인 영향을 미치는 검사장비의 중요성을 높이는 요인으로 작용하고 있습니다.</P>
+<P> 특히 DDR5, CXL DRAM, Gen5 및 Gen6 SSD 등 차세대 메모리 제품은 기존 제품 대비 속도와 용량이 크게 향상됨에 따라 보다 정밀한 기능 검사와 신뢰성 검증이 요구되고 있습니다. 국제반도체장비재료협회(SEMI)에 따르면 글로벌 반도체 검사장비 시장은 2025년 전년 대비 55.3% 증가한 117억 달러를 기록하였으며, AI 관련 반도체 수요 확대에 힘입어 2026년에는 전년 대비 31.0% 증가한 153억 달러, 2028년에는 208억 달러 규모로 성장할 것으로 전망되고 있습니다.</P>
+
+<IMAGE>
+<IMG WIDTH="600" HEIGHT="351" ALIGN="CENTER" HSPACE="0">반도체 장비 시장 전망(semi_20260714).jpg</IMG>
+<IMG-CAPTION ATOC="N">반도체 장비 시장 전망(semi_20260714)</IMG-CAPTION>
+</IMAGE>
+<P></P>
+<P>이와 같은 산업 환경 변화는 메모리반도체 시장의 성장과 함께 검사장비의 기술적 중요성을 지속적으로 높이고 있으며, 당사는 반도체 후공정 검사장비 산업이 AI 및 데이터센터 중심의 시장 성장에 직접적으로 연계된 구조적인 성장 기반을 확보하고 있는 것으로 판단하고 있습니다.</P>
+<P></P>
+<P USERMARK="B">다. 경기변동의 특성, 계절성 </P>
+<P>    반도체 검사장비 시장은 전방 산업인 반도체 산업의 수요 및 설비투자 사이클과 밀접한 연관성을 가지고 있으며, 반도체 제조업체의 생산량 조정, 신규 공정 도입, 기술 전환 및 설비투자 규모 변화에 따라 반도체 업황 변화의 영향을 받는 특성이 있습니다.</P>
+<P> 일반적으로 반도체 산업은 경기 변동에 따라 호황과 불황이 반복되는 특성을 보이고 있으나, 최근에는 생성형 AI, 고성능 컴퓨팅(HPC), 데이터센터 및 클라우드 인프라 확대에 따라 AI 서버용 메모리 및 고성능 저장장치 수요가 증가하면서 수요 기반이 다변화되는 추세를 보이고 있습니다. 특히 AI 서버용 SSD, CXL 메모리 모듈 등 차세대 메모리 시장의 성장에 따라 관련 검사장비 수요 역시 확대되고 있습니다.</P>
+<P>  당사는 반도체 장비 산업의 특성상 전방 시장인 메모리 제조업체의 투자 사이클에 영향을 받을 수 있으나, 국내외 주요 글로벌 메모리 제조업체와 폭넓은 거래 관계를 구축하고 있어 특정 고객사 의존도가 높은 사업 구조에 비해 경기 변동에 따른 위험이 상대적으로 분산되어 있습니다. 또한 주요 고객사별 투자 시점의 차이로 인해 실적 변동성이 일부 완화되는 특성을 보이고 있으며, 최근 반도체 업황 조정기에도 영업이익 흑자를 유지하였습니다.</P>
+<P>한편 반도체 검사장비 산업은 계절적 요인보다는 고객사의 설비투자 계획, 생산능력 확대 및 신제품 출시 일정에 따라 수요가 결정되는 특성이 강하여, 일반적인 소비재 산업 대비 계절적 요인의 영향은 제한적입니다. 다만 고객사의 투자 집행 시기 및 신규 생산라인 구축 일정에 따라 분기별 매출 변동은 발생할 수 있습니다.</P>
+<P></P>
+
+<P>
+<SPAN USERMARK="B">라. 국내외 시장 여건</SPAN>
+<SPAN>      1) 시장의 안정성        </SPAN>
+</P>
+<P>  반도체 장비 산업은 전방산업인 반도체 산업의 생산량 및 설비투자 규모와 밀접한 연관성을 가지고 있으며, 반도체 시장의 성장과 함께 발전하는 특성을 가지고 있습니다. 최근 반도체 산업은 생성형 AI, 클라우드 컴퓨팅, 데이터센터 및 고성능 컴퓨팅(HPC) 시장의 확대에 힘입어 기존 PC 및 모바일 중심의 수요 구조에서 AI 서버 및 데이터센터 중심의 구조로 변화하고 있습니다. 이에 따라 반도체 수요 기반이 더욱 다양해지고 있으며, 당사는 이러한 변화가 시장의 안정성을 높이는 요인으로 작용하고 있는 것으로 판단하고 있습니다.</P>
+<P>  특히 메모리반도체 시장은 HBM, DDR5, 고적층 NAND Flash 및 CXL 메모리 등 고성능 제품을 중심으로 성장이 지속되고 있으며, 데이터 처리 및 저장 수요 증가에 대응하기 위한 메모리 제조업체들의 생산능력 확대 및 첨단 공정 투자도 이어지고 있습니다. 시장조사기관 트렌드포스(TrendForce)는 서버용 DRAM의 경우 패키징 및 테스트 생산능력 등의 제약으로 공급이 수요를 충분히 따라가지 못하고 있다고 분석하고 있어, 메모리 공급 확대 과정에서 검사 역량의 중요성도 함께 높아지고 있습니다. 이러한 수요는 단기적인 경기 회복에 따른 수요 증가가 아니라 AI 서비스 확대와 데이터센터 인프라 확충에 기반한 구조적인 수요라는 점에서 시장의 가시성과 안정성을 높이는 요인으로 작용하고 있습니다.</P>
+<P>또한 당사의 주력 사업과 밀접한 관련이 있는 SSD 시장 역시 높은 성장세를 보이고 있습니다. 앞서 기재한 바와 같이 가트너(Gartner)는 2026년 NAND Flash 매출이 전년 대비 371.9% 증가할 것으로 전망하고 있으며, 트렌드포스(TrendForce)에 따르면 클라우드 서비스 업체들의 AI 추론 인프라 확대에 따라 2026년 기업용 SSD의 비트 수요는 전년 대비 80% 이상 증가할 것으로 예상됩니다. 또한 기업용 SSD 계약가격은 2026년 4분기 전분기 대비 23~28% 상승하여 전체 NAND Flash 계약가격 상승률(15~20%)을 상회할 것으로 전망되고 있습니다. 특히 QLC 기반 100TB 이상급 초고용량 기업용 SSD가 본격적으로 공급되는 등 SSD 1개당 저장 용량이 빠르게 증가하고 있으며, 용량 증가에 따라 제품당 검사 시간(Tact Time)이 늘어나 동일한 생산 수량에 대해서도 더 많은 검사장비가 필요해지는 등 관련 검사장비 수요 증가로 이어지고 있습니다.</P>
+
+<IMAGE>
+<IMG WIDTH="600" HEIGHT="250" ALIGN="CENTER" HSPACE="0">2026년 4분기 메모리 계약가격 전망.jpg</IMG>
+<IMG-CAPTION ATOC="N">2026년 4분기 메모리 계약가격 전망</IMG-CAPTION>
+</IMAGE>
+<P>(출처 : Gartner, 2026.08.25 / TrendForce, 2026.09.24 및 2026.09.30)</P>
+<P>  이와 함께 QLC 기반 고용량 SSD, PCIe Gen5·Gen6 SSD 등 고성능, 고부가가치 제품의 비중이 확대되고 있으며, 특히 차세대 AI 서버 플랫폼 도입과 함께 PCIe Gen6 SSD 채택이 본격적으로 확대되면서 제품의 성능과 신뢰성을 검증하기 위한 검사 공정의 중요성 또한 지속적으로 높아지고 있습니다. AI 서버 및 데이터센터용 제품은 대용량화와 고속화가 빠르게 진행되고 있어 검증 항목과 테스트 난이도가 지속적으로 증가하고 있으며, 이에 따라 검사장비 시장은 생산량 증가뿐만 아니라 제품 고도화에 따른 수요를 함께 확보하며 안정적인 성장 기반을 구축하고 있는 것으로 판단됩니다.</P>
+<P>    당사는 SSD Tester, MBT 및 CXL Memory Tester를 중심으로 DDR5 DRAM, 고적층 NAND Flash Memory, QLC 기반 SSD, PCIe Gen5, Gen6 SSD 및 CXL 메모리 시장에 대응할 수 있는 제품 포트폴리오를 확보하고 있습니다. 특히 PCIe Gen6 SSD의 본격적인 시장 도입과 AI 데이터센터용 고용량 저장장치 수요 확대에 따라 관련 검사장비 수요 역시 증가할 것으로 전망되며, 당사는 이러한 산업 구조 변화에 선제적으로 대응함으로써 전방시장의 성장과 함께 중장기적으로 안정적인 성장이 가능할 것으로 전망하고 있습니다.</P>
+<P>        2) 경쟁상황   당사의 주요 사업군인 SSD Tester 및 MBT(Monitoring Burn-in Tester)가 속한 후공정 검사장비 시장은 반도체 제품 출하 전 최종 품질과 신뢰성을 확보하기 위한 핵심 공정으로서 중요한 역할을 수행하고 있습니다. 최근 메모리반도체의 고성능화, 대용량화 및 인터페이스 고속화가 진행됨에 따라 제품 성능, 인터페이스 대응 능력, 고객 맞춤형 개발 역량 및 연구개발 능력이 시장 경쟁력을 결정하는 핵심 요소로 부각되고 있습니다.</P>
+<P>글로벌 메모리 검사장비 시장은 일본 Advantest(어드밴테스트)와 미국 Teradyne(테라다인) 등 대형 종합 검사장비 업체들이 주도하고 있으나, SSD 검사장비 분야는 다양한 인터페이스와 폼팩터, 고객사별 맞춤형 테스트 환경에 대한 대응 역량이 요구되는 전문 영역입니다. 당사는 국내외 주요 경쟁사보다 앞서 SSD 검사장비 사업을 시작하여 축적한 기술력과 공급 실적을 바탕으로 글로벌 주요 메모리 제조사 및 SSD 제조사를 고객으로 확보하고 있으며, 10년 이상 글로벌 SSD 검사장비 시장에서 선도적인 지위를 유지하고 있습니다.</P>
+<P> 최근 SSD 검사장비 시장은 PCIe Gen5 SSD의 양산 확대와 함께 PCIe Gen6 SSD로의 세대 전환이 진행되고 있습니다. 당사는 세계 최초 CPU 기반 Gen5 SSD Tester를 개발하여 양산 공급하고 있으며, 2025년에는 세계 최초 Gen6 SSD Tester 상용화에 성공하였습니다. Gen6 SSD 검사장비 시장은 본격적인 형성 단계에 진입하면서 글로벌 업체와 국내 업체들의 시장 참여가 확대되어 경쟁이 심화되고 있으나, 당사는 선제적인 제품 상용화와 주요 고객사 양산 공급 실적을 바탕으로 시장을 선도하고 있습니다.</P>
+<P> CXL 메모리 분야에서 당사는 세계 최초 CXL 1.1 Memory Tester 상용화 및 CXL 2.0 검사장비 공급에 이어, 세계 최초 CXL 3.1 Memory Tester 개발에 성공하였습니다. 다수의 업체가 CXL 메모리 검사장비를 개발하고 있으나, 당사는 업계 최초로 CXL 메모리 검사장비의 수주 및 매출을 실현하였으며 글로벌 고객사를 대상으로 공급을 확대하며 CXL 메모리 검사장비 시장에서 선도적인 지위를 확보하고 있습니다.</P>
+<P>MBT 분야에서는 공정 통합형 신제품 CLT(Chamber based Low frequency Tester)를 출시하여 경쟁력을 강화하였으며, CLT 매출이 크게 증가하며 MBT 사업의 성장을 견인하고 있습니다.</P>
+<P>최근 생성형 AI, 데이터센터 및 고성능 컴퓨팅(HPC) 시장의 성장에 따라 고성능 SSD 및 CXL 메모리 수요가 확대되고 있으며, 이에 따라 관련 검사장비 시장 역시 성장세를 나타내고 있습니다. 당사는 SSD Tester, CXL Memory Tester 및 MBT를 중심으로 제품 포트폴리오를 구축하고 있으며, 글로벌 메모리 제조사와의 공동개발을 통해 축적한 기술 신뢰도를 바탕으로 이러한 시장 변화에 적극 대응하고 있습니다. 또한 국내외 주요 반도체 제조사를 고객으로 확보하고 있어 특정 고객사 의존도가 상대적으로 낮으며, 이는 중장기적인 시장 경쟁력 확보에 긍정적인 요소로 작용하고 있습니다.</P>
+<P USERMARK="B"></P>
+</SECTION-2>
+
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="L-0-2-2-L1" ENG="2. Main products and services" ATOCID="50">2. 주요 제품 및 서비스</TITLE>
+<P>   당사의 반도체 후공정 검사장비 사업은 메모리반도체 기반 모듈(Module) 제품을 대상으로 하는 검사 솔루션과 메모리 컴포넌트(Component) 제품의 신뢰성 검증 솔루션으로 구성되어 있습니다. 당사는 이를 SSD Tester와 MBT(Monitoring Burn-in Tester) 부문으로 구분하고 있으며, SSD Tester 부문은 SSD, CXL 메모리 및 서버용 메모리 모듈 등 메모리 모듈 제품군을 대상으로 하는 검사장비를 공급하고 있고, MBT 부문은 DRAM 및 NAND Flash Memory 등 메모리 소자 제품군을 대상으로 신뢰성 검증 장비를 공급하고 있습니다. 이 외에 기타 사업으로 해외 기업의 반도체 및 정밀산업용 장비에 대한 총판 사업을 영위하고 있습니다.</P>
+<P>[SSD Tester 부문]</P>
+<P>SSD Tester는 SATA, SAS 및 PCIe 기반 NVMe 인터페이스를 지원하는 스토리지 검사장비로, 소비자용 SSD부터 AI 서버, 데이터센터 및 엔터프라이즈 스토리지용 SSD(eSSD)에 이르기까지 다양한 제품의 기능 및 성능 검증에 활용됩니다. 주력 제품인 FX 시리즈는 PCIe Gen5 SSD 검사장비(FX7)와 PCIe Gen6 SSD 검사장비(FX8)로 구성되어 있으며, 2.5인치, M.2, U.2, EDSFF 등 다양한 폼팩터에 대응하고 있습니다.</P>
+<P>CXL Memory Tester는 차세대 메모리 인터페이스인 CXL(Compute Express Link) 기반 메모리 모듈의 기능 및 성능을 검증하는 장비로, 당사는 세계 최초 CXL 1.1 Memory Tester 상용화 및 세계 최초 CXL 3.1 Memory Tester 개발에 성공하였으며, CXL 1.1, 2.0 및 3.1 규격에 대응하는 검사장비를 공급하고 있습니다. 이와 함께 서버용 DDR5 메모리 모듈(Server DIMM)의 검사장비도 공급하고 있습니다.</P>
+<P>또한 검사장비와 자동화 설비를 결합한 턴키(Turn-key) 방식의 테스트 자동화 솔루션으로 SSD 자동화 검사 시스템(SHELBY)과 SOCAMM2 및 Server DIMM 자동화 검사 시스템(GEMINI)을 공급하여 고객사의 생산 자동화 및 검사 효율성 향상에 기여하고 있습니다.</P>
+<P>[MBT 부문]</P>
+<P>MBT(Monitoring Burn-in Tester)는 DRAM 및 NAND Flash Memory에 고온·저온 등 가혹 조건을 적용하여 동작 안정성과 신뢰성을 검증하는 장비로, 메모리 제품의 품질 확보를 위한 핵심 공정에 사용되고 있습니다.</P>
+<P>CLT(Chamber based Low Frequency Tester)는 고속 번인 테스트(High Speed Burn-in Test)와 저주파 테스트(Low Frequency Test)를 하나의 장비에서 수행할 수 있는 공정 통합형 검사장비입니다. 기존에는 각각 별도의 장비가 필요하였으나, CLT는 이를 하나의 장비로 통합함으로써 검사 공정의 흐름과 공간 효율을 개선하고 설비 투자 효율성과 검사 생산성 향상에 기여하고 있습니다.</P>
+<P>BX Burn-in Tester는 DRAM 번인 테스트를 위한 프리미엄 검사장비로, DRAM뿐만 아니라 HBM 등 고성능 메모리 제품의 일부 번인 테스트 공정에도 활용되고 있어 AI 서버 및 고성능 컴퓨팅용 메모리의 품질과 신뢰성 확보에 기여하고 있습니다.</P>
+<P>[기타 사업 및 서비스]</P>
+<P>  당사는 반도체 및 정밀산업에 적용되는 해외 기업의 Assembly Machine, Particle Detector 등에 대한 국내 총판 사업을 영위하고 있습니다. 또한 미국, 중국, 싱가폴, 말레이시아, 인도 등에 위치한 해외 법인을 통해 글로벌 고객사를 대상으로 장비 설치, 유지보수 및 기술지원 서비스를 제공하고 있습니다.</P>
+<P>  당사는 이와 같은 제품 포트폴리오를 기반으로 SSD, CXL 메모리, 서버용 메모리 모듈, DRAM 및 NAND Flash Memory 시장의 기술 변화에 대응하고 있으며, AI 서버, 데이터센터 및 고성능 컴퓨팅(HPC) 시장 확대에 따른 고객의 다양한 요구에 부합하는 검사 솔루션을 제공하고 있습니다.</P>
+<P></P>
+<P>2) 제품의 매출 현황                                                                              (단위 : 백만원, %)</P>
+
+<TABLE WIDTH="531" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="531">
+<COL WIDTH="74"></COL>
+<COL WIDTH="83"></COL>
+<COL WIDTH="74"></COL>
+<COL WIDTH="80"></COL>
+<COL WIDTH="69"></COL>
+<COL WIDTH="81"></COL>
+<COL WIDTH="70"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD ROWSPAN="2" WIDTH="65" USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="49">매출유형</TD>
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="148" USERMARK="F-10  BC0XD9D9D9" VALIGN="MIDDLE" HEIGHT="21">2026년 제11기 3분기</TD>
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="140" USERMARK="F-10  BC0XD9D9D9" VALIGN="MIDDLE" HEIGHT="21">2025년 제10기</TD>
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="142" USERMARK="F-10  BC0XD9D9D9" VALIGN="MIDDLE" HEIGHT="21">2024년 제9기</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="74" HEIGHT="21">매출액</TD>
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="65" HEIGHT="21">비율</TD>
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="71" HEIGHT="21">매출액</TD>
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="60" HEIGHT="21">비율</TD>
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="72" HEIGHT="21">매출액</TD>
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="61" HEIGHT="21">비율</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="65" HEIGHT="21">제품매출</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="74" HEIGHT="21">97,908</TD>
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="65" HEIGHT="21">96.70</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="71" HEIGHT="21">57,781</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="60" HEIGHT="21">90.37</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="72" HEIGHT="21">100,919</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="61" HEIGHT="21">95.90</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="65" HEIGHT="21">상품매출</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="74" HEIGHT="21">277</TD>
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="65" HEIGHT="21">0.27</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="71" HEIGHT="21">2,448</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="60" HEIGHT="21">3.83</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="72" HEIGHT="21">500</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="61" HEIGHT="21">0.47</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="65" HEIGHT="21">용역&기타</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="74" HEIGHT="21">3,061</TD>
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="65" HEIGHT="21">3.02</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="71" HEIGHT="21">3,708</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="60" HEIGHT="21">5.80</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="72" HEIGHT="21">3,818</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="61" HEIGHT="21">3.63</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="65" HEIGHT="21">합 계</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="74" HEIGHT="21">101,245</TD>
+<TD USERMARK="F-10 " VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="65" HEIGHT="21">100.00</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="71" HEIGHT="21">63,937</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="60" HEIGHT="21">100.00</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="72" HEIGHT="21">105,237</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="61" HEIGHT="21">100.00</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+</SECTION-2>
+
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="L-0-2-3-L1" ENG="3. Raw materials and production facilities" ATOCID="51">3. 원재료 및 생산설비</TITLE>
+<P></P>
+<P> 1) 주요 원재료 매입 현황                                                                          (단위 : 백만원, %)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="572">
+
+<COLGROUP WIDTH="572">
+<COL WIDTH="72"></COL>
+<COL WIDTH="63"></COL>
+<COL WIDTH="87"></COL>
+<COL WIDTH="80"></COL>
+<COL WIDTH="76"></COL>
+<COL WIDTH="194"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="63" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">매입유형</TH>
+<TH WIDTH="54" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">품목</TH>
+<TH WIDTH="78" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">구체적용도</TH>
+<TH WIDTH="71" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">매입액</TH>
+<TH WIDTH="67" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">비율</TH>
+<TH WIDTH="185" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="5" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="63" HEIGHT="143">원재료</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="54" HEIGHT="23">IC</TD>
+<TD ROWSPAN="5" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="78" HEIGHT="143">테스트장비 제조용</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">14,912</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="67" HEIGHT="23">24.83</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="185" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="54" HEIGHT="23">PCB</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">9,827</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="67" HEIGHT="23">16.36</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="185" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="54" HEIGHT="23">기구물</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">17,256</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="67" HEIGHT="23">28.74</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="185" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="54" HEIGHT="23">기타</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">18,053</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="67" HEIGHT="23">30.07</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="185" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="54" HEIGHT="23">합계</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">60,048</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="67" HEIGHT="23">100.00</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="185" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주) 당사의 원재료 매입현황은 매입품목이 너무 많아 전체를 기재하기 곤란하여 주요    매입품목에 대하여 기재하였으며, 일부 품목의 경우(SOCKET이나 CABLE의       경우)에도 종류가 다양하여 해당 품목의 대표적인 종류에 대해서만 기재하고 다른    종류에 대해서는 기타로 기재하였습니다.</P>
+<P>2) 가격변동추이    주요 원재료의 가격 변동은 고객 및 장비별 사양 변화, 발주 수량에 따른 매입가격  변화, 환율 변동에 따라 가격이 변화는 특징이 있습니다. 또한 원재료 중 일부는   해외 조달 비중이 높은 품목도 있으며, 연간 수급 수량에 따른 할인가격적용 및   계속적인 연간 단가 인하 활동에 따른 가격 변동이 있습니다.</P>
+<P>                                                                                   (단위 : 원)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="549">
+
+<COLGROUP WIDTH="549">
+<COL WIDTH="72"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="120"></COL>
+<COL WIDTH="130"></COL>
+<COL WIDTH="136"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="63" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">매입유형</TH>
+<TH WIDTH="82" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">품목</TH>
+<TH WIDTH="111" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2026년 제11기 3분기</TH>
+<TH WIDTH="121" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2025년 제10기</TH>
+<TH WIDTH="127" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2024년 제9기</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="3" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="63" HEIGHT="83">원재료</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="82" HEIGHT="23">IC</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="111" HEIGHT="23">12,869</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="121" HEIGHT="23">11,082</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="127" HEIGHT="23">7,414</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="82" HEIGHT="23">PCB</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="111" HEIGHT="23">313,422</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="121" HEIGHT="23">119,802</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="127" HEIGHT="23">68,148</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="82" HEIGHT="23">기구물</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="111" HEIGHT="23">21,910</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="121" HEIGHT="23">19,394</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="127" HEIGHT="23">39,960</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주) 주요 원재료 등의 가격은 원재료 품목별로 가격이 상이하여 일률적인 가격산출이 불가합니다. 따라서 상기 수치는 해당기간의 매입액을 매입수량으로 나눈 단순 평균 수치로써, 실제 원재료 매입가격과는 차이가 있습니다. 당사의 주요 원재료는 시장에서 즉시 구매할 수 있는 부품이 많지 않고 발주 후 납품 기간이 길어 안정적 수급구조를 유지하는데 어려움이 있습니다. 당사의 경우 장납기 부품에 대하여 일부의 Risk inventory parts운용과 고객의 주문을 예상하여 선급금을 진행하여 고객의 요구납기에 대응하고 있습니다. 주요 원재료의 가격 변동은 고객 및 장비별 사양 변화, 발주 수량에 따른 매입가격 변화, 환율 변동에 따라 가격이 변화는 특징이 있습니다. 또한 원재료 중 일부는 해외 조달 비중이 높은 품목도 있으며, 연간 수급수량에 따른 할인 가격 적용 및 계속적인 연간 단가 인하 활동에 따른 가격 변동이 있습니다.</P>
+<P>3) 주요 매입처 및 회사와의 특수관계 여부  보안을 중시하는 반도체 시장의 특성상 주요 매입처 또한 보안사항에 해당하므로, 사업보고서를 통하여 공개가 어렵습니다. 다만, 회사와 특수한 관계를 갖고 있는 매입처는 존재하지 않습니다.   </P>
+<P USERMARK="B">나. 생산 및 설비</P>
+<P> 1) 생산능력 및 생산능력의 산출 근거     (1) 생산능력                                                                                   (단위 : 대, set, 개)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="546">
+
+<COLGROUP WIDTH="546">
+<COL WIDTH="130"></COL>
+<COL WIDTH="139"></COL>
+<COL WIDTH="139"></COL>
+<COL WIDTH="138"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="121" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">품목</TH>
+<TH WIDTH="130" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2026년 제11기</TH>
+<TH WIDTH="130" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년 제10기</TH>
+<TH WIDTH="129" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년 제9기</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="121" HEIGHT="23">SSD 테스터</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="130" HEIGHT="23">288</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="130" HEIGHT="23">288</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="129" HEIGHT="23">288</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="121" HEIGHT="23">번인 테스터</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="130" HEIGHT="23">20</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="130" HEIGHT="23">20</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="129" HEIGHT="23">20</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>  (2) 생산능력의 산출 근거      (가) 산출기준            생산투입시간 기준이며, SSD 테스터와 번인 테스터를 별도로 생산했을 때를     가정하여 산출하였습니다. 고객의 수요에 따라 단독으로 생산했을 때의 CAPA는     달라질 수 있습니다. 단품샷시와 Board류는 제외하였습니다.           생산소요일수, 생산인원, 기본근무시간(8시간), 생산시 기본 소요기간 등을       적용한 생산 CAPA입니다. 생산 품목의 변경, 지속 생산여부, 생산 인력수 변경       등에 따른 CAPA변동이 발생할 수 있습니다.      * 제품당 투입 인원         - SSD 테스터 : 19명 (네오셈 직원 16명 + 외주인원 6명)         - 번인 테스터 : 3명      (나) 산출방법          당사는 개발품에 대한 고객검토 후 수주로 이루어지며, 수주에 따라 생산이          진행됩니다. 개발단계 제품, 단품샷시 및 Board 생산시 CAPA가 달라질 수 있습      니다.      * 장비 생산시간         - SSD 테스터 : 125시간 / 대         - 번인 테스터 : 210시간 / 대       (다) 평균가동시간         - SSD 테스터 : 2,842시간(=19명 X 1일 8시간 X 한달 22일 X 85%)         - 번인 테스터 :    449시간(=  3명 X 1일 8시간 X 한달 22일 X 85%)</P>
+<P>2) 생산실적 및 가동률</P>
+<P>   (1) 생산실적</P>
+<P>                                                                                 (단위 : 대, set, 개)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="540">
+
+<COLGROUP WIDTH="540">
+<COL WIDTH="130"></COL>
+<COL WIDTH="132"></COL>
+<COL WIDTH="140"></COL>
+<COL WIDTH="138"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="121" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">품목</TH>
+<TH WIDTH="123" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2026년 제11기3분기</TH>
+<TH WIDTH="131" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2025년 제10기</TH>
+<TH WIDTH="129" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2024년 제9기</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="121" HEIGHT="23">SSD 테스터</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="123" HEIGHT="23">87</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="131" HEIGHT="23">86</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="129" HEIGHT="23">96</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="121" HEIGHT="23">번인 테스터</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="123" HEIGHT="23">23</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="131" HEIGHT="23">10</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="129" HEIGHT="23">24</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>    (2) 가동률      - 생산능력 및 생산능력의 산출 근거는 상기  1)-(2)-(다) 평균가동시간을 참고       하시기 바랍니다.           3) 생산설비에 관한 사항</P>
+<P>                                                                                                     (단위 : 천원)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="779">
+
+<COLGROUP WIDTH="779">
+<COL WIDTH="100"></COL>
+<COL WIDTH="61"></COL>
+<COL WIDTH="137"></COL>
+<COL WIDTH="93"></COL>
+<COL WIDTH="88"></COL>
+<COL WIDTH="75"></COL>
+<COL WIDTH="57"></COL>
+<COL WIDTH="83"></COL>
+<COL WIDTH="85"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH ROWSPAN="2" WIDTH="91" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">자산별</TH>
+<TH ROWSPAN="2" WIDTH="52" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">소유형태</TH>
+<TH ROWSPAN="2" WIDTH="128" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">소재지</TH>
+<TH ROWSPAN="2" WIDTH="84" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">기초 가액</TH>
+<TH COLSPAN="3" WIDTH="211" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">당기증감</TH>
+<TH ROWSPAN="2" WIDTH="74" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">당기 상각</TH>
+<TH ROWSPAN="2" WIDTH="76" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">기말 가액</TH>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="79" HEIGHT="23">증가</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="66" HEIGHT="23">대체</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="48" HEIGHT="23">감소</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="91" HEIGHT="23">토지</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="52" HEIGHT="23">자가</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="128" HEIGHT="23">경기도 안양, 의왕</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="84" HEIGHT="23">27,412,363</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">405,146</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="66" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="48" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="74" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="76" HEIGHT="23">27,817,509</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="91" HEIGHT="23">건물</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="52" HEIGHT="23">자가</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="128" HEIGHT="23">경기도 안양</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="84" HEIGHT="23">3,674,755</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">843,083</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="66" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="48" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="74" HEIGHT="23">163,135</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="76" HEIGHT="23">4,354,703</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="91" HEIGHT="23">기계장치</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="52" HEIGHT="23">자가</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="128" HEIGHT="23">경기도 안양</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="84" HEIGHT="23">793,427</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">151,845</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="66" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="48" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="74" HEIGHT="23">188,570</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="76" HEIGHT="23">756,702</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="91" HEIGHT="23">차량운반구</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="52" HEIGHT="23">자가</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="128" HEIGHT="23">경기도 안양</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="84" HEIGHT="23">169,705</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">85,845</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="66" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="48" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="74" HEIGHT="23">35,669</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="76" HEIGHT="23">219,881</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="91" HEIGHT="23">기타유형자산</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="52" HEIGHT="23">자가</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="128" HEIGHT="23">경기도 안양</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="84" HEIGHT="23">558,865</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">184,883</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="66" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="48" HEIGHT="23">6</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="74" HEIGHT="23">146,550</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="76" HEIGHT="23">597,192</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="91" HEIGHT="23">건설중인자산</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="52" HEIGHT="23">자가</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="128" HEIGHT="23">경기도 평택</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="84" HEIGHT="23">7,573,555</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">419,235</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="66" HEIGHT="23">87,043</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="48" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="74" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="76" HEIGHT="23">8,079,833</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>4) 설비의 신설, 매입 계획 등    회사는 2025년 7월 생산능력 확대와 신규 자동화장비 전용 생산라인 확보를 위해 토지 양수 계약을 체결하였으며, 이를 기반으로 신공장 건립을 추진하고 있습니다.   이번 신공장 건립 추진은 제품의 생산능력을 한층 강화하여 향후 대규모 수주 발생 시 보다 신속하고 안정적으로 대응할 수 있는 체계를 마련하는 데 목적이 있습니다.</P>
+<P>   또한 대규모 자동화장비 생산 라인업을 갖춤으로써 고객사에서 증가하는 자동화 장비 수요를 충족시키고, 글로벌 시장에서의 경쟁력 강화와 매출 확대를 기대하고 있습니다.</P>
+<P>   일정계획은 2028년 상반기 완공을 목표로 신사옥 건립을 추진하고 있으며, 현재 건축 설계가 진행되고 있습니다. </P>
+</SECTION-2>
+
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="L-0-2-4-L1" ENG="4. Status of sales and orders" ATOCID="52">4. 매출 및 수주상황</TITLE>
+<P></P>
+<P>   1) 매출실적의 매출유형 분석                                                                                                    (단위 : 백만원)</P>
+
+<TABLE WIDTH="787" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="787">
+<COL WIDTH="74"></COL>
+<COL WIDTH="107"></COL>
+<COL WIDTH="44"></COL>
+<COL WIDTH="124"></COL>
+<COL WIDTH="156"></COL>
+<COL WIDTH="143"></COL>
+<COL WIDTH="139"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD ROWSPAN="2" WIDTH="65" USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="49">매출유형</TD>
+<TD COLSPAN="2" ROWSPAN="2" WIDTH="142" USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="49">품   목</TD>
+<TD ROWSPAN="2" WIDTH="115" USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="49">구체적용도</TD>
+<TD WIDTH="147" USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2026년 제11기 3분기</TD>
+<TD WIDTH="134" USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2025년 제10기</TD>
+<TD WIDTH="130" USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2024년 제9기</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">매출액</TD>
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">매출액</TD>
+<TD USERMARK="F-10  BC0XD9D9D9" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">매출액</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD ROWSPAN="7" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="65" HEIGHT="189">제품매출</TD>
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="98" HEIGHT="77">SSD 테스터</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">수 출</TD>
+<TD ROWSPAN="7" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="115" HEIGHT="189">테스터 및 BOARD 외</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">59,326</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">42,543</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">79,969</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">내 수</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">2,175</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">2,477</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">4,234</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">소 계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">61,501</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">45,020</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">84,203</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="98" HEIGHT="77">번인 테스터</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">수 출</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">21,678</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">1,133</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">4,530</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">내 수</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">14,729</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">11,627</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">12,186</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">소 계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">36,407</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">12,761</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">16,715</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="98" HEIGHT="21">테스터</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">97,908</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">57,781</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">100,919</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="65" HEIGHT="77">상품매출</TD>
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="98" HEIGHT="77">QIII SYSTEM 외</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">수 출</TD>
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="115" HEIGHT="77">측정장비 및 spare parts</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">-</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">2,106</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">20</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">내 수</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">277</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">342</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">480</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">소 계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">277</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">2,448</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">500</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="65" HEIGHT="77">용역&기타</TD>
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="98" HEIGHT="77">서비스, 임대료</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">수 출</TD>
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="115" HEIGHT="77">테스터 장비의 유상A/S,개조, 임대</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">2,609</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">3,425</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">3,428</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">내 수</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">452</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">283</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">390</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">소 계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">3,061</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">3,708</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">3,818</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="65" HEIGHT="77">합 계</TD>
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="98" HEIGHT="77"></TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">수 출</TD>
+<TD ROWSPAN="3" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="115" HEIGHT="77"></TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">83,613</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">49,208</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">87,947</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">내 수</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">17,632</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">14,729</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">17,291</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="35" HEIGHT="21">합 계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="147" HEIGHT="21">101,245</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="134" HEIGHT="21">63,937</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="130" HEIGHT="21">105,237</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주) 당사는 2018년 1분기부터 기업회계기준서 제1115호 ‘고객과의 계약에서 생기는 수익’을 최초로 적용하였으며, 기업회계기준서 제1115호의 경과규정에 따라 동 기준서의 최초적용 누적효과를 최초 적용일인 2018년 1월 1일에 인식하도록 소급적용하는 방법을 선택하였습니다.  2) 제품의 판매 경로와 방법, 전략, 주요 매출처 등</P>
+<P> (1) 판매조직</P>
+<P>  당사는 한국 본사 및 미국(Neosem Technology Inc.), 싱가폴(NEOSEM ASIA PTE. Ltd.), 그리고 말레이시아(NEOSEM (M) SDN. BHD.)에 판매 조직을 두고 있습니다  한국 본사에 있는 영업팀은 국내 반도체 기업이 주요 고객이며, 미국 법인은 북미지역에 본사가 있는 글로벌 반도체 기업이 주요 고객입니다. 싱가폴과 말레이시아 법인은 중국을 비롯한 아시아 반도체 기업을 주요 고객으로 거래하고 있습니다.</P>
+<P>(2) 제품판매경로</P>
+<P>                                                                                            (단위: 백만원, %)</P>
+
+<TABLE WIDTH="620" BORDER="1" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="620">
+<COL WIDTH="64"></COL>
+<COL WIDTH="135"></COL>
+<COL WIDTH="49"></COL>
+<COL WIDTH="204"></COL>
+<COL WIDTH="88"></COL>
+<COL WIDTH="80"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+
+<TH ROWSPAN="2" WIDTH="55" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">
+<P>매출</P>
+<P>유형</P>
+</TH>
+
+<TH ROWSPAN="2" WIDTH="126" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">
+<P>품목</P>
+</TH>
+
+<TH ROWSPAN="2" WIDTH="40" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">
+<P>구분</P>
+</TH>
+
+<TH ROWSPAN="2" WIDTH="195" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">
+<P>판매경로</P>
+</TH>
+
+<TH COLSPAN="2" WIDTH="159" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">
+<P>판매경로별</P>
+</TH>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="79" HEIGHT="23">
+<P>매출액</P>
+</TH>
+
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="71" HEIGHT="23">
+<P>비중</P>
+</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+
+<TD ROWSPAN="6" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="55" HEIGHT="173">
+<P>제품</P>
+<P>판매</P>
+</TD>
+
+<TD ROWSPAN="3" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="126" HEIGHT="83">
+<P>SSD 테스터 </P>
+</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" ROWSPAN="2" WIDTH="40" HEIGHT="53">수출</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="195" HEIGHT="23">해외 현지법인 통한 판매</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">58,666</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">59.92</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="195" HEIGHT="23">당사가 고객에게 직접 판매</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">660</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">0.67</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="40" HEIGHT="23">국내</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="195" HEIGHT="23">당사가 고객에게 직접 판매</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">2,175</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">2.22</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" ROWSPAN="3" WIDTH="126" HEIGHT="83">번인 테스터</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" ROWSPAN="2" WIDTH="40" HEIGHT="53">수출</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="195" HEIGHT="23">해외 현지법인 통한 판매</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">21,678</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">22.14</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="195" HEIGHT="23">  당사가 고객에게 직접 판매</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="79" HEIGHT="23">-</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="71" HEIGHT="23">0.00</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="40" HEIGHT="23">국내</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="195" HEIGHT="23">당사가 고객에게 직접 판매</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">14,729</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">15.04</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+
+<TD COLSPAN="4" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="443" HEIGHT="23">
+<P>계</P>
+</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="79" HEIGHT="23">97,908</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="71" HEIGHT="23">100.00</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<P>(3) 판매방법 및 조건</P>
+<P>  </P>
+<P> 국내는 당사가 고객에게 직접 판매하는 형태로 영업이 진행되며, 수출의 경우 현지법인을 통해 수주를 한 후 당사에 재PO를 발행하여 제조 후 판매(직접배송)하는 형태로 영업이 진행됩니다. 또한 당사의 영업은 반도체 검사장비 산업의 특성상 소자업체의 주문을 받아 제품 개발 및 영업을 하게 되는 수주산업의 성격을 지니고 있습니다.</P>
+<P>  </P>
+<P>(4) 판매전략</P>
+<P>  </P>
+<P>(가) 국내</P>
+<P></P>
+<P>      당사는 차세대 반도체 인터페이스의 고속화 및 대용량화 추세에 대응하는 검사장비를 중심으로 국내 판매전략을 추진하고 있습니다.</P>
+<P> SSD Tester 부문에서는 SSD 인터페이스의 세대 전환에 따라 Gen5 및 Gen6 SSD를 대상으로 하는 검사장비를 중심으로 영업활동을 전개하고 있습니다. 현재 Gen5 SSD 시장이 본격적으로 확대되고 있으며, Gen6 SSD 역시 시장 형성 단계에 진입하고 있습니다. 이에 따라 당사는 Gen5 SSD 검사장비를 통해 안정적인 매출을 확보하고 있으며, Gen6 SSD 검사장비도 공급하고 있습니다. 당사는 CPU 기반 아키텍처를 적용한 고성능 SSD 검사 기술을 통해 초고속·고집적 SSD 환경에서도 신뢰성 있는 테스트 솔루션을 제공하고 있으며, 이를 기반으로 관련 시장에서의 경쟁력을 지속적으로 강화해 나가고 있습니다.</P>
+<P>MBT 부문은 DDR5 등 서버용 고성능 메모리 시장을 중심으로 영업을 전개하고 있습니다. 서버용 DDR5 DRAM이 메모리반도체 시장의 주류로 자리 잡아감에 따라, 당사는 DDR5 환경에 최적화된 테스트 장비를 중심으로 제품 경쟁력을 강화하고 있습니다. 특히 신규 메모리 테스트 장비인 CLT의 공급이 확대되고 있으며, 검사 공정의 생산성 향상 및 효율성 제고에 기여하고 있습니다. 이에 따라 당사는 CLT를 중심으로 국내 메모리반도체 테스트 장비 시장에서의 사업 기반을 확대해 나가고 있습니다.</P>
+<P>아울러 당사는 기존 고객사와의 협력관계를 기반으로 안정적인 영업활동을 지속하는 한편, 신규 고객사 및 잠재 수요처 발굴을 통해 거래선을 확대함으로써 지속적인 성장을 추진할 계획입니다.</P>
+<P>  </P>
+<P>(나) 해외 </P>
+<P>  </P>
+<P>당사는 글로벌 고객의 생산거점 확대 및 현지 대응 요구에 대응하기 위하여 주요 해외 지역에 영업 및 기술지원 기능을 수행하는 현지법인 및 거점을 운영하고 있습니다. 중국, 싱가포르, 말레이시아, 대만 및 인도에 현지법인과 서비스 거점을 운영하고 있으며, 고객사의 글로벌 생산기지에 대한 신속한 기술지원 체계를 구축하고 있습니다.</P>
+<P>미국 현지법인을 통해서는 영업활동과 함께 연구개발 협업 기능을 수행하고 있으며, 글로벌 반도체 기업과의 기술협력을 통해 차세대 SSD 및 메모리반도체에 대한 테스트 요구사항을 선제적으로 검토하고, 고객 수요에 부합하는 검사 솔루션 제공 역량을 강화하고 있습니다.</P>
+<P>또한 글로벌 고객사의 생산거점이 대만을 비롯한 아시아 지역에 위치하고 있는 점을 고려하여, 당사는 한국 본사를 중심으로 한 제조 및 공급 체계를 적극 활용하고 있습니다. 이를 통해 납기 경쟁력을 확보하고 신속한 기술지원 서비스를 제공함으로써 고객 만족도 향상에 주력하고 있습니다.</P>
+<P>한편 중국을 비롯한 일부 아시아 지역에서는 현지 시장환경과 고객 특성을 고려하여 대리점을 통한 영업활동을 병행하고 있습니다. 당사는 현지 파트너가 보유한 시장 정보와 고객 네트워크를 활용하는 동시에, 본사 및 해외법인과의 협업을 통해 기술지원 및 고객 대응 역량을 강화하고 있습니다.</P>
+<P>이와 같은 지역별 맞춤형 영업 및 서비스 전략을 바탕으로 당사는 글로벌 고객 기반을 확대하고 있으며, 해외 반도체 검사장비 시장에서의 경쟁력을 강화하는 한편 신규 고객 및 신규 시장 발굴을 지속적으로 추진하고 있습니다.</P>
+<P></P>
+
+<LIBRARY>
+<P></P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" WIDTH="700" BORDER="0">
+
+<COLGROUP WIDTH="700">
+<COL WIDTH="300"></COL>
+<COL WIDTH="400"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="BOTTOM" WIDTH="291" HEIGHT="23"></TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="391" HEIGHT="23">(단위 : K$, 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" WIDTH="653" BORDER="1" FRAME="BORDER" RULES="ALL">
+
+<COLGROUP WIDTH="653">
+<COL WIDTH="151"></COL>
+<COL WIDTH="93"></COL>
+<COL WIDTH="98"></COL>
+<COL WIDTH="71"></COL>
+<COL WIDTH="77"></COL>
+<COL WIDTH="85"></COL>
+<COL WIDTH="78"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH VALIGN="MIDDLE" WIDTH="142" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">품목</TH>
+<TH VALIGN="MIDDLE" WIDTH="84" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">수주일자</TH>
+<TH VALIGN="MIDDLE" WIDTH="89" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">납기</TH>
+<TH VALIGN="MIDDLE" WIDTH="62" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">통화</TH>
+<TH VALIGN="MIDDLE" WIDTH="68" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">수주총액</TH>
+<TH VALIGN="MIDDLE" WIDTH="76" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">기납품액</TH>
+<TH VALIGN="MIDDLE" WIDTH="69" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">수주잔고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="142" HEIGHT="23">반도체 검사장비 외</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-02-10</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-12-31</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">USD</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">4,558</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">3,039</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">1,519</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="142" HEIGHT="23">반도체 검사장비 외</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-03-21</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-09-30</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">USD</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">3,180</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">3,180</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="142" HEIGHT="23">반도체 검사장비 외</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-04-03</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-11-30</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">USD</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">3,092</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">3,092</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="142" HEIGHT="23">반도체 검사장비 외</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-04-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-08-31</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">USD</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">4,168</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">4,168</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="142" HEIGHT="23">반도체 검사장비 외</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-05-06</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-12-31</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">USD</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">5,804</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">4,383</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">1,421</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="142" HEIGHT="23">반도체 검사장비 외</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-05-27</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-12-31</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">USD</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">7,653</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">5,197</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">2,456</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" COLSPAN="3" WIDTH="333" HEIGHT="23">합계(USD)</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23"></TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 B" WIDTH="68" HEIGHT="23">28,455</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 B" WIDTH="76" HEIGHT="23">19,967</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 B" WIDTH="69" HEIGHT="23">8,488</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="142" HEIGHT="23">CLT Interface Board</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-05-28</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-11-04</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">KRW</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">6,899</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">5,606</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">1,293</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="142" HEIGHT="23">CLT MEMORY TESTER</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="84" HEIGHT="23">2026-07-08</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="89" HEIGHT="23">2026-12-31</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23">KRW</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="68" HEIGHT="23">8,600</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="76" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="69" HEIGHT="23">8,600</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" COLSPAN="3" WIDTH="333" HEIGHT="23">합계(KRW)</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="62" HEIGHT="23"></TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 B" WIDTH="68" HEIGHT="23">15,499</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 B" WIDTH="76" HEIGHT="23">5,606</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 B" WIDTH="69" HEIGHT="23">9,893</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>* 상기 사항은 보고서 공시서류 작성일 현재 수주 공시한 내용 중 거래가 종료되지 아니한 주요 제품 및 서비스에 대한 현황으로, 공시하지 않은(전년도 매출 기준 5% 미만 금액의 수주) 수주 내용이 포함되어 있지 않아 실제 수주잔고와는 차이가 있습니다. 또한, 수량과 금액을 모두 표기할 경우 중요한 영업비밀인 제품의 가격에 대한 추정이 가능하여  기재를 생략합니다.</P>
+</LIBRARY>
+
+</SECTION-2>
+
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="L-0-2-5-L1" ENG="5. Risk management and derivatives transactions" ATOCID="53">5. 위험관리 및 파생거래</TITLE>
+<P></P>
+<P>1) 외환위험</P>
+<P>연결회사는 국제적으로 영업활동을 영위하고 있기 때문에 외환 위험, 특히 주로 미국달러화와 관련된 환율 변동 위험에 노출돼 있습니다. 외환 위험은 미래예상거래, 인식된 자산과 부채와 관련하여 발생하고 있습니다. </P>
+<P>  </P>
+<P>   경영진은 연결회사의 기능통화에 대한 외환 위험을 관리하도록 하는 정책을 수립하고 있습니다. 외환위험관리의 목표는 환율변동으로 인한 불확실성과 손익변동을 최소화 함으로써 기업가치를 극대화하는데 있습니다. </P>
+<P>   당분기말과 전기말 현재 외환 위험에 노출되어 있는 연결회사의 금융자산ㆍ부채의 내역은 다음과 같습니다.</P>
+<P>                                                                                              (단위: USD, 천원)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="643">
+
+<COLGROUP WIDTH="643">
+<COL WIDTH="157"></COL>
+<COL WIDTH="84"></COL>
+<COL WIDTH="96"></COL>
+<COL WIDTH="109"></COL>
+<COL WIDTH="95"></COL>
+<COL WIDTH="102"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH ROWSPAN="2" WIDTH="148" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">구분</TH>
+<TH ROWSPAN="2" WIDTH="75" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">통화</TH>
+<TH COLSPAN="2" WIDTH="196" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">당분기말</TH>
+<TH COLSPAN="2" WIDTH="188" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">전기말</TH>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="87" HEIGHT="23">외화금액</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="100" HEIGHT="23">원화환산액</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="86" HEIGHT="23">외화금액</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="93" HEIGHT="23">원화환산액</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">금융자산:</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">　</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="87" HEIGHT="23">　</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="100" HEIGHT="23">　</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="86" HEIGHT="23">　</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="93" HEIGHT="23">　</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">   현금및현금성자산</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">USD</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="87" HEIGHT="23">8,504,714</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="100" HEIGHT="23">12,871,033</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="86" HEIGHT="23">6,779,904</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="93" HEIGHT="23">9,728,484</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">   단기금융자산</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">USD</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="87" HEIGHT="23">14,000,000</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="100" HEIGHT="23">21,187,600</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="86" HEIGHT="23">8,000,000</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="93" HEIGHT="23">11,479,200</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">   매출채권</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">USD</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="87" HEIGHT="23">412,015</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="100" HEIGHT="23">623,543</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="86" HEIGHT="23">80,840</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="93" HEIGHT="23">115,997</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">   계약자산</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">USD</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="87" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="100" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="86" HEIGHT="23">43,830</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="93" HEIGHT="23">62,892</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">금융부채:</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">　</TD>
+<TD ALIGN="RIGHT" WIDTH="87" HEIGHT="23">　</TD>
+<TD ALIGN="RIGHT" WIDTH="100" HEIGHT="23">　</TD>
+<TD ALIGN="RIGHT" WIDTH="86" HEIGHT="23">　</TD>
+<TD ALIGN="RIGHT" WIDTH="93" HEIGHT="23">　</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">   매입채무</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">USD</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="87" HEIGHT="23">3,193,047</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="100" HEIGHT="23">4,832,357</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="86" HEIGHT="23">1,723,179</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="93" HEIGHT="23">2,472,589</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="148" HEIGHT="23">   미지급금</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="75" HEIGHT="23">USD</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="87" HEIGHT="23">9,832</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="100" HEIGHT="23">14,880</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="86" HEIGHT="23">344,525</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="93" HEIGHT="23">494,358</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<P>     당분기와 전기 중 현재 다른 모든 변수가 일정하고 외화에 대한 원화의 환율 10% 변동 시 연결회사의 세후 이익 및 자본에 미치는 영향은 다음과 같습니다.</P>
+<P>                                                                                         (단위: 천원) </P>
+
+<TABLE WIDTH="556" BORDER="1" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="556">
+<COL WIDTH="52"></COL>
+<COL WIDTH="76"></COL>
+<COL WIDTH="108"></COL>
+<COL WIDTH="104"></COL>
+<COL WIDTH="102"></COL>
+<COL WIDTH="114"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH COLSPAN="2" ROWSPAN="2" WIDTH="119" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">구분</TH>
+<TH COLSPAN="2" WIDTH="203" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">당분기</TH>
+<TH COLSPAN="2" WIDTH="207" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">전기</TH>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="99" HEIGHT="23">세후 이익</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="95" HEIGHT="23">자본</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="93" HEIGHT="23">세후 이익</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="105" HEIGHT="23">자본</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="2" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="43" HEIGHT="53">USD</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="67" HEIGHT="23">상승시</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="99" HEIGHT="23">2,327,125</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="95" HEIGHT="23">2,327,125</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">1,456,992</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="105" HEIGHT="23">1,456,992</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="67" HEIGHT="23">하락시</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="99" HEIGHT="23">(2,327,125)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="95" HEIGHT="23">(2,327,125)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">(1,456,992)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="105" HEIGHT="23">(1,456,992)</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<P>2) 이자율 위험   이자율 위험은 미래의 시장 이자율 변동에 따라 예금 또는 차입금 등에서 발생하는 이자수익 및 이자비용이 변동될 위험을 뜻하며, 이는 주로 변동금리부 조건의 예금과차입금에서 발생하고 있습니다. 연결회사의 이자율 위험관리의 목표는 이자율 변동으로 인한 불확실성과 순이자비용의 최소화를 추구함으로써 기업의 가치를 극대화하는데 있습니다.</P>
+<P>  </P>
+<P>      당분기와 전기 중 다른 모든 변수가 일정하고 이자율의 10bp 변동시 연결회사의 세후 이익 및 자본에 미치는 영향은 아래 표와 같습니다.</P>
+<P>                                                                                            (단위: 천원) </P>
+
+<TABLE WIDTH="556" BORDER="1" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="556">
+<COL WIDTH="130"></COL>
+<COL WIDTH="103"></COL>
+<COL WIDTH="104"></COL>
+<COL WIDTH="106"></COL>
+<COL WIDTH="113"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH ROWSPAN="2" WIDTH="121" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="53">구분</TH>
+<TH COLSPAN="2" WIDTH="198" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">당분기</TH>
+<TH COLSPAN="2" WIDTH="210" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">전기</TH>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="94" HEIGHT="23">세후 이익</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="95" HEIGHT="23">자본</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="97" HEIGHT="23">세후 이익</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="104" HEIGHT="23">자본</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="121" HEIGHT="23">10bp 상승시</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="94" HEIGHT="23">21,037</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="95" HEIGHT="23">21,037</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="97" HEIGHT="23">4,792</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="104" HEIGHT="23">4,792</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="121" HEIGHT="23">10bp 하락시</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="94" HEIGHT="23">(21,037)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="95" HEIGHT="23">(21,037)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="97" HEIGHT="23">(4,792)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="104" HEIGHT="23">(4,792)</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>3)  신용위험신용위험은 기업 고객에 대한 신용거래 및 채권 뿐 아니라 현금성자산, 채무상품의 계약 현금흐름 및 예치금 등에서도 발생합니다.    (1) 위험관리      연결회사는 채무불이행으로 인한 재무적 손실을 경감시키기 위하여 신용도가 일정 수준 이상인 거래처와 거래하고, 충분한 담보 또는 지급보증을 수취하고 있습니다      기업 고객의 경우 외부 신용등급을 확인할 수 있는 경우 동 정보를 사용하고 그 외의 경우에는 내부적으로 고객의 재무상태와 과거 경험 등을 근거로 신용등급을 평가합니다. 경영진은 이러한 고객별 한도의 준수 여부를 정기적으로 검토합니다.      연결회사의 신용위험은 개별 고객, 산업, 지역 등에 대한 유의적인 집중은 없습니다.      연결회사가 보유하는 채무상품은 모두 낮은 신용위험의 상품에 해당합니다. 이러한 채무상품들에 대해서는 신용등급을 모니터링하여 신용위험의 하락을 평가하고 있습니다.  (2) 신용보강      일부 매출채권에 대해서는 거래상대방이 계약을 불이행하는 경우 이행을 요구할 수 있는 보증 또는 신용장 등의 신용보강을 제공받고 있습니다.  (3) 금융자산의 손상     연결회사는 기대신용손실 모형이 적용되는 다음의 금융자산을 보유하고 있습니다.    - 재화 및 용역의 제공에 따른 매출채권    - 재화 및 용역 제공에 따른 계약자산    - 상각후원가로 측정하는 기타 금융자산     현금성자산도 손상 규정의 적용대상에 포함되나 식별된 기대신용손실은 유의적이지 않습니다.    (가) 매출채권과 계약자산        연결회사는 매출채권과 계약자산에 대해 전체 기간 기대신용손실을 손실충당금으로 인식하는 간편법을 적용합니다.         기대신용손실을 측정하기 위해 매출채권과 계약자산은 신용위험 특성과 연체일을 기준으로 구분하였습니다. 미청구용역에 따른 계약자산은 동일 유형의 계약에서 발생한 매출채권과 유사한 위험속성을 가지므로 연결회사는 매출채권의 손실율이 계약자산의 손실율에 대한 합리적인 추정치로 판단하였습니다.      기대신용손실율은 2026년 9월 30일 및 2025년 9월 30일 기준으로부터 각 24개월 동안의 매출과 관련된 지불 정보와 관련 확인된 신용손실 정보를 근거로 산출하였습니다.    (나) 상각후 원가 측정 기타 금융자산        상각후 원가로 측정하는 기타 금융자산에는 임직원대여금, 기타 미수금 등이 포함됩니다. 상각후원가로 측정하는 기타 금융자산은 모두 신용위험이 낮은 것으로 판단되며, 따라서 손실충당금은 12개월 기대신용손실로 인식하였습니다. 상각후 원가로 측정되는 기타 금융자산에 대한 손실충당금의 변동은 없습니다.  (4) 대손상각비      - III.재무에 관한 사항의 6.기타 재무에 관한 사항에 기재되어 있는 대손충당금 설정 현황을 참고하시기 바랍니다. </P>
+<P>4) 유동성위험 연결회사는 미사용 차입금 한도를 적정 수준으로 유지하고, 영업 자금 수요를 충족시키기위해 차입금 한도나 약정을 위반하는 일이 없도록 유동성에 대한 예측을 항시 모니터링하고 있습니다. 유동성을 예측하는데 있어 연결회사의 자금조달 계획, 약정 준수, 연결회사 내부의 목표재무비율 및 통화에 대한 제한과 같은 외부 법규나 법률 요구사항도 고려하고 있습니다.  연결회사의 유동성 위험 분석내역은 다음과 같습니다. 현금흐름은 할인되지 아니한 명목금액 기준으로 작성되었습니다.                                                                                                      (단위 : 천원)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="665">
+
+<COLGROUP WIDTH="665">
+<COL WIDTH="121"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="90"></COL>
+<COL WIDTH="90"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="112" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">당분기말</TH>
+<TH WIDTH="82" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">장부금액</TH>
+<TH WIDTH="82" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">계약상현금흐름</TH>
+<TH WIDTH="82" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">1년 이내</TH>
+<TH WIDTH="82" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">1년 초과 2년 이하</TH>
+<TH WIDTH="81" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2년 초과 5년 이하</TH>
+<TH WIDTH="81" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">5년 초과</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">매입채무</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">19,324,040</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">19,324,040</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">19,324,040</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">금융기관 차입금</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">19,200,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">21,394,721</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">4,925,073</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">766,029</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">9,278,538</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">6,425,081</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">교환사채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">1,890,236</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">2,000,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">2,000,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">기타금융부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">2,806,150</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">2,775,237</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">2,640,237</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">135,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="112" HEIGHT="23">리스부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">1,652,040</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">1,668,576</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">955,168</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="82" HEIGHT="23">454,620</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">258,788</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="F-10 " WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P USERMARK="0X1814FF">                                                                                                    
+<SPAN USERMARK="0X000000">  (단위 : 천원)</SPAN>
+</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="664">
+
+<COLGROUP WIDTH="664">
+<COL WIDTH="123"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="90"></COL>
+<COL WIDTH="90"></COL>
+<COL WIDTH="90"></COL>
+<COL WIDTH="90"></COL>
+<COL WIDTH="90"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="114" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">전기말</TH>
+<TH WIDTH="82" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">장부금액</TH>
+<TH WIDTH="81" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">계약상현금흐름</TH>
+<TH WIDTH="81" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">1년 이내</TH>
+<TH WIDTH="81" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">1년 초과 2년 이하</TH>
+<TH WIDTH="81" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2년 초과 5년 이하</TH>
+<TH WIDTH="81" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">5년 초과</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">매입채무</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="82" HEIGHT="23">5,371,383</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">5,371,383</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">5,371,383</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">금융기관 차입금</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="82" HEIGHT="23">14,200,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">15,970,454</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">4,513,574</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">259,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">3,569,979</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">7,627,901</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">교환사채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="82" HEIGHT="23">9,133,728</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">10,000,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">10,000,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">기타금융부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="82" HEIGHT="23">2,154,014</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">2,154,014</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">2,019,014</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">135,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="114" HEIGHT="23">리스부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="82" HEIGHT="23">1,792,971</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">1,912,219</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">912,064</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">528,621</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">471,534</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="81" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>5) 자본위험관리</P>
+<P>연결회사의 자본 관리 목적은 계속기업으로서 주주 및 이해당사자들에게 이익을 지속적으로 제공할 수 있는 능력을 보호하고 자본 비용을 절감하기 위해 최적의 자본 구조를 유지하는 것입니다. </P>
+<P>  </P>
+<P>자본 구조를 유지 또는 조정하기 위해 연결회사는 주주에게 지급되는 배당을 조정하고, 부채 감소를 위한 신주 발행 및 자산 매각 등을 실시하고 있습니다.</P>
+<P>  </P>
+<P>연결회사는 자본조달비율에 기초하여 자본을 관리하고 있습니다. 자본조달비율은 순부채를 총자본으로 나누어 산출하고 있습니다. 순부채는 총차입금(재무상태표의 장단기차입금 및 사채 포함)에서 현금 및 현금성 자산과 단기금융자산을 차감한 금액이며 총자본은 재무상태표의 "자본"에 순부채를 가산한 금액입니다.</P>
+<P>                                                                                     (단위 : 천원)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="552">
+
+<COLGROUP WIDTH="552">
+<COL WIDTH="284"></COL>
+<COL WIDTH="136"></COL>
+<COL WIDTH="132"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="275" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">구분</TH>
+<TH WIDTH="127" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">당분기말</TH>
+<TH WIDTH="123" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">전기말</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="275" HEIGHT="23">총차입금</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="127" HEIGHT="23">21,090,236</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="123" HEIGHT="23">23,333,728</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="275" HEIGHT="23">차감: 현금및현금성자산, 단기금융상품</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="127" HEIGHT="23">57,689,201</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="123" HEIGHT="23">69,816,664</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="275" HEIGHT="23">순부채(A)</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="127" HEIGHT="23">(36,598,965)</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="123" HEIGHT="23">(46,482,936)</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="275" HEIGHT="23">자본총계(B)</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="127" HEIGHT="23">140,530,260</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="123" HEIGHT="23">119,203,555</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="BOTTOM" WIDTH="275" HEIGHT="23">총자본(C=A+B)</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="127" HEIGHT="23">103,931,295</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="123" HEIGHT="23">72,720,619</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="BOTTOM" WIDTH="275" HEIGHT="23">자본조달비율(D=A÷C)</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="127" HEIGHT="23"> - </TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" USERMARK="F-10 " WIDTH="123" HEIGHT="23"> - </TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>* 자본조달비율은 부의 비율이라 표시하지 않았습니다.</P>
+<P>6) 파생거래   -  회사는 교환사채 투자자가 교환사채 교환으로 인하여 이익을 얻는 경우, 기준수익율 IRR 7% 초과수익의 15%에 해당하는 금액에 대하여는 회사가 정산 받기로 하였으며 동 수익정산배분권에 대하여는 파생상품자산으로 계상하였습니다.  (1) 당분기말 현재 보유하는 파생상품의 내역은 다음과 같습니다.</P>
+<P>                                                           (단위 : 천원)</P>
+
+<TABLE WIDTH="393" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="393">
+<COL WIDTH="160"></COL>
+<COL WIDTH="119"></COL>
+<COL WIDTH="114"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="151" USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="23">구  분</TD>
+<TD WIDTH="110" USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="23">당분기말</TD>
+<TD WIDTH="105" USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="23">전기말</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23">파생상품자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="110" HEIGHT="23">287,339</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="105" HEIGHT="23">359,174</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23">파생상품부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="110" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" USERMARK="B" WIDTH="105" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P USERMARK="A-C">  (2) 당분기 중 파생상품 등의 변동내역은 아래와 같습니다.                                                                               (단위 : 천원)</P>
+
+<TABLE WIDTH="520" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="520">
+<COL WIDTH="115"></COL>
+<COL WIDTH="105"></COL>
+<COL WIDTH="100"></COL>
+<COL WIDTH="100"></COL>
+<COL WIDTH="100"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="2" WIDTH="106" USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="53">구 분</TD>
+<TD COLSPAN="2" WIDTH="196" USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="23">당분기</TD>
+<TD COLSPAN="2" WIDTH="191" USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="23">전기</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">파생상품자산</TD>
+<TD USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">파생상품부채</TD>
+<TD USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">파생상품자산</TD>
+<TD USERMARK="BC0XDCDCDC" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">파생상품부채</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="106" HEIGHT="23">기초</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">359,174</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="106" HEIGHT="23">매입</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">279,948</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="106" HEIGHT="23">매도</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">(71,835)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">　</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="106" HEIGHT="23">평가(당기손익)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">0</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">79,226</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="106" HEIGHT="23">기타(*)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="106" HEIGHT="23">기말</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">287,339</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">359,174</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="91" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+</SECTION-2>
+
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="L-0-2-6-L1" ENG="6. Major contracts and research and development activities" ATOCID="54">6. 주요계약 및 연구개발활동</TITLE>
+<P></P>
+<P>  1) 연구개발활동</P>
+<P>      (1) 연구개발활동의 개요         가) 연구개발 담당 조직          당사는 기업부설연구소를 2007년에 설립하여 현재까지 운영하고 있으며, 그 조직은 아래와 같이 구성되어 있습니다.</P>
+
+<IMAGE>
+<IMG WIDTH="600" HEIGHT="196" ALIGN="CENTER" HSPACE="0">연구소 조직도.jpg</IMG>
+<IMG-CAPTION ATOC="N">연구소 조직도</IMG-CAPTION>
+</IMAGE>
+<P></P>
+<P>   (2) 연구개발비용                                                                                                  (단위 : 백만원)</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="625">
+
+<COLGROUP WIDTH="625">
+<COL WIDTH="259"></COL>
+<COL WIDTH="108"></COL>
+<COL WIDTH="110"></COL>
+<COL WIDTH="106"></COL>
+<COL WIDTH="42"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="250" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">과목</TH>
+<TH WIDTH="99" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2026년 제11기3분기</TH>
+<TH WIDTH="101" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2025년 제10기</TH>
+<TH WIDTH="97" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">2024년 제9기</TH>
+<TH WIDTH="33" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="250" HEIGHT="23">연구개발비용 계</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="99" HEIGHT="23">5,815</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="101" HEIGHT="23">7,007</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="97" HEIGHT="23">6,556</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="33" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="250" HEIGHT="23">(정부보조금)</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="99" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="101" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="97" HEIGHT="23">-</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="33" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="250" HEIGHT="46">연구개발비 / 매출액 비율[연구개발비용계÷당기매출액×100]</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="99" HEIGHT="46">5.74</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="101" HEIGHT="46">10.96%</TD>
+<TD VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="97" HEIGHT="46">6.23%</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="33" HEIGHT="46">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>* 정부보조금(국고보조금)을 차감하기 전의 연구개발비용 지출총액을 기준으로 산정하였습니다.</P>
+<P> (3) 연구개발 실적</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="575">
+
+<COLGROUP WIDTH="575">
+<COL WIDTH="62"></COL>
+<COL WIDTH="233"></COL>
+<COL WIDTH="55"></COL>
+<COL WIDTH="225"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+
+<TH WIDTH="53" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">
+<P>연도</P>
+</TH>
+
+<TH WIDTH="224" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">
+<P>연구과제</P>
+</TH>
+
+<TH WIDTH="46" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">
+<P>연구</P>
+<P>기관</P>
+</TH>
+
+<TH WIDTH="216" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">
+<P>연구결과 및 </P>
+<P>기대효과</P>
+</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="99">
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="92">
+<P>2015년</P>
+</TD>
+
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="92">
+<P>SX3 Series Tester 개발</P>
+<P>-고속 Test board 개발</P>
+<P>-PCIe-3 Protocol 개발</P>
+<P>-DC 측정 기능 개발 </P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="92">
+<P>자체</P>
+<P>연구소</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="92">
+<P>개발 성공</P>
+<P>주력 판매 설비의 전환 및 신규 고객 확보</P>
+</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="99">
+
+<TD ROWSPAN="2" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="214">
+<P>2016년</P>
+</TD>
+
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="92">
+<P>SXBI2 Tester 개발</P>
+<P>-NVDIMM Test Function 개발</P>
+<P>-Burn-in Chamber 개발 </P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="92">
+<P>자체</P>
+<P>연구소</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="92">
+<P>개발 성공</P>
+<P>NVDIMM Module Test 지원 및 Burn-in All in one test로의 성능 향상</P>
+</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="122">
+
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="115">
+<P>F-60 Series Tester 개발</P>
+<P>-검사장비 최소화</P>
+<P>-다양한 Interface 설계</P>
+<P>-DC 측정 기능 개발</P>
+<P>-다양한 Burn-in 온도 제공</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="115">
+<P>자체</P>
+<P>연구소</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="115">
+<P>개발 성공</P>
+<P>다양한 요구사양을 만족하면서 고객 친화적인 GUI 적용으로 설비 매출 증대 가능.</P>
+</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="99">
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="92">
+<P>2017년</P>
+</TD>
+
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="92">
+<P>FX5 Tester 개발</P>
+<P>-SX와 F시리즈 HW공용화개발</P>
+<P>-시스템보드 일체형 개발</P>
+<P>-혼용 Multi OS 개발</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="92">
+<P>자체</P>
+<P>연구소</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="92">
+<P>개발 성공</P>
+<P>일체형으로 인한 원가 절감 및 고객 요구에 맞는 OS 제공으로 검사장비의 시장 지배력 확보</P>
+</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="76">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" ROWSPAN="2" WIDTH="53" HEIGHT="145">2018년</TD>
+
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="69">
+<P>PCIe Gen4 Tester</P>
+<P>-Test 속도 향상 및 검사장비 소형화</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="69">
+<P>자체</P>
+<P>연구소</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="69">
+<P>개발성공차세대 PCIe SSD용 양산 설비 대응 및 매출 증대 </P>
+</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="76">
+
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="69">
+<P>SAS-4 Tester-Test 속도 향상 및 검사장비 소형화</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="69">
+<P>자체</P>
+<P>연구소</P>
+</TD>
+
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="69">
+<P>개발성공차세대 SAS-4 SSD용 양산 설비 대응 및 매출 증대 </P>
+</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="99">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="92">2019년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="92">BX Tester 개발- 다양한 환경의 Memory 반도체에 대한 burn-in 및 신뢰성 기반test 제공</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="92">자체 연구소</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="92">개발성공테스트 신뢰성이 강화된 신규장비를 통하여 신규 매출 향상</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="76">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="69">2020년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="69">PCIe GEN4 Tester- CPU기반 tester 개발완료 및 양산 개시</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="69">자체 연구소</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="69">개발성공SSD의 세대교체(GEN3 -> GEN4)  대응 기술 확보 및 개발완료</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="191">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="184">2021년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="184">PCIe GEN5 Tester- 5세대 CPU 기반 TESTER 개발AUTOMATION TEST SYSTEM- DIMM MODULE AUTOMATION TEST SYSTEM- SSD AUTOMATION TEST  SYSTEM</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="184">자체 연구소</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="216" HEIGHT="184">PCIe GEN5 Tester 개발 완료- SSD 제조사에 데모 장비 납품 완료 및 데모 진행- GEN5 SSD TESTER 시장 선점 및 매출증대 기대</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="283">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="276">2022년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="276">차세대 BURN-IN TESTER차세대 저온환경 신뢰성 검사장비신개념 DC-TESTERCXL메모리(VER.1.1) 검사장비 개발PCIe 6.0 GEN6 SSD TESTER</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="276">자체  연구소</TD>
+<TD VALIGN="MIDDLE" WIDTH="216" HEIGHT="276">DRAM(DDR5) 및 NAND FLASH MEMORY를 TARGET으로 하는 다양한 환경에서의 신뢰성 검사장비 개발- 일부 개발완료 및 개발 진행CXL메모리 검사장비 개발 완료및 세계 최초 상용화 장비 공급에 따른 시장 선점 효과 기대개발 진행</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="421">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="414">2023년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="414">차세대 BURN-IN TESTER차세대 저온환경 신뢰성 검사장비신개념 DC-TESTERCXL메모리(VER 2.0) 검사장비 개발PCIe 6.0 GEN6 SSD TESTERAUTOMATION TESTER </TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="414">자체  연구소</TD>
+<TD VALIGN="MIDDLE" WIDTH="216" HEIGHT="414">DRAM(DDR5) 및 NAND FLASH MEMORY를 TARGET으로 하는 다양한 환경에서의 신뢰성 검사장비 개발(일부 개발완료 및 개발 진행)CXL메모리(VER 2.0) 검사장비 개발 및 공급에 따른 시장 선점 효과 기대개발 진행다양한 FORM FACTOR에 적용 가능한 AUTOMATION TESTER의VERSION UPGRADE 개발 진행 중으로 자동화 공정 장비 수요 증가에 대응</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="490">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="483">2024년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="483">차세대 BURN-IN TESTER차세대 저온환경 신뢰성 검사장비신개념 DC-TESTERCXL메모리(2.0) 검사장비 개발CXL메모리(3.1) 검사장비 개발PCIe 6.0 GEN6 SSD TESTERAUTOMATION TESTER (SERVER DIMM AUTOMATION TESTER & SSD AUTOMATION TESTER)</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="483">자체  연구소</TD>
+<TD VALIGN="MIDDLE" WIDTH="216" HEIGHT="483">DRAM(DDR5) 및 NAND FLASH MEMORY를 TARGET으로 하는 다양한 환경에서의 신뢰성 검사장비 개발(일부 개발완료 및 개발 진행)개발 및 데모테스트 완료CXL메모리(VER 2.0) 검사장비 개발 및 초도 장비 납품 완료개발 진행(2025년 완료 목표)개발진행(2025년 완료 목표)다양한 FORM FACTOR에 적용 가능한 AUTOMATION TESTER의VERSION UPGRADE 개발 진행 중으로 자동화 공정 장비 수요 증가에 대응</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="421">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="414">2025년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="414">차세대 BURN-IN TESTER차세대 저온환경 신뢰성 검사장비CXL메모리(3.1) 검사장비 개발GEN6 SSD TESTER 개발AUTOMATION TESTER </TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="414">자체  연구소</TD>
+<TD VALIGN="MIDDLE" WIDTH="216" HEIGHT="414">DRAM(DDR5) 및 NAND FLASH MEMORY를 TARGET으로 하는 다양한 환경에서의 신뢰성 검사장비 개발 완료개발 완료 및 고객사와의 데모 테스트 진행개발 완료 및 고객사와의 데모 테스트 진행다양한 메모리모듈(SSD, SERVER DIMM, SOCAMM2 등)을 타겟으로 한 자동화 검사장비 개발 진행</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="260">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="53" HEIGHT="253">2026년</TD>
+<TD VALIGN="MIDDLE" WIDTH="224" HEIGHT="253">CXL메모리(3.1) 검사장비 개발GEN6 SSD TESTER 개발AUTOMATION TESTER AI 가속기 검사장비 개발</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="46" HEIGHT="253">자체  연구소</TD>
+<TD VALIGN="MIDDLE" WIDTH="216" HEIGHT="253">개발 및 상용화 완료개발 및 상용화 완료 다양한 메모리모듈(SSD, SERVER DIMM, SOCAMM2 등)을 타겟으로 한 자동화 검사장비 개발 진행개발 진행</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+</SECTION-2>
+
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="L-0-2-7-L1" ENG="7. Other details" ATOCID="55">7. 기타 참고사항</TITLE>
+<P></P>
+
+<IMAGE>
+<IMG WIDTH="600" HEIGHT="469" ALIGN="CENTER" HSPACE="0">국내 기술특허 출원 및 등록 현황.jpg</IMG>
+<IMG-CAPTION ATOC="N">국내 기술특허 출원 및 등록 현황</IMG-CAPTION>
+</IMAGE>
+<P></P>
+<PGBRK></PGBRK>
+</SECTION-2>
+</LIBRARY>
+
+</SECTION-1>
+
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-3-0-0" ENG="III. Financial Matters" ATOCID="10">III. 재무에 관한 사항</TITLE>
+
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-3-1-0" ENG="1. Summary of financial information" ATOCID="11">1. 요약재무정보</TITLE>
+<P></P>
+
+<P>
+<SPAN USERMARK="B">가. 연결 요약재무정보</SPAN>
+</P>
+<P>주식회사 네오셈과 그 종속기업                                               (단위 : 원)</P>
+
+<TABLE WIDTH="692" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="692">
+<COL WIDTH="281"></COL>
+<COL WIDTH="137"></COL>
+<COL WIDTH="137"></COL>
+<COL WIDTH="137"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD WIDTH="272" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">과 목</TD>
+<TD WIDTH="128" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2026년 제11기 3분기</TD>
+<TD WIDTH="128" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2025년 제10기</TD>
+<TD WIDTH="128" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2024년 제9기</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[유동자산]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">139,449,696,155</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">97,040,723,451</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">99,134,188,693</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">당좌자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">111,298,149,587</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">89,262,923,351</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">85,507,441,136</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">재고자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">28,151,546,568</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">7,777,800,100</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">13,626,747,557</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[비유동자산]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">61,716,144,180</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">58,015,547,630</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">42,770,686,404</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">유형자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">41,993,023,889</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">40,322,275,279</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">25,617,146,250</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">무형자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">12,366,834,773</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">10,892,580,358</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">10,879,090,780</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">투자부동산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,038,571,454</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,070,722,992</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,190,641,308</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">사용권자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,507,051,722</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,672,024,942</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,438,699,448</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">당기손익-공정가치측정금융자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">540,440,910</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">540,440,910</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,055,202,741</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">기타비유동자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">67,295,180</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">67,295,180</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">67,500,000</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">기타비유동금융자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,090,866,855</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">876,698,138</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">482,602,546</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">순확정급여자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">195,424,790</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">이연법인세자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,112,059,397</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,378,085,041</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,039,803,331</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">자산총계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">201,165,840,335</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">155,056,271,081</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">141,904,875,097</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[유동부채]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">40,540,634,280</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">14,831,715,369</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">22,315,072,961</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[비유동부채]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">20,094,946,323</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">21,021,000,424</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">3,694,753,707</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">부채총계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">60,635,580,603</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">35,852,715,793</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">26,009,826,668</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[자본금]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,386,916,400</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,386,916,400</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,386,916,400</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[자본잉여금]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">49,288,442,477</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">44,391,225,042</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">44,391,225,042</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[기타자본]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-1,351,144,320</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-2,614,089,096</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-3,509,954,151</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[기타포괄손익누계액]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,874,109,732</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,878,284,068</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">3,260,820,118</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[이익잉여금]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">86,331,935,443</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">70,161,218,874</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">67,366,041,020</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">자본총계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">140,530,259,732</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">119,203,555,288</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">115,895,048,429</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="49">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="42">구 분</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="42">(2026.01.01 ~ 2026.09.30)</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="42">(2025.01.01 ~ 2025.12.31)</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="42">(2024.01.01 ~ 2024.12.31)</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">매출액</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">101,245,110,040</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">63,936,752,061</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">105,237,088,617</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">영업이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">31,248,775,592</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,055,388,266</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">16,466,717,035</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">당기순이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">20,580,432,398</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">5,342,193,959</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">19,215,187,089</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">지배기업소유주지분</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">20,580,432,398</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">5,342,193,959</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">19,215,187,089</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">비지배지분</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">주당순이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">477</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">126</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">453</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">희석주당순이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">476</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">123</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">452</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">연결에포함된회사수</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">6</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">6</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">5</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">나. 요약 재무정보</SPAN>
+<SPAN>주식회사 네오셈                                                                           (단위 : 원)</SPAN>
+</P>
+
+<TABLE WIDTH="692" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="692">
+<COL WIDTH="281"></COL>
+<COL WIDTH="137"></COL>
+<COL WIDTH="137"></COL>
+<COL WIDTH="137"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD WIDTH="272" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">과 목</TD>
+<TD WIDTH="128" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2026년 제11기 3분기</TD>
+<TD WIDTH="128" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2025년 제10기</TD>
+<TD WIDTH="128" USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" HEIGHT="21">2024년 제9기</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[유동자산]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">131,665,537,923</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">90,829,560,885</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">96,316,538,329</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">당좌자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">103,555,308,449</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">83,095,404,703</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">82,734,502,292</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">재고자산</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">28,110,229,474</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">7,734,156,182</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">13,582,036,037</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[비유동자산]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">58,611,580,092</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">53,881,331,495</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">37,544,754,382</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">유형자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">41,825,818,793</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">40,182,669,320</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">25,499,814,274</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">무형자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">3,127,728,792</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">950,208,479</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">443,606,350</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">투자부동산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,038,571,454</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,070,722,992</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,190,641,308</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">사용권자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">696,645,737</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">499,324,146</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">951,315,835</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">종속기업투자</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">7,195,028,598</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">7,195,028,598</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">6,893,031,543</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">당기손익-공정가치측정금융자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">540,440,910</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">540,440,910</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,055,202,741</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">기타비유동자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">67,295,180</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">67,295,180</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">67,500,000</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">기타비유동금융자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,007,991,231</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">802,132,039</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">403,839,000</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">이연법인세자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">2,112,059,397</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,378,085,041</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,039,803,331</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">순확정급여자산</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">195,424,790</TD>
+<TD ALIGN="RIGHT" USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">자산총계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">190,277,118,015</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">144,710,892,380</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">133,861,292,711</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[유동부채]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">41,679,041,990</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">15,636,576,636</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">27,141,349,342</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[비유동부채]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">18,196,710,649</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">19,456,689,858</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">1,317,427,470</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">부채총계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">59,875,752,639</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">35,093,266,494</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">28,458,776,812</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[자본금]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,386,916,400</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,386,916,400</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,386,916,400</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[자본잉여금]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">49,288,442,477</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">44,391,225,042</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">44,391,225,042</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[기타자본]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-1,351,144,320</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-2,614,089,096</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-3,509,954,151</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[기타포괄손익누계액]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">[이익잉여금]</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">78,077,150,819</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">63,453,573,540</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">60,134,328,608</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">자본총계</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">130,401,365,376</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">109,617,625,886</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">105,402,515,899</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">종속.관계.공동기업 투자주식의 평가방법</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">원가법</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">원가법</TD>
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">원가법</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="49">
+<TD USERMARK="F-10 " ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="272" HEIGHT="42">구 분</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="42">(2026.01.01 ~ 2026.09.30)</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="42">(2025.01.01 ~ 2025.12.31)</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="42">(2024.01.01 ~ 2024.12.31)</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">매출액</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">98,998,822,763</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">60,849,545,703</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">102,336,169,426</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">영업이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">27,574,726,988</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">4,683,772,394</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">15,209,137,347</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">당기순이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">19,033,293,108</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">5,866,261,037</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">18,382,057,220</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">주당순이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">442</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">138</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">433</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="28">
+<TD USERMARK="F-10 " VALIGN="MIDDLE" WIDTH="272" HEIGHT="21">희석주당순이익</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">442</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">135</TD>
+<TD USERMARK="F-10 " ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="128" HEIGHT="21">433</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<P></P>
+</SECTION-2><LIBRARY>
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-3-2-0" ENG="2. Consolidated financial statements" ATOCID="56">2. 연결재무제표</TITLE>
+
+<TABLE-GROUP ACLASS="{XBRL}BS_C">
+<TITLE ATOC="Y" ENG="2-1. Consolidated Statement Of FinancialPosition" ATOCID="57">2-1. 연결 재무상태표</TITLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="Consolidated Statement Of FinancialPosition" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="591" AUPDATECONT="N" HEIGHT="23">연결 재무상태표</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="FY 2026              09/30/2026 Current" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="591" HEIGHT="23">제 11 기 3분기말 2026.09.30 현재</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="FY 2025              12/31/2025 Current" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="591" HEIGHT="23">제 10 기말          2025.12.31 현재</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="(Unit : KRW)" ALIGN="RIGHT" VALIGN="BOTTOM" AUPDATECONT="N" WIDTH="591" HEIGHT="23">(단위 : 원)</TE>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="1" FRAME="BORDER" RULES="ALL">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="200"></COL>
+<COL WIDTH="200"></COL>
+<COL WIDTH="200"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TH VALIGN="MIDDLE" AUPDATECONT="N" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" WIDTH="191" HEIGHT="23">　</TH>
+<TH VALIGN="MIDDLE" AUPDATECONT="N" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" WIDTH="191" ENG="FY 2026" HEIGHT="23">제 11 기 3분기말</TH>
+<TH VALIGN="MIDDLE" AUPDATECONT="N" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" WIDTH="191" ENG="FY 2025" HEIGHT="23">제 10 기말</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="Assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">자산</TE>
+<TE ACODE="ifrs-full_AssetsAbstract" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+<TE ACODE="ifrs-full_AssetsAbstract" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　Current assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　유동 자산</TE>
+<TE ACODE="ifrs-full_CurrentAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">139,449,696,155</TE>
+<TE ACODE="ifrs-full_CurrentAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">97,040,723,451</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Cash and cash equivalents" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　현금및현금성자산</TE>
+<TE ACODE="ifrs-full_CashAndCashEquivalents" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">33,682,697,294</TE>
+<TE ACODE="ifrs-full_CashAndCashEquivalents" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">20,350,778,893</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Short-term deposits, not classified as cash equivalents" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　단기금융상품</TE>
+<TE ACODE="ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">24,006,503,858</TE>
+<TE ACODE="ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">49,465,884,932</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TE ENG="　　Current financial assets at fair value through profit or loss, mandatorily measured at fair value" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="69">　　유동 당기손익인식금융자산, 의무적으로 측정된 공정가치</TE>
+<TE ACODE="ifrs-full_CurrentFinancialAssetsAtFairValueThroughProfitOrLossMandatorilyMeasuredAtFairValue" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="69">4,635,457,700</TE>
+<TE ACODE="ifrs-full_CurrentFinancialAssetsAtFairValueThroughProfitOrLossMandatorilyMeasuredAtFairValue" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="69">0</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current trade receivables" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　유동 매출채권</TE>
+<TE ACODE="ifrs-full_CurrentTradeReceivables" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">44,041,121,167</TE>
+<TE ACODE="ifrs-full_CurrentTradeReceivables" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">17,521,015,853</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current contract assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　유동 계약자산</TE>
+<TE ACODE="ifrs-full_CurrentContractAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">781,711,600</TE>
+<TE ACODE="ifrs-full_CurrentContractAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">320,891,667</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Other current assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　기타 유동 자산</TE>
+<TE ACODE="ifrs-full_OtherCurrentAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">3,800,063,625</TE>
+<TE ACODE="ifrs-full_OtherCurrentAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">1,293,890,422</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Other current financial assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　기타 유동 금융자산</TE>
+<TE ACODE="ifrs-full_OtherCurrentFinancialAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">300,617,979</TE>
+<TE ACODE="ifrs-full_OtherCurrentFinancialAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">194,208,746</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current tax assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　당기 법인세자산</TE>
+<TE ACODE="ifrs-full_CurrentTaxAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">49,976,364</TE>
+<TE ACODE="ifrs-full_CurrentTaxAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">116,252,838</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current inventories" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　유동 재고자산</TE>
+<TE ACODE="ifrs-full_Inventories" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">28,151,546,568</TE>
+<TE ACODE="ifrs-full_Inventories" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">7,777,800,100</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　Non-current assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　비유동 자산</TE>
+<TE ACODE="ifrs-full_NoncurrentAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">61,716,144,180</TE>
+<TE ACODE="ifrs-full_NoncurrentAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">58,015,547,630</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Property, plant and equipment" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　유형자산</TE>
+<TE ACODE="ifrs-full_PropertyPlantAndEquipment" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">41,993,023,889</TE>
+<TE ACODE="ifrs-full_PropertyPlantAndEquipment" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">40,322,275,279</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Intangible assets other than goodwill" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　영업권 이외의 무형자산</TE>
+<TE ACODE="ifrs-full_IntangibleAssetsOtherThanGoodwill" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">12,366,834,773</TE>
+<TE ACODE="ifrs-full_IntangibleAssetsOtherThanGoodwill" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">10,892,580,358</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Investment property" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　투자부동산</TE>
+<TE ACODE="ifrs-full_InvestmentProperty" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">2,038,571,454</TE>
+<TE ACODE="ifrs-full_InvestmentProperty" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">2,070,722,992</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Right-of-use assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　사용권자산</TE>
+<TE ACODE="ifrs-full_RightofuseAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">1,507,051,722</TE>
+<TE ACODE="ifrs-full_RightofuseAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">1,672,024,942</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TE ENG="　　Non-current fair value financial asset" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="46">　　비유동당기손익인식금융자산</TE>
+<TE ACODE="dart_NonCurrentFairValueFinancialAsset" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="46">540,440,910</TE>
+<TE ACODE="dart_NonCurrentFairValueFinancialAsset" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="46">540,440,910</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Other non-current assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　기타 비유동 자산</TE>
+<TE ACODE="ifrs-full_OtherNoncurrentAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">67,295,180</TE>
+<TE ACODE="ifrs-full_OtherNoncurrentAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">67,295,180</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Other non-current financial assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　기타 비유동 금융자산</TE>
+<TE ACODE="ifrs-full_OtherNoncurrentFinancialAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">1,090,866,855</TE>
+<TE ACODE="ifrs-full_OtherNoncurrentFinancialAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">876,698,138</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Non-current net defined benefit asset" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　비유동 순확정급여자산</TE>
+<TE ACODE="ifrs-full_NoncurrentRecognisedAssetsDefinedBenefitPlan" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+<TE ACODE="ifrs-full_NoncurrentRecognisedAssetsDefinedBenefitPlan" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">195,424,790</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Deferred tax assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　이연법인세자산</TE>
+<TE ACODE="ifrs-full_DeferredTaxAssets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">2,112,059,397</TE>
+<TE ACODE="ifrs-full_DeferredTaxAssets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">1,378,085,041</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　Total assets" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　자산총계</TE>
+<TE ACODE="ifrs-full_Assets" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">201,165,840,335</TE>
+<TE ACODE="ifrs-full_Assets" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">155,056,271,081</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="Liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">부채</TE>
+<TE ACODE="ifrs-full_LiabilitiesAbstract" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+<TE ACODE="ifrs-full_LiabilitiesAbstract" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　Current liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　유동 부채</TE>
+<TE ACODE="ifrs-full_CurrentLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">40,540,634,280</TE>
+<TE ACODE="ifrs-full_CurrentLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">14,831,715,369</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Short-term trade Payables" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　단기매입채무</TE>
+<TE ACODE="dart_ShortTermTradePayables" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">19,324,039,572</TE>
+<TE ACODE="dart_ShortTermTradePayables" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">5,371,382,581</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="99">
+<TE ENG="　　Current loans received and current portion of non-current loans received" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="92">　　유동 금융기관 차입금 및 비유동 금융기관 차입금(사채 제외)의 유동성 대체 부분</TE>
+<TE ACODE="ifrs-full_CurrentLoansReceivedAndCurrentPortionOfNoncurrentLoansReceived" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="92">4,200,000,000</TE>
+<TE ACODE="ifrs-full_CurrentLoansReceivedAndCurrentPortionOfNoncurrentLoansReceived" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="92">4,200,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current contract liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　유동 계약부채</TE>
+<TE ACODE="ifrs-full_CurrentContractLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">3,493,085,063</TE>
+<TE ACODE="ifrs-full_CurrentContractLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">800,341,733</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Other current liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　기타 유동 부채</TE>
+<TE ACODE="ifrs-full_OtherCurrentLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">145,922,264</TE>
+<TE ACODE="ifrs-full_OtherCurrentLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">183,097,308</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Other current financial liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　기타 유동 금융부채</TE>
+<TE ACODE="ifrs-full_OtherCurrentFinancialLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">2,671,149,590</TE>
+<TE ACODE="ifrs-full_OtherCurrentFinancialLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">2,019,014,023</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current lease liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　유동 리스부채</TE>
+<TE ACODE="ifrs-full_CurrentLeaseLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">940,521,614</TE>
+<TE ACODE="ifrs-full_CurrentLeaseLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">851,601,006</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current provisions" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　유동 충당부채</TE>
+<TE ACODE="ifrs-full_CurrentProvisions" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">2,204,500,531</TE>
+<TE ACODE="ifrs-full_CurrentProvisions" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">1,144,383,314</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Current tax liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　당기 법인세부채</TE>
+<TE ACODE="ifrs-full_CurrentTaxLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">7,561,415,646</TE>
+<TE ACODE="ifrs-full_CurrentTaxLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">261,895,404</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　Non-current liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　비유동 부채</TE>
+<TE ACODE="ifrs-full_NoncurrentLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">20,094,946,323</TE>
+<TE ACODE="ifrs-full_NoncurrentLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">21,021,000,424</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TE ENG="　　Non-current portion of non-current loans received" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="69">　　비유동 금융기관 차입금(사채 제외)의 비유동성 대체 부분</TE>
+<TE ACODE="ifrs-full_NoncurrentPortionOfNoncurrentLoansReceived" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="69">16,890,236,450</TE>
+<TE ACODE="ifrs-full_NoncurrentPortionOfNoncurrentLoansReceived" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="69">19,133,728,451</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Other non-current financial liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　기타 비유동 금융부채</TE>
+<TE ACODE="ifrs-full_OtherNoncurrentFinancialLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">135,000,000</TE>
+<TE ACODE="ifrs-full_OtherNoncurrentFinancialLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">135,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Non-current lease liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　비유동 리스부채</TE>
+<TE ACODE="ifrs-full_NoncurrentLeaseLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">711,518,834</TE>
+<TE ACODE="ifrs-full_NoncurrentLeaseLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">941,369,544</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Non-current provisions" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　비유동 충당부채</TE>
+<TE ACODE="ifrs-full_NoncurrentProvisions" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">91,949,731</TE>
+<TE ACODE="ifrs-full_NoncurrentProvisions" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">89,734,502</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Non-current net defined benefit liability" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　비유동 순확정급여부채</TE>
+<TE ACODE="ifrs-full_NoncurrentRecognisedLiabilitiesDefinedBenefitPlan" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">891,688,093</TE>
+<TE ACODE="ifrs-full_NoncurrentRecognisedLiabilitiesDefinedBenefitPlan" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Deferred tax liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　이연법인세부채</TE>
+<TE ACODE="ifrs-full_DeferredTaxLiabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">1,374,553,215</TE>
+<TE ACODE="ifrs-full_DeferredTaxLiabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">721,167,927</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　Total liabilities" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　부채총계</TE>
+<TE ACODE="ifrs-full_Liabilities" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">60,635,580,603</TE>
+<TE ACODE="ifrs-full_Liabilities" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">35,852,715,793</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="Equity" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">자본</TE>
+<TE ACODE="ifrs-full_EquityAbstract" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+<TE ACODE="ifrs-full_EquityAbstract" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TE ENG="　Equity attributable to owners of parent" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="46">　지배기업의 소유주에게 귀속되는 자본</TE>
+<TE ACODE="ifrs-full_EquityAttributableToOwnersOfParent" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="46">140,530,259,732</TE>
+<TE ACODE="ifrs-full_EquityAttributableToOwnersOfParent" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="46">119,203,555,288</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ENG="　　Issued capital" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">　　자본금</TE>
+<TE ACODE="ifrs-full_IssuedCapital" ACONTEXT="CFY2026eTQA_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT="N" WIDTH="191" HEIGHT="23">4,386,916,400</TE>
+<TE ACODE="ifrs-full_IssuedCapital" ACONTEXT="PFY2025eTQ_ifrs-full_ConsolidatedAndSeparateFinancialStatementsAxis_ifrs-full_ConsolidatedMember" ADECIMAL="0" ANEGATED="N" ALIGN="RIGHT" VALIGN="MIDDLE" AUPDATECONT
