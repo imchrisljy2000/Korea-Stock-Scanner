@@ -98,5 +98,5 @@ def plans(m: Market, f) -> dict[str, dict[str, pd.DataFrame]]:
     """매매별 살 가격·손절·목표(호가단위 반올림 전). 스윙은 다음 날 아침 동시호가에 넣는 지정가입니다."""
     c, atr = m.px["Close"], f["atr"].clip(.015, .12)
     e = c * (1 - config.SWING_LIMIT * atr)
-    return {"swing": dict(entry=e, stop=e * (1 - 2 * atr), target=e * (1 + atr)),
+    return {"swing": dict(entry=e, stop=e * (1 - (config.SWING_STOP * atr).clip(upper=config.SWING_STOP_MAX)), target=e * (1 + config.SWING_TARGET * atr)),
             "overnight": dict(entry=c, stop=c * (1 - (.6 * atr).clip(.02, .04)), target=c * (1 + (.6 * atr).clip(.02, .05)))}

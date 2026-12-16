@@ -3,7 +3,7 @@
 2014~2025년 전 종목(상장폐지 포함)으로 학습한 결정나무 모델 5개를 파일(assets/models.npz)로 저장해 두고 매일 계산만 합니다.
 매일 새로 학습하지 않으므로, 앱이 쓰는 모델은 2024~2026년 봉인 시험에서 성적을 확인한 모델과 같은 것입니다.
   오버나잇: 종가 매수 → 다음 날 시가 매도
-  스윙: 다음 날 시가가 종가보다 하루 평균 움직임의 0.2배 이상 낮을 때만 매수, 손절 -2배, 목표 +1배, 최대 5거래일
+  스윙: 다음 날 시가가 종가보다 하루 평균 움직임의 0.2배 이상 낮을 때만 매수, 손절 -2.5배, 목표 +0.7배, 최대 5거래일
 단타(시가 매수 → 종가 매도)는 봉인 시험에서 손실이라 추천하지 않습니다.
 """
 from __future__ import annotations
@@ -121,7 +121,10 @@ def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | N
     q = np.linspace(0, 1, 101)
     d["conf"] = np.mean([np.interp(p, np.maximum.accumulate(r), q) for p, r in zip(preds, cal["ref"])], axis=0)
     d["gate"] = d.conf >= cal["gate"]
-    return d.sort_values("s", ascending=False)
+    d = d.sort_values("s", ascending=False)
+    best = d.gate & (np.arange(len(d)) < config.PICK_N)          # 기준을 넘은 상위 5종목은 그 조건의 실제 승률(두 기간 중 낮은 쪽)을 보여 줌
+    d.loc[best, "prob"] = np.maximum(d.prob[best], cal["gate_win"])
+    return d
 
 
 def leaders(swing: pd.DataFrame, group: pd.DataFrame) -> pd.DataFrame:

@@ -160,6 +160,12 @@ def test_close_type_needs_strength_and_calm_market():
     assert not t(-.01, .03, .9, -.015)                                                 # 시장 급락일에는 종가 매수 없음
 
 
+def test_rules_match_the_validated_ones():
+    """검증한 숫자와 앱이 실제로 쓰는 숫자가 어긋나지 않게."""
+    assert (config.SWING_STOP, config.SWING_TARGET, config.SWING_STOP_MAX) == tuple(model.CAL["exit"][k] for k in ("stop", "target", "cap"))
+    assert config.SWING_LIMIT == model.CAL["limit_atr"]
+
+
 def test_plans_are_ordered(market):
     r = export.scan(market)
     assert len(r["stocks"]) == 60 and r["detail"]
