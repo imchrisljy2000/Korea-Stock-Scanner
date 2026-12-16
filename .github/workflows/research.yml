@@ -1,0 +1,17 @@
+name: 연구용 미국 지수 받기
+on: {workflow_dispatch: {}}
+permissions: {contents: write}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: FRED 공개 자료(나스닥, S&P500, VIX, 환율)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/o"
+          for s in NASDAQCOM SP500 VIXCLS DEXKOUS; do curl -sS --fail -m 60 -o $s.csv "https://fred.stlouisfed.org/graph/fredgraph.csv?id=$s" || echo "실패 $s"; done
+          wc -l *.csv; tail -n 2 *.csv
+          git init -q -b research && git add . && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미국 지수"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" research
