@@ -16,7 +16,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     names = {s[0]: s for s in r["stocks"]}
     b = r["market"]["breadth"][-1] or 0
     when = r["asof"] + (" 장중 " + r["generated"][-5:] if r["mode"] == "live" else " 종가 기준")
-    out = [f"<b>국장 스캐너</b> · {when}", f"{len(r['stocks']):,}개 종목 확인 · 상승 {r['market']['up']:,} / 하락 {r['market']['down']:,}",
+    out = [f"<b>KOSCAN</b> · {when}", f"{len(r['stocks']):,}개 종목 확인 · 상승 {r['market']['up']:,} / 하락 {r['market']['down']:,}",
            f"20일선 위 종목 {b:.0%}" + (" · 시장이 약합니다" if b < .4 else "")]
     news = r.get("news") or {}
     by = {}

@@ -1,4 +1,4 @@
-"""국장 스캐너 실행 파일.
+"""KOSCAN 실행 파일.
 
   python scan.py                    전 종목 스캔 → site/ 폴더에 저장
   python scan.py --serve            스캔 후 같은 와이파이의 휴대폰에서 열기(10초마다 갱신)

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>국장 스캐너</title>
-<meta name="claude:search" content="코스피·코스닥 전 종목을 매일 스캔해 스윙과 오버나잇별로 이익 확률이 높은 종목을 최대 5개 골라 보여주고 기준을 넘는 종목이 없으면 쉬는 날로 알리는 휴대폰용 주식 스크리너. 열 때마다 시장과 종목 소식을 한 줄로 정리하고 Claude가 차트를 읽어 추천에 반영하고, 새로고침 버튼으로 다시 확인한다. 종목마다 진입가, 손절가, 목표가, 매수 수량을 계산하고 관심종목 그룹, 매매일지, 승률 통계, 과거 검증 결과를 볼 수 있다. 검은 전광판에 모든 종목이 빨강·파랑 점으로 표시된다.">
+<title>KOSCAN</title>
+<meta name="claude:search" content="국장 스캐너 KOSCAN. 코스피·코스닥 전 종목을 매일 스캔해 주도 테마, 스윙, 오버나잇별로 이익 확률이 높은 종목을 골라 보여주고 기준을 넘는 종목이 없으면 쉬는 날로 알리는 휴대폰용 주식 스크리너. 열 때마다 시장과 종목 소식을 한 줄로 정리하고 Claude가 차트를 읽어 추천에 반영하고, 새로고침 버튼으로 다시 확인한다. 종목마다 진입가, 손절가, 목표가, 매수 수량을 계산하고 관심종목 그룹, 매매일지, 승률 통계, 과거 검증 결과를 볼 수 있다. 검은 전광판에 모든 종목이 빨강·파랑 점으로 표시된다.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -25,14 +25,14 @@ main,.in{max-width:760px;margin:0 auto;padding-inline:16px}
 nav{position:sticky;top:0;z-index:5;border-bottom:1px solid #34312d}nav .in{display:flex;padding:0 8px}nav button{flex:1 1 auto;height:50px;font-size:16px;white-space:nowrap;color:#b3aca1}nav button[aria-current=page]{color:#fff;font-weight:700;box-shadow:inset 0 -3px #f5f2ed}
 #kinds{padding-block:12px 10px}#kinds .seg{background:#2b2825}#kinds .seg button{color:#cfc8bd}#kinds .seg button[aria-pressed=true]{background:#f5f2ed;color:#131211}
 #board .top{display:flex;justify-content:space-between;align-items:center;gap:12px}#re{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:1px solid #57514a;border-radius:9px;font-size:15px;white-space:nowrap;flex:none}#re.on svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-#board h1{font-size:22px;line-height:1.2;margin:0}#asof{color:#b3aca1;font-size:13px}
+#board h1{font-size:25px;line-height:1.1;margin:0 0 4px;display:flex;align-items:center;gap:8px;letter-spacing:.03em}#asof{color:#b3aca1;font-size:13px}
 #map{display:block;width:100%;margin-top:10px;touch-action:manipulation;cursor:pointer}
 #sum{display:flex;flex-wrap:wrap;gap:2px 18px;margin:10px 0 0;font-size:15px}#sum b{font-size:19px}
 .bk .up{color:#ff6a5c}.bk .dn{color:#6aa5ff}
 #mapcap{color:#b3aca1;font-size:13px;margin:8px 0 0}
 </style>
 <header id="board" class="bk"><div class="in">
-  <div class="top"><div><h1>국장 스캐너</h1><div id="asof">불러오는 중</div></div><button id="re" aria-label="화면 새로고침"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>새로고침</button></div>
+  <div class="top"><div><h1><svg aria-hidden="true" width="30" height="30" viewBox="0 0 64 64"><circle cx="10" cy="10" r="4.6" fill="#f2473a"/><circle cx="21" cy="10" r="4.6" fill="#3a3733"/><circle cx="32" cy="10" r="4.6" fill="#3a3733"/><circle cx="43" cy="10" r="4.6" fill="#3a3733"/><circle cx="54" cy="10" r="5.5" fill="#fff"/><circle cx="10" cy="21" r="4.6" fill="#f2473a"/><circle cx="21" cy="21" r="4.6" fill="#3a3733"/><circle cx="32" cy="21" r="4.6" fill="#3a3733"/><circle cx="43" cy="21" r="4.6" fill="#f2473a"/><circle cx="54" cy="21" r="4.6" fill="#3a3733"/><circle cx="10" cy="32" r="4.6" fill="#f2473a"/><circle cx="21" cy="32" r="4.6" fill="#f2473a"/><circle cx="32" cy="32" r="4.6" fill="#f2473a"/><circle cx="43" cy="32" r="4.6" fill="#3a3733"/><circle cx="54" cy="32" r="4.6" fill="#3a3733"/><circle cx="10" cy="43" r="4.6" fill="#f2473a"/><circle cx="21" cy="43" r="4.6" fill="#3a3733"/><circle cx="32" cy="43" r="4.6" fill="#3a3733"/><circle cx="43" cy="43" r="4.6" fill="#f2473a"/><circle cx="54" cy="43" r="4.6" fill="#3a3733"/><circle cx="10" cy="54" r="4.6" fill="#f2473a"/><circle cx="21" cy="54" r="4.6" fill="#3a3733"/><circle cx="32" cy="54" r="4.6" fill="#3a3733"/><circle cx="43" cy="54" r="4.6" fill="#3a3733"/><circle cx="54" cy="54" r="4.6" fill="#f2473a"/></svg>KOSCAN</h1><div id="asof">불러오는 중</div></div><button id="re" aria-label="화면 새로고침"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>새로고침</button></div>
 </div></header>
 <nav class="bk" aria-label="메뉴"><div class="in" id="tabs"></div></nav>
 <div id="kinds" class="bk"><div class="in"><div class="seg" role="group" aria-label="매매 방식" id="kseg"></div></div></div>
@@ -43,7 +43,7 @@ nav{position:sticky;top:0;z-index:5;border-bottom:1px solid #34312d}nav .in{disp
 </div></section>
 
 <style>
-main{padding-block:16px 28px}footer{padding:30px 0 calc(30px + env(safe-area-inset-bottom,0px));text-align:center}footer b{display:block;font-size:20px;line-height:1.3}footer span{display:block;margin-top:4px;font-size:15px;color:#d8d1c6}footer small{display:block;margin-top:14px;padding-top:14px;border-top:1px solid #34312d;font-size:13px;color:#b3aca1}h2{font-size:20px;line-height:1.3;margin:26px 0 8px}h2:first-child{margin-top:0}
+main{padding-block:16px 28px}footer{padding:30px 0 calc(30px + env(safe-area-inset-bottom,0px));text-align:center}footer b{display:flex;justify-content:center;align-items:center;gap:10px;font-size:28px;line-height:1.2;letter-spacing:.04em}footer span{display:block;margin-top:4px;font-size:15px;color:#d8d1c6}footer small{display:block;margin-top:14px;padding-top:14px;border-top:1px solid #34312d;font-size:13px;color:#b3aca1}h2{font-size:20px;line-height:1.3;margin:26px 0 8px}h2:first-child{margin-top:0}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:4px}.seg button{flex:1;height:44px;border-radius:7px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--bti);font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px;width:100%;font-size:16px}textarea{height:90px;padding:10px}
@@ -65,7 +65,7 @@ td button{text-decoration:underline;text-underline-offset:3px;min-height:32px}
 label.f{font-size:14px;color:var(--sub);display:block}label.f input,label.f select{margin-top:3px;color:var(--ink)}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <main id="view"><p class="sub">전 종목 데이터를 불러오고 있습니다.</p></main>
-<footer class="bk"><div class="in"><b>국장 스캐너</b><span>Designed &amp; built by Chris.LEE</span><small>Copyright © 2026 Chris.LEE. All rights reserved.</small></div></footer>
+<footer class="bk"><div class="in"><b><svg aria-hidden="true" width="34" height="34" viewBox="0 0 64 64"><circle cx="10" cy="10" r="4.6" fill="#f2473a"/><circle cx="21" cy="10" r="4.6" fill="#3a3733"/><circle cx="32" cy="10" r="4.6" fill="#3a3733"/><circle cx="43" cy="10" r="4.6" fill="#3a3733"/><circle cx="54" cy="10" r="5.5" fill="#fff"/><circle cx="10" cy="21" r="4.6" fill="#f2473a"/><circle cx="21" cy="21" r="4.6" fill="#3a3733"/><circle cx="32" cy="21" r="4.6" fill="#3a3733"/><circle cx="43" cy="21" r="4.6" fill="#f2473a"/><circle cx="54" cy="21" r="4.6" fill="#3a3733"/><circle cx="10" cy="32" r="4.6" fill="#f2473a"/><circle cx="21" cy="32" r="4.6" fill="#f2473a"/><circle cx="32" cy="32" r="4.6" fill="#f2473a"/><circle cx="43" cy="32" r="4.6" fill="#3a3733"/><circle cx="54" cy="32" r="4.6" fill="#3a3733"/><circle cx="10" cy="43" r="4.6" fill="#f2473a"/><circle cx="21" cy="43" r="4.6" fill="#3a3733"/><circle cx="32" cy="43" r="4.6" fill="#3a3733"/><circle cx="43" cy="43" r="4.6" fill="#f2473a"/><circle cx="54" cy="43" r="4.6" fill="#3a3733"/><circle cx="10" cy="54" r="4.6" fill="#f2473a"/><circle cx="21" cy="54" r="4.6" fill="#3a3733"/><circle cx="32" cy="54" r="4.6" fill="#3a3733"/><circle cx="43" cy="54" r="4.6" fill="#3a3733"/><circle cx="54" cy="54" r="4.6" fill="#f2473a"/></svg>KOSCAN</b><span>Designed &amp; built by Chris.LEE</span><small>Copyright © 2026 Chris.LEE. All rights reserved.</small></div></footer>
 
 <style>
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:760px;max-height:92dvh;margin:auto auto 0;border-radius:16px 16px 0 0}dialog::backdrop{background:rgb(0 0 0/.55)}
