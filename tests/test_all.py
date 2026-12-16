@@ -293,7 +293,7 @@ def test_telegram_includes_news(market):
     r["news"] = dict(market=[dict(t="환율 <급등>")], stocks=[dict(c=code, d=-1, s=2, t="유상증자 결정")])
     text = telegram.message(r); name = next(s[1] for s in r["stocks"] if s[0] == code)
     assert "환율 &lt;급등&gt;" in text and "제외: 유상증자 결정" in text and f"<b>{name}</b>" not in text
-    assert "쉬는 날입니다" in text and "단타는 검증에서 손실" in text and text.count("•") == 1 + 2
+    assert "쉬는 날" not in text and "단타는 검증에서 손실" in text and text.count("•") >= 1 + 2
 
 
 def test_market_hours_and_live(market, monkeypatch, tmp_path):
@@ -516,3 +516,19 @@ def test_insider_summary_skips_first_reports():
     r = lambda d, have, ch: dict(rcept_dt=d, sp_stock_lmp_cnt=have, sp_stock_lmp_irds_cnt=ch)
     rows = [r("2026-12-01", "1,500", "500"), r("2026-12-03", "900", "-100"), r("2026-12-05", "7,000", "7,000"), r("2026-01-01", "10", "5"), r("2026-12-06", "10", "0")]
     assert F.holdings(rows, "2026-10-17") == [1, 1, 400, "2026-12-03"] and F.holdings(rows[2:], "2026-10-17") is None
+
+
+def test_there_is_always_a_pick():
+    from scanner import model
+    codes = [f"{q:06d}" for q in range(20)]
+    t = pd.DataFrame(dict(s=range(20, 0, -1), prob=.6, conf=.1, gate=False), index=codes)
+    g = model.daily(t, "swing", {"000000", "000003"})
+    assert list(g.index[g.gate]) == ["000001", "000002", "000004", "000005", "000006"] and g.prob["000001"] == model.CAL["swing"]["rest"]["win"] and g.prob["000000"] == .6
+    assert list(model.daily(t, "overnight").query("gate").index) == codes[:2]
+    t.loc["000003", "gate"] = t.loc["000009", "gate"] = True                 # 5위 안에 확신 높은 종목이 있으면 그 종목만
+    assert list(model.daily(t, "swing", {"000000"}).query("gate").index) == ["000003"]
+
+
+def test_scan_never_leaves_a_day_empty(market):
+    r = export.scan(market)
+    assert r["gate"]["swing"] and r["gate"]["overnight"] and set(r["gate"]["swing"]) <= set(r["picks"]["swing"])

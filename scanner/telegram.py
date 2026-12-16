@@ -29,7 +29,9 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         out += ["• " + html.escape(x["t"]) for x in news["market"][:3]]
     for k in kinds:
         out.append(f"\n<b>{KINDS[k]}</b>")
-        good = [c for c in r["picks"][k] if c in r["gate"][k] and not cut(c, k)]      # 큰 악재가 나온 종목은 빼고 다음 순위로
+        good = [c for c in r["gate"][k] if not cut(c, k)]
+        if not good and k != "day":                            # 추천이 모두 악재로 빠지면 다음 순위로 채움
+            good = [c for c in r["picks"][k] if not cut(c, k)][:2]
         if k in LIMIT and r["market"].get("drop"):
             out.append(f"시장이 {-r['market']['ret']:.1%} 빠진 날입니다. 종가에 사지 말고 다음 거래일 아침 지정가만 쓰세요.")
         if k in LIMIT and good:
@@ -40,10 +42,10 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
             if code in by:
                 x = by[code]
                 out.append(f"   {'호재' if x['d'] > 0 else '주의'}: {html.escape(x['t'])}")
-        for code in [c for c in r["picks"][k][:r["cfg"]["pick"]] if cut(c, k)]:
+        for code in [c for c in r["gate"][k] if cut(c, k)]:
             out.append(f"✕ {html.escape(names[code][1])} 제외: {html.escape(by[code]['t'])}")
         if not good:
-            out.append("단타는 검증에서 손실이라 추천하지 않습니다." if k == "day" else "오늘은 강한 무리 안에 살 만한 종목이 없습니다." if k == "lead" else "오늘은 기준을 넘은 종목이 없습니다. 쉬는 날입니다.")
+            out.append("단타는 검증에서 손실이라 추천하지 않습니다." if k == "day" else "지금 조건에 맞는 종목이 없습니다.")
     out.append("\n승률은 과거 같은 순위대 종목이 비용을 빼고 이익이었던 비율입니다. 공시와 투자경고를 확인하세요.")
     if site:
         out.append(html.escape(site))

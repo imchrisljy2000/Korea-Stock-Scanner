@@ -32,6 +32,10 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     group, mates = near.at(-1)
     table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group) for k in PARTS}
     table["lead"] = model.leaders(table["swing"], group, finance.losses(fin or {}, m.dates[-1]))
+    loss = finance.losses(fin or {}, m.dates[-1])
+    for k in ("swing", "overnight"):                          # 투자경고 등은 먼저 빼고 그날의 추천을 정함
+        if k in table:
+            table[k] = model.daily(table[k].drop(index=[x for x in warnings if x in table[k].index]), k, loss)
     names, i, strong, mret = list(ex), -1, close_type(tech), market_return(tech)
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
@@ -71,7 +75,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     for k in KINDS:
         t = table[k].drop(index=[x for x in warnings if x in table[k].index]) if k in table else pd.DataFrame(columns=["gate"])
         picks[k] = [x for x in t.index if k in detail.get(x, {})][:config.RESERVE_N]
-        gate[k] = [x for x in picks[k] if t.gate[x]]          # 확신 기준을 넘은 종목. 없으면 그 방식은 쉬는 날
+        gate[k] = [x for x in picks[k] if t.gate[x]]          # 오늘의 추천
         for code, why in (model.reasons(tech, picks[k], "swing" if k == "lead" else k, group=group) if k in table else {}).items():
             detail[code][k]["why"] = why
         for w in warnings:
@@ -104,15 +108,14 @@ def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:
         for i in range(max(config.MIN_HISTORY + 5, n - days), n):
             g = near.at(i)[0]
             t = model.score(tech, ok[base].iloc[i], base, i, g)
-            t = model.leaders(t, g, finance.losses(fin, m.dates[i])).head(CAL["lead"]["pick"]) if k == "lead" else t.head(config.PICK_N)
-            chosen += [(i, code, (p, g)) for code, p, g in zip(t.index, t.prob, t.gate)]
+            lost = finance.losses(fin, m.dates[i])
+            t = model.leaders(t, g, lost) if k == "lead" else model.daily(t, k, lost)
+            chosen += [(i, code, p) for code, p in t.prob[t.gate].items()]
         t = backtest.simulate(m.upto(n), base, chosen, {a: b.iloc[:n] for a, b in pl[base].items()})
         if not len(t):
             continue
-        g = t[[x[1] for x in t.prob]]
         out[k] = {a: _n(b) if isinstance(b, float) else b for a, b in backtest.summary(t).items()}
-        out[k]["gated"] = {a: _n(b) if isinstance(b, float) else b for a, b in backtest.summary(g).items()}
-        out[k]["recent"] = [[x.date, x.code, m.info.Name.get(x.code, x.code), int(x.prob[1]), _n(x.ret), x.why] for x in t.tail(25).itertuples()][::-1]
+        out[k]["recent"] = [[x.date, x.code, m.info.Name.get(x.code, x.code), 1, _n(x.ret), x.why] for x in t.tail(25).itertuples()][::-1]
         out[k]["from"], out[k]["to"] = t.date.min(), t.date.max()
     return out
 

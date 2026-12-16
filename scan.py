@@ -118,7 +118,7 @@ def run(live=False):
     result["news"] = save_news(result)
     for k, name in export.KINDS.items():
         n = {s[0]: s[1] for s in result["stocks"]}
-        print(f"  {name}: " + (", ".join(n[c] + ("" if c in result["gate"][k] else "(기준 미달)") for c in result["picks"][k][:5]) or "추천 안 함"))
+        print(f"  {name}: " + (", ".join(n[c] for c in result["gate"][k]) or "추천 안 함"))
     return result
 
 

@@ -127,6 +127,22 @@ def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | N
     return d
 
 
+def daily(t: pd.DataFrame, kind: str, loss=frozenset()) -> pd.DataFrame:
+    """그날의 추천(gate)을 정합니다. 상위 5종목 중 확신 기준을 넘은 종목이 먼저입니다.
+
+    넘은 종목이 없는 날에는 따로 검증한 방법으로 고릅니다. 스윙은 영업적자 기업을 뺀 상위 5종목, 오버나잇은 상위 2종목이며
+    두 기간 모두 비용을 빼고 이익이었습니다. 그래서 추천이 비는 날이 없습니다."""
+    t = t.copy()
+    r = CAL[kind].get("rest")
+    t["gate"] = t.gate.astype(bool) & (np.arange(len(t)) < config.PICK_N)
+    if r and len(t) and not t.gate.any():
+        top = t.head(config.RESERVE_N)
+        top = (top[~top.index.isin(list(loss))] if r["loss"] else top).head(r["n"]).index
+        t.loc[top, "gate"] = True
+        t.loc[top, "prob"] = np.maximum(t.prob[top], r["win"])
+    return t
+
+
 def leaders(swing: pd.DataFrame, group: pd.DataFrame, loss=frozenset()) -> pd.DataFrame:
     """주도 테마: 한 달 강도 상위 20%이면서 5일 강도도 평균 이상인 무리 안에서, 스윙 순위가 높은 종목.
     loss: 최근 1년 영업적자 기업. 빼면 두 기간 모두 성적이 나아졌습니다."""
