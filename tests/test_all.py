@@ -287,6 +287,37 @@ def test_dart(monkeypatch):
     assert {x["s"] for x in d} == {2} and all("20261215000001" in x["u"] for x in d)
 
 
+def test_filing_explained_in_plain_words():
+    from scanner import filing as f
+    doc = lambda R: "".join("<tr>" + "".join(f"<td><span>{c}</span></td>" for c in r) + "</tr>" for r in R).encode()
+    sale = [["1. 판매ㆍ공급계약 구분", "공사수주"], ["- 체결계약명", "고속도로 공사"], ["2. 계약내역", "계약금액(원)", "320,802,286,410"], ["최근매출액(원)", "2,887,440,609,690"], ["매출액대비(%)", "11.11"],
+            ["3. 계약상대", "LG전자 주식회사"], ["5. 계약기간", "시작일", "2026-12-15"], ["종료일", "2030-11-30"]]
+    e, m, who, z = f.explain("단일판매ㆍ공급계약체결", f.rows(doc(sale)))
+    assert e[0] == "LG전자와 3,208억 원 규모의 계약을 맺었습니다." and "11%" in e[2] and f.FLAT in m and not z
+    by = sorted([("LG", "003550"), ("LG전자", "066570")], key=lambda x: -len(x[0]))
+    assert f.listed(who, by) == [["066570", "계약 상대"]] and f.listed([("LG화학", "x")], by) == []
+    # 정정 공시는 고친 뒤의 본문 값을 씀
+    fix = [["정정일자", "2026-12-16"], ["4. 정정사항"], ["1. 소각할 주식의 종류와 수", "100", "200"], ["-"], ["1. 소각할 주식의 종류와 수", "보통주식 (주)", "200"], ["2. 발행주식 총수", "보통주식 (주)", "10,000"], ["4. 소각예정금액(원)", "5,000,000,000"]]
+    assert f.explain("[기재정정]주식소각결정", f.rows(doc(fix)))[0][:2] == ["회사가 가진 주식 200주, 50억 원어치를 없앱니다.", "전체 주식의 2%입니다."]
+    # 제목만으로는 모르는 상장폐지 결정
+    bad = [["1. 제목", "상장공시위원회 심의 결과(상장폐지 결정) 통지 수령"], ["2. 주요내용", "통지받았습니다."]]
+    assert f.explain("투자판단관련주요경영사항", f.rows(doc(bad)))[3] == 1
+    assert f.explain("알 수 없는 공시", [])[0] == [] and f.won(1.25e12) == "1조 2,500억 원" and f.josa("서울", "과", "와") == "서울과"
+
+
+def test_filings_attached_to_news(monkeypatch):
+    from scanner import filing as f
+    X = lambda t, d, s, a, n: dict(t="공시: " + t, d=d, s=s, a=a, w="2026-12-16", u="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + n, c="005930")
+    S = [X("투자판단관련주요경영사항", -1, 1, -5, "1"), X("[기재정정]최대주주변경", 0, 1, 0, "2"), X("최대주주변경", -1, 1, -5, "3")]
+    monkeypatch.setattr(f, "load", lambda nos, t, n: {"1": dict(e=["가"], m=f.OUT, r=[], z=1), "2": dict(e=["나"], m=f.LOW, r=[]), "3": dict(e=["다"], m=f.LOW, r=[])})
+    news.read_filings(S, {})
+    assert (S[0]["d"], S[0]["s"], S[0]["a"], S[0]["f"]["m"]) == (-1, 2, 0, f.OUT)
+    assert "5%p" not in S[1]["f"]["m"] and "5%p" in S[2]["f"]["m"] and "r" not in S[2]["f"]
+    assert news.filed("회생절차종결신청")[0] == 0 and news.filed("유상증자결정(종속회사의주요경영사항)") == (-1, 1, 0) and news.filed("유상증자결정")[1] == 2
+    monkeypatch.setattr(f, "load", lambda *a: 1 / 0)
+    news.read_filings(S, {})
+
+
 def test_telegram_includes_news(market):
     r = export.scan(market); code = r["picks"]["swing"][0]
     r["gate"]["swing"], r["gate"]["overnight"], r["gate"]["lead"] = r["picks"]["swing"][:3], [], []

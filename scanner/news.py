@@ -14,6 +14,8 @@ from email.utils import parsedate_to_datetime
 
 import requests
 
+from . import filing
+
 KST = timezone(timedelta(hours=9))
 FEEDS = {"한국경제": "https://www.hankyung.com/feed/finance"}
 
@@ -91,6 +93,8 @@ def rss(now: datetime, hours: int) -> list[dict]:
 SKIP = r"배당기준일|주주명부폐쇄|발행실적보고서|결과보고서|상황보고서|청약결과|발행결과|주주총회|정정신고|기업설명회|안내공시"
 FILED = [
     (r"철회|해제|재개|무혐의|기각|취하", 0, 1, 0),
+    (r"회생절차\s*종결", 0, 1, 0),                                        # 법원 관리를 끝내는 절차
+    (r"유상증자.*(종속회사|자회사)", -1, 1, 0),                              # 자회사의 증자라 이 회사 주식 수는 그대로
     (r"만기전\s*(사채)?취득|신탁계약\s*해지", 0, 1, 0),                    # 빚을 미리 갚거나 자사주 신탁이 끝난 것
     (r"매매거래\s*정지.*(합병|분할|병합|변경상장|무상증자|공급계약)", 0, 1, 0),         # 절차상 정지
     (r"상장폐지|상장적격성|매매거래\s*정지|횡령|배임|의견거절|감사의견|부도|회생절차|파산신청|불성실공시|영업정지|감자결정", -1, 2, 0),
@@ -169,6 +173,7 @@ def gather(names: dict[str, str], now: datetime | None = None) -> dict:
     for code, rows in dart(now).items():
         if code in names:
             stocks += [dict(x, c=code) for x in rows[:3]]
+    read_filings(stocks, names)
     recent = (now - timedelta(hours=30)).strftime("%Y-%m-%d %H:%M")
     market = [x for x in items if re.search(MARKET, x["t"]) and x["w"] >= recent]
     newest = lambda a: sorted(a, key=lambda x: x["w"], reverse=True)
@@ -176,6 +181,28 @@ def gather(names: dict[str, str], now: datetime | None = None) -> dict:
     told, rest = [x for x in stocks if x["d"]], [x for x in stocks if not x["d"]]
     stocks = newest(told + newest(rest)[:100])
     return dict(at=now.strftime("%Y-%m-%d %H:%M"), by="rss", ok=bool(items or stocks), market=newest(market)[:10], stocks=stocks)
+
+
+def read_filings(stocks: list[dict], names: dict[str, str]) -> None:
+    """공시 원문을 읽어 쉬운 요약(f)을 붙이고, 제목에 안 드러난 상장폐지 결정 같은 일은 큰 악재로 올립니다."""
+    no = lambda x: x["u"].rsplit("=", 1)[-1]
+    mine = sorted((x for x in stocks if x.get("a") is not None), key=lambda x: (not x["d"], x["w"]))
+    try:
+        got = filing.load(list(dict.fromkeys(map(no, mine))), {no(x): x["t"].removeprefix("공시: ") for x in mine}, names)
+    except Exception as e:                                  # 요약이 없어도 공시 목록은 그대로 나가야 함
+        print(f"  공시 원문을 읽지 못했습니다: {type(e).__name__}")
+        return
+    for x in mine:
+        g = got.get(no(x))
+        if g:
+            if g.get("z"):
+                x.update(d=-1, s=2, a=0)
+            m = g["m"]
+            if not x["a"]:                                  # 설명과 실제 반영이 어긋나지 않게
+                m = m.replace(filing.LOW, "예전 공시를 고친 것이라 확률에는 반영하지 않았습니다." if "정정]" in x["t"] else "")
+            if not (x["d"] < 0 and x["s"] == 2):
+                m = m.replace(filing.OUT, "")
+            x["f"] = {k: v for k, v in dict(e=g["e"], m=m.strip(), r=g["r"]).items() if v}
 
 
 def alerts(old: dict, new: dict, codes) -> list[dict]:
