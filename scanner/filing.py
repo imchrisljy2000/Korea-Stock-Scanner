@@ -1,6 +1,6 @@
 """공시 원문(DART)의 표를 읽어 쉬운 문장으로 바꿉니다. 문장의 숫자와 이름은 모두 원문에 적힌 값입니다.
 
-결과: e 쉬운 요약(최대 4줄), m 주가에 주는 의미, r 공시에 이름이 적힌 상장사 [[코드, 관계]], z 중대한 내용이면 1
+결과: e 쉬운 요약(최대 4줄), m 주가에 주는 의미, r 공시에 이름이 적힌 상장사 [[코드, 관계]], z 중대한 내용이면 1, 너무 작아 의미가 없으면 -1
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pathlib import Path
 import requests
 
 CACHE = Path(__file__).resolve().parent.parent / "cache" / "filing.json"
-VERSION, KEEP, LIMIT, BUDGET = 1, 1200, 300, 240          # 문장 규칙 버전, 보관 건수, 한 번에 새로 받을 건수, 쓸 시간(초)
+VERSION, KEEP, LIMIT, BUDGET = 2, 1200, 300, 240          # 문장 규칙 버전, 보관 건수, 한 번에 새로 받을 건수, 쓸 시간(초)
 GRAVE = r"상장폐지\s*결정|상장적격성\s*실질심사\s*대상\s*(결정|해당)|횡령|배임|의견거절|파산|부도"
 LOW = "2018~2026년 공시로 확인했을 때 이런 공시가 나온 뒤 3일은 다른 종목보다 이익 확률이 5~7%p 낮았습니다. 그래서 스윙과 주도 테마에서 확률을 5%p 낮춰 봅니다."
 FLAT = "과거에는 이런 공시가 나왔다고 해서 그 뒤 3일의 이익 확률이 더 높지는 않았습니다. 그래서 확률을 올리지 않습니다."
@@ -192,10 +192,14 @@ def explain(title: str, R: list[list[str]]) -> tuple[list[str], str, list[tuple[
         n, old, amt, d = t.num("소각할주식", "보통"), t.num("발행주식총수", "보통"), t.num("소각예정금액"), day(t.get("소각예정일"))
         e += [f"회사가 가진 주식 {n:,.0f}주, {won(amt)}어치를 없앱니다." if n and amt else "회사가 가진 주식을 없앱니다.", f"전체 주식의 {pc(n / old * 100)}입니다." if n and old else "", f"없애는 날은 {d}입니다." if d else ""]
         mean = "주식 수가 줄어 한 주가 차지하는 몫이 커집니다. " + FLAT
+        if n and old and n / old < .001:
+            z, mean = -1, "양이 아주 적어 주가에 주는 영향이 거의 없습니다."
     elif re.search(r"자기주식취득(신탁계약체결)?결정", k):
         amt = t.num("취득예정금액", "보통") or t.num("계약금액"); a, b = day(t.get("기간", "시작일")), day(t.get("기간", "종료일")); why = cut(t.get("목적"), 50)
         e += [f"회사가 자기 주식을 {won(amt)}어치 사들입니다." if amt else "회사가 자기 주식을 사들입니다.", f"기간은 {a}부터 {b}까지입니다." if a and b else "", f"목적은 '{why}'입니다." if why else ""]
         mean = "정해진 기간 동안 회사가 주식을 사 주는 일입니다. " + FLAT
+        if 0 < amt < 5e8:
+            z, mean = -1, "금액이 아주 적어 주가에 주는 영향이 거의 없습니다."
     elif "무상증자결정" in k:
         r_, d, q = t.num("1주당신주배정", "보통"), day(t.get("신주배정기준일")), day(t.get("신주의?상장예정일"))
         e += [f"한 주를 가지고 있으면 {r_:g}주를 공짜로 더 줍니다." if r_ else "가진 주식 수에 따라 새 주식을 공짜로 줍니다.", f"{d}에 주주 명부에 있어야 받습니다." if d else "", f"새 주식은 {q}에 상장됩니다." if q else ""]
@@ -305,7 +309,7 @@ def load(nos: list[str], titles: dict[str, str], names: dict[str, str]) -> dict[
         except (requests.RequestException, IndexError, KeyError, ValueError, TypeError) as x:
             print(f"  공시 원문 하나를 읽지 못했습니다: {type(x).__name__}")      # 주소에 키가 있어 내용은 적지 않음
             return None
-        return dict(e=e, m=m, r=listed(who, by), **({"z": 1} if grave else {}))
+        return dict(e=e, m=m, r=listed(who, by), **({"z": grave} if grave else {}))
 
     if todo:
         with ThreadPoolExecutor(6) as ex:

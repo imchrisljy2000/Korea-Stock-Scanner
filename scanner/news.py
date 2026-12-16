@@ -195,8 +195,8 @@ def read_filings(stocks: list[dict], names: dict[str, str]) -> None:
     for x in mine:
         g = got.get(no(x))
         if g:
-            if g.get("z"):
-                x.update(d=-1, s=2, a=0)
+            if g.get("z"):                                  # 1 = 중대한 일, -1 = 너무 작은 일
+                x.update(d=-1, s=2, a=0) if g["z"] > 0 else x.update(d=0, s=1, a=0)
             m = g["m"]
             if not x["a"]:                                  # 설명과 실제 반영이 어긋나지 않게
                 m = m.replace(filing.LOW, "예전 공시를 고친 것이라 확률에는 반영하지 않았습니다." if "정정]" in x["t"] else "")
