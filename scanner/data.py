@@ -42,9 +42,9 @@ def _final(path: Path, day: date) -> bool:
 
 
 def _closed(day: date, now: datetime | None = None) -> bool:
-    """오늘 파일이 장 마감 뒤에 올라온 것인지. 새벽의 빈 파일과 장중에 저장된 파일을 종가로 쓰지 않기 위해 올라온 시각을 확인합니다."""
+    """오늘 파일이 확정 종가인지. 새벽 파일은 비어 있고, 오후 3~5시대 파일은 종목의 절반 넘게 확정 종가와 달라 올라온 시각을 확인합니다."""
     now = now or datetime.now(KST)
-    end = datetime(day.year, day.month, day.day, 15, 40, tzinfo=KST)
+    end = datetime(day.year, day.month, day.day, 18, 0, tzinfo=KST)
     if now < end:
         return False
     try:

@@ -66,12 +66,15 @@ def adjust(rec: dict, r: dict) -> dict:
 
 
 def add(rec: dict, r: dict, now: datetime) -> bool:
-    """오늘 목록을 적습니다. now: 한국 시간. 이미 적은 날이거나 늦었으면 False."""
+    """오늘 목록을 적습니다. now: 한국 시간. 다음 거래일 8시 30분 전까지는 다시 계산한 목록으로 바꾸고, 그 뒤에는 고치지 않습니다."""
     now = now.replace(tzinfo=None)
-    if r["mode"] != "close" or r["asof"] in rec["days"] or now >= deadline(r["asof"]):
+    if r["mode"] != "close" or now >= deadline(r["asof"]):
         return False
     names = {s[0]: s for s in r["stocks"]}
-    rec["days"].append(r["asof"])
+    if r["asof"] in rec["days"]:
+        rec["rows"] = [x for x in rec["rows"] if x["d"] != r["asof"]]
+    else:
+        rec["days"].append(r["asof"])
     for k in KINDS:
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]

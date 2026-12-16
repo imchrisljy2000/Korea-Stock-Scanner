@@ -402,7 +402,9 @@ def test_record_is_written_once_and_only_before_open():
     assert not record.add(rec, r, at("2026-12-17T08:30")) and not rec["rows"]           # 동시호가가 시작된 뒤에는 적지 않음
     assert record.add(rec, r, at("2026-12-16T22:00")) and len(rec["rows"]) == 3
     r["detail"]["A"]["swing"]["p"] = [1, 1, 1]
-    assert not record.add(rec, r, at("2026-12-16T23:00")) and rec["rows"][0]["e"] == 100  # 다시 실행해도 처음 적은 값 그대로
+    assert record.add(rec, r, at("2026-12-17T01:00")) and len(rec["rows"]) == 3 and rec["days"] == ["2026-12-16"]      # 장 시작 전에는 확정 종가로 다시 계산한 목록으로 바꿈
+    old = [dict(x) for x in rec["rows"]]
+    assert not record.add(rec, r, at("2026-12-17T08:31")) and rec["rows"] == old                # 장이 열리면 고치지 않음
     assert record.deadline("2026-12-18") == datetime(2026, 12, 21, 8, 30)                # 금요일 목록은 월요일 아침까지
     assert not record.add(rec, dict(r, mode="live", asof="2026-12-17"), at("2026-12-17T15:00"))
 
