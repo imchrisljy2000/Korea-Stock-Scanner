@@ -10,7 +10,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -54,9 +54,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with: {path: site}
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deploy.outcome == 'failure'            # GitHub가 방금 올린 파일을 못 찾는 일이 있어 잠시 뒤 다시 게시
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - run: python scan.py --send
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SITE_URL: ${{ steps.deploy.outputs.page_url }}
+          SITE_URL: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}

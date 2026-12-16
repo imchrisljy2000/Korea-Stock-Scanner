@@ -63,4 +63,10 @@ jobs:
         with: {path: site}
       - if: steps.scan.outputs.updated == 'true'
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
