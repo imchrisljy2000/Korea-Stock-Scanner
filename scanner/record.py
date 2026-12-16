@@ -12,6 +12,7 @@ import numpy as np
 
 from . import backtest, config
 from .data import CACHE, Market
+from .model import SCORED
 
 FILE = CACHE / "record.json"
 KINDS = ("lead", "swing", "overnight")
@@ -28,11 +29,40 @@ def save(rec: dict) -> None:
 
 
 def deadline(asof: str) -> datetime:
-    """다음 평일 아침 8시 30분(동시호가 시작)."""
+    """다음 거래일 아침 8시 30분(동시호가 시작)."""
     d = datetime.strptime(asof, "%Y-%m-%d") + timedelta(days=1)
-    while d.weekday() >= 5:
+    while d.weekday() >= 5 or d.strftime("%Y-%m-%d") in config.HOLIDAYS:
         d += timedelta(days=1)
     return d.replace(hour=8, minute=30)
+
+
+def chance(r: dict, row: list, k: str) -> float | None:
+    """그 종목에 보여 준 이익 확률(%)."""
+    return r["detail"][row[0]]["lead"]["pr"] if k == "lead" else row[12][SCORED.index(k)]
+
+
+def adjust(rec: dict, r: dict) -> dict:
+    """실전 승률이 보여 준 확률보다 낮으면 그만큼 확률을 내립니다. 높아도 올리지 않습니다.
+
+    매매가 적을 때는 우연이 크므로 LIVE_MIN번부터, 차이의 n/(n+LIVE_PRIOR)만 반영합니다."""
+    out = {}
+    for k in KINDS:
+        a = [x for x in rec["rows"] if x["k"] == k and x["st"] in DONE and x.get("pr") is not None]
+        n, cut = len(a), 0.
+        if n >= config.LIVE_MIN:
+            gap = 100 * np.mean([x["ret"] > 0 for x in a]) - np.mean([x["pr"] for x in a])
+            cut = min(0., gap * n / (n + config.LIVE_PRIOR))
+        out[k] = round(float(cut), 1)
+    if any(out.values()):
+        for row in r["stocks"]:
+            for k in ("swing", "overnight"):
+                q = SCORED.index(k)
+                if row[12] and row[12][q] is not None:
+                    row[12][q] = round(max(0., row[12][q] + out[k]), 1)
+        for d in r["detail"].values():
+            if "lead" in d:
+                d["lead"]["pr"] = round(max(0., d["lead"]["pr"] + out["lead"]), 1)
+    return out
 
 
 def add(rec: dict, r: dict, now: datetime) -> bool:
@@ -45,7 +75,7 @@ def add(rec: dict, r: dict, now: datetime) -> bool:
     for k in KINDS:
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]
-            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, st="대기"))
+            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기"))
     return True
 
 

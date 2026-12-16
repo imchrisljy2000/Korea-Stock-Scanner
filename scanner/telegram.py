@@ -21,14 +21,15 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     news = r.get("news") or {}
     by = {}
     for x in news.get("stocks", []):
-        if x["d"]:
-            by.setdefault(x["c"], x)
+        if x["d"] and (x["c"] not in by or (x["d"] < 0 and x["s"] > by[x["c"]]["s"])):      # 종목마다 가장 무거운 소식 하나
+            by[x["c"]] = x
+    cut = lambda c, k: any(x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True)) for x in news.get("stocks", []))    # 앱과 같은 기준
     if news.get("market"):
         out.append("\n<b>시장 소식</b>")
         out += ["• " + html.escape(x["t"]) for x in news["market"][:3]]
     for k in kinds:
         out.append(f"\n<b>{KINDS[k]}</b>")
-        good = [c for c in r["picks"][k] if c in r["gate"][k] and not (c in by and by[c]["d"] < 0)]      # 악재가 나온 종목은 빼고 다음 순위로
+        good = [c for c in r["picks"][k] if c in r["gate"][k] and not cut(c, k)]      # 큰 악재가 나온 종목은 빼고 다음 순위로
         if k in LIMIT and r["market"].get("drop"):
             out.append(f"시장이 {-r['market']['ret']:.1%} 빠진 날입니다. 종가에 사지 말고 다음 거래일 아침 지정가만 쓰세요.")
         if k in LIMIT and good:
@@ -38,8 +39,8 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
             out.append(f"• <b>{html.escape(s[1])}</b>{' [종가형]' if r['detail'][code][k].get('close') else ' [아침형]' if k in LIMIT else ''} 승률 추정 {r['detail'][code]['lead']['pr'] if k == 'lead' else s[12][SCORED.index(k)]:.0f}%\n   {'지정가' if k in LIMIT else '기준'} {p[0]:,} / 손절 {p[1]:,} / 목표 {p[2]:,}")
             if code in by:
                 x = by[code]
-                out.append(f"   호재: {html.escape(x['t'])}")
-        for code in [c for c in r["picks"][k][:r["cfg"]["pick"]] if c in by and by[c]["d"] < 0]:
+                out.append(f"   {'호재' if x['d'] > 0 else '주의'}: {html.escape(x['t'])}")
+        for code in [c for c in r["picks"][k][:r["cfg"]["pick"]] if cut(c, k)]:
             out.append(f"✕ {html.escape(names[code][1])} 제외: {html.escape(by[code]['t'])}")
         if not good:
             out.append("단타는 검증에서 손실이라 추천하지 않습니다." if k == "day" else "오늘은 강한 무리 안에 살 만한 종목이 없습니다." if k == "lead" else "오늘은 기준을 넘은 종목이 없습니다. 쉬는 날입니다.")

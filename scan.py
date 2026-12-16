@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import data, export, news, record, telegram, themes, us, years
+from scanner import data, export, finance, news, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -87,7 +87,8 @@ def run(live=False):
             raise Closed("오늘은 휴장일입니다.")
         m, mode = data.overlay_live(m, q, today), "live"
     print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
-    result = export.scan(m, mode, warn)
+    fin = finance.load(m.info.index)
+    result = export.scan(m, mode, warn, fin=fin)
     if isinstance(kw, Kis):                                   # 후보만 투자경고를 확인하고, 해당되면 빼고 다시 채움
         try:
             found = {c: w for c in sorted(top_codes(result)) if (w := kw.warning(c))}
@@ -96,7 +97,7 @@ def run(live=False):
             print("  투자경고 확인 건너뜀:", e)
         if found:
             print(f"  투자경고 등 {len(found)}개 제외")
-            result = export.scan(m, mode, found)
+            result = export.scan(m, mode, found, fin=fin)
     if kw:
         add_flows(result, kw, m.dates[-1])
     rec = record.load()
@@ -105,7 +106,7 @@ def run(live=False):
         record.score(rec, m)
         record.save(rec)
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
-    result["record"] = record.view(rec)
+    result["record"] = record.view(rec) | dict(cut=record.adjust(rec, result))      # 적어 둔 뒤에 조정(기록에는 조정 전 확률이 남음)
     result["us"] = us.load()
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     codes = list(result["detail"])

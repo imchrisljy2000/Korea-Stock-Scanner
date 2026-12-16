@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import backtest, config, model, risk
+from . import backtest, config, finance, model, risk
 from .data import ROOT, Market
 from .model import CAL, KINDS, PARTS, SCORED
 from .strategies import allowed, close_type, exclusions, features, market_return, overheated, plans, universe
@@ -21,7 +21,7 @@ def _n(x, d=4):
     return None if x is None or not np.isfinite(x) else round(float(x), d)
 
 
-def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None) -> dict:
+def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None) -> dict:
     """마지막 날 기준으로 전 종목 확률과 추천을 계산하고, 같은 방식으로 과거를 검증."""
     warnings = warnings or {}
     f = features(m)
@@ -31,7 +31,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     near = model.Peers(m, tech, universe(m, f))
     group, mates = near.at(-1)
     table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group) for k in PARTS}
-    table["lead"] = model.leaders(table["swing"], group)
+    table["lead"] = model.leaders(table["swing"], group, finance.losses(fin or {}, m.dates[-1]))
     names, i, strong, mret = list(ex), -1, close_type(tech), market_return(tech)
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
@@ -64,6 +64,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
                 d["mates"] = dict(c=mates[code], r5=_n(1 - group.p_rank5[code], 3), r20=_n(1 - group.p_rank20[code], 3))
             if code in table["lead"].index and "swing" in d:
                 d["lead"] = dict(d["swing"], pr=_n(table["lead"].prob[code] * 100, 1))
+            if x := finance.at((fin or {}).get(code), m.dates[i]):
+                d["fin"] = x                                  # [접수일, 1년 영업이익(억), 1년 매출(억), 부채비율(%)]
             detail[code] = d
     gate = {}
     for k in KINDS:
@@ -82,14 +84,14 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     g = g[(g.n >= 4) & (g.a > 3e10)].sort_values("r", ascending=False)
     return dict(
         asof=m.dates[i], mode=mode, generated=datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
-        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, pick=config.PICK_N, lead=CAL["lead"]["pick"]),
+        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, pick=config.PICK_N, lead=CAL["lead"]["pick"], off=config.HOLIDAYS, fin=len(fin or {})),
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
 
 
-def _perf(m: Market, tech, pl, ok, partial, near, days: int = 40) -> dict:
+def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:
     """최근 추천의 실제 결과. 모델은 2025년까지만 학습했으므로 2026년 결과는 모두 처음 보는 자료입니다."""
     n = len(m.dates) - (1 if partial else 0)                  # 끝나지 않은 오늘은 성적에서 제외
     out = {}
@@ -102,7 +104,7 @@ def _perf(m: Market, tech, pl, ok, partial, near, days: int = 40) -> dict:
         for i in range(max(config.MIN_HISTORY + 5, n - days), n):
             g = near.at(i)[0]
             t = model.score(tech, ok[base].iloc[i], base, i, g)
-            t = model.leaders(t, g).head(CAL["lead"]["pick"]) if k == "lead" else t.head(config.PICK_N)
+            t = model.leaders(t, g, finance.losses(fin, m.dates[i])).head(CAL["lead"]["pick"]) if k == "lead" else t.head(config.PICK_N)
             chosen += [(i, code, (p, g)) for code, p, g in zip(t.index, t.prob, t.gate)]
         t = backtest.simulate(m.upto(n), base, chosen, {a: b.iloc[:n] for a, b in pl[base].items()})
         if not len(t):

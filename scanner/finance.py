@@ -1,0 +1,134 @@
+"""최근 1년 영업이익·매출과 부채비율(DART 분기보고서). 보고서가 접수된 날부터 안 것으로 봅니다.
+
+주도 테마에서 최근 1년 영업적자 기업을 빼는 데 씁니다. DART_API_KEY가 없거나 받지 못하면 빼지 않습니다.
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import time
+import xml.etree.ElementTree as ET
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+import requests
+
+from .data import CACHE
+
+API = "https://opendart.fss.or.kr/api/"
+FILE = CACHE / "finance.json"
+REPORTS = [("11013", 1, (4, 1)), ("11012", 2, (7, 1)), ("11014", 3, (10, 1)), ("11011", 4, (13, 1))]      # 코드, 분기, 나오기 시작하는 달
+NAMES = {"매출액": "rev", "영업이익": "op", "영업이익(손실)": "op", "부채총계": "debt", "자본총계": "eq"}
+
+
+def periods(today: date, n: int = 4) -> list[tuple[int, str, int]]:
+    """이미 나왔을 최근 보고서 n개와, 그 1년 합계를 구하는 데 필요한 사업보고서. 새것부터 (해, 코드, 분기)."""
+    out = []
+    for y in range(today.year, today.year - 4, -1):
+        for code, q, (m, d) in REPORTS[::-1]:
+            if date(y + (m > 12), m % 12 if m > 12 else m, d) <= today:
+                out.append((y, code, q))
+    got = out[:n]
+    need = {(y - 1, "11011", 4) for y, _, q in got if q < 4} - set(got)
+    return got + sorted(need, reverse=True)
+
+
+def _num(x) -> float | None:
+    try:
+        return float(str(x).replace(",", "").strip())
+    except ValueError:
+        return None
+
+
+def parse(rows: list[dict]) -> dict:
+    """DART 응답 → {(종목코드): {접수일, op, rev, debt, eq, ...}}. 연결재무제표가 있으면 그것을 씁니다."""
+    out = {}
+    for x in rows:
+        k = NAMES.get(str(x.get("account_nm", "")).replace(" ", ""))
+        if not k:
+            continue
+        a = out.setdefault(x["stock_code"], dict(d=x["rcept_no"][:8]))
+        if k in a and x.get("fs_div") != "CFS":
+            continue
+        a[k] = dict(cur=_num(x.get("thstrm_amount")), cum=_num(x.get("thstrm_add_amount")), pcum=_num(x.get("frmtrm_add_amount")), prev=_num(x.get("frmtrm_amount")))
+    return out
+
+
+def trailing(a: dict, q: int, annual: dict | None, k: str) -> float | None:
+    """최근 1년 합계 = 올해 누적 + 작년 전체 - 작년 같은 때까지의 누적."""
+    x = a.get(k)
+    if not x:
+        return None
+    if q == 4:
+        return x["cur"]
+    cum, pcum = (x["cur"], x["prev"]) if q == 1 and x["cum"] is None else (x["cum"], x["pcum"])
+    last = (annual or {}).get(k, {}).get("cur")
+    return None if None in (cum, pcum, last) else cum + last - pcum
+
+
+def build(got: dict) -> dict[str, list]:
+    """{(해, 코드, 분기): parse 결과} → {종목코드: [[접수일, 1년 영업이익(억), 1년 매출(억), 부채비율(%)], ...]} 오래된 순."""
+    out = {}
+    for (y, _, q), table in got.items():
+        before = got.get((y - 1, "11011", 4), {})
+        for code, a in table.items():
+            op, rev = (trailing(a, q, before.get(code), k) for k in ("op", "rev"))
+            debt, eq = (a.get(k, {}).get("cur") for k in ("debt", "eq"))
+            if op is not None:
+                d = a["d"]
+                out.setdefault(code, []).append([f"{d[:4]}-{d[4:6]}-{d[6:]}", round(op / 1e8), None if rev is None else round(rev / 1e8),
+                                                 round(100 * debt / eq) if debt is not None and eq and eq > 0 else None])
+    return {c: sorted(v) for c, v in out.items()}
+
+
+def load(codes, today: date | None = None, fresh_hours: int = 20) -> dict[str, list]:
+    old = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else None
+    key = os.getenv("DART_API_KEY")
+    if old and (not key or time.time() - old["at"] < fresh_hours * 3600):
+        return old["rows"]
+    if not key:
+        return {}
+    try:
+        z = zipfile.ZipFile(io.BytesIO(requests.get(API + "corpCode.xml", params=dict(crtfc_key=key), timeout=60).content))
+        corp = {(e.findtext("stock_code") or "").strip(): e.findtext("corp_code").strip() for e in ET.fromstring(z.read(z.namelist()[0])).iter("list")}
+        ids = [corp[c] for c in codes if c in corp]
+        jobs = [(p, ids[i:i + 100]) for p in periods(today or date.today()) for i in range(0, len(ids), 100)]
+
+        def one(job):
+            (y, code, _), part = job
+            for attempt in range(3):
+                try:
+                    r = requests.get(API + "fnlttMultiAcnt.json", timeout=40, params=dict(crtfc_key=key, corp_code=",".join(part), bsns_year=y, reprt_code=code)).json()
+                except (requests.RequestException, ValueError):
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                if r.get("status") in ("000", "013"):
+                    return job[0], r.get("list", [])
+                raise ValueError(r.get("status"))
+            raise ValueError("응답 없음")
+        got = {}
+        with ThreadPoolExecutor(4) as ex:
+            for p, rows in ex.map(one, jobs):
+                got.setdefault(p, {}).update(parse(rows))
+        rows = build(got)
+        if len(rows) < 0.5 * len(ids):
+            raise ValueError("자료 부족")
+    except (requests.RequestException, zipfile.BadZipFile, ET.ParseError, ValueError, KeyError) as e:
+        print("  재무 자료를 새로 받지 못했습니다:", type(e).__name__, "" if isinstance(e, requests.RequestException) else e)      # 주소에 키가 있어 통신 오류 내용은 적지 않음
+        return old["rows"] if old else {}
+    CACHE.mkdir(exist_ok=True)
+    FILE.write_text(json.dumps(dict(at=time.time(), rows=rows), ensure_ascii=False), encoding="utf-8")
+    print(f"재무 자료: {len(rows):,}개 종목, 최근 1년 영업적자 {sum(v[-1][1] < 0 for v in rows.values()):,}개")
+    return rows
+
+
+def at(rows: list | None, day: str) -> list | None:
+    """그날 밤까지 접수된 가장 최근 값."""
+    now = [x for x in rows or [] if x[0] <= day]
+    return now[-1] if now else None
+
+
+def losses(fin: dict, day: str) -> set[str]:
+    return {c for c, v in fin.items() if (x := at(v, day)) and x[1] < 0}

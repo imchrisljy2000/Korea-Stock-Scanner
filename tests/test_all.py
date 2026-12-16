@@ -236,7 +236,7 @@ def test_telegram_escapes_names(market):
 
 
 # ── 소식 ─────────────────────────────────────────
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from scanner import news
 
@@ -392,7 +392,7 @@ from scanner import record
 
 def rec_result(asof="2026-12-16"):
     d = dict(p=[100, 90, 105])
-    return dict(mode="close", asof=asof, cfg=dict(pick=5, lead=3), stocks=[["A", "가", "Q", 102], ["B", "나", "Q", 102]], gate=dict(lead=[], swing=["A", "B"], overnight=["A"]),
+    return dict(mode="close", asof=asof, cfg=dict(pick=5, lead=3), stocks=[[c, n, "Q", 102] + [0] * 8 + [[75., 51., 40.]] for c, n in (("A", "가"), ("B", "나"))], gate=dict(lead=[], swing=["A", "B"], overnight=["A"]),
                 detail=dict(A=dict(swing=d, overnight=dict(p=[102, 98, 106])), B=dict(swing=d)))
 
 
@@ -472,3 +472,40 @@ def test_minutes_to_five(monkeypatch):
     monkeypatch.setattr(k, "get", get)
     b = k.minutes("005930", "20261215")
     assert len(b) == 79 and b[0] == ["0900", 10, 12, 9, 11, 5] and b[-1][0] == "1530" and sum(x[5] for x in b) == 391 and len(calls) == 4
+
+
+def test_live_results_only_lower_the_odds():
+    from scanner import record
+    def case(wins, n):
+        rec = dict(days=["d"], rows=[dict(k="swing", st="목표", pr=75., ret=.02 if q < wins else -.05) for q in range(n)])
+        r = dict(stocks=[["000001"] + [0] * 11 + [[75., 51., 40.]]], detail={"000001": dict(lead=dict(pr=70.))})
+        return record.adjust(rec, r), r
+    cut, r = case(20, 40)                                       # 실전 50% < 예상 75% → 25%p 차이의 40%
+    assert cut["swing"] == -10. and r["stocks"][0][12] == [65., 51., 40.] and r["detail"]["000001"]["lead"]["pr"] == 70.
+    assert case(40, 40)[0]["swing"] == 0 and case(0, config.LIVE_MIN - 1)[0]["swing"] == 0
+
+
+def test_deadline_skips_holidays():
+    from scanner import record
+    assert str(record.deadline("2026-12-30"))[:16] == "2027-01-04 08:30" and str(record.deadline("2026-12-24"))[:10] == "2026-12-28"
+
+
+def test_finance_trailing_year_and_dates():
+    from scanner import finance as F
+    row = lambda acc, cur, cum=None, prev=None, pcum=None, no="20261114000001", fs="CFS": dict(stock_code="A", rcept_no=no, fs_div=fs, account_nm=acc, thstrm_amount=cur, thstrm_add_amount=cum, frmtrm_amount=prev, frmtrm_add_amount=pcum)
+    E8 = 10 ** 8
+    q3 = F.parse([row("영업이익", f"{-5 * E8:,}", f"{-20 * E8:,}", "0", f"{10 * E8:,}"), row("영업이익", "1", "1", "1", "1", fs="OFS"), row("부채총계", f"{30 * E8:,}"), row("자본총계", f"{60 * E8:,}")])
+    an = F.parse([row("영업이익", f"{15 * E8:,}", no="20260315000001")])
+    got = F.build({(2026, "11014", 3): q3, (2025, "11011", 4): an})["A"]
+    assert got == [["2026-03-15", 15, None, None], ["2026-11-14", -15, None, 50]]             # -20 + 15 - 10
+    assert F.losses({"A": got}, "2026-11-13") == set() and F.losses({"A": got}, "2026-11-14") == {"A"}
+    assert [p[2] for p in F.periods(date(2026, 12, 16))] == [3, 2, 1, 4] and F.periods(date(2026, 12, 16))[-1][0] == 2025
+
+
+def test_loss_makers_leave_leading_theme_only(market):
+    a = export.scan(market)
+    if not a["picks"]["lead"]:
+        pytest.skip("강한 무리가 없는 시험 자료")
+    c = a["picks"]["lead"][0]
+    b = export.scan(market, fin={c: [["2000-01-01", -1, 1, 1]]})
+    assert c not in b["picks"]["lead"] and b["picks"]["swing"] == a["picks"]["swing"] and b["detail"][c]["fin"][1] == -1
