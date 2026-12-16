@@ -411,7 +411,7 @@ $('#dlg').addEventListener('pointermove',e=>{if(e.pointerType=='mouse'&&e.target
 const ro=new ResizeObserver(()=>{if(tab=='picks')drawMap();if($('#dlg').open)chart()});
 
 // ── 새로고침 ──
-function head(){$('#asof').textContent=`시세 ${D.asof.slice(5).replace('-','.')} ${D.mode=='live'?D.generated.slice(-5)+' 장중':'종가'}${mode=='pc'?` · 10초마다 갱신 ${checked}`:wait?' · 새 시세 가져오는 중':''}`}
+function head(){$('#asof').textContent=`시세 ${D.asof.slice(5).replace('-','.')} ${D.mode=='live'?D.generated.slice(-5)+' 장중':'종가'}${late()&&!wait?' · 오늘 종가는 밤 9시~자정':''}${mode=='pc'?` · 10초마다 갱신 ${checked}`:wait?' · 새 시세 가져오는 중':''}`}
 function paint(){const a=document.activeElement;if($('#dlg').open||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#view').contains(a))){stale=true;return}stale=false;const y=scrollY;go();scrollTo(0,y)}
 async function loadData(){const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json();S={};D.stocks.forEach(a=>S[a[0]]=row(a));C=null;themes();const m=D.market;
  $('#sum').innerHTML=`<span>상승 <b class="up">${won(m.up)}</b></span><span>하락 <b class="dn">${won(m.down)}</b></span><span>20일선 위 <b>${Math.round(m.breadth.at(-1)*100)}%</b></span>`}
@@ -430,7 +430,9 @@ async function poll(){if(polling||document.hidden||!D)return;polling=true;try{le
   checked=kst({second:'2-digit'}).slice(-8);head();if(liveMsg&&nerr!=liveMsg){nerr=liveMsg;ch=true}if(ch){paint();diff(b)}}catch{$('#asof').textContent=$('#asof').textContent.replace(/( · .*)?$/,' · 연결 안 됨')}polling=false}
 // Claude 앱: 새 시세가 있을 때만 GitHub에서 옮겨 오는 예약 작업을 실행(sync.json은 Claude 앱에만 있음)
 const CR='Claude Code Remote';let SY=null,wait=0;
-const due=()=>{const d=new Date(kst({hour:'2-digit'}).slice(0,10)+'T12:00:00Z');if(+kst().slice(11,13)<22)d.setUTCDate(d.getUTCDate()-1);while(!open_d(d.toISOString().slice(0,10)))d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
+// 오늘 종가가 나올 때인데 아직 없으면 알려 줄 말. 공개 자료는 보통 밤 9시~자정 사이에 올라옴
+const late=()=>{const n=kst(),d=n.slice(0,10);return D&&D.mode!='live'&&open_d(d)&&D.asof<d&&n.slice(11,16)>='15:30'?`오늘(${md(d)}) 종가는 밤 9시~자정 사이에 올라옵니다.`:''};
+const due=()=>{const d=new Date(kst({hour:'2-digit'}).slice(0,10)+'T12:00:00Z');if(+kst().slice(11,13)<21)d.setUTCDate(d.getUTCDate()-1);while(!open_d(d.toISOString().slice(0,10)))d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
 const SERR={approval_required:'실행을 허용해야 시세를 가져올 수 있습니다. 새로고침을 다시 눌러 허용해 주세요.',not_in_manifest:'이 화면에서 예약 작업 실행이 허용되지 않았습니다.',needs_reauth:'Claude 설정의 커넥터에서 Claude Code Remote에 다시 로그인해 주세요.',server_not_connected:'Claude Code Remote에 연결되지 않아 자동으로 가져오지 못했습니다.',blocked_by_policy:'이 계정에서는 화면에서 예약 작업을 실행할 수 없습니다.'};
 async function sync(force){if(mode!='claude')return'';if(!SY)try{const r=await fetch('sync.json',{cache:'no-cache'});if(r.ok)SY=await r.json()}catch{}if(!SY?.task)return'';
  if(wait)return'GitHub에서 시세를 가져오는 중입니다. 끝나면 화면이 바뀝니다.';
@@ -439,7 +441,7 @@ async function sync(force){if(mode!='claude')return'';if(!SY)try{const r=await f
  try{await mcp.callTool(CR,'fire_trigger',{trigger_id:SY.task})}catch(e){return SERR[e?.code]||`시세 가져오기를 시작하지 못했습니다(${e?.code||'오류'}).`}
  store.set('fired',Date.now());const t0=Date.now(),v0=ver||D.asof+' '+D.generated;wait=setInterval(async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v!=v0){clearInterval(wait);wait=0;ver=v;const o=names5();await loadData();await filings();settle();head();paint();diff(o);toast(`새 시세를 가져왔습니다. ${D.asof.slice(5).replace('-','/')} 기준입니다.`);return}}catch{}if(Date.now()-t0>6e5){clearInterval(wait);wait=0;head()}},1e4);head();
  return'GitHub에서 시세를 가져오기 시작했습니다. 1~2분쯤 걸리고, 끝나면 화면이 바뀝니다.'}
-async function reload(){const b=$('#re');b.classList.add('on');b.disabled=true;try{const o=names5();await loadData();await filings();settle();checked=kst({second:'2-digit'}).slice(-8);head();paint();diff(o);if(sam&&!reading)readCharts(!!aerr);usFind();if(mode=='claude'&&!seek&&(!N||Date.now()-tms(N.at)>18e4))seekNews(true);else if(mode=='pc')await poll();const y=await sync();if(y&&y!='new')toast(y);else toast(`${y?'최신 시세입니다.':'새로고침했습니다.'} ${D.asof.slice(5).replace('-','/')} ${D.mode=='live'?'장중':'종가'} 기준입니다.`,y?async()=>toast(await sync(true)):null,'GitHub 다시 확인')}catch{toast('새로고침하지 못했습니다. 인터넷 연결을 확인하세요.')}b.classList.remove('on');b.disabled=false}
+async function reload(){const b=$('#re');b.classList.add('on');b.disabled=true;try{const o=names5();await loadData();await filings();settle();checked=kst({second:'2-digit'}).slice(-8);head();paint();diff(o);if(sam&&!reading)readCharts(!!aerr);usFind();if(mode=='claude'&&!seek&&(!N||Date.now()-tms(N.at)>18e4))seekNews(true);else if(mode=='pc')await poll();const y=await sync();if(y&&y!='new')toast(y);else toast(`${late()||(y?'최신 시세입니다.':'새로고침했습니다.')} ${late()?'지금은 ':''}${D.asof.slice(5).replace('-','/')} ${D.mode=='live'?'장중':'종가'} 기준입니다.`,y?async()=>toast(await sync(true)):null,'GitHub 다시 확인')}catch{toast('새로고침하지 못했습니다. 인터넷 연결을 확인하세요.')}b.classList.remove('on');b.disabled=false}
 
 // ── 소식 찾기(Claude 웹 검색) ──
 let ask=null;

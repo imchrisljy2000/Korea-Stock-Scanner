@@ -1,7 +1,9 @@
 name: 매일 전 종목 스캔
 on:
   schedule:                       # 시각은 UTC 기준입니다
+    - cron: "7 10 * * 1-5"        # 한국 19:07 (일찍 올라온 날)
     - cron: "47 12 * * 1-5"       # 한국 21:47
+    - cron: "37 13 * * 1-5"       # 한국 22:37
     - cron: "47 14 * * 1-5"       # 한국 23:47 (첫 실행 때 시세가 늦었을 경우 대비)
   workflow_dispatch:
 permissions: {contents: write, pages: write, id-token: write}

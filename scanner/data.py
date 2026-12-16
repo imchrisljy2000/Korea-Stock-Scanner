@@ -7,9 +7,12 @@
 from __future__ import annotations
 
 import io
+import os
+import subprocess
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -30,10 +33,34 @@ class DataError(RuntimeError):
     pass
 
 
+KST = timezone(timedelta(hours=9))
+
+
+def _final(path: Path, day: date) -> bool:
+    """저장해 둔 하루치 파일을 그대로 써도 되는지. 그날 안에 받은 파일은 덜 끝난 것일 수 있어 다음 날 아침 뒤에 한 번 더 받습니다."""
+    return path.exists() and datetime.fromtimestamp(path.stat().st_mtime, KST) >= datetime(day.year, day.month, day.day, 8, 30, tzinfo=KST) + timedelta(1)
+
+
+def _closed(day: date, now: datetime | None = None) -> bool:
+    """오늘 파일이 장 마감 뒤에 올라온 것인지. 새벽의 빈 파일과 장중에 저장된 파일을 종가로 쓰지 않기 위해 올라온 시각을 확인합니다."""
+    now = now or datetime.now(KST)
+    end = datetime(day.year, day.month, day.day, 15, 40, tzinfo=KST)
+    if now < end:
+        return False
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+            subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", "--depth", "8", "https://github.com/FinanceData/fdr_krx_data_cache", d], check=True, timeout=90, env=env, capture_output=True)
+            t = subprocess.run(["git", "-C", d, "log", "-1", "--format=%ct", "--", f"data/listing/krx/{day}.csv"], check=True, timeout=60, env=env, capture_output=True, text=True).stdout.strip()
+        return bool(t) and datetime.fromtimestamp(int(t), KST) >= end
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return now >= end.replace(hour=22)                                  # 시각을 확인할 수 없으면 밤늦게만 믿음
+
+
 def _download(day: date) -> str:
-    """하루치 파일을 받아 저장. 반환값: ok / none(파일 없음) / fail."""
+    """하루치 파일을 받아 저장. 반환값: ok / none(파일이 없거나 비어 있음) / fail."""
     path = CACHE / f"{day}.csv.gz"
-    if path.exists():
+    if _final(path, day):
         return "ok"
     for attempt in range(3):
         try:
@@ -43,12 +70,15 @@ def _download(day: date) -> str:
             r.raise_for_status()
             df = pd.read_csv(io.BytesIO(r.content), dtype={"Code": str}, na_values=["-"])
             df = df.rename(columns={"ChangesRatio": "ChagesRatio"})
+            if pd.to_numeric(df.Close, errors="coerce").notna().mean() < .5:      # 장 시작 전에 만들어진 빈 파일
+                path.unlink(missing_ok=True)
+                return "none"
             keep = ["Code", "Name", "Market", "Dept", "Changes", "Marcap", "Stocks", *FIELDS]
             df[keep].to_csv(path, index=False)
             return "ok"
         except (requests.RequestException, KeyError, ValueError):
             time.sleep(1 + attempt)
-    return "fail"
+    return "ok" if path.exists() else "fail"
 
 
 def update(today: date | None = None, log=print) -> None:
@@ -59,7 +89,13 @@ def update(today: date | None = None, log=print) -> None:
     _official(today, log)
     known = _official_last()
     days = [d for d in days if str(d) > known]                # 공식 자료가 있는 날은 하루치 파일이 필요 없음
-    todo = [d for d in days if not (CACHE / f"{d}.csv.gz").exists()]
+    todo = [d for d in days if not _final(CACHE / f"{d}.csv.gz", d)]
+    now = datetime.now(KST)
+    for d in [d for d in todo if now < datetime(d.year, d.month, d.day, 8, 30, tzinfo=KST) + timedelta(1)]:      # 오늘(자정이 지났으면 어제)
+        if not _closed(d, now):
+            todo.remove(d)
+            (CACHE / f"{d}.csv.gz").unlink(missing_ok=True)
+            log(f"{d} 종가는 아직 올라오지 않았습니다.")
     if todo:
         log(f"시세 파일 {len(todo)}일치 확인 중... (처음 한 번만 1~3분 걸립니다)")
     with ThreadPoolExecutor(8) as ex:

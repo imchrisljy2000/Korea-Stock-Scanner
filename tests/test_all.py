@@ -532,3 +532,33 @@ def test_there_is_always_a_pick():
 def test_scan_never_leaves_a_day_empty(market):
     r = export.scan(market)
     assert r["gate"]["swing"] and r["gate"]["overnight"] and set(r["gate"]["swing"]) <= set(r["picks"]["swing"])
+
+
+def test_unfinished_day_is_not_used_as_close(monkeypatch, tmp_path):
+    import os, time as tm
+    from datetime import timezone
+    K, day = data.KST, date(2026, 12, 16)
+    monkeypatch.setattr(data, "CACHE", tmp_path)
+    f = tmp_path / f"{day}.csv.gz"; f.write_bytes(b"x")
+    at = lambda *a: datetime(*a, tzinfo=K)
+    os.utime(f, (at(2026, 12, 16, 16, 30).timestamp(),) * 2); assert not data._final(f, day)          # 그날 받은 파일은 다시 받음
+    os.utime(f, (at(2026, 12, 17, 9, 0).timestamp(),) * 2); assert data._final(f, day)
+    stamp = {}
+    class P:
+        def __init__(s, out): s.stdout = out
+    monkeypatch.setattr(data.subprocess, "run", lambda cmd, **k: P(str(int(stamp["t"].timestamp()))))
+    stamp["t"] = at(2026, 12, 16, 3, 16); assert not data._closed(day, at(2026, 12, 16, 21, 47))      # 새벽에 만든 빈 파일
+    stamp["t"] = at(2026, 12, 16, 15, 4); assert not data._closed(day, at(2026, 12, 16, 21, 47))      # 장중 파일
+    stamp["t"] = at(2026, 12, 16, 21, 26); assert data._closed(day, at(2026, 12, 16, 21, 47)) and not data._closed(day, at(2026, 12, 16, 15, 0))
+    def broken(*a, **k): raise OSError
+    monkeypatch.setattr(data.subprocess, "run", broken)
+    assert not data._closed(day, at(2026, 12, 16, 21, 47)) and data._closed(day, at(2026, 12, 17, 1, 0))
+
+
+def test_empty_file_is_skipped(monkeypatch, tmp_path):
+    monkeypatch.setattr(data, "CACHE", tmp_path)
+    class Rsp:
+        status_code, content = 200, "Code,Name,Market,Dept,Close,Changes,Open,High,Low,Volume,Amount,Marcap,Stocks\n060310,3S,KOSDAQ,,-,,,,,,,,1\n".encode()
+        def raise_for_status(s): pass
+    monkeypatch.setattr(data.requests, "get", lambda *a, **k: Rsp())
+    assert data._download(date(2026, 12, 16)) == "none" and not list(tmp_path.iterdir())
