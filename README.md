@@ -79,7 +79,7 @@
 |---|---|
 | 수수료, 제외 기준, 추천 종목 수, 스윙 보유일 | `scanner/config.py` |
 | 종목 차트(일봉 약 8개월, 연봉 2013년부터, 5분봉은 한투 연결 뒤) | `scanner/export.py`, `scanner/years.py`, `scanner/kis.py` |
-| 재무(영업적자 제외) | `scanner/finance.py` |
+| 재무(영업적자 제외), 임원 보유 변동(참고용) | `scanner/finance.py` |
 | 휴장일, 실전 성적에 따른 확률 조정 | `scanner/config.py`, `scanner/record.py` |
 | 차트 특징 | `scanner/technical.py` (바꾸면 모델을 다시 학습해야 합니다) |
 | 손절·목표 폭 | `scanner/strategies.py` |

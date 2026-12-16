@@ -509,3 +509,10 @@ def test_loss_makers_leave_leading_theme_only(market):
     c = a["picks"]["lead"][0]
     b = export.scan(market, fin={c: [["2000-01-01", -1, 1, 1]]})
     assert c not in b["picks"]["lead"] and b["picks"]["swing"] == a["picks"]["swing"] and b["detail"][c]["fin"][1] == -1
+
+
+def test_insider_summary_skips_first_reports():
+    from scanner import finance as F
+    r = lambda d, have, ch: dict(rcept_dt=d, sp_stock_lmp_cnt=have, sp_stock_lmp_irds_cnt=ch)
+    rows = [r("2026-12-01", "1,500", "500"), r("2026-12-03", "900", "-100"), r("2026-12-05", "7,000", "7,000"), r("2026-01-01", "10", "5"), r("2026-12-06", "10", "0")]
+    assert F.holdings(rows, "2026-10-17") == [1, 1, 400, "2026-12-03"] and F.holdings(rows[2:], "2026-10-17") is None

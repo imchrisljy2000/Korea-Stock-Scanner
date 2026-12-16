@@ -11,7 +11,7 @@ import time
 import xml.etree.ElementTree as ET
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 
 import requests
 
@@ -83,6 +83,61 @@ def build(got: dict) -> dict[str, list]:
     return {c: sorted(v) for c, v in out.items()}
 
 
+def corps(key: str, fresh_days: int = 7) -> dict[str, str]:
+    """{종목코드: DART 회사 코드}"""
+    path = CACHE / "corp.json"
+    if path.exists() and time.time() - path.stat().st_mtime < fresh_days * 86400:
+        return json.loads(path.read_text(encoding="utf-8"))
+    z = zipfile.ZipFile(io.BytesIO(requests.get(API + "corpCode.xml", params=dict(crtfc_key=key), timeout=60).content))
+    out = {(e.findtext("stock_code") or "").strip(): e.findtext("corp_code").strip() for e in ET.fromstring(z.read(z.namelist()[0])).iter("list")}
+    out.pop("", None)
+    CACHE.mkdir(exist_ok=True)
+    path.write_text(json.dumps(out), encoding="utf-8")
+    return out
+
+
+def holdings(rows: list[dict], since: str) -> list | None:
+    """임원·주요주주 보유 변동 요약 [늘린 건수, 줄인 건수, 합계(주), 마지막 보고일]. 처음 하는 보고는 가진 수량 전체가 증가로 적혀 있어 뺍니다."""
+    up = down = total = 0
+    last = ""
+    for x in rows:
+        day, ch, have = x["rcept_dt"], _num(x.get("sp_stock_lmp_irds_cnt")), _num(x.get("sp_stock_lmp_cnt"))
+        if day < since or not ch or (have is not None and abs(ch) == have):
+            continue
+        up, down, total, last = up + (ch > 0), down + (ch < 0), total + ch, max(last, day)
+    return [up, down, int(total), last] if last else None
+
+
+def insiders(codes, today: date | None = None, days: int = 60, limit: float = 150) -> dict[str, list]:
+    """추천·예비 후보의 최근 보유 변동. 참고용이며 확률에는 넣지 않습니다(DART가 최근 2년만 제공해 검증할 수 없음)."""
+    key, today, path = os.getenv("DART_API_KEY"), today or date.today(), CACHE / "insider.json"
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    old = old if old.get("day") == str(today) else dict(day=str(today), rows={})
+    todo, t0 = [c for c in codes if c not in old["rows"]], time.time()
+    if key and todo:
+        try:
+            corp = corps(key)
+        except (requests.RequestException, zipfile.BadZipFile, ET.ParseError):
+            corp = {}
+        since = str(today - timedelta(days))
+
+        def one(c):
+            if time.time() - t0 > limit or c not in corp:          # 이 조회는 한 건에 10초 넘게 걸리기도 해서 전체 시간을 제한
+                return c, False
+            try:
+                r = requests.get(API + "elestock.json", timeout=40, params=dict(crtfc_key=key, corp_code=corp[c])).json()
+            except (requests.RequestException, ValueError):
+                return c, False
+            return c, holdings(r["list"], since) if r.get("status") == "000" else None if r.get("status") == "013" else False
+        with ThreadPoolExecutor(6) as ex:
+            got = {c: v for c, v in ex.map(one, todo) if v is not False}
+        old["rows"].update(got)
+        CACHE.mkdir(exist_ok=True)
+        path.write_text(json.dumps(old), encoding="utf-8")
+        print(f"임원·주요주주 보유 변동: {len(got)}/{len(todo)}개 종목 확인")
+    return {c: v for c, v in old["rows"].items() if v}
+
+
 def load(codes, today: date | None = None, fresh_hours: int = 20) -> dict[str, list]:
     old = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else None
     key = os.getenv("DART_API_KEY")
@@ -91,8 +146,7 @@ def load(codes, today: date | None = None, fresh_hours: int = 20) -> dict[str, l
     if not key:
         return {}
     try:
-        z = zipfile.ZipFile(io.BytesIO(requests.get(API + "corpCode.xml", params=dict(crtfc_key=key), timeout=60).content))
-        corp = {(e.findtext("stock_code") or "").strip(): e.findtext("corp_code").strip() for e in ET.fromstring(z.read(z.namelist()[0])).iter("list")}
+        corp = corps(key)
         ids = [corp[c] for c in codes if c in corp]
         jobs = [(p, ids[i:i + 100]) for p in periods(today or date.today()) for i in range(0, len(ids), 100)]
 

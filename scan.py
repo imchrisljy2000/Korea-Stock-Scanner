@@ -108,6 +108,9 @@ def run(live=False):
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
     result["record"] = record.view(rec) | dict(cut=record.adjust(rec, result))      # 적어 둔 뒤에 조정(기록에는 조정 전 확률이 남음)
     result["us"] = us.load()
+    for c, v in finance.insiders(sorted(top_codes(result))).items():
+        if c in result["detail"]:
+            result["detail"][c]["ins"] = v
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     codes = list(result["detail"])
     export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates)))
