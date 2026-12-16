@@ -1,0 +1,321 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>MSDI/최대주주 변경을 수반하는 주식 담보제공 계약 체결/(2026.12.16)최대주주 변경을 수반하는 주식 담보제공 계약 체결</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:596px;font-weight:bold;text-align:center;">최대주주 변경을 수반하는 주식 담보제공 계약 체결</span> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD1_Form0_Table1" style="margin:0px 0px 20px 0px;width:597px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td colspan="3" width="597"> <span style="width:597px;font-size:10pt;">1. 담보제공자(최대주주) 관련 사항</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="269"> <span style="width:269px;font-size:10pt;">- 명칭(성명, 법인명, 조합명, 단체명)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">에스엔디코1호조합</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="151"> <span style="width:151px;font-size:10pt;">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->- 공시일 현재</span> </td> 
+       <td width="118"> <span style="width:118px;font-size:10pt;text-align:center;">소유 주식 수(주)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">5,583,472</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="118"> <span style="width:118px;font-size:10pt;text-align:center;">지분율(%)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">19.15</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="151"> <span style="width:151px;font-size:10pt;">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->- 담보권 전부 실행시</span> </td> 
+       <td width="118"> <span style="width:118px;font-size:10pt;text-align:center;">소유 주식 수(주)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">0</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="118"> <span style="width:118px;font-size:10pt;text-align:center;">지분율(%)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">0</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="269"> <span style="width:269px;font-size:10pt;">2. 채무(차입)금액 총액(원)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">9,000,000,000</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="269"> <span style="width:269px;font-size:10pt;">3. 담보설정금액 총액(원)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">17,615,854,160</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="151"> <span style="width:151px;font-size:10pt;">4. 담보제공 내역</span> </td> 
+       <td width="118"> <span style="width:118px;font-size:10pt;">누적 담보제공 계약 건수(건)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">1</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="118"> <span style="width:118px;font-size:10pt;">누적 담보제공 주식 총수(주)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">5,583,472</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="269"> <span style="width:269px;font-size:10pt;">5. 담보권 설정계약 체결일(당해 건)</span> </td> 
+       <td width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">2026-12-09</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="3" width="597"> <span style="width:597px;font-size:10pt;">6. 기타 투자판단에 참고할 사항</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="3" width="597"> <span class="xforms_input" style="width:597px;font-size:10pt;">- 에스엔디코1호조합은 당사의 제3자배정 유상증자(신주 5,583,472주, 납입금액 9,999,998,352원)에 참여하기 위하여 ㈜지엠아이벤처로부터 9,000,000,000원을 차입하고, 동 유상증자로 취득한 당사 보통주 5,583,472주 전부에 대하여 주식근질권설정계약을 체결하였습니다.- 차입기간은 2026년 12월 10일부터 2027년 12월 10일까지이나, 여신거래약정상 대상주식의 의무보유기간이 여신 만기 이후 종료되는 경우 채권자는 서면통지로 만기를 의무보유 종료일로부터 1개월이 되는 날 <br xmlns:java="http://xml.apache.org/xalan/java">(2028년 02월 03일)까지 연장할 수 있습니다. 아래 [개별 담보제공 계약에 관한 사항]의 담보제공기간은 이와 같이 만기가 연장되는 경우를 전제로 의무보유 해제 예정일(2028년 01월 04일)부터 연장된 만기까지로 기재하였으며, 만기가 연장되지 않고 상환되는 경우 근질권은 설정되지 않습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 주식근질권설정계약서 상 담보설정금액(채권최고액)이 별도로 기재되어 있지 않아, 상기 담보설정금액 총액은 계약체결일(2026년 12월 09일) 당사 보통주 종가 3,155원에 담보제공 주식 수를 곱한 금액으로 기재하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 담보제공 주식 5,583,472주는 「코스닥시장 상장규정」 제51조에 따른 최대주주 변경 관련 의무보유 및 「증권의 발행 및 공시 등에 관한 규정」 제2-2조에 따른 전매제한 대상(의무보유기간 2027-01-04 ~ 202801-03)입니다. 의무보유기간 중에는 동 조합의 조합원 출자지분에 대한 근질권, 업무집행조합원 김현수의 연대보증 및 대상주식 처분금지 약정이 채권 보전수단이 됩니다.- 에스엔디코1호조합은 2026년 설립된 조합으로 결산 재무사항이 없습니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="151"> <span style="width:151px;font-size:10pt;">※ 관련공시</span> </td> 
+       <td colspan="2" width="446"> <span style="width:446px;font-size:10pt;"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261211001266&amp;rcpno=20261211001266&amp;orgid=K&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-12-11 최대주주변경</a> <br xmlns:java="http://xml.apache.org/xalan/java"> </span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <span style="width:608px;font-size:11pt;font-weight:bold;">[개별 담보제공 계약에 관한 사항]</span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD1_Form0_RepeatTable2" style="margin:0px 0px 20px 0px;width:596px;font-size:9pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td rowspan="2" width="30"> <span style="width:30px;font-size:9pt;text-align:center;">순번</span> </td> 
+       <td rowspan="2" width="46"> <span style="width:46px;font-size:9pt;text-align:center;">채권자 (담보권자)</span> </td> 
+       <td rowspan="2" width="48"> <span style="width:48px;font-size:9pt;text-align:center;">채무자</span> </td> 
+       <td rowspan="2" width="53"> <span style="width:53px;font-size:9pt;text-align:center;">차입목적</span> </td> 
+       <td rowspan="2" width="59"> <span style="width:59px;font-size:9pt;text-align:center;">담보설정금액(원)</span> </td> 
+       <td rowspan="2" width="54"> <span style="width:54px;font-size:9pt;text-align:center;">담보권 종류</span> </td> 
+       <td rowspan="2" width="58"> <span style="width:58px;font-size:9pt;text-align:center;">담보제공주식수(주)</span> </td> 
+       <td rowspan="2" width="54"> <span style="width:54px;font-size:9pt;text-align:center;">의무보유여부</span> </td> 
+       <td colspan="2" width="129"> <span style="width:129px;font-size:9pt;text-align:center;">담보제공기간</span> </td> 
+       <td rowspan="2" width="65"> <span style="width:65px;font-size:9pt;text-align:center;">계약체결일</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="64"> <span style="width:64px;font-size:9pt;text-align:center;">시작일</span> </td> 
+       <td width="65"> <span style="width:65px;font-size:9pt;text-align:center;">종료일</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="30"> <span class="xforms_input" style="width:30px;font-size:9pt;text-align:center;">1</span> </td> 
+       <td width="46"> <span class="xforms_input" style="width:46px;font-size:9pt;">㈜지엠아이벤처</span> </td> 
+       <td width="48"> <span class="xforms_input" style="width:48px;font-size:9pt;">에스엔디코1호조합</span> </td> 
+       <td width="53"> <span class="xforms_input" style="width:53px;font-size:9pt;">유상증자 신주 인수</span> </td> 
+       <td width="59"> <span class="xforms_input" style="width:59px;font-size:9pt;text-align:right;">17,615,854,160</span> </td> 
+       <td width="54"> <span class="xforms_input" style="width:54px;font-size:9pt;">근질권 <br xmlns:java="http://xml.apache.org/xalan/java">(계좌)</span> </td> 
+       <td width="58"> <span class="xforms_input" style="width:58px;font-size:9pt;text-align:right;">5,583,472</span> </td> 
+       <td width="54"> <span class="xforms_input" style="width:54px;font-size:9pt;">해당</span> </td> 
+       <td width="64"> <span class="xforms_input" style="width:64px;font-size:9pt;">2028-01-04</span> </td> 
+       <td width="65"> <span class="xforms_input" style="width:65px;font-size:9pt;">2028-02-03</span> </td> 
+       <td width="65"> <span class="xforms_input" style="width:65px;font-size:9pt;">2026-12-09</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <span style="width:604px;font-size:11pt;font-weight:bold;">[개별 담보제공 계약의 담보권 실행 조건]</span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD1_Form0_RepeatTable3" style="margin:0px 0px 20px 0px;width:599px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td width="52"> <span style="width:52px;font-size:10pt;text-align:center;">순번</span> </td> 
+       <td width="547"> <span style="width:547px;font-size:10pt;text-align:center;">담보권 실행 조건(특약사항 포함)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="52"> <span class="xforms_input" style="width:52px;font-size:10pt;text-align:center;">1</span> </td> 
+       <td width="547"> <span class="xforms_input" style="width:547px;font-size:10pt;">채무불이행 등 약정 위반에 따른 기한이익 상실</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <span style="width:596px;font-size:11pt;font-weight:bold;">[채무자에 관한 사항]</span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormG1_Form0_RepeatTable0" style="margin:0px 0px 20px 0px;width:597px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td colspan="4" width="597"> <span style="width:597px;font-size:10pt;">1. 인적사항</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="4" width="597"> <span style="width:597px;font-size:10pt;">- 기본사항</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">성명(명칭)</span> </td> 
+       <td width="143"> <span style="width:143px;font-size:10pt;text-align:center;">국적</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">주소(본점소재지)[읍ㆍ면ㆍ동까지만 기재]</span> </td> 
+       <td width="151"> <span style="width:151px;font-size:10pt;text-align:center;">생년월일(사업자등록번호 등)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">에스엔디코 1호조합</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;">대한민국</span> </td> 
+       <td width="154"> <span class="xforms_input" style="width:154px;font-size:10pt;">서울특별시 서초구 서초동</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;">565-80-04067</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="292"> <span style="width:292px;font-size:10pt;">직업(사업내용)</span> </td> 
+       <td colspan="2" width="305"> <span class="xforms_input" style="width:305px;font-size:10pt;">타법인 주식 취득 등 투자</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="4" width="597"> <span style="width:597px;font-size:10pt;">- 최대주주ㆍ대표이사ㆍ대표집행임원 현황 및 재무상황 등(채무자가 법인인 경우)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">구분</span> </td> 
+       <td width="143"> <span style="width:143px;font-size:10pt;text-align:center;">성명</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">주식수</span> </td> 
+       <td width="151"> <span style="width:151px;font-size:10pt;text-align:center;">지분율(%)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">최대주주</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;">에스엔디코 1호조합</span> </td> 
+       <td width="154"> <span class="xforms_input" style="width:154px;font-size:10pt;text-align:right;">5,583,472</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;text-align:right;">19.15</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">대표집행임원</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;">김현수</span> </td> 
+       <td width="154"> <span class="xforms_input" style="width:154px;font-size:10pt;text-align:right;">0</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;text-align:right;">0</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="4" width="597"> <span style="width:597px;font-size:10pt;text-align:right;">(단위 : 백만원)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">해당 사업연도</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;">-</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">결산기</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;">12월</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">자산총계</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;text-align:right;">10,010</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">자본금</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;text-align:right;">1,010</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">부채총계</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;text-align:right;">9,000</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">매출액</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">자본총계</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;text-align:right;">1,010</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">당기순이익</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">외부감사인</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;">-</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">휴업 여부</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;">아니오</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">감사의견</span> </td> 
+       <td width="143"> <span class="xforms_input" style="width:143px;font-size:10pt;">-</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">폐업 여부</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;">아니오</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="4" width="597"> <span style="width:597px;font-size:10pt;">2. 당해 상장법인 또는 최대주주 등과의 관계</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="292"> <span style="width:292px;font-size:10pt;">- 채무자와 당해 상장법인의 관계</span> </td> 
+       <td colspan="2" width="305"> <span class="xforms_input" style="width:305px;font-size:10pt;">최대주주</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="292"> <span style="width:292px;font-size:10pt;">- 채무자와 회사의 최대주주ㆍ임원과의 관계</span> </td> 
+       <td width="154"> <span style="width:154px;font-size:10pt;text-align:center;">성명</span> </td> 
+       <td width="151"> <span style="width:151px;font-size:10pt;text-align:center;">채무자와의 관계</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="292"> <span class="xforms_input" style="width:292px;font-size:10pt;">최대주주</span> </td> 
+       <td width="154"> <span class="xforms_input" style="width:154px;font-size:10pt;">에스엔디코 1호조합</span> </td> 
+       <td width="151"> <span class="xforms_input" style="width:151px;font-size:10pt;">본인</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="4" width="597"> <span style="width:597px;font-size:10pt;">3. 당해 상장법인과의 최근 3년간 거래내역(일상적 거래 제외)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">구분</span> </td> 
+       <td colspan="3" width="448"> <span style="width:448px;font-size:10pt;text-align:center;">성명(명칭)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">당해년도</span> </td> 
+       <td colspan="3" width="448"> <span class="xforms_input" style="width:448px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">전년도</span> </td> 
+       <td colspan="3" width="448"> <span class="xforms_input" style="width:448px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">전전년도</span> </td> 
+       <td colspan="3" width="448"> <span class="xforms_input" style="width:448px;font-size:10pt;">-</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+   </div> 
+  </div>  
+ </body>
+</html>

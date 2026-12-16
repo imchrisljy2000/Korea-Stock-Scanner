@@ -1,0 +1,95 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>다보링크/기타시장안내/(2026.12.16)기타시장안내(주가 미달에 따른 상장폐지 우려 관련 안내)</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:600px;font-weight:bold;text-align:center;">기타시장안내</span> 
+     </div> 
+    </div> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD1_Form0_Table0" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td width="600"> <span class="xforms_input" style="width:600px;font-size:10pt;">제목 : (주)다보링크 보통주 주가 미달에 따른 상장폐지 우려 관련 안내 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">(주)다보링크 보통주는 ‘26.10.28자로 종가가 1,000원 미달인 상태가 연속하여 30일(매매거래일 기준) 동안 계속되어 관리종목으로 지정되었습니다. <br xmlns:java="http://xml.apache.org/xalan/java">(코스닥시장 상장규정 제53조) <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">상기 사유로 관리종목으로 지정된 후 90일(매매거래일 기준) 이내에 해당 보통주식의 종가가 1,000원 이상인 상태가 연속하여 45일 이상 계속되지 못하는 경우 상장폐지 사유에 해당됩니다. <br xmlns:java="http://xml.apache.org/xalan/java">(코스닥시장 상장규정 제54조) <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">이와 관련하여 ‘26.12.16(정규장 종료후) 현재 동사 보통주의 관리종목 지정 후 경과일수 및 종가요건 충족일수 등은 아래와 같습니다. <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->          <br xmlns:java="http://xml.apache.org/xalan/java">- 관리종목 지정 후 경과일수 : 36일 <br xmlns:java="http://xml.apache.org/xalan/java">- 1,000원 이상 연속충족일수 : 0일(해제요건 : 연속하여 45일 이상) <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">따라서 동사 보통주의 종가가 1,000원 미만인 일수가 10일 연속 계속되는 경우, 상장폐지가 될 수 있습니다. 그 외에도 관리종목 지정 해제사유 발생이 불가능한 것으로 확정된 경우, 상장폐지가 될 수 있으므로 투자에 각별히 유의하시기 바랍니다.   <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">※ 또한, 코스닥시장 상장규정 제54조제1항제13호나목 또는 다목에 해당하는 주식병합 또는 자본금 감소 절차를 완료한 경우에는 매매거래정지 및 상장폐지가 될 수 있으므로 투자에 각별히 유의하시기 바랍니다.</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+   </div> 
+  </div>  
+ </body>
+</html>

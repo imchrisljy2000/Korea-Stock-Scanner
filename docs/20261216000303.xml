@@ -1,0 +1,3325 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<DOCUMENT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="dart4.xsd">
+
+<DOCUMENT-NAME ACODE="11344">주요사항보고서(회사합병 결정)</DOCUMENT-NAME>
+<FORMULA-VERSION ADATE="20261209">6.3</FORMULA-VERSION>
+<COMPANY-NAME AREGCIK="00628860">㈜네오위즈</COMPANY-NAME>
+
+
+<BODY ATOCID="2">
+
+<LIBRARY>
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-0-0-0" ENG="Report on Major Issues／Reporting Obligations to the KRX" ATOCID="2">주요사항보고서 / 거래소 신고의무 사항</TITLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="141"></COL>
+<COL WIDTH="183"></COL>
+<COL WIDTH="276"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" WIDTH="315" HEIGHT="23">금융위원회 / 한국거래소 귀중</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="267" HEIGHT="23">2026년   12월   16일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">회     사     명  :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">주식회사 네오위즈</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">대  표   이  사  :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">박 성 준, 배 태 근</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">본 점  소 재 지 :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">경기도 성남시 분당구 대왕판교로 645번길 14 네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(031)8023-6600</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">https://www.neowiz.com/</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">작 성 책 임 자 :</TD>
+<TD WIDTH="174" HEIGHT="23">이  사</TD>
+<TD WIDTH="267" HEIGHT="23">황  욱</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(031)8023-6600</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<PGBRK></PGBRK>
+</SECTION-1>
+</LIBRARY>
+
+
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-1-0-0" ENG="Decision on Merger" ATOCID="1">회사합병 결정</TITLE>
+<P></P>
+
+<TABLE-GROUP ACLASS="RSL_MGR" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="1003" BORDER="1">
+
+<COLGROUP WIDTH="1003">
+<COL WIDTH="65"></COL>
+<COL WIDTH="97"></COL>
+<COL WIDTH="40"></COL>
+<COL WIDTH="41"></COL>
+<COL WIDTH="79"></COL>
+<COL WIDTH="94"></COL>
+<COL WIDTH="98"></COL>
+<COL WIDTH="145"></COL>
+<COL WIDTH="98"></COL>
+<COL WIDTH="246"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="69" AUPDATECONT="N" ENG="1. Merger method">1. 합병방법</TD>
+<TE WIDTH="672" HEIGHT="69" ACODE="MGR_MTH" COLSPAN="5" VALIGN="MIDDLE">㈜네오위즈가 ㈜겜플리트와 ㈜네오팝을 흡수합병- 존속법인: ㈜네오위즈- 소멸법인: ㈜겜플리트, ㈜네오팝</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="23" AUPDATECONT="N" ENG="- Type of merger">   - 합병형태</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_FRM" AUNITVALUE="A" COLSPAN="5" ENG="Small-scale merger">소규모합병</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="23" AUPDATECONT="N" ENG="2. Purpose of merger">2. 합병목적</TD>
+<TE ALIGN="CENTER" WIDTH="672" HEIGHT="23" ACODE="MGR_RES" COLSPAN="5">경영효율성 제고</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="421">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="414" AUPDATECONT="N" ENG="3. Major impacts and effects of the merger">3. 합병의 중요영향 및 효과</TD>
+<TE WIDTH="672" HEIGHT="414" ACODE="MGR_EFT" COLSPAN="5" VALIGN="MIDDLE">1) 회사의 경영에 미치는 효과 본 보고서 제출일 현재 합병법인인 ㈜네오위즈는 피합병법인인 ㈜겜플리트와 ㈜네오팝의 최대주주로서 지분 100%를 소유하고 있으며, 본 합병 완료 시 ㈜네오위즈는 존속회사로 계속 남아있게 되며 ㈜겜플리트와 ㈜네오팝은 소멸됩니다. 또한 합병법인과 피합병법인의 합병비율은 각각 1.0000000 : 0.0000000 이며, 본 합병으로 인하여 합병법인이 발행할 신주는 없습니다. 본 합병완료 후 ㈜네오위즈의 최대주주 변경은 없습니다. 2) 회사의 재무 및 영업에 미치는 영향본 합병은 합병법인 ㈜네오위즈가 100% 자회사인 피합병법인 ㈜겜플리트와 ㈜네오팝을 흡수합병하는 형태로써, 합병 후 별도재무제표상 자산과 부채 및 자본이 증가할 것입니다.또한 피합병법인인 ㈜겜플리트와 ㈜네오팝은 합병 이전에도 연결대상 종속법인이었으며, 본 합병은 연결재무제표상 매출과 손익에 영향을 미치지 않습니다. 본 합병을 통해 ㈜네오위즈는 경영효율성과 사업의 집중력을 높일 것으로 기대하고 있습니다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="46" AUPDATECONT="N" ENG="4. Merger ratio">4. 합병비율 </TD>
+<TE WIDTH="672" HEIGHT="46" ACODE="OTH_MGR_RATE" COLSPAN="5" VALIGN="MIDDLE">㈜네오위즈 : ㈜겜플리트 = 1.0000000 : 0.0000000㈜네오위즈 : ㈜네오팝 = 1.0000000 : 0.0000000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="10" VALIGN="MIDDLE" WIDTH="994" HEIGHT="23" AUPDATECONT="N" ENG="- In the case of an extinctive merger with an SPAC">   - 기업인수목적회사 소멸합병의 경우</TD>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TD VALIGN="MIDDLE" WIDTH="56" HEIGHT="69" AUPDATECONT="N"></TD>
+<TD COLSPAN="4" VALIGN="MIDDLE" WIDTH="248" HEIGHT="69" AUPDATECONT="N" ENG="A multiple of the reference price on the listing date of the stocks given by merger compared to the closing price on the last trading day of the SPAC">기업인수목적회사 마지막 거래일 종가 대비 합병신주의 상장 당일 기준가격의 배수</TD>
+<TE ALIGN="RIGHT" WIDTH="672" HEIGHT="69" ACODE="MGR_PRC_CMP" COLSPAN="5" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="69" AUPDATECONT="N" ENG="5. Calculation basis for the merger ratio">5. 합병비율 산출근거</TD>
+<TE WIDTH="672" HEIGHT="69" ACODE="MGR_RT_CALC" COLSPAN="5" VALIGN="MIDDLE">합병법인인 ㈜네오위즈는 피합병법인인 ㈜겜플리트와 ㈜네오팝의 발행주식 100%를 소유하고 있으며, 본 합병은 ㈜네오위즈가 ㈜겜플리트 및 ㈜네오팝 주식에 대해 신주를 발행하지 않는 무증자 방식이므로 합병비율은 각각 1.0000000 : 0.0000000으로 산출하였습니다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="313" HEIGHT="23" COLSPAN="5" AUPDATECONT="N" ENG="- The market price of the shares">   - 주식가격</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ALIGN="CENTER" ACODE="MGR_RT_PRC">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="313" HEIGHT="23" COLSPAN="5" AUPDATECONT="N" ENG="- Asset Value">   - 자산가치</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ALIGN="CENTER" ACODE="MGR_RT_AST">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="313" HEIGHT="23" COLSPAN="5" AUPDATECONT="N" ENG="- Earnings Value">   - 수익가치</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ALIGN="CENTER" ACODE="MGR_RT_ERN">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="313" HEIGHT="23" COLSPAN="5" AUPDATECONT="N" ENG="- Value by other valuation methods">   - 기타 평가가치</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ALIGN="CENTER" ACODE="MGR_RT_OTH">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="153" HEIGHT="53" AUPDATECONT="N" ROWSPAN="2" VALIGN="MIDDLE" COLSPAN="2" ENG="- Enterprise Value">   - 법인가치</TD>
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Surviving company">존속회사</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" ACODE="EV_SURV" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Dissolved company">소멸회사</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" ACODE="EV_DISS" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="153" HEIGHT="288" AUPDATECONT="N" ROWSPAN="6" COLSPAN="2" ENG="6. Details of external valuation of merger value">6. 합병가액 등의 외부평가에 관한 사항</TD>
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23" AUPDATECONT="N" ALIGN="CENTER" ENG="Whether external valuation was conducted">외부평가 여부</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="EXV_YN" AUNITVALUE="N" COLSPAN="5" ENG="Non-applicable">미해당</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="122">
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="115" AUPDATECONT="N" ALIGN="CENTER" ENG="- Basis and reasons">   - 근거 및 사유</TD>
+<TE WIDTH="672" HEIGHT="115" ACODE="EXV_BSS" COLSPAN="5" VALIGN="MIDDLE">「자본시장과 금융투자업에 관한 법률」 제165조의4 및 동법 시행령 제176조의5 제10항 제1호에 의하여, 다른 회사의 발행주식총수를 소유하고 있는 회사가 그 다른 회사를 합병하면서 신주를 발행하지 않는 경우에는 합병가액의 적정성에 대한 외부평가기관의 평가를 받을 의무가 없는 바, 본 합병은 이에 해당하므로 위 규정에 따라 외부평가기관의 평가를 거치지 아니하였습니다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23" AUPDATECONT="N" ALIGN="CENTER" ENG="External evaluator’s name">외부평가기관의 명칭</TD>
+<TE WIDTH="672" HEIGHT="23" ACODE="EXV_NM" COLSPAN="5" VALIGN="MIDDLE" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" COLSPAN="3" AUPDATECONT="N" ALIGN="CENTER" ENG="Party responsible for selecting the external evaluator">외부평가기관 선정주체</TD>
+<TU WIDTH="672" HEIGHT="46" COLSPAN="5" AUNIT="EXV_PR" ALIGN="CENTER" VALIGN="MIDDLE" AUNITVALUE="-" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23" AUPDATECONT="N" ALIGN="CENTER" ENG="Period of external valuation">외부평가 기간</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="EXV_PROD" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23" AUPDATECONT="N" ALIGN="CENTER" ENG="Opinion of external valuation">외부평가 의견</TD>
+<TE WIDTH="672" HEIGHT="23" ACODE="EXV_OPN" COLSPAN="5" VALIGN="MIDDLE" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" VALIGN="MIDDLE" WIDTH="234" HEIGHT="53" AUPDATECONT="N" ROWSPAN="2" ENG="7. Class and number of new shares to be distributed following merger">7. 합병신주의 종류와 수(주)</TD>
+<TD VALIGN="MIDDLE" WIDTH="70" HEIGHT="23" AUPDATECONT="N" ALIGN="CENTER" ENG="Common stock">보통주식</TD>
+<TE WIDTH="672" HEIGHT="23" ACODE="MGR_CST" COLSPAN="5" VALIGN="MIDDLE" ALIGN="RIGHT">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="70" HEIGHT="23" AUPDATECONT="N" ALIGN="CENTER" ENG="Class shares">종류주식</TD>
+<TE WIDTH="672" HEIGHT="23" ACODE="MGR_PST" COLSPAN="5" VALIGN="MIDDLE" ALIGN="RIGHT">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD VALIGN="MIDDLE" WIDTH="153" HEIGHT="339" AUPDATECONT="N" ROWSPAN="10" COLSPAN="2" ENG="8. Merger counterparty">8. 합병상대회사</TD>
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="46" AUPDATECONT="N" ENG="Company name">회사명</TD>
+<TE WIDTH="672" HEIGHT="46" COLSPAN="5" ACODE="OTH_INC" ALIGN="CENTER">㈜겜플리트(㈜네오팝에 대한 사항은 '19. 기타 투자판단과 관련한 중요사항'을 참고하시기 바랍니다.)</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23" AUPDATECONT="N" ENG="Main business">주요사업</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="OTH_PRB" ALIGN="CENTER">게임 소프트웨어 개발</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23" AUPDATECONT="N" ENG="Relationship to company">회사와의 관계</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="OTH_RLT" AUNITVALUE="6" COLSPAN="5" ENG="Subsidiary company">자회사</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="83" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ROWSPAN="3" ENG="Financial details in the latest fiscal year (KRW)">최근 사업연도 재무내용(원)</TD>
+<TD WIDTH="85" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Total assets">자산총계</TD>
+<TE WIDTH="234" HEIGHT="23" ACODE="OTH_ASST" ALIGN="RIGHT" COLSPAN="2">1,458,992,215</TE>
+<TD WIDTH="89" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Issued capital">자본금</TD>
+<TE WIDTH="237" HEIGHT="23" ACODE="OTH_CPT" ALIGN="RIGHT">25,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="85" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Total liabilities">부채총계</TD>
+<TE WIDTH="234" HEIGHT="23" ACODE="OTH_DPT" ALIGN="RIGHT" COLSPAN="2">487,030,802</TE>
+<TD WIDTH="89" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Sales">매출액</TD>
+<TE WIDTH="237" HEIGHT="23" ACODE="OTH_SALE" ALIGN="RIGHT">1,597,748,367</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="85" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Total equity">자본총계</TD>
+<TE WIDTH="234" HEIGHT="23" ACODE="OTH_CPT_SUM" ALIGN="RIGHT" COLSPAN="2">971,961,413</TE>
+<TD WIDTH="89" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Profit">당기순이익</TD>
+<TE WIDTH="237" HEIGHT="23" ACODE="OTH_NP" ALIGN="RIGHT">183,224,126</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ENG="- Whether external audit was conducted">   - 외부감사 여부</TD>
+<TD WIDTH="85" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Name of institution">기관명</TD>
+<TE WIDTH="234" HEIGHT="23" ACODE="OTH_CNM" ALIGN="CENTER" COLSPAN="2">-</TE>
+<TD WIDTH="89" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Audit opinion">감사의견</TD>
+<TE WIDTH="237" HEIGHT="23" ACODE="OTH_GOP" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="832" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="8" ENG="- In the case of an extinctive merger with an SPAC">   - 기업인수목적회사 소멸합병의 경우</TD>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="31" HEIGHT="76" AUPDATECONT="N" VALIGN="MIDDLE" ROWSPAN="2"></TD>
+<TD WIDTH="111" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="2" ALIGN="CENTER" ENG="CEO">대표이사</TD>
+<TE WIDTH="183" HEIGHT="23" VALIGN="MIDDLE" COLSPAN="2" ALIGN="CENTER" ACODE="EX_CEO">-</TE>
+<TD WIDTH="234" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="2" ALIGN="CENTER" ENG="Establishment date">설립연월일</TD>
+<TU WIDTH="237" HEIGHT="23" VALIGN="MIDDLE" ALIGN="CENTER" AUNIT="EX_EST_DT" AUNITVALUE="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="111" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="2" ALIGN="CENTER" ENG="Location of head office:">본점소재지</TD>
+<TE WIDTH="183" HEIGHT="46" VALIGN="MIDDLE" COLSPAN="2" ALIGN="CENTER" ACODE="EX_ADDR">-</TE>
+<TD WIDTH="234" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="2" ALIGN="CENTER" ENG="Scheduled date of submission of registration statement">증권신고서제출예정일</TD>
+<TU WIDTH="237" HEIGHT="46" VALIGN="MIDDLE" ALIGN="CENTER" AUNIT="EX_SUB_DT" AUNITVALUE="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="153" HEIGHT="226" AUPDATECONT="N" ROWSPAN="7" COLSPAN="2" ENG="9. New company to be established by the merger">9. 신설합병회사</TD>
+<TD COLSPAN="3" VALIGN="MIDDLE" WIDTH="151" HEIGHT="23" AUPDATECONT="N" ALIGN="CENTER" ENG="Company name">회사명</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="MGR_INC" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="83" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ROWSPAN="3" ALIGN="CENTER" ENG="Financial details at the time of establishment (KRW)">설립시 재무내용(원)</TD>
+<TD WIDTH="85" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Total assets">자산총계</TD>
+<TE WIDTH="234" HEIGHT="23" ACODE="MGR_ASST" ALIGN="RIGHT" COLSPAN="2">-</TE>
+<TD WIDTH="89" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Total liabilities">부채총계</TD>
+<TE WIDTH="237" HEIGHT="23" ACODE="MGR_DPT" ALIGN="RIGHT">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="85" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Total equity">자본총계</TD>
+<TE WIDTH="234" HEIGHT="23" ACODE="MGR_DPT_SUM" ALIGN="RIGHT" COLSPAN="2">-</TE>
+<TD WIDTH="89" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Issued capital">자본금</TD>
+<TE WIDTH="237" HEIGHT="23" ACODE="MGR_CPT" ALIGN="RIGHT">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TU WIDTH="328" HEIGHT="23" AUNIT="MGR_NDY" AUNITVALUE="-" COLSPAN="3" ALIGN="CENTER">-</TU>
+<TD WIDTH="335" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" COLSPAN="2" ENG="As of now">현재기준</TD>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Sales of newly established business division for the latest fiscal year (KRW)">신설사업부문 최근 사업연도 매출액(원)</TD>
+<TE WIDTH="672" HEIGHT="46" COLSPAN="5" ACODE="MGR_SAL" ALIGN="RIGHT">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Main business">주요사업</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="MGR_PRB" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Whether applied for re-listing">재상장신청 여부</TD>
+<TU WIDTH="672" HEIGHT="23" COLSPAN="5" AUNIT="MGR_RR" AUNITVALUE="A" ALIGN="CENTER" ENG="N/A">해당사항없음</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="20" VALIGN="MIDDLE" WIDTH="153" HEIGHT="657" AUPDATECONT="N" COLSPAN="2" ENG="10. Merger schedule">10. 합병일정</TD>
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Date of merger contract">합병계약일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_CRT" AUNITVALUE="20261217" COLSPAN="5">2026년 12월 17일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Record date for determining eligible shareholders">주주확정기준일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_DDY" AUNITVALUE="20261231" COLSPAN="5">2026년 12월 31일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="72" HEIGHT="53" AUPDATECONT="N" VALIGN="MIDDLE" ROWSPAN="2" COLSPAN="2" ENG="Shareholders’ register closure period">주주명부폐쇄기간</TD>
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Start date">시작일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="CLO_BGN_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="End date">종료일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="CLO_END_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="72" HEIGHT="69" AUPDATECONT="N" VALIGN="MIDDLE" ROWSPAN="2" COLSPAN="2" ENG="Filing period for opposition to merger">합병반대의사통지 접수기간</TD>
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Start date">시작일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="REV_BGN_DT" AUNITVALUE="20261231" COLSPAN="5">2026년 12월 31일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="46">
+<TD WIDTH="70" HEIGHT="39" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="End date">종료일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="39" AUNIT="REV_END_DT" AUNITVALUE="20270114" COLSPAN="5">2027년 01월 14일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Scheduled date of general shareholders’ meeting">주주총회예정일자</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_SHM_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="72" HEIGHT="69" AUPDATECONT="N" VALIGN="MIDDLE" ROWSPAN="2" COLSPAN="2" ENG="Exercise period of the appraisal rights">주식매수청구권행사기간</TD>
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Start date">시작일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="BUY_BGN_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="46">
+<TD WIDTH="70" HEIGHT="39" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="End date">종료일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="39" AUNIT="BUY_END_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="72" HEIGHT="53" AUPDATECONT="N" VALIGN="MIDDLE" ROWSPAN="2" COLSPAN="2" ENG="Period for submission of old share certificates">구주권제출기간</TD>
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Start date">시작일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="OLD_STK_BGN_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="End date">종료일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="OLD_STK_END_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="72" HEIGHT="69" AUPDATECONT="N" VALIGN="MIDDLE" ROWSPAN="2" COLSPAN="2" ENG="Scheduled period for suspending trading">매매거래 정지예정기간</TD>
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Start date">시작일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="SCD_STK_BGN_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="46">
+<TD WIDTH="70" HEIGHT="39" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="End date">종료일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="39" AUNIT="SCD_STK_END_DT" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="72" HEIGHT="69" AUPDATECONT="N" VALIGN="MIDDLE" ROWSPAN="2" COLSPAN="2" ENG="Creditor objection submission period">채권자이의 제출기간</TD>
+<TD WIDTH="70" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Start date">시작일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="PRT_PRD_BGN_DT" AUNITVALUE="20270118" COLSPAN="5">2027년 01월 18일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="46">
+<TD WIDTH="70" HEIGHT="39" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="End date">종료일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="39" AUNIT="PRT_PRD_END_DT" AUNITVALUE="20270218" COLSPAN="5">2027년 02월 18일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Merger date">합병기일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_DT" AUNITVALUE="20270225" COLSPAN="5">2027년 02월 25일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Date of shareholders' meeting to report the completion">종료보고 총회일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_ENY" AUNITVALUE="20270226" COLSPAN="5">2027년 02월 26일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="scheduled registration date for merger">합병등기예정일자</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_RGS_DT" AUNITVALUE="20270309" COLSPAN="5">2027년 03월 09일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Scheduled delivery date of new share certificates">신주권교부예정일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_SSY" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Scheduled listing date of new shares">신주의 상장예정일</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_CSY" AUNITVALUE="-" COLSPAN="5">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="23" AUPDATECONT="N" ENG="11. Whether deemed a backdoor listing">11. 우회상장 해당 여부</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_BDL" AUNITVALUE="A" COLSPAN="5" ENG="N/A">해당사항없음</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" VALIGN="MIDDLE" WIDTH="313" HEIGHT="23" AUPDATECONT="N" ENG="12. Whether satisfying backdoor listing requirements by other corporations">12. 타법인의 우회상장 요건 충족여부</TD>
+<TU ALIGN="CENTER" WIDTH="672" HEIGHT="23" AUNIT="MGR_BDK" AUNITVALUE="A" COLSPAN="5" ENG="N/A">해당사항없음</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="994" HEIGHT="23" COLSPAN="10" AUPDATECONT="N" ENG="13. Appraisal rights">13. 주식매수청구권</TD>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD ROWSPAN="6" WIDTH="153" HEIGHT="265" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="2" ENG="- Matters related to the appraisal rights">   - 주식매수청구권에     관한 사항</TD>
+<TD WIDTH="151" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ENG="Terms and conditions for exercise">행사요건</TD>
+<TE VALIGN="MIDDLE" WIDTH="672" HEIGHT="46" ACODE="MGR_STO" COLSPAN="5">본 합병은 소규모합병 절차에 따라 진행되는 바, 「상법」제527조의3 제5항에 근거하여 주식매수청구권이 인정되지 않습니다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ENG="Estimated purchase price">매수예정가격</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" ACODE="MGR_STP" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ENG="Exercise procedure, method, period, and location">행사절차, 방법, 기간, 장소</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="46" ACODE="MGR_STD" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ENG="Payment schedule and method">지급예정시기, 지급방법</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="46" ACODE="MGR_STY" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ENG="Restrictions on appraisal rights">주식매수청구권 제한 관련 내용</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="46" ACODE="MGR_STC" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ENG="Effects on contract">계약에 미치는 효력</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" ACODE="MGR_STE" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="153" HEIGHT="196" COLSPAN="2" ROWSPAN="6" VALIGN="MIDDLE" AUPDATECONT="N" ENG="- Details of external valuation of appraisal rights">   - 주식매수청구권의     외부평가에     관한 사항</TD>
+<TD WIDTH="151" HEIGHT="23" COLSPAN="3" AUPDATECONT="N" ENG="Whether external valuation was conducted">외부평가 여부</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="MGR_EXV_YN" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" COLSPAN="3" AUPDATECONT="N" ENG="- Basis and reasons">   - 근거 및 사유</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="MGR_EXV_BSS" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" COLSPAN="3" AUPDATECONT="N" ENG="External evaluator’s name">외부평가기관의 명칭</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="MGR_EXV_NM" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" COLSPAN="3" AUPDATECONT="N" ENG="Party responsible for selecting the external evaluator">외부평가기관 선정주체</TD>
+<TU WIDTH="672" HEIGHT="46" COLSPAN="5" AUNIT="MGR_EXV_PR" ALIGN="CENTER" VALIGN="MIDDLE" AUNITVALUE="-" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" COLSPAN="3" AUPDATECONT="N" ENG="Period of external valuation">외부평가 기간</TD>
+<TU WIDTH="672" HEIGHT="23" COLSPAN="5" AUNIT="MGR_EXV_PROD" AUNITVALUE="-" ALIGN="CENTER">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" COLSPAN="3" AUPDATECONT="N" ENG="Opinion of external valuation">외부평가 의견</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="MGR_EXV_OPN" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" WIDTH="313" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="14. Board resolution date (decision date)">14. 이사회결의일(결정일)</TD>
+<TU ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" AUNIT="DRT_RSLT_DT" AUNITVALUE="20261216" COLSPAN="5">2026년 12월 16일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="153" HEIGHT="53" AUPDATECONT="N" ROWSPAN="2" VALIGN="MIDDLE" COLSPAN="2" ENG="- Attendance of independent(outside) directors">   - 독립(사외)이사* 참석여부</TD>
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Present (No.)">참석(명)</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" ACODE="ODRT_ATD_CNT" COLSPAN="5">3</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="151" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" COLSPAN="3" ALIGN="CENTER" ENG="Absent (No.)">불참(명)</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" ACODE="ODRT_NATD_CNT" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD COLSPAN="5" WIDTH="313" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" ENG="- Attendance of auditors (members of Audit Committee who are not independent(outside) directors)">   - 감사(독립(사외)이사*가 아닌 감사위원) 참석여부</TD>
+<TU ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="46" AUNIT="ADT_ATD_YN" AUNITVALUE="-" COLSPAN="5" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="237">
+<TD WIDTH="153" HEIGHT="840" COLSPAN="2" ROWSPAN="6" VALIGN="MIDDLE" AUPDATECONT="N" ENG="- Key point of Board of Directors’ Opinion">   - 이사회 의견서     주요내용</TD>
+<TD WIDTH="151" HEIGHT="230" COLSPAN="3" AUPDATECONT="N" ENG="Objectives and expected effects of the merger, etc.">합병 등의 목적 및 기대효과</TD>
+<TE WIDTH="672" HEIGHT="230" COLSPAN="5" ACODE="BDO_OEE" VALIGN="MIDDLE">가. 합병의 목적본 합병은 경영 효율성 제고의 일환으로 합병회사인 당사가 피합병회사인 겜플리트, 네오팝을 흡수합병함으로써 급변하는 시장환경에서 보다 빠르고 안정적인 게임 서비스를 제공해 나가기 위함입니다. 나. 합병의 기대효과당사는 겜플리트, 네오팝의 발행주식 100%를 소유하고 있으며, 신주를 발행하지 않는 무증자 합병으로 진행하므로 본건 합병이 존속회사인 당사의 경영, 재무, 영업에 유의적 영향을 미치지는 않을 것이며, 당사의 지배구조에 대해 영향을 주지 않습니다. 한편 완전자회사를 흡수합병함으로써 당사의 시장 대응력 강화가 예상됩니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="122">
+<TD WIDTH="151" HEIGHT="115" COLSPAN="3" AUPDATECONT="N" ENG="Appropriateness of the merger value, etc.">합병가액 등의 적정성</TD>
+<TE WIDTH="672" HEIGHT="115" COLSPAN="5" ACODE="BDO_AMV" VALIGN="MIDDLE">당사는 소멸회사 겜플리트, 네오팝의 발행주식 전부를 소유하고 있고 본건 합병의 경우, 합병신주를 발행하지 않는 무증자 합병으로 진행하므로 「자본시장과 금융투자업에 관한 법률 시행령」 제176조의5 제10항 제1호에 따라 합병가액 적정성에 대한 외부평가기관의 평가는 요구되지 않습니다. 당사는 위에 따라 외부평가기관의 평가를 거치지 아니하였으며, 이는 적정하고 타당합니다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" COLSPAN="3" AUPDATECONT="N" ENG="Appropriateness of terms and conditions of transactions, such as the merger ratio, etc.">합병비율 등 거래조건의 적정성</TD>
+<TE WIDTH="672" HEIGHT="46" COLSPAN="5" ACODE="BDO_ATC" VALIGN="MIDDLE">존속회사인 당사는 소멸회사인 겜플리트, 네오팝의 발행주식 전부를 소유하고 있으므로 합병비율은 1:0으로 하며, 합병신주를 발행하지 않는 무증자 합병방식으로 진행함이 적합하며 타당합니다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TD WIDTH="151" HEIGHT="69" COLSPAN="3" AUPDATECONT="N" ENG="Where any director opposes the merger, etc., the grounds for opposing the merger, etc.">합병 등에 반대하는 이사가 있는 경우 합병에 반대하는 사유</TD>
+<TE WIDTH="672" HEIGHT="69" COLSPAN="5" ACODE="BDO_GOM" VALIGN="MIDDLE">본건 합병은 당사 이사회의 논의를 거쳐 이사 전원이 찬성하였으므로 당사의 이사 중 본건 합병에 반대하는 이사는 없습니다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="168">
+<TD WIDTH="151" HEIGHT="161" COLSPAN="3" AUPDATECONT="N" ENG="Measures taken to ensure the fairness of the transaction in the course of the merger, etc.">합병 등의 추진 과정에서 해당 거래의 공정성을 확보하기 위하여 취한 조치의 내용</TD>
+
+<TE WIDTH="672" HEIGHT="161" COLSPAN="5" ACODE="BDO_MFT" VALIGN="MIDDLE">
+<P>본 합병과 관련하여 이사회는 합병의 목적 및 필요성, 합병 방식 및 거래조건의 적정성, 합병에 따른 재무적 영향 및 당사 주주의 권익에 미치는 영향 등을 종합적으로 검토하였습니다.</P>
+<P>본 합병은 합병신주를 발행하거나 별도의 합병대가를 지급하지 않는 무증자합병 방식이므로, 합병 전후 당사의 주주에 대한 지분율의 변동이 없으며, 합병비율에 따른 주주간 경제적 이해관계의 변동이 발생하지 않고, 거래구조상 주주 간 이해상충 가능성이 제한적입니다. 또한 본 합병을 통해 경영효율성을 제고하고 당사의 재무적 안정을 기하는 바, 합병에 따른 당사 및 주주의 재무적 부담이 발생할 가능성은 제한적일 것으로 판단됩니다. </P>
+</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="191">
+<TD WIDTH="151" HEIGHT="184" COLSPAN="3" AUPDATECONT="N" ENG="Others">기타</TD>
+<TE WIDTH="672" HEIGHT="184" COLSPAN="5" ACODE="BDO_OTH" VALIGN="MIDDLE">당사는 「상법」 제527조의3에 따른 소규모합병 절차에 의하여 본건 합병 절차를 진행하며, 이에 따라 주주총회 승인을 이사회 승인으로 갈음합니다. 또한 「상법」 제527조의3 제5항에 근거하여 본건 합병으로 인한 주주의 주식매수청구권은 인정되지 않습니다. 「상법」 제527조의3 제4항에 의하여 당사의 발행주식총수의 100분의 20 이상에 해당하는 주식을 소유한 주주가 소규모 합병공고일로부터 2주 내에 서면으로 합병에 반대하는 의사를 통지하는 때에는 소규모합병 절차에 따라 진행할 수 없으므로, 본건 합병의 진행 여부 및 일정이 변동될 수 있습니다. 본건 합병 관련 공고 및 공시사항은 당사의 홈페이지와 금융감독원을 통해 확인 가능합니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="153" HEIGHT="378" COLSPAN="2" ROWSPAN="9" VALIGN="MIDDLE" AUPDATECONT="N" ENG="15. Interests of related parties in the counterparty">15. 특수관계인과     상대 법인의     이해관계</TD>
+<TD WIDTH="151" HEIGHT="23" COLSPAN="3" AUPDATECONT="N" ENG="Status of related parties">특수관계인 현황(명)</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="IRC_SRP" ALIGN="CENTER">1명(주1)</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" COLSPAN="3" AUPDATECONT="N" ENG="Whether related parties have engaged in transaction with the counterparty">특수관계인과 상대 법인의 거래 여부</TD>
+<TU WIDTH="672" HEIGHT="46" COLSPAN="5" AUNIT="IRC_RPT" ALIGN="CENTER" VALIGN="MIDDLE" AUNITVALUE="Y" ENG="Yes">예</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="31" HEIGHT="23" AUPDATECONT="N"></TD>
+<TD WIDTH="111" HEIGHT="23" COLSPAN="2" AUPDATECONT="N" ENG="- Details">   - 세부내용</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="IRC_RPT_DTL" ALIGN="CENTER">(주2)</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TD WIDTH="151" HEIGHT="69" COLSPAN="3" AUPDATECONT="N" ENG="Whether the counterparties has granted shares or equity-linked compensation to related parties">상대 법인이 특수관계인에게 주식 또는 주식 연계 보상 부여 여부</TD>
+<TU WIDTH="672" HEIGHT="69" COLSPAN="5" AUNIT="IRC_ELC" ALIGN="CENTER" VALIGN="MIDDLE" AUNITVALUE="N" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="31" HEIGHT="23" AUPDATECONT="N"></TD>
+<TD WIDTH="111" HEIGHT="23" COLSPAN="2" AUPDATECONT="N" ENG="- Details">   - 세부내용</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="IRC_ELC_DTL" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" COLSPAN="3" AUPDATECONT="N" ENG="Whether any related party serves as an officer of the counterparty">특수관계인의 상대 법인 임원 여부</TD>
+<TU WIDTH="672" HEIGHT="46" COLSPAN="5" AUNIT="IRC_OFF" ALIGN="CENTER" VALIGN="MIDDLE" AUNITVALUE="Y" ENG="Yes">예</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="31" HEIGHT="23" AUPDATECONT="N"></TD>
+<TD WIDTH="111" HEIGHT="23" COLSPAN="2" AUPDATECONT="N" ENG="- Details">   - 세부내용</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="IRC_OFF_DTL" ALIGN="CENTER">(주3)</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="151" HEIGHT="46" COLSPAN="3" AUPDATECONT="N" ENG="Equity interests of related parties in the counterparty">특수관계인의 상대 법인에 지분관계</TD>
+<TU WIDTH="672" HEIGHT="46" COLSPAN="5" AUNIT="IRC_EQU" ALIGN="CENTER" VALIGN="MIDDLE" AUNITVALUE="N" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="31" HEIGHT="23" AUPDATECONT="N"></TD>
+<TD WIDTH="111" HEIGHT="23" COLSPAN="2" AUPDATECONT="N" ENG="- Details">   - 세부내용</TD>
+<TE WIDTH="672" HEIGHT="23" COLSPAN="5" ACODE="IRC_EQU_DTL" ALIGN="CENTER">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" WIDTH="313" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="16. Whether signed a put option contact, etc.">16. 풋옵션 등 계약 체결여부</TD>
+<TU ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" AUNIT="PO_CTRT_YN" AUNITVALUE="N" COLSPAN="5" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" WIDTH="313" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="- Contract details">   - 계약내용</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" ACODE="PO_CTRT_DTL" COLSPAN="5">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" WIDTH="313" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="17. Whether subject to file securities registration statement">17. 증권신고서 제출대상 여부</TD>
+<TU ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="672" HEIGHT="23" AUNIT="RPT_SM_YN" AUNITVALUE="N" COLSPAN="5" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD COLSPAN="5" WIDTH="313" HEIGHT="46" AUPDATECONT="N" VALIGN="MIDDLE" ENG="- Reasons for exemption from filing securities registration statement, if exempted">   - 제출을 면제받은 경우 그 사유</TD>
+<TE VALIGN="MIDDLE" WIDTH="672" HEIGHT="46" ACODE="RPT_SBM" COLSPAN="5">본 합병은 합병신주를 발행하지 않는 무증자합병 방식이므로,본 합병의 과정에서는 증권의 모집이나 매출이 없어 증권신고서 제출이 면제됩니다. </TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P>주1) 최근사업연도 말 기준 합병 상대법인과 이해관계가 있는 특수관계인 현황[㈜겜플리트]</P>
+
+<TABLE WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="123"></COL>
+<COL WIDTH="133"></COL>
+<COL WIDTH="144"></COL>
+<COL WIDTH="202"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="114" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">특수관계인명</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="124" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">회사와의 관계</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="135" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">해당일자</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="193" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="24">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="124" HEIGHT="24">본인</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="24">2021.08.09</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="193" HEIGHT="24">합병 상대법인의 최대주주</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>[㈜네오팝]</P>
+
+<TABLE WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="123"></COL>
+<COL WIDTH="133"></COL>
+<COL WIDTH="144"></COL>
+<COL WIDTH="202"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="114" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">특수관계인명</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="124" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">회사와의 관계</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="135" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">해당일자</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="193" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="24">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="24">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="124" HEIGHT="24">본인</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="24">2019.12.26</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="193" HEIGHT="24">합병 상대법인의 최대주주</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주2) 최근사업연도 말 기준 합병 상대법인과 특수관계인과의 거래 내용[㈜겜플리트]</P>
+
+<TABLE WIDTH="604" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="604">
+<COL WIDTH="604"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="595" HEIGHT="23" ALIGN="RIGHT">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="135"></COL>
+<COL WIDTH="97"></COL>
+<COL WIDTH="186"></COL>
+<COL WIDTH="74"></COL>
+<COL WIDTH="110"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">특수관계인명</TH>
+<TH WIDTH="88" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">거래내용</TH>
+<TH WIDTH="177" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">거래일자(또는 거래기간)</TH>
+<TH WIDTH="65" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">거래금액</TH>
+<TH WIDTH="101" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="88" HEIGHT="23">매입거래</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="177" HEIGHT="23">2025.01.01~2025.12.31</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="65" HEIGHT="23">50</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="101" HEIGHT="23">임차료 등</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>[㈜네오팝]</P>
+
+<TABLE WIDTH="604" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="604">
+<COL WIDTH="604"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="595" HEIGHT="23" ALIGN="RIGHT">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="135"></COL>
+<COL WIDTH="97"></COL>
+<COL WIDTH="186"></COL>
+<COL WIDTH="74"></COL>
+<COL WIDTH="110"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">특수관계인명</TH>
+<TH WIDTH="88" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">거래내용</TH>
+<TH WIDTH="177" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">거래일자(또는 거래기간)</TH>
+<TH WIDTH="65" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">거래금액</TH>
+<TH WIDTH="101" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" WIDTH="88" VALIGN="MIDDLE" HEIGHT="23">매입거래</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="177" HEIGHT="23">2025.01.01~2025.12.31</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="65" HEIGHT="23">21</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="101" HEIGHT="23">임차료 등</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P USERMARK="F-GL10 ">
+<SPAN USERMARK="F-BT12 ">주3) 특수관계인의 상대 법인 임원[㈜겜플리트]</SPAN>
+</P>
+
+<TABLE WIDTH="720" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="720">
+<COL WIDTH="720"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="711" HEIGHT="23" ALIGN="RIGHT">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="717" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="717">
+<COL WIDTH="108"></COL>
+<COL WIDTH="78"></COL>
+<COL WIDTH="78"></COL>
+<COL WIDTH="78"></COL>
+<COL WIDTH="78"></COL>
+<COL WIDTH="93"></COL>
+<COL WIDTH="108"></COL>
+<COL WIDTH="48"></COL>
+<COL WIDTH="48"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TH WIDTH="99" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">특수관계인명</TH>
+<TH WIDTH="69" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">임원여부</TH>
+<TH WIDTH="69" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">직위</TH>
+<TH WIDTH="69" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">등기여부</TH>
+<TH WIDTH="69" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">상근여부</TH>
+<TH WIDTH="84" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">최초선임일(근무일)</TH>
+<TH WIDTH="99" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">실제근무기간</TH>
+<TH WIDTH="39" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">연봉</TH>
+<TH WIDTH="39" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="46">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="23">이완수</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="69" HEIGHT="23">임원</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="69" HEIGHT="23">사내이사</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="69" HEIGHT="23">등기</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="69" HEIGHT="23">비상근</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="84" HEIGHT="23">2023.02.10</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="23">3년 10개월</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="39" HEIGHT="23">-</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="39" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>※ 당사 임원 중 합병 상대법인의 임원을 겸직하는 자를 기재하였습니다. [㈜네오팝]해당사항 없습니다.</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="608" BORDER="0">
+
+<COLGROUP WIDTH="608">
+<COL WIDTH="608"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="599" HEIGHT="23" AUPDATECONT="N" ENG="18. Plans for future corporate restructuring">18. 향후 회사구조개편에 관한 계획</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>보고서 제출일 현재 합병 완료 후 추진 중이거나 계획 중인 회사구조개편에 관하여 확정된 사항은 없습니다. </P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="608" BORDER="0">
+
+<COLGROUP WIDTH="608">
+<COL WIDTH="608"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="599" HEIGHT="23" AUPDATECONT="N" ENG="19. Other matters to be factored into investment decisions">19. 기타 투자판단과 관련한 중요사항</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<P>가. 본 합병은 「상법」 제527조의3 규정에 의한 소규모합병 방식이므로 주식매수청구권이 인정되지 않으며 합병승인은 이사회 승인으로 갈음합니다.나. 상기 '8. 합병상대회사'에 대한 추가 정보는 다음과 같습니다. </P>
+
+<TABLE WIDTH="842" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="842">
+<COL WIDTH="126"></COL>
+<COL WIDTH="205"></COL>
+<COL WIDTH="128"></COL>
+<COL WIDTH="128"></COL>
+<COL WIDTH="128"></COL>
+<COL WIDTH="127"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="7" WIDTH="117" VALIGN="MIDDLE" HEIGHT="203">8. 합병상대회사</TD>
+<TD WIDTH="196" VALIGN="MIDDLE" HEIGHT="23">회사명</TD>
+<TD COLSPAN="4" ALIGN="CENTER" WIDTH="502" VALIGN="MIDDLE" HEIGHT="23">㈜네오팝</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="196" VALIGN="MIDDLE" HEIGHT="23">주요사업</TD>
+<TD COLSPAN="4" ALIGN="CENTER" WIDTH="502" VALIGN="MIDDLE" HEIGHT="23"> 소프트웨어 개발 및 공급업</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="196" VALIGN="MIDDLE" HEIGHT="23">회사와의 관계</TD>
+<TD COLSPAN="4" ALIGN="CENTER" WIDTH="502" HEIGHT="23">자회사</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="3" WIDTH="196" VALIGN="MIDDLE" HEIGHT="83">최근 사업연도 재무내용(원)</TD>
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">자산총계</TD>
+<TD ALIGN="RIGHT" WIDTH="119" HEIGHT="23">385,772,463</TD>
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">자본금</TD>
+<TD ALIGN="RIGHT" WIDTH="118" HEIGHT="23">56,000,000</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">부채총계</TD>
+<TD ALIGN="RIGHT" WIDTH="119" HEIGHT="23">294,791,766</TD>
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">매출액</TD>
+<TD ALIGN="RIGHT" WIDTH="118" HEIGHT="23">393,573,644</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">자본총계</TD>
+<TD ALIGN="RIGHT" WIDTH="119" HEIGHT="23">90,980,697</TD>
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">당기순이익</TD>
+<TD ALIGN="RIGHT" WIDTH="118" HEIGHT="23">44,393,738</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="196" VALIGN="MIDDLE" HEIGHT="23"> - 외부감사 여부</TD>
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">기관명</TD>
+<TD ALIGN="CENTER" WIDTH="119" HEIGHT="23">-</TD>
+<TD ALIGN="CENTER" WIDTH="119" VALIGN="MIDDLE" HEIGHT="23">감사의견</TD>
+<TD ALIGN="CENTER" WIDTH="118" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>다. 본 합병은 소규모합병으로 추진되나, 「상법」 제527조의3 제4항에 의해 존속회사 발행주식총수의 100분의 20 이상에 해당하는 주식을 소유한 주주가 합병공고일로부터 2주간 내에 서면으로 합병에 반대하는 의사를 통지하는 때에는 소규모합병으로 본 합병을 진행할 수 없습니다.라. 합병상대회사인 ㈜겜플리트와 ㈜네오팝의 재무내용은 2025년도말 기준으로 작성된 것입니다.마. 합병계약 체결일로부터 합병기일(또는 합병계약서에서 정한 기한)까지 사이에 합병 계약 상의 해제사유, 효력상실사유가 발생한 경우, 관계기관과의 협의 및 관계기관의 요구, 예견할 수 없었던 천재지변, 경제상황의 급격한 변동, 경영상태의 중대한 변경, 기타 합병계약을 변경할 필요성이 있는 사정이 발생한 경우, 합병당사자의 상호합의에 의하여 합병계약을 변경하거나 또는 합병계약을 해제할 수 있습니다.</P>
+<P>바. 상기 합병일정은 본 주요사항보고서 공시시점 현재의 예상 일정이며, 관계기관과의 협의, 승인 과정 및 합병 당사회사의 사정에 따라 변경될 수 있습니다.</P>
+<P></P>
+<P>※ 관련공시</P>
+<P>- 해당사항 없음</P>
+<P></P>
+
+<LIBRARY>
+<SECTION-2 ACLASS="MANDATORY">
+<TITLE ATOC="N" ENG="【Details of Key Matters Related to Merger】">【합병관련 주요사항 상세기재】</TITLE>
+<P></P>
+
+<SECTION-3 ACLASS="MANDATORY">
+<TITLE ATOC="N" ENG="1. Overview of merger">1. 합병의 개요</TITLE>
+<P></P>
+
+<P>
+<SPAN USERMARK="B">1. 합병에 관한 기본사항</SPAN>
+<SPAN USERMARK="B">가. 합병 목적</SPAN>1) 합병의 상대방 
+</P>
+
+<TABLE BORDER="1" WIDTH="688" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="688">
+<COL WIDTH="133"></COL>
+<COL WIDTH="101"></COL>
+<COL WIDTH="454"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="4" ALIGN="CENTER" WIDTH="124" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="113">합병 후 존속회사</TD>
+<TD ALIGN="CENTER" WIDTH="92" VALIGN="MIDDLE" HEIGHT="23">상호명</TD>
+<TD WIDTH="445" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="92" VALIGN="MIDDLE" HEIGHT="23">소재지</TD>
+<TD WIDTH="445" VALIGN="MIDDLE" HEIGHT="23">경기도 성남시 분당구 대왕판교로 645번길 14 네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="92" VALIGN="MIDDLE" HEIGHT="23">대표이사</TD>
+<TD WIDTH="445" VALIGN="MIDDLE" HEIGHT="23">박성준, 배태근</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="92" VALIGN="MIDDLE" HEIGHT="23">상장여부</TD>
+<TD WIDTH="445" VALIGN="MIDDLE" HEIGHT="23">코스닥시장 상장법인</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="687" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="687">
+<COL WIDTH="133"></COL>
+<COL WIDTH="102"></COL>
+<COL WIDTH="452"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="4" ALIGN="CENTER" WIDTH="124" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="113">합병 후 소멸회사</TD>
+<TD ALIGN="CENTER" WIDTH="93" VALIGN="MIDDLE" HEIGHT="23">상호명</TD>
+<TD WIDTH="443" VALIGN="MIDDLE" HEIGHT="23">㈜겜플리트</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">소재지</TD>
+<TD VALIGN="MIDDLE" WIDTH="443" HEIGHT="23">경기도 성남시 분당구 대왕판교로 645번길 14 네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">대표이사</TD>
+<TD VALIGN="MIDDLE" WIDTH="443" HEIGHT="23">우동완</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">상장여부</TD>
+<TD VALIGN="MIDDLE" WIDTH="443" HEIGHT="23">비상장법인</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE WIDTH="687" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="687">
+<COL WIDTH="133"></COL>
+<COL WIDTH="102"></COL>
+<COL WIDTH="452"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" ROWSPAN="4" WIDTH="124" HEIGHT="113">합병 후 소멸회사</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">상호명</TD>
+<TD VALIGN="MIDDLE" WIDTH="443" HEIGHT="23">㈜네오팝</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">소재지</TD>
+<TD VALIGN="MIDDLE" WIDTH="443" HEIGHT="23">경기도 성남시 분당구 대왕판교로 645번길 14 네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">대표이사</TD>
+<TD VALIGN="MIDDLE" WIDTH="443" HEIGHT="23">황욱</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="93" HEIGHT="23">상장여부</TD>
+<TD VALIGN="MIDDLE" WIDTH="443" HEIGHT="23">비상장법인</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>2) 합병의 배경본 합병은 합병법인 ㈜네오위즈가 피합병법인 ㈜겜플리트와 ㈜네오팝을 흡수합병함으로써, 경영 효율성을 제고하기 위함입니다. </P>
+
+<P>3) 우회상장 해당 여부해당사항 없습니다.4) 회사의 경영, 재무, 영업 등에 미치는 중요 영향 및 효과본 보고서 제출일 현재 ㈜네오위즈는 ㈜겜플리트와 ㈜네오팝의 지분 100%를 소유하고 있으며, 본 합병 완료시 ㈜네오위즈는 존속회사로 계속 남아 있게 되며 피합병법인인 ㈜겜플리트와 ㈜네오팝은 소멸됩니다. 한편 합병법인인 ㈜네오위즈와 피합병법인인 ㈜겜플리트, ㈜네오팝의 합병비율은 각각 1 : 0 이며, 본 합병에 따라 발행 예정인 합병신주는 없습니다. 본 합병완료 후 ㈜네오위즈의 최대주주 변경은 없습니다.본 합병은 합병법인 ㈜네오위즈가 100% 자회사인 피합병법인 ㈜겜플리트와 ㈜네오팝을 흡수합병하는 형태로써, 피합병법인인 ㈜겜플리트와 ㈜네오팝은 합병 이전에도 연결대상 종속법인이었습니다. 따라서 본 합병 후, ㈜네오위즈 연결재무제표상 매출과 손익에 영향을 미치지 않습니다.㈜겜플리트는 게임 소프트웨어 개발을, ㈜네오팝은 소프트웨어 개발 및 공급업을 영위하고 있습니다. 본 합병을 통해 존속회사는 경영효율성을 제고하여 급변하는 시장환경에서 보다 빠르고 안정적으로 게임 서비스를 제공해 나갈 것입니다.5) 향후 회사 구조개편에 관한 계획본 보고서 제출일 현재 추진 중이거나 합병 완료 후 계획 중인 회사의 구조개편에 관한 확정된 사항이 없습니다.
+<SPAN USERMARK="B">나. 합병의 형태</SPAN>1) 합병의 형태㈜네오위즈는 ㈜겜플리트와 ㈜네오팝을 흡수합병하며, ㈜네오위즈는 본 합병에 의해 영향을 받지 않고 계속하여 존속하고, ㈜겜플리트와 ㈜네오팝은 해산하여 더 이상 존속하지 않습니다.2) 소규모합병 또는 간이합병 해당여부 및 근거피합병법인 ㈜겜플리트와 ㈜네오팝이 합병법인인 ㈜네오위즈의 완전 자회사로서, ㈜네오위즈는 합병에 의한 신주 발행이 없는 무증자 합병으로 진행함에 따라, 「상법」 제527조의3에 의거한 소규모합병에 해당합니다.3) 존속회사의 상장계획에 관한 사항존속회사인 ㈜네오위즈는 본 보고서 제출일 현재 코스닥시장 주권상장법인이며, 합병 후에도 그 지위를 유지합니다.4) 합병의 방법상 특기할 만한 사항본 합병은 소규모합병으로 추진되나, 「상법」 제527조의3 제4항에 의해 존속하는 회사의 발행주식총수의 100분의 20 이상에 해당하는 주식을 소유한 주주가 합병 공고일로부터 2주 내에 회사에 대하여 서면으로 합병에 반대하는 의사를 통지한 때에는 소규모합병으로 본 합병을 진행할 수 없습니다.
+<SPAN USERMARK="B">다. 진행경과 및 일정</SPAN>1) 중요한 진행 경과 및 주요 일정2026년 12월 16일 ㈜네오위즈는 완전 자회사인 ㈜겜플리트와 ㈜네오팝의 흡수합병계약 체결에 대한 이사회 결의를 하였습니다. 주요 일정은 아래와 같습니다.
+</P>
+
+<TABLE BORDER="1" WIDTH="588" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="588">
+<COL WIDTH="202"></COL>
+<COL WIDTH="134"></COL>
+<COL WIDTH="252"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH COLSPAN="2" WIDTH="327" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">구            분</TH>
+<TH WIDTH="243" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">일         자</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">합병 이사회결의일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2026년 12월 16일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">합병 계약일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2026년 12월 17일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">권리주주확정 기준일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2026년 12월 31일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">소규모합병 공고</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2026년 12월 31일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="2" ALIGN="CENTER" WIDTH="193" VALIGN="MIDDLE" HEIGHT="53">합병반대의사 통지 접수기간</TD>
+<TD ALIGN="CENTER" WIDTH="125" VALIGN="MIDDLE" HEIGHT="23">시작일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2026년 12월 31일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="125" VALIGN="MIDDLE" HEIGHT="23">종료일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 01월 14일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">합병승인 이사회 결의</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 01월 15일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">채권자 이의 제출 공고</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 01월 18일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="2" ALIGN="CENTER" WIDTH="193" VALIGN="MIDDLE" HEIGHT="53">채권자 이의 제출 기간</TD>
+<TD ALIGN="CENTER" WIDTH="125" VALIGN="MIDDLE" HEIGHT="23">시작일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 01월 18일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="125" VALIGN="MIDDLE" HEIGHT="23">종료일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 02월 18일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">합병기일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 02월 25일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">합병 종료보고 주주총회 갈음 이사회결의일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 02월 26일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">합병 종료보고 공고</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 02월 26일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" WIDTH="327" VALIGN="MIDDLE" HEIGHT="23">합병(해산) 등기 접수 예정일</TD>
+<TD ALIGN="CENTER" VALIGN="BOTTOM" WIDTH="243" HEIGHT="23">2027년 03월 09일</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주1) 합병법인인 ㈜네오위즈는 「상법」 제527조의3에 따른 소규모합병으로 진행하므로, 합병을 위한 주주총회 승인을 이사회 결의로 갈음하며 합병 반대주주의 주식매수청구권이 인정되지 아니합니다.주2) 피합병법인인 ㈜겜플리트와 ㈜네오팝의 총 주주는 피합병법인의 지분 100%를 소유한 합병법인 ㈜네오위즈와 동일하여 주식매수청구권이 발생하지 않습니다.주3) 상기 '권리주주확정 기준일'은 ㈜네오위즈의 소규모합병에 반대하는 의사표시를 할 주주를 확정하기 위한 기준일을 의미합니다.주4) 합병종료보고총회는 이사회 결의에 의한 공고로 갈음합니다.주5) 상기 합병일정은 본 보고서 제출일 현재 기준 예상 일정이며, 관계기관과의 협의 및 승인 과정 등에 의해 변경될 수 있습니다.2) 증권신고서 제출여부</P>
+
+<TABLE BORDER="1" WIDTH="746" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="746">
+<COL WIDTH="237"></COL>
+<COL WIDTH="509"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="228" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="23">증권신고서 제출대상 여부</TD>
+<TD WIDTH="500" VALIGN="MIDDLE" HEIGHT="23">미해당</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD ALIGN="CENTER" WIDTH="228" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="46">제출을 면제받은 경우 그 사유(*)</TD>
+<TD WIDTH="500" VALIGN="MIDDLE" HEIGHT="46">본 합병은 합병신주를 발행하지 않는 무증자합병 방식으로 진행하므로,증권신고서 제출이 필요한 증권의 모집이나 매출이 이루어지지 않습니다.</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">라. 합병 등과 관련한 투자위험요소 등</SPAN>1) 합병의 성사를 어렵게 하는 위험요소-합병계약서 
+</P>
+
+<TABLE BORDER="1" WIDTH="600" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="145">
+
+<TD WIDTH="591" HEIGHT="138">
+<P>제14조 (계약의 효력)</P>
+<P>본 계약은 본 계약 체결과 동시에 효력이 발생한다. 다만, 본 계약은 상법 제527조의3 제4항에 의하여 "존속회사"의 발행주식총수의 100분의 20이상에 해당하는 주식을 소유한 주주가 본건 합병에 반대하는 의사를 통지하거나, "존속회사" 또는 "소멸회사"가 주주총회 또는 이사회의 합병승인과 정부 또는 관련기관으로부터 합병에 필요한 승인을 얻지 못하는 경우 그 효력을 상실한다.</P>
+</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주) 상기 "존속회사"는 ㈜네오위즈이고, "소멸회사"는 각각 ㈜겜플리트와 ㈜네오팝입니다.2) 합병 등에 관한 주주총회 결의 요건합병법인인 ㈜네오위즈는 소규모합병에 해당하며, 합병승인을 위한 주주총회에 갈음하는 이사회에서 이사 과반수의 출석과 출석이사 과반수의 승인을 얻지 못할 경우 합병 계약의 효력을 상실합니다.</P>
+
+<P>
+<SPAN USERMARK="B">마. 관련법령상의 규제 또는 특칙</SPAN>합병당사회사는 「상법」 제527조의5에 규정된 채권자 보호 절차를 비롯하여 상법, 코스닥증권시장 상장규정 및 합병계약에 따라 본건 합병을 행하기 위하여 필요하거나 바람직한 모든 조치를 취하여야 합니다.
+<SPAN USERMARK="B">2. 합병가액 및 산출근거</SPAN>
+<SPAN USERMARK="B">가. 합병가액 및 비율, 그 산출근거</SPAN>
+<SPAN>㈜네오위즈가 ㈜겜플리트와 ㈜네오팝의 지분 100%를 소유하고 있으며, 신주를 발행하지 않는 무증자 방식에 의하여 진행하므로, 합병비율을 각각 1 : 0 으로 산정하였습니다.</SPAN>
+</P>
+
+<P>
+<SPAN USERMARK="B">나. 외부평가 </SPAN>「자본시장과 금융투자업에 관한 법률 시행령」 제176조의5 제10항 제1호는 다른 회사의 발행주식총수를 소유하고 있는 회사가 그 다른 회사를 합병하면서 신주를 발행하지 않는 경우에는 합병가액의 적정성에 대한 외부평가기관의 평가를 요구하지 않는 것으로 규정하고 있는 바, 본건 합병은 이에 해당하므로 위 규정에 따라 외부평가기관의 평가를 거치지 아니하였습니다.
+<SPAN USERMARK="B">3. 합병의 요령</SPAN>
+<SPAN USERMARK="B">가. 신주의 배정</SPAN>해당사항 없습니다.
+<SPAN USERMARK="B">나. 교부금 등 지급</SPAN>해당사항 없습니다.
+<SPAN USERMARK="B">다. 특정주주에 대한 보상</SPAN>해당사항 없습니다.
+<SPAN USERMARK="B">라. 합병 소요비용</SPAN>합병계약 및 합병과 관련하여 각 당사회사에 발생하는 관련 비용은 존속회사인 ㈜네오위즈가 부담할 예정입니다.
+<SPAN USERMARK="B">마. 자기주식 등 소유현황 및 처리방침</SPAN>합병법인인 ㈜네오위즈는 피합병법인 ㈜겜플리트와 ㈜네오팝의 최대주주로서 발행주식 100%를 보유하고 있으며 합병신주를 발행하지 않는 무증자합병 방식으로 진행하므로 합병 이후 자기주식의 변동은 없습니다.
+<SPAN USERMARK="B">바. 근로계약관계의 이전</SPAN>합병법인은 피합병법인의 종업원을 합병기일에 합병법인의 종업원으로서 승계하며 기타 사항에 관하여는 협의하여 결정합니다. 
+<SPAN USERMARK="B">사. 종류주주의 손해 등</SPAN>해당사항 없습니다.
+<SPAN USERMARK="B">아. 채권자보호 절차</SPAN>「상법」 제527조의5 규정에 따라 합병승인을 위한 주주총회일 또는 주주총회에 갈음하는 이사회 결의일로부터 2주 이내에 1월 이상의 채권자 이의제출 기간을 정하여 공고하고, 알고 있는 채권자에게 별도로 최고할 예정입니다.
+<SPAN USERMARK="B">자. 그 밖의 합병 조건</SPAN>본 합병계약에서 정한 것 외에 합병과 관련해서 필요한 사항이 있는 경우, 본 합병 계약의 취지에 기초해서 당사와 대상회사의 대표이사가 협의하여 결정합니다.
+<SPAN USERMARK="B">4. 합병과 관련한 투자위험요소</SPAN>
+</P>
+
+<P>
+<SPAN USERMARK="B">가. 합병의 성사를 어렵게 하는 위험요소</SPAN>1) 일정 조건의 충족ㆍ불충족에 따른 합병 계약의 해제ㆍ취소 등의 위험① 합병계약서 상의 계약의 해제 조건
+</P>
+
+<TABLE BORDER="1" WIDTH="600" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="237">
+<TD WIDTH="591" VALIGN="MIDDLE" HEIGHT="230">제13조 (계약의 변경 또는 해제)① 본 계약의 체결일로부터 합병기일까지의 사이에 본 계약의 조건과 관련된 사항이 관계법령과 회계기준에 위배되는 경우에 당사자는 협의에 의하여 해당사항에 대하여 관계법령과 회계기준에 적합하게 본 계약을 변경할 수 있다.② 본 계약 체결일로부터 합병기일까지의 사이에 천재지변, 영업부문 전부 또는 중요한 일부의 양도, 기타의 사유로 인하여 "존속회사" 또는 "소멸회사"의 재산 및 경영상태에 중대한 변동이 발생한 경우에는 당사자의 협의에 의하여 본 계약을 변경하거나 해제할 수 있다.③ "존속회사"와 "소멸회사"는 합병을 위하여 추가적으로 합의가 필요한 사항에 대하여 별도협약을 체결할 수 있으며, 이 별도협약은 본 계약의 일부로 간주된다.</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주) 상기 "존속회사"는 ㈜네오위즈이고, "소멸회사"는 각각 ㈜겜플리트와 ㈜네오팝입니다.② ㈜네오위즈의 발행주식총수의 100분의 20 이상에 해당하는 주식을 소유한 주주가 소규모합병 공고 또는 통지를 한 날로부터 2주 내에 서면으로 소규모합병에 반대하는 의사를 통지한 경우 일방 당사회사의 상대방 당사회사에 대한 서면 통지로써 본 계약을 해제할 수 있습니다.</P>
+
+<P>2) 관계법령상의 인ㆍ허가 또는 승인 등에 따른 합병 계약의 해제ㆍ취소 등의 위험필요한 감독기관의 승인 또는 인가가 거부되거나, 법령이 변경되어 본 계약에 따른 합병의 실행이 불가능하게 되는 경우 일방 당사회사의 상대방 당사회사에 대한 서면 통지로써 본 계약을 해제할 수 있습니다.
+<SPAN USERMARK="B">나. 합병 신주의 향후 상장 추진 또는 상장폐지 가능성 등에 관한 사항</SPAN>해당사항 없습니다.
+<SPAN USERMARK="B">다. 합병이 성사될 경우 관련 증권을 투자함에 있어 고려해야 할 위험요소</SPAN>피합병법인인 ㈜겜플리트와 ㈜네오팝은 합병 이전에도 연결대상 종속법인으로서 본 합병으로 인하여 매출 및 손익에 영향을 미치지는 않으므로, 증권을 투자함에 있어 고려해야 할 위험요소는 없다고 판단됩니다.
+<SPAN USERMARK="B">라. 합병 관련 거래상대방 또는 제3자와의 풋백옵션 등 계약 체결에 관한 사항</SPAN>해당사항 없습니다.
+<SPAN USERMARK="B">5. 주식매수청구권에 관한 사항</SPAN>㈜네오위즈의 경우 「상법」 제527조의3에 의거하여 소규모합병 방식에 따라 합병 절차가 진행되므로 합병법인인 ㈜네오위즈의 주주에게 주식매수청구권을 부여하지 않습니다. 또한 피합병법인인 ㈜겜플리트와 ㈜네오팝은 합병법인인 ㈜네오위즈의 100% 자회사로서 주식매수청구권이 발생되지 않습니다.
+<SPAN USERMARK="B">6. 합병 당사회사간의 이해관계 등</SPAN>
+<SPAN USERMARK="B">가. 당사회사간의 관계</SPAN>1) 계열회사 또는 자회사 등의 관계본 보고서 제출일 현재 ㈜네오위즈는 ㈜겜플리트와 ㈜네오팝의 주식을 100% 소유하고 있어, ㈜겜플리트와 ㈜네오팝은 ㈜네오위즈의 완전 자회사입니다.2) 임원간의 상호겸직
+</P>
+<P>당사회사 임원 간 상호겸직 현황은 아래와 같습니다. [㈜겜플리트]</P>
+
+<TABLE WIDTH="395" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="395">
+<COL WIDTH="132"></COL>
+<COL WIDTH="132"></COL>
+<COL WIDTH="131"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="123" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">성명</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="123" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">㈜네오위즈</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="122" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">㈜겜플리트</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="123" HEIGHT="23">이완수</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="123" HEIGHT="23">사내이사</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="122" HEIGHT="23">사내이사</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>[㈜네오팝]해당사항 없습니다.3) 일방당사회사의 대주주가 타방당사회사의 특수관계인본 보고서 제출일 현재 ㈜네오위즈는 피합병법인인 ㈜겜플리트와 ㈜네오팝의 최대주주로서 100%의 지분을 소유하고 있으므로 일방당사회사의 대주주 및 특수관계인은 타방당사회사의 특수관계인에 해당합니다.4) 그 밖에 영업의 경쟁 또는 보완관계 여부 등 상호관련사항해당사항 없습니다.
+<SPAN USERMARK="B">나. 당사회사간의 거래내용</SPAN>1) 출자본 보고서 제출일 현재 ㈜네오위즈는 ㈜겜플리트와 ㈜네오팝의 최대주주로서 100%의 지분을 소유하고 있습니다.
+</P>
+
+<TABLE BORDER="0" WIDTH="568" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="568">
+<COL WIDTH="388"></COL>
+<COL WIDTH="180"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="379" VALIGN="MIDDLE" HEIGHT="23">(기준일: 2026년 12월 16일)</TD>
+<TD ALIGN="RIGHT" WIDTH="171" VALIGN="MIDDLE" HEIGHT="23">(단위 : 주, %, 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="570" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="570">
+<COL WIDTH="123"></COL>
+<COL WIDTH="63"></COL>
+<COL WIDTH="109"></COL>
+<COL WIDTH="94"></COL>
+<COL WIDTH="76"></COL>
+<COL WIDTH="105"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="114" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">회사명</TH>
+<TH WIDTH="54" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">계정</TH>
+<TH WIDTH="100" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">취득일자</TH>
+<TH WIDTH="85" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">주식수</TH>
+<TH WIDTH="67" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">지분율</TH>
+<TH WIDTH="96" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">취득원가</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" ROWSPAN="3" WIDTH="114" HEIGHT="83">㈜겜플리트</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" ROWSPAN="3" WIDTH="54" HEIGHT="83">자본금</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="100" HEIGHT="23">2021.08.09</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">127,500</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">51.0%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">2,550</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="100" HEIGHT="23">2024.10.10</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">72,500</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">29.0%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">0</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="100" HEIGHT="23">2026.09.07</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">50,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">20.0%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">129</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" COLSPAN="3" WIDTH="286" HEIGHT="23">합 계 </TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">250,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">100.0%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">2,679</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE WIDTH="570" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="570">
+<COL WIDTH="123"></COL>
+<COL WIDTH="63"></COL>
+<COL WIDTH="109"></COL>
+<COL WIDTH="94"></COL>
+<COL WIDTH="76"></COL>
+<COL WIDTH="105"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="114" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">회사명</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="54" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">계정</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="100" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">취득일자</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="85" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">주식수</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="67" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">지분율</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="96" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">취득원가</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" ROWSPAN="3" WIDTH="114" HEIGHT="83">㈜네오팝</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" ROWSPAN="3" WIDTH="54" HEIGHT="83">자본금</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="100" HEIGHT="23">2019.12.26</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">273,600</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">48.9%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">718</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="100" HEIGHT="23">2021.08.09</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">200,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">35.7%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">500</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="100" HEIGHT="23">2026.11.10</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">86,400</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">15.4%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">0</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" COLSPAN="3" WIDTH="286" HEIGHT="23">합 계 </TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="85" HEIGHT="23">560,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="67" HEIGHT="23">100.0%</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="96" HEIGHT="23">1,218</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>2) 자금거래</P>
+
+<TABLE WIDTH="693" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="693">
+<COL WIDTH="388"></COL>
+<COL WIDTH="305"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="379" HEIGHT="23">(기준일: 2026년 12월 16일)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="296" HEIGHT="23">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" BORDER="1" WIDTH="692">
+
+<COLGROUP WIDTH="692">
+<COL WIDTH="65"></COL>
+<COL WIDTH="108"></COL>
+<COL WIDTH="108"></COL>
+<COL WIDTH="69"></COL>
+<COL WIDTH="69"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="91"></COL>
+<COL WIDTH="91"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+
+<TD ROWSPAN="2" USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="56" HEIGHT="53">
+<P>기간</P>
+</TD>
+
+<TD ROWSPAN="2" USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="53">
+<P>특수관계구분</P>
+</TD>
+
+<TD ROWSPAN="2" USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="53">
+<P>특수관계자명</P>
+</TD>
+<TD COLSPAN="2" USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="129" HEIGHT="23">자금대여 거래</TD>
+
+<TD ROWSPAN="2" USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="82" HEIGHT="53">
+<P>현금출자</P>
+</TD>
+
+<TD ROWSPAN="2" USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="82" HEIGHT="53">
+<P>출자금회 수</P>
+</TD>
+
+<TD ROWSPAN="2" USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="82" HEIGHT="53">
+<P>투자주식매수</P>
+</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="60" HEIGHT="23">대여</TD>
+<TD USERMARK="BC0XD7D7D7" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="60" HEIGHT="23">회수</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="56" HEIGHT="23">2026년</TD>
+
+<TD ROWSPAN="3" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="83">
+<P>종속기업</P>
+</TD>
+
+<TD ROWSPAN="3" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="83">
+<P>㈜겜플리트</P>
+</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="56" HEIGHT="23">2025년</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="56" HEIGHT="23">2024년</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="56" HEIGHT="23">2026년</TD>
+
+<TD ROWSPAN="3" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="83">
+<P>종속기업</P>
+</TD>
+
+<TD ROWSPAN="3" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="99" HEIGHT="83">
+<P>㈜네오팝</P>
+</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="56" HEIGHT="23">2025년</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="56" HEIGHT="23">2024년</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="60" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+<TD VALIGN="MIDDLE" WIDTH="82" HEIGHT="23" ALIGN="CENTER">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>3) 채무보증</P>
+
+<TABLE WIDTH="604" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="604">
+<COL WIDTH="388"></COL>
+<COL WIDTH="216"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="379" HEIGHT="23">(기준일: 2026년 12월 16일)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="207" HEIGHT="23">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="135"></COL>
+<COL WIDTH="135"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="110"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">출자회사</TH>
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">피출자회사</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2026년</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="101" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="53" ROWSPAN="2">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜겜플리트</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오팝</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>4) 담보제공</P>
+
+<TABLE WIDTH="604" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="604">
+<COL WIDTH="388"></COL>
+<COL WIDTH="216"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="379" HEIGHT="23">(기준일: 2026년 12월 16일)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="207" HEIGHT="23">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="135"></COL>
+<COL WIDTH="135"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="110"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">출자회사</TH>
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">피출자회사</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2026년</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="101" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="53" ROWSPAN="2">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜겜플리트</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오팝</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>5) 매입ㆍ매출거래</P>
+
+<TABLE WIDTH="604" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="604">
+<COL WIDTH="388"></COL>
+<COL WIDTH="216"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="379" HEIGHT="23">(기준일: 2026년 12월 16일)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="207" HEIGHT="23">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="135"></COL>
+<COL WIDTH="135"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="110"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">매출회사</TH>
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">매입회사</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2026년</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="101" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜겜플리트</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">81</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">50</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">50</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜겜플리트</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">307</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오팝</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">17</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">21</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">20</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오팝</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="126" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">1</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>6) 영업상 채권ㆍ채무 및 미지급금ㆍ미수금</P>
+
+<TABLE WIDTH="604" ACLASS="NORMAL" AFIXTABLE="N" BORDER="0">
+
+<COLGROUP WIDTH="604">
+<COL WIDTH="388"></COL>
+<COL WIDTH="216"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="379" HEIGHT="23">(기준일: 2026년 12월 16일)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="207" HEIGHT="23">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="602" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="602">
+<COL WIDTH="135"></COL>
+<COL WIDTH="135"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="110"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">채권회사</TH>
+<TH WIDTH="126" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">채무회사</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2026년</TH>
+<TH WIDTH="102" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="101" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜겜플리트</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">4</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">0</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">0</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜겜플리트</TD>
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">28</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">28</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">26</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜네오팝</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">26</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜네오팝</TD>
+<TD ALIGN="CENTER" WIDTH="126" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">9</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="102" HEIGHT="23">9</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="101" HEIGHT="23">8</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">다. 당사회사 대주주와의 거래내용</SPAN>합병법인인 ㈜네오위즈는 피합병법인인 ㈜겜플리트와 ㈜네오팝의 최대주주로서 100%의 지분을 소유하고 있으므로, 대주주 등에 대한 신용공여, 자산양수도 및 영업거래에 해당하는 내용이 없습니다.
+<SPAN USERMARK="B">7. 그 밖에 투자자보호를 위해 필요한 사항</SPAN>
+<SPAN USERMARK="B">가. 과거 합병등의 내용</SPAN>
+</P>
+<P>1) ㈜네오위즈(지배회사)와 종속회사 간 소규모 합병① ㈜네오위즈와 ㈜하이디어 흡수합병- 합병 후 존속 및 소멸회사 내역</P>
+
+<TABLE BORDER="1" WIDTH="827" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="827">
+<COL WIDTH="98"></COL>
+<COL WIDTH="365"></COL>
+<COL WIDTH="364"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="89" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">구분</TH>
+<TH WIDTH="356" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 후 존속회사</TH>
+<TH WIDTH="355" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 후 소멸회사</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">회사의 명칭</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">㈜하이디어</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="46">소재지</TD>
+<TD WIDTH="356" HEIGHT="46">경기도 성남시 분당구 대왕판교로 645번길 14네오위즈판교타워</TD>
+<TD WIDTH="355" HEIGHT="46">경기도 성남시 분당구 대왕판교로 645번길 14네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">대표이사</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">박성준, 배태근</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">홍지철</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">상장여부</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">코스닥시장 주권상장법인</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">주권비상장법인</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">합병비율</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">1.0000000</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">0.0000000</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>- 합병계약의 내용</P>
+
+<TABLE BORDER="1" WIDTH="831" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="831">
+<COL WIDTH="97"></COL>
+<COL WIDTH="117"></COL>
+<COL WIDTH="617"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="4" ALIGN="CENTER" WIDTH="88" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="344">계약내용</TD>
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="23">합병 배경</TD>
+<TD WIDTH="608" HEIGHT="23">㈜네오위즈가 ㈜하이디어를 흡수합병함으로써 개발 및 사업 경쟁력 강화</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="23">법적 형태</TD>
+<TD WIDTH="608" HEIGHT="23">소규모합병</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="146">
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="139">구체적 내용</TD>
+<TD WIDTH="608" HEIGHT="139">㈜네오위즈가 ㈜하이디어를 흡수합병- 존속회사 : ㈜네오위즈- 소멸회사 : ㈜하이디어※합병 후 존속법인의 상호 : ㈜네오위즈- 본 합병은 합병에 의한 신주 발행이 없는 무증자방식으로 「상법」 제527조의3 규정에 의한 소규모합병에 해당되며, 합병승인은 이사회 승인으로 갈음</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="145">
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="138">주요일정</TD>
+<TD WIDTH="608" HEIGHT="138">이사회 결의일 : 2025년 11월 12일합병계약일 : 2025년 11월 14일합병기일 : 2026년 01월 21일합병 종료보고 주주총회 갈음 이사회 : 2026년 01월 23일합병종료공고일 : 2026년 01월 23일합병등기 신청일 : 2026년 01월 27일</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주) 위 합병과 관련한 보다 자세한 내용은 당사가 2025년 11월 12일에 공시한 '주요사항보고서(회사합병결정)' 및 2026년 01월 27일에 공시한 '합병등종료보고서'를 참고하시기 바랍니다.- 합병 등의 전후 주요 재무사항「자본시장과 금융투자업에 관한 법률」 시행령 제176조의5 제8항 제2호 나목 단서는 다른 회사의 발행주식 총수를 소유하고 있는 회사가 그 다른 회사를 합병하면서 신주를 발행하지 않는 경우에는 합병가액의 적정성에 대한 외부평가기관의 평가를 요구하지 않는 것으로 규정하고 있는 바, 본 합병은 이에 해당하므로 위 규정에 따라 외부평가기관의 평가를 거치지 않았으며, 이에 따라 합병등 전후의 재무사항 비교표를 생략합니다.  </P>
+<P>② ㈜네오위즈와 ㈜콩닥스튜디오 흡수합병</P>
+<P>- 합병 후 존속 및 소멸회사 내역</P>
+
+<TABLE BORDER="1" WIDTH="827" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="827">
+<COL WIDTH="98"></COL>
+<COL WIDTH="365"></COL>
+<COL WIDTH="364"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="89" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">구분</TH>
+<TH WIDTH="356" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 후 존속회사</TH>
+<TH WIDTH="355" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 후 소멸회사</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">회사의 명칭</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">㈜콩닥스튜디오</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="46">소재지</TD>
+<TD WIDTH="356" HEIGHT="46">경기도 성남시 분당구 대왕판교로 645번길 14네오위즈판교타워</TD>
+<TD WIDTH="355" HEIGHT="46">경기도 성남시 분당구 대왕판교로 645번길 14네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">대표이사</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">박성준, 배태근</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">김인권</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">상장여부</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">코스닥시장 주권상장법인</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">주권비상장법인</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="89" VALIGN="MIDDLE" HEIGHT="23">합병비율</TD>
+<TD ALIGN="CENTER" WIDTH="356" VALIGN="MIDDLE" HEIGHT="23">1.0000000</TD>
+<TD ALIGN="CENTER" WIDTH="355" VALIGN="MIDDLE" HEIGHT="23">0.0000000</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>- 합병계약의 내용</P>
+
+<TABLE BORDER="1" WIDTH="831" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="831">
+<COL WIDTH="97"></COL>
+<COL WIDTH="117"></COL>
+<COL WIDTH="617"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="4" ALIGN="CENTER" WIDTH="88" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="344">계약내용</TD>
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="23">합병 배경</TD>
+<TD WIDTH="608" HEIGHT="23">㈜네오위즈가 ㈜콩닥스튜디오를 흡수합병함으로써 개발 및 사업 경쟁력 강화</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="23">법적 형태</TD>
+<TD WIDTH="608" HEIGHT="23">소규모합병</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="146">
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="139">구체적 내용</TD>
+<TD WIDTH="608" HEIGHT="139">㈜네오위즈가 ㈜콩닥스튜디오를 흡수합병- 존속회사 : ㈜네오위즈- 소멸회사 : ㈜콩닥스튜디오※합병 후 존속법인의 상호 : ㈜네오위즈- 본 합병은 합병에 의한 신주 발행이 없는 무증자방식으로 「상법」 제527조의3 규정에 의한 소규모합병에 해당되며, 합병승인은 이사회 승인으로 갈음</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="145">
+<TD ALIGN="CENTER" WIDTH="108" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="138">주요일정</TD>
+<TD WIDTH="608" HEIGHT="138">이사회 결의일 : 2026년 06월 11일합병계약일 : 2026년 06월 12일합병기일 : 2026년 08월 20일합병 종료보고 주주총회 갈음 이사회 : 2026년 08월 24일합병종료공고일 : 2026년 08월 24일합병등기 신청일 : 2026년 08월 31일</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주) 위 합병과 관련한 보다 자세한 내용은 당사가 2026년 06월 11일에 공시한 '주요사항보고서(회사합병결정)' 및 2026년 08월 31일 공시한 '합병등종료보고서'를 참고하시기 바랍니다.- 합병 등의 전후 주요 재무사항「자본시장과 금융투자업에 관한 법률」 시행령 제176조의5 제8항 제2호 나목 단서는 다른 회사의 발행주식 총수를 소유하고 있는 회사가 그 다른 회사를 합병하면서 신주를 발행하지 않는 경우에는 합병가액의 적정성에 대한 외부평가기관의 평가를 요구하지 않는 것으로 규정하고 있는 바, 본 합병은 이에 해당하므로 위 규정에 따라 외부평가기관의 평가를 거치지 않았으며, 이에 따라 합병등 전후의 재무사항 비교표를 생략합니다.  </P>
+
+<P>
+<SPAN USERMARK="B">나. 대주주의 지분현황 등</SPAN>
+</P>
+
+<P>1) 합병 전ㆍ후 대주주의 지분 변동 현황본 보고서 제출일 현재 피합병법인 ㈜겜플리트와 ㈜네오팝의 최대주주는 ㈜네오위즈이며 소유주식수는 각각 ㈜겜플리트 보통주 250,000주, ㈜네오팝 보통주 540,000주, 우선주 20,000주로 지분율 100%입니다. 본 합병은 합병 신주를 발행하지 않는 무증자합병이므로 합병 전ㆍ후로 발생하는 대주주의 지분변동은 없습니다.2) 합병 후 존속하는 회사의 대주주의 향후 지분 양수도에 관하여 합병 전ㆍ후 대주주간에 사전합의가 있는 경우해당사항 없습니다.3) 합병 후 대주주의 지분 매각 제한 및 근거해당사항 없습니다.
+<SPAN USERMARK="B">다. 합병 이후 회사의 자본변동 </SPAN>
+</P>
+
+<TABLE BORDER="0" WIDTH="475" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="475">
+<COL WIDTH="475"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="RIGHT" WIDTH="466" HEIGHT="23">             (단위: 주, 원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="475" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="475">
+<COL WIDTH="138"></COL>
+<COL WIDTH="169"></COL>
+<COL WIDTH="168"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="129" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">구분</TH>
+<TH WIDTH="160" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 전 ㈜네오위즈</TH>
+<TH WIDTH="159" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 후 ㈜네오위즈</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="129" VALIGN="MIDDLE" HEIGHT="23">발행주식총수</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="160" HEIGHT="23">21,636,459</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="159" HEIGHT="23">21,636,459</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="129" VALIGN="MIDDLE" HEIGHT="23">자본금</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="160" HEIGHT="23">11,016,859,500</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="159" HEIGHT="23">11,016,859,500</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="129" HEIGHT="23">이익준비금 총액</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="160" HEIGHT="23">1,110,020,503</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="159" HEIGHT="23">1,110,020,503</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>주) 합병 전 현황은 2026년 12월 16일 기준으로 작성하였으며, 본건 합병은 무증자 방식으로 진행되므로 합병 후 자본변동은 없습니다.
+<SPAN USERMARK="B">라. 합병 이후 경영방침 및 임원구성 등</SPAN>합병기일 이전에 취임한 ㈜네오위즈의 이사 및 감사위원은 달리 임기 종료 사유가 발생하지 않는 한 「상법」 제527조의4 제1항의 규정에도 불구하고 본건 합병 전에 정해진 임기까지 그 지위를 유지합니다. 한편 ㈜겜플리트와 ㈜네오팝의 이사는 합병등기일에 그 지위를 상실합니다.
+<SPAN USERMARK="B">마. 합병 이후 사업계획 등</SPAN>합병존속회사는 본건 합병 이후 빠르게 변화하는 시장의 변화에 발빠르게 대처하기 위해 분산된 역량을 한데 모으고 사업의 집중력을 높여나갈 것입니다.
+<SPAN USERMARK="B">바. 합병 완료 이후 추정 대차대조표(재무상태표)</SPAN>
+</P>
+
+<TABLE BORDER="0" WIDTH="733" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="733">
+<COL WIDTH="733"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="RIGHT" WIDTH="724" HEIGHT="23">             (단위: 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="732" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="732">
+<COL WIDTH="248"></COL>
+<COL WIDTH="122"></COL>
+<COL WIDTH="121"></COL>
+<COL WIDTH="121"></COL>
+<COL WIDTH="120"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH ROWSPAN="3" WIDTH="239" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="83">구        분</TH>
+<TH COLSPAN="3" WIDTH="355" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 전</TH>
+<TH WIDTH="111" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">합병 후 (추정)</TH>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="113" HEIGHT="23">㈜네오위즈</TH>
+<TH USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="112" HEIGHT="23">㈜겜플리트</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="112" HEIGHT="23">㈜네오팝</TH>
+<TH ROWSPAN="2" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="111" HEIGHT="53">㈜네오위즈</TH>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="113" HEIGHT="23">(존속회사)</TH>
+<TH USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="112" HEIGHT="23">(소멸회사)</TH>
+<TH ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" WIDTH="112" HEIGHT="23">(소멸회사)</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[유동자산]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">227,542</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">1,121</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">21</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">228,653</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">현금및현금성자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">32,549</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">956</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">16</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">33,521</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">매출채권및기타채권</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">35,947</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">153</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">4</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">36,073</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">금융자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">150,953</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">150,953</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">기타자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">6,665</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">2</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">1</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">6,668</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">재고자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">1,428</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">1,428</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">법인세자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">10</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">10</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[비유동자산]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">375,827</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">37</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">18</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">375,227</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">장기매출채권및기타채권</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">145</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">145</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">종속기업,공동기업및관계기업투자</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">147,694</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">147,076</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">유형자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">74,321</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">9</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">74,330</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">사용권자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">120</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">120</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">투자부동산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">34,841</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">34,842</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">무형자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">22,813</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">9</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">22,821</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">금융자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">60,600</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">60,600</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">순확정급여자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">기타자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">19,081</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">28</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">9</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">19,081</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">이연법인세자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">16,212</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">16,212</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">자산총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">603,369</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">1,158</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">39</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">603,880</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[유동부채]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">58,795</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">73</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">31</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">58,831</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">매입채무및기타채무</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">45,331</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">65</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">29</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">45,357</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">금융부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">리스부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">59</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">59</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">법인세부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">225</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">225</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">충당부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">1,181</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">1,181</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">기타부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">11,999</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">8</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">2</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">12,009</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[비유동부채]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">7,500</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">88</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">7,588</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">매입채무및기타채무</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">4,523</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">4,523</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">금융부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">리스부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">69</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">69</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">순확정급여채무</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">1,136</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">88</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">1,224</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">기타부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">1,772</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">1,772</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">이연법인세부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">부채총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">66,295</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">73</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">119</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">66,419</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[자본금]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">11,017</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">25</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">56</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">11,017</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[주식발행초과금]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">79,989</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">995</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">1,354</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">79,989</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[이익잉여금]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">507,138</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">65</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">(1,503)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">507,138</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[기타포괄손익누계액]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">2,826</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">2,826</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">[기타자본구성요소]</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">(63,896)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">-</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">13</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">(63,509)</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">자본총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">537,074</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">1,085</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">(80)</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">537,461</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" USERMARK="BC0XD9D9D9" WIDTH="239" HEIGHT="23">부채및자본총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="113" HEIGHT="23">603,369</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="112" HEIGHT="23">1,158</TD>
+<TD WIDTH="112" HEIGHT="23" ALIGN="RIGHT" VALIGN="MIDDLE">39</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">603,880</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>주1) 상기 재무정보는 2026년 09월 30일자로 작성된 ㈜네오위즈의 별도재무제표와 ㈜겜플리트, ㈜네오팝의 개별재무제표를 기준으로 작성하였으며, ㈜겜플리트와 ㈜네오팝의 개별재무제표는 일반기업회계기준에 따라 작성되었습니다.주2) 상기 합병 후 추정 대차대조표(재무상태표)는 각 사의 별도 및 개별 재무제표를 합산하고 합병법인 및 피합병법인간의 내부거래 제거를 반영하여 개략적으로 작성된 자료로서 실제 합병기준일에 작성될 재무제표와 차이가 발생할 수 있습니다.</P>
+<P></P>
+</SECTION-3>
+
+<SECTION-3 ACLASS="MANDATORY">
+<TITLE ATOC="N" ENG="2. Matters concerning counterparty to merger">2. 합병 상대방회사에 관한 사항</TITLE>
+<P></P>
+<P USERMARK="B">1. 회사의 개요</P>
+
+<TABLE BORDER="0" WIDTH="614" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="614">
+<COL WIDTH="299"></COL>
+<COL WIDTH="315"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="290" VALIGN="MIDDLE" HEIGHT="23">(기준일: 2026년 12월 16일)</TD>
+<TD ALIGN="RIGHT" WIDTH="306" VALIGN="MIDDLE" HEIGHT="23"></TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="611" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="611">
+<COL WIDTH="163"></COL>
+<COL WIDTH="448"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="154" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" HEIGHT="23">회사명</TD>
+<TD WIDTH="439" VALIGN="MIDDLE" HEIGHT="23">㈜겜플리트</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">영문명</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">Gamplete Co., Ltd.</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">대표자</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">우동완</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">사업자등록번호</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">451-87-00247</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">회사설립일</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">2015년 11월 27일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">결산월</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">12월</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">업종명</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">게임 소프트웨어 개발</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">회사의 주권상장 여부</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">주권 비상장 </TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">우편번호</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">13487</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">주소</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">경기도 성남시 분당구 대왕판교로 645번길 14 네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">전화번호</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">031-8023-6600</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">중소기업 여부</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">해당없음</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">발행주식총수</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">250,000주</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" USERMARK="BC0XD7D7D7" VALIGN="MIDDLE" WIDTH="154" HEIGHT="23">정관 변경 이력</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">해당없음</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE WIDTH="611" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="611">
+<COL WIDTH="163"></COL>
+<COL WIDTH="448"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">회사명</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">㈜네오팝</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">영문명</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">Neopop Co., Ltd.</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">대표자</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">황욱</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">사업자등록번호</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">287-87-00758</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">회사설립일</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">2016년 11월 29일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">결산월</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">12월</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">업종명</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">소프트웨어 개발 및 공급업</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">회사의 주권상장 여부</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">주권 비상장 </TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">우편번호</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">13487</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">주소</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">경기도 성남시 분당구 대왕판교로 645번길 14 네오위즈판교타워</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">전화번호</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">031-8023-6600</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">중소기업 여부</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">해당없음</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">발행주식총수</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">560,000주</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" USERMARK="BC0XD7D7D7" WIDTH="154" HEIGHT="23">정관 변경 이력</TD>
+<TD VALIGN="MIDDLE" WIDTH="439" HEIGHT="23">해당없음</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">2. 사업의 내용</SPAN>㈜겜플리트는 2015년 11월에 설립되어 2021년 08월에 ㈜네오위즈의 자회사로 편입되었습니다. ㈜겜플리트는 게임 소프트웨어 개발을 주된 사업으로 영위하고 있습니다.㈜네오팝은 2016년 11월에 설립되어 2019년 12월에 ㈜네오위즈의 자회사로 편입되었습니다. ㈜네오팝은 소프트웨어 개발 및 공급업을 주된 사업으로 영위하고 있습니다.
+<SPAN USERMARK="B">3. 재무에 관한 사항가. 최근 3년간 요약재무상태표[㈜겜플리트]</SPAN>
+</P>
+
+<TABLE BORDER="0" WIDTH="621" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="621">
+<COL WIDTH="621"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="RIGHT" WIDTH="612" VALIGN="MIDDLE" HEIGHT="23">(단위: 원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="626" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="626">
+<COL WIDTH="187"></COL>
+<COL WIDTH="147"></COL>
+<COL WIDTH="146"></COL>
+<COL WIDTH="146"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="178" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">과     목</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="137" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+<TH WIDTH="137" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2023년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">유동자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,018,500,074</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">807,110,502</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">1,118,088,609</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">비유동자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">440,492,141</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">436,219,827</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">412,390,794</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">자산총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,458,992,215</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">1,243,330,329</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">1,530,479,403</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">유동부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">126,742,256</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">108,791,372</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">113,896,709</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">비유동부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">360,288,546</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">345,801,670</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">291,917,957</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">부채총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">487,030,802</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">454,593,042</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">405,814,666</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">자본총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">971,961,413</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">788,737,287</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">1,124,664,737</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">[㈜네오팝]</SPAN>
+</P>
+
+<TABLE BORDER="0" WIDTH="621" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="621">
+<COL WIDTH="621"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="RIGHT" WIDTH="612" VALIGN="MIDDLE" HEIGHT="23">(단위: 원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="626" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="626">
+<COL WIDTH="187"></COL>
+<COL WIDTH="147"></COL>
+<COL WIDTH="146"></COL>
+<COL WIDTH="146"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="178" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">과     목</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="137" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+<TH WIDTH="137" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2023년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">유동자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">245,164,340</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">142,581,503</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">325,347,690</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">비유동자산</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">140,608,123</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">134,636,927</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">114,378,407</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">자산총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">385,772,463</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">277,218,430</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">439,726,097</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">유동부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">73,083,613</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">23,543,969</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">16,525,694</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">비유동부채</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">221,708,153</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">207,087,502</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">179,772,247</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">부채총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">294,791,766</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">230,631,471</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">196,297,941</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="178" HEIGHT="23">자본총계</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">90,980,697</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">46,586,959</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="137" HEIGHT="23">243,428,156</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">나. 최근 3년간 요약손익계산서[㈜겜플리트]</SPAN>
+</P>
+
+<TABLE BORDER="0" WIDTH="624" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="624">
+<COL WIDTH="624"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="RIGHT" WIDTH="615" VALIGN="MIDDLE" HEIGHT="23">(단위 : 원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="628" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="628">
+<COL WIDTH="187"></COL>
+<COL WIDTH="147"></COL>
+<COL WIDTH="147"></COL>
+<COL WIDTH="147"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="178" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">과     목</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2023년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">매출액</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,597,748,367</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,128,192,723</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">935,671,996</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">영업비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,384,274,668</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,452,915,678</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,355,886,732</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">영업이익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">213,473,699</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-324,722,955</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-420,214,736</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">기타수익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">7,828,369</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">7,947,415</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">7,219,176</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">기타비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">304,246</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">0</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">0</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">금융수익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,594,111</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,561,841</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">1,916,711</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">금융비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">18,437,315</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">17,730,794</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">16,160,886</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">법인세비용차감전순손익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">204,154,618</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-332,944,493</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-427,239,735</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">법인세비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">20,930,492</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">2,982,957</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">0</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">당기순손익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">183,224,126</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-335,927,450</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-427,239,735</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">[㈜네오팝]</SPAN>
+</P>
+
+<TABLE BORDER="0" WIDTH="624" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="624">
+<COL WIDTH="624"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="RIGHT" WIDTH="615" VALIGN="MIDDLE" HEIGHT="23">(단위 : 원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER="1" WIDTH="628" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="628">
+<COL WIDTH="187"></COL>
+<COL WIDTH="147"></COL>
+<COL WIDTH="147"></COL>
+<COL WIDTH="147"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="178" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">과     목</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2025년</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2024년</TH>
+<TH WIDTH="138" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">2023년</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">매출액</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">393,573,644</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">118,876,440</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">244,148,819</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">영업비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">346,796,308</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">311,170,005</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">363,718,783</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">영업이익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">46,777,336</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-192,293,565</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-119,569,964</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">기타수익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">2,363,814</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">2,698,846</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">2,720,798</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">기타비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">8,510</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">0</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">90,827</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">금융수익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">603,614</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">480,866</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">2,278,226</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">금융비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">5,361,246</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">7,746,044</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">5,197,183</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">법인세비용차감전순손익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">44,375,008</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-196,859,897</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-119,858,950</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">법인세비용</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-18,730</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-18,700</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-6,040</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="178" VALIGN="MIDDLE" HEIGHT="23">당기순손익</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">44,393,738</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-196,841,197</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="138" HEIGHT="23">-119,852,910</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">4. 감사인의 감사의견</SPAN>
+<SPAN USERMARK="B">가. ㈜겜플리트 외부감사에 대한 감사인의 감사의견</SPAN>
+</P>
+<P>㈜겜플리트는 과거 3개년(2023년 ~ 2025년) 간 「주식회사 등의 외부감사에 관한 법률」 제4조에 의한 외부감사의무가 없으므로 감사를 받지 아니하였습니다. </P>
+<P USERMARK="B">나. ㈜네오팝 외부감사에 대한 감사인의 감사의견</P>
+<P>㈜네오팝은 과거 3개년(2023년 ~ 2025년) 간 「주식회사 등의 외부감사에 관한 법률」 제4조에 의한 외부감사의무가 없으므로 감사를 받지 아니하였습니다. </P>
+
+<P>
+<SPAN USERMARK="B">5. 이사회 등 회사의 기관에 관한 사항</SPAN>본 보고서 제출일 현재 ㈜겜플리트의 임원은 대표이사 외 사내이사 2명으로 구성되어 있으며 별도의 이사회 내 위원회를 설치하지 않았습니다.㈜네오팝의 임원은 대표이사인 사내이사 1명으로 구성되어 있으며, 별도의 이사회 또는 이사회 내 위원회를 설치하지 않았습니다.  
+<SPAN USERMARK="B">6. 주주에 관한 사항</SPAN>본 보고서 제출일 현재 ㈜겜플리트와 ㈜네오팝의 주주현황은 다음과 같습니다.
+<SPAN USERMARK="B">[㈜겜플리트]</SPAN>
+</P>
+
+<TABLE BORDER="1" WIDTH="397" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="397">
+<COL WIDTH="93"></COL>
+<COL WIDTH="98"></COL>
+<COL WIDTH="120"></COL>
+<COL WIDTH="86"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="84" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">주주명</TH>
+<TH WIDTH="89" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">주식의 종류</TH>
+<TH WIDTH="111" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">소유주식수(주)</TH>
+<TH WIDTH="77" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">지분율(%)</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="3" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="84" HEIGHT="83">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="89" HEIGHT="23">보통주</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="111" HEIGHT="23">250,000</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="77" HEIGHT="23">100.00</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="89" HEIGHT="23">우선주</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">-</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="77" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="89" HEIGHT="23">합계</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="111" HEIGHT="23">250,000</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="77" HEIGHT="23">100.00</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">[㈜네오팝]</SPAN>
+</P>
+
+<TABLE WIDTH="397" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="397">
+<COL WIDTH="93"></COL>
+<COL WIDTH="98"></COL>
+<COL WIDTH="120"></COL>
+<COL WIDTH="86"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="84" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">주주명</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="89" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">주식의 종류</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="111" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">소유주식수(주)</TH>
+<TH VALIGN="MIDDLE" USERMARK="BC0XDCDCDC" WIDTH="77" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">지분율(%)</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" ROWSPAN="3" WIDTH="84" HEIGHT="83">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="89" HEIGHT="23">보통주</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="111" HEIGHT="23">540,000</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="77" HEIGHT="23">96.43</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="89" HEIGHT="23">우선주</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="111" HEIGHT="23">20,000</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="77" HEIGHT="23">3.57</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="89" HEIGHT="23">합계</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="111" HEIGHT="23">560,000</TD>
+<TD ALIGN="RIGHT" VALIGN="BOTTOM" WIDTH="77" HEIGHT="23">100.00</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">7. 임원 및 직원 등에 관한 사항</SPAN>보고서 제출일 현재 ㈜겜플리트는 대표이사를 포함한 사내이사 3명 외 3명의 직원이 재직 중입니다. ㈜네오팝은 보고서 제출일 현재 대표이사인 사내이사 1명 외 재직 중인 직원이 없습니다. 
+<SPAN USERMARK="B">8. 계열회사 등에 관한 사항</SPAN>㈜겜플리트와 ㈜네오팝은 ㈜네오위즈의 완전 자회사이며, 양사는 계열회사 관계입니다. 2026년 9월 30일 기준으로 ㈜겜플리트와 ㈜네오팝을 포함하여 총 24개의 계열회사로 구성되어 있습니다. 
+</P>
+
+<TABLE BORDER="1" WIDTH="560" ACLASS="NORMAL" AFIXTABLE="N">
+
+<COLGROUP WIDTH="560">
+<COL WIDTH="78"></COL>
+<COL WIDTH="63"></COL>
+<COL WIDTH="289"></COL>
+<COL WIDTH="130"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TH WIDTH="69" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">상장여부</TH>
+<TH WIDTH="54" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">회사수</TH>
+<TH WIDTH="280" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">기업명</TH>
+<TH WIDTH="121" USERMARK="BC0XDCDCDC" VALIGN="MIDDLE" ACOPYCOL="Y" ADELETECOL="Y" AMOVECOL="N" HEIGHT="23">법인등록번호</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="2" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="69" HEIGHT="53">상장</TD>
+<TD ROWSPAN="2" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="54" HEIGHT="53">2</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜네오위즈홀딩스</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-1419517</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜네오위즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-3667552</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="22" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="69" HEIGHT="653">비상장</TD>
+<TD ROWSPAN="22" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="54" HEIGHT="653">22</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜네오위즈파트너스</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-3667586</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">지온인베스트먼트㈜</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-4167882</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜티앤케이팩토리</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-4628868</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜네오팝</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">131111-0466168</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜스티키핸즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-5970060</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜겜플리트</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-5901891</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜네오위즈스포츠</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">131111-0659747</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜블루스카이게임즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-5334381</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜파우게임즈</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">110111-6915792</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜에이치랩코리아</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">131111-0725887</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">㈜퀵윈스튜디오</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">131111-0743392</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">NEOWIZ GameOn Corp.</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">BNG Software Limited</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">INTELLA PTE. LTD.</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">H LAB LIMITED</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">MASSIVE GAMING PTY. LTD.</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">Novaflow Labs Ltd.</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">NEOWIZ Santa Monica</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">PROPEL WAVE GAMES PTY LTD</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">Massive Gaming Malta Limited</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">NEOWIZ TAIWAN LTD.</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="280" HEIGHT="23">PWE Holdings GmbH</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="121" HEIGHT="23">-</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>
+<SPAN USERMARK="B">9. 그 밖에 투자자 보호를 위하여 필요한 사항</SPAN>
+</P>
+<P>1) 중요한 소송사건- 해당사항 없습니다.2) 그 밖의 우발채무 등- 해당사항 없습니다.3) 제재현황- 해당사항 없습니다.</P>
+<P></P>
+</SECTION-3>
+</SECTION-2>
+</LIBRARY>
+
+</SECTION-1>
+</BODY>
+</DOCUMENT>

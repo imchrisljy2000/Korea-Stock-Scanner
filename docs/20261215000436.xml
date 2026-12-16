@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<DOCUMENT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="dart4.xsd">
+
+<DOCUMENT-NAME ACODE="11348">주요사항보고서(자본으로인정되는채무증권발행결정)</DOCUMENT-NAME>
+<FORMULA-VERSION ADATE="20260723">6.2</FORMULA-VERSION>
+<COMPANY-NAME AREGCIK="00103176">흥국화재해상보험</COMPANY-NAME>
+
+
+<BODY ATOCID="2">
+
+<LIBRARY>
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-0-0-0" ENG="Report on Major Issues" ATOCID="2">주 요 사 항 보 고 서</TITLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="138"></COL>
+<COL WIDTH="183"></COL>
+<COL WIDTH="279"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" WIDTH="312" HEIGHT="23">금융위원회 귀중</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="270" HEIGHT="23">2026년    12월     15일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23">회     사     명  :</TD>
+<TD COLSPAN="2" WIDTH="453" HEIGHT="23">흥국화재해상보험(주)</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23">대  표   이  사  :</TD>
+<TD COLSPAN="2" WIDTH="453" HEIGHT="23">김 대 현</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23">본 점  소 재 지 :</TD>
+<TD COLSPAN="2" WIDTH="453" HEIGHT="23">서울특별시 종로구 새문안로 68</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="453" HEIGHT="23">(전  화) 1688-1688</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="453" HEIGHT="23">(홈페이지) http://www.heungkukfire.co.kr</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="453" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23">작 성 책 임 자 :</TD>
+<TD WIDTH="174" HEIGHT="23">(직  책) 경영기획실장</TD>
+<TD WIDTH="270" HEIGHT="23">(성  명) 설 성 엽</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="129" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="453" HEIGHT="23">(전  화) 02-2002-6179</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<PGBRK></PGBRK>
+</SECTION-1>
+</LIBRARY>
+
+
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-1-0-0" ENG="Decision on Issuance of Debt Securities Recognized as Capital" ATOCID="1">자본으로 인정되는 채무증권 발행결정</TITLE>
+<P></P>
+
+<TABLE-GROUP ACLASS="CB_PUB" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="956" BORDER="1">
+
+<COLGROUP WIDTH="956">
+<COL WIDTH="179"></COL>
+<COL WIDTH="145"></COL>
+<COL WIDTH="80"></COL>
+<COL WIDTH="111"></COL>
+<COL WIDTH="56"></COL>
+<COL WIDTH="48"></COL>
+<COL WIDTH="312"></COL>
+<COL WIDTH="25"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="395" AUPDATECONT="N" ENG="1. Type of bonds" HEIGHT="23">1. 사채의 종류</TD>
+<TD ALIGN="CENTER" WIDTH="102" AUPDATECONT="N" ENG="Ordinal" HEIGHT="23">회차</TD>
+<TE ALIGN="CENTER" WIDTH="47" ACODE="SEQ_NO" HEIGHT="23">6</TE>
+<TD ALIGN="CENTER" WIDTH="39" AUPDATECONT="N" ENG="Class of shares" HEIGHT="23">종류</TD>
+<TE COLSPAN="2" ALIGN="CENTER" WIDTH="328" ACODE="PL_KND" HEIGHT="23">국내 무기명식 무보증 사모채권형 신종자본증권</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="2.Total face (or electronically registered) value of bonds (KRW)" WIDTH="395" HEIGHT="23">2. 사채의 권면(전자등록)총액 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="DNM_SUM" WIDTH="543" HEIGHT="23">60,000,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="4" VALIGN="MIDDLE" AUPDATECONT="N" ENG="2-1. Overseas issuance" WIDTH="170" HEIGHT="113">2-1. 해외발행</TD>
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Total face (or electronically registered) value (currency unit)" WIDTH="216" HEIGHT="23">권면(전자등록)총액(통화단위)</TD>
+<TE COLSPAN="4" ALIGN="CENTER" ACODE="FRN_AMT" WIDTH="518" HEIGHT="23" VALIGN="MIDDLE">     -</TE>
+<TU ALIGN="CENTER" AUNIT="AMT_UNIT" AUNITVALUE="-" WIDTH="16" HEIGHT="23" VALIGN="MIDDLE" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Base exchange rate, etc." WIDTH="216" HEIGHT="23">기준환율등</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="EXC_RT" WIDTH="543" HEIGHT="23" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Region of issuance" WIDTH="216" HEIGHT="23">발행지역</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="ISSU_AREA" WIDTH="543" HEIGHT="23" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Name of exchange (Overseas listing)" WIDTH="216" HEIGHT="23">해외상장시 시장의 명칭</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="FRN_NM" WIDTH="543" HEIGHT="23" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="6" VALIGN="MIDDLE" AUPDATECONT="N" ENG="3. Purpose of funding" WIDTH="170" HEIGHT="173">3. 자금조달의    목적</TD>
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Facility investment (KRW)" WIDTH="216" HEIGHT="23">시설자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="FND_USE1" WIDTH="543" HEIGHT="23" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Business acquisition (KRW)" WIDTH="216" HEIGHT="23">영업양수자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="FND_USE_SQ" WIDTH="543" HEIGHT="23" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Operating capital (KRW)" WIDTH="216" HEIGHT="23">운영자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE2" WIDTH="543" HEIGHT="23">60,000,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Debt repayment (KRW)" WIDTH="216" HEIGHT="23">채무상환자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE_RD" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Acquisition of securities issued by other corporations (KRW)" WIDTH="216" HEIGHT="23">타법인 증권 취득자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="ANC_ACQ_PRC" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Other purposes (KRW)" WIDTH="216" HEIGHT="23">기타 자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE3" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="4. Interest rate of bonds" WIDTH="170" HEIGHT="53">4. 사채의 이율</TD>
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Coupon rate (%)" WIDTH="216" HEIGHT="23">표면이자율 (%)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="PRFT_RATE" WIDTH="543" HEIGHT="23">6.80</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Yield to maturity (%)" WIDTH="216" HEIGHT="23">만기이자율 (%)</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="LST_RTN_RT" WIDTH="543" HEIGHT="23" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="5. Bond maturity date (period)" WIDTH="395" HEIGHT="23">5. 사채만기일(기간)</TD>
+<TU ALIGN="CENTER" AUNIT="EXP_DT" AUNITVALUE="20561230" COLSPAN="2" WIDTH="158" HEIGHT="23">2056년 12월 30일</TU>
+<TE COLSPAN="3" ALIGN="CENTER" ACODE="EXP_DT_DUR" VALIGN="MIDDLE" WIDTH="376" HEIGHT="23">30년</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="150">
+<TD AUPDATECONT="N" ROWSPAN="4" VALIGN="MIDDLE" ENG="6. Method of interest payment and terms" WIDTH="170" HEIGHT="2142">6. 이자지급방법    및 조건</TD>
+<TD COLSPAN="2" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Method of interest payment" WIDTH="216" HEIGHT="143">이자지급방법</TD>
+<TE COLSPAN="5" ACODE="INT_GV_MTH" VALIGN="MIDDLE" WIDTH="543" HEIGHT="143">본 사채의 이자는 발행일(당일 포함)로부터 원금상환기일(당일 불포함)까지계산하고, 매 3개월 마다 매년 12월 30일, 3월 30일, 6월 30일, 9월 30일(각각 "이자지급일")에 본 사채의 이자율을 적용하여 계산한 연간 이자의 1/4씩후취로 지급된다. 어느 이자지급일이 영업일에 해당하지 않는 날인 경우에는,직후 영업일을 이자지급일로 하고 이 경우 지급기일 이후의 이자는 별도로 지급하지 아니한다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="1219">
+<TD COLSPAN="2" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Possibility of interest payment suspension (deferral) and conditions" WIDTH="216" HEIGHT="1212">이자지급 정지(유예) 가능 여부및 조건</TD>
+<TE COLSPAN="5" ACODE="INT_STP" VALIGN="MIDDLE" WIDTH="543" HEIGHT="1212">가. 선택적 정지: "발행회사"는 그 재량에 따라 횟수의 제한 없이, 예정된 이자지급일로부터 10영업일 전까지 한국예탁결제원 및 지급대리인에게 통지하여 이자지급일에 예정된 이자 지급을 차회 이자지급일까지 정지할 수 있다.다만, 해당 이자지급일 전 12개월의 기간 동안 다음 중 어느 하나의 사유라도있었던 경우에는 그러하지 아니하다.1) 후순위채무 및 동순위채무에 관하여 배당금(이자 포함. 이하 같음), 배분금또는 기타 금액을 지급하겠다고 결의한 경우(동순위채무의 경우 "본 사채"에대하여 동일한 비율로 지급하겠다고 결의한 때는 제외). 단, 근로자복지제도나 유사한 조치로서 임직원에게 지급을 결의한 경우는 제외2) 유상으로 어떠한 후순위채무 및 동순위채무를 상환, 감액, 소각, 재매입 또는 취득한 경우(동순위채무의 경우 "본 사채"와 동일한 비율로 상환 등을 한경우는 제외). 단, 임직원을 위한 근로자복지제도나 유사한 조치와 관련된 경우 및 상법상 규정된 반대주주의 주식매수청구권행사에 따라 "발행회사"가주식을 매입한 경우는 제외이 경우 "후순위채무"란 "발행회사"의 보통주식 및 우선주식 또는 그와 동순위인증권으로서 그에 관한 모든 배당금 및 배분금의 지급 여부에 대하여 "발행회사"가 전적인 재량을 가지는 것을 의미한다. 단, 본항 라목과 관련하여, "후순위채무"는 모든 종류의 지분증권을 의미한다. 또한 "동순위채무"란 (i) "발행회사"가 발행하거나 보증한 증서나 증권의 조건이나 법률의 작용에 의해 "본 사채"와 동순위이거나 동순위인 것으로 표시되고, (ii) 해당 증서나 증권의 조건에서 그에 관한 모든 배당금 및 배분금의 지급여부에 대하여 "발행회사"("발행회사"가 보증하는 증서나 증권의 경우, 그 발행인)가 전적인 재량을 가지는 것으로 규정된 증서나 증권을 의미한다.나. 필요적 정지: 위 가목의 규정에도 불구하고, "발행회사"가 「금융산업의구조개선에 관한 법률」제2조 제2호에서 정하는 부실금융기관으로 지정된경우 또는「보험업감독규정」제7-17조 내지 제7-19조, 제7-43조에서 정하는 조치를 받은 경우, 이를 즉시 한국예탁결제원 및 지급대리인에게 통지하여야 하며, "발행회사"는 그 해당사유가 발생한 때로부터 동 사유가 해소될 때까지 이자 지급을 정지한다.다. 지급의무의 부존재: 위 가목 또는 나목에 따라 유효하게 이자의 지급을 정지하는 경우, "발행회사"는 어느 이자지급일에 해당 이자를 지급할 의무가 없으며, "발행회사"가 이자를 지급하지 아니한다고 하더라도 이는 "본 사채"에관하여 "발행회사"의 채무불이행을 구성하지 않는다. 위 가목 또는 나목에따라 이자지급이 정지되는 기간(이하 "이자지급정지기간"이라 한다)이 종료한후 처음으로 도래하는 이자지급기일에는 이자지급정지기간이 개시될 때까지발생한 이자 중 미지급된 이자와 이자지급정지기간이 종료된 이후 첫 이자지급기일까지 발생한 이자가 함께 지급된다.라. 정지에 따른 제약: 이자지급정지기간이 도래하는 경우 "발행회사"는 해당이자지급정지기간이 종료할 때까지,1) 후순위채무 및 동순위채무에 관하여 배당금, 배분금 또는 기타 금액을 지급하겠다고 결의하거나 지급하여서는 아니된다(동순위채무의 경우 "본 사채"에 대하여 동일한 비율로 지급하겠다고 결의하거나 지급하는 때는 제외). 단,근로자복지제도나 유사한 조치로서 임직원에게 지급을 결의하거나 지급하는경우에는 그러하지 아니하다; 또한2) 유상으로 어떠한 후순위채무 및 동순위채무를 상환, 감액, 소각, 재매입 또는 취득하여서는 아니된다(동순위채무의 경우 "본 사채"와 동일한 비율로 상환 등을 하는 경우는 제외). 단, 임직원을 위한 근로자복지제도나 유사한 조치와 관련된 경우 및 상법상 규정된 반대주주의 주식매수청구권 행사에 따라"발행회사"가 주식을 매입한 경우는 그러하지 아니하다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="214">
+<TD COLSPAN="2" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Whether deferred interest accumulates" WIDTH="216" HEIGHT="207">유예이자 누적 여부</TD>
+<TE COLSPAN="5" ACODE="INT_STP_ACM" VALIGN="MIDDLE" WIDTH="543" HEIGHT="207">다. 지급의무의 부존재: 위 가목 또는 나목에 따라 유효하게 이자의 지급을 정지하는 경우, "발행회사"는 어느 이자지급일에 해당 이자를 지급할 의무가 없으며, "발행회사"가 이자를 지급하지 아니한다고 하더라도 이는 "본 사채"에관하여 "발행회사"의 채무불이행을 구성하지 않는다. 위 가목 또는 나목에따라 이자지급이 정지되는 기간(이하 "이자지급정지기간"이라 한다)이 종료한후 처음으로 도래하는 이자지급기일에는 이자지급정지기간이 개시될 때까지발생한 이자 중 미지급된 이자와 이자지급정지기간이 종료된 이후 첫 이자지급기일까지 발생한 이자가 함께 지급된다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="566">
+<TD COLSPAN="2" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Interest rate adjustment terms, including step-up terms" WIDTH="216" HEIGHT="559">금리상향조정(Step up)조건 등이자율 조정 조건</TD>
+<TE COLSPAN="5" ACODE="INT_ST_UP" VALIGN="MIDDLE" WIDTH="543" HEIGHT="559">나. "본 사채"의 이자율은 "본 사채"의 발행일로부터 5년째 되는 날(이하 "기준금리조정일"이라 한다)에 1회에 한하여 조정된다. 이때, 이자율은 (i) 기준금리와 (ii) 최초 가산금리를 합산하여 계산한다. (i) 기준금리: 기준금리조정일 전 1영업일에 민간채권평가회사 4사(한국자산평가㈜, 키스채권평가㈜, 나이스피앤아이㈜, ㈜에프앤자산평가)에서 최종으로 제공하는 5년 만기 국고채권 개별민평 수익률의 산술평균(소수점 넷째 자리 이하 절사)을 말한다. 단, 해당일자에 민간채권평가 회사가 4사가 되지 않는 경우 잔여 회사를 기준으로 한다.(ii) 최초 가산금리: "본 사채"의 이자율과 발행일 전 1영업일 기준 민간채권평가회사 4사(한국자산평가㈜, 키스채권평가㈜, 나이스피앤아이㈜, ㈜에프앤자산평가)에서 최종으로 제공하는 5년 만기 국고채권 개별민평 수익률의 산술평균(소수점 넷째 자리 이하 절사)의 차이를 말한다. 단, 해당일자에 민간채권평가회사가 4사가 되지 않는 경우 잔여 회사를 기준으로 한다.다. 본 항 '나'목의 최초 가산금리는 "본 사채"의 발행일로부터 10년째 되는날(이하 "이자율조정일")에 1회에 한하여 조정된다. 이자율조정일에 재산정된 가산금리는 (x) "최초 가산금리"에 (y) '연 1.00%'를 가산한 금리[(x)+(y)]로 한다.라. 이자율조정일에 재산정된 가산금리는 해당 이자율조정일(당일 포함)로부터 "본 사채"의 만기일(당일 불포함)까지의 이자기간에 관하여 적용된다.마. 본 항에 따라 이자율이 변경된 경우 "발행회사"는 한국예탁결제원 및 원리금지급사무대행자에게 조정된 이자율을 즉시 통보하기로 한다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="251">
+<TD AUPDATECONT="N" ROWSPAN="3" VALIGN="MIDDLE" ENG="7. Method of principal repayment" WIDTH="170" HEIGHT="1271">7. 원금상환방법</TD>
+<TD COLSPAN="2" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Maturity repayment method" WIDTH="216" HEIGHT="244">만기상환방법</TD>
+<TE COLSPAN="5" ACODE="RTN_MTH" VALIGN="MIDDLE" WIDTH="543" HEIGHT="244">본 조건에 따라 사전에 상환 또는 매입 및 소각되지 않는 한 “발행회사”는 한국예탁결제원 및 지급대리인에게 상환일(본 사채 발행일로부터 매30년간 기간의 말일을 의미함. 이하 “만기일”이라 하고 첫번째 “만기일”은 2056년 12월 30일임)로부터 30일 이전까지 사전 통지함으로써, 만기일까지 발생하였으나 지급되지 아니한 이자(명확히 하기 위하여 부연하면 이자지급 정지기간 동안은 이자가 발생하지 아니한다)와 원금에 상당하는 금액으로 상환할 수 있다. 각 만기일에 본 사채가 “발행회사”의 선택에 따라 상환되지 않는 경우 본 사채의 만기는 위 만기일로부터 다음 만기일까지 30년간 자동적으로 연장된다. 어느 만기일이 영업일에 해당하지 않는 날인 경우에는, 직후영업일을 만기일로 하되 그로 인한 상환금액의 변경은 없는 것으로 한다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="918">
+<TD COLSPAN="2" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Early redemption timing, conditions, and methods" WIDTH="216" HEIGHT="911">조기상환 가능시점ㆍ조건및 방법</TD>
+<TE COLSPAN="5" ACODE="ERL_RTN_MTH" VALIGN="MIDDLE" WIDTH="543" HEIGHT="911">가.  본 사채의 사채권자는 어떠한 경우에도 본 사채의 조기상환을 요구할 수 없다.나.  “발행회사”는 선택에 따라 (i) 본 사채의 발행일로부터 5년이 경과한 날("최초중도상환일"; 당일을 포함하고 그 날이 영업일이 아닌 경우 직후 도래하는 영업일을 말한다) 이후 및 (ii) 보험업감독규정 제7-10조 제5항의 요건을 충족한 경우에 한하여 본항 다.목, 라.목, 마.목 중 어느 하나의 사유에 따라 최초중도상환일 또는  그 이후의 각 "이자지급일”(각각, "조기상환일")에 본 사채를 조기상환할 수 있다. 이 경우 발행회사는 해당 조기상환일에 본 사채 원금의 100% (이하 본 항에서 "조기상환금액")를 사채권자에게 지급하여야 하며, 이 때 발행회사는 해당 조기상환일까지 발생한 이자(단, 이자지급정지가 되어 지급의무가 소멸된 이자는 발생한 이자로 보지 않는다)와 기타 본 사채에 관하여 발행회사가 지급해야 할 연체이자 등을 전액 지급한 후 원금을 상환하여야 한다. 다.  발행회사의 선택에 따른 상환: 발행회사는 위 나.목 (i) 및 (ii)의 조기상환요건이 만족된 경우에 한하여, "최초중도상환일" 및 그 이후의 각 "이자지급일”에 본항 나.목에 따라 본 사채의 전부에 대하여(일부에 대하여만 할 수는 없음) 상환일로부터 30일 이전까지 사채권자, 한국예탁결제원 및 지급대리인에게 사전 통지(당해 통지는 취소 불가능함)함으로써, 발행회사의 선택에 따른 상환 사유가 발생한 이후 도래하는 각 이자지급일에 해당일까지 발생하였으나 지급되지 아니한 이자(미지급이자 및 연체 이자 포함)와 원금에 상당하는 금액으로 상환할 수 있다.라.  자본불인정에 의한 상환: 발행회사는 위 나.목 (i) 및 (ii)의 조기상환요건이 만족된 경우에 한하여, 보험업법 또는 그 하위법령이나 한국채택국제회계기준의 개정 또는 해석의 변경 등으로 인하여 본 사채의 전부 또는 일부가 발행회사의 자본으로 분류되지 않게 되는 경우에는 즉시 위 나.목에 따라 상환할 수 있다.마. 조세원인에 의한 상환: 발행회사는 위 나.목 (i) 및 (ii)의 조기상환요건이 만족된 경우에 한하여, 대한민국 법률의 개정, 수정 또는 해당 법률의 해석에 관한 공식입장의 변경 (판례의 변경을 포함) 결과(단, 해당 변경 또는 수정이 발행일 이후 효력이 발생할 것) 발행회사가 본 사채와 관련하여 지급하는 이자를 세법상 비용으로 인정받지 못하게 되는 경우에는 즉시 위 나.목에 따라 상환할 수 있다.바. 위 나.목 내지 마.목에 따라 발행회사가 본 사채를 조기상환 하고자 하는 경우, 발행회사는 해당 조기상환일로부터 30일 전까지 해당 사채의 조기 상환에 관한 사항을 한국예탁결제원 및 지급대리인에게  통보하여야 한다.사.  위 나목 내지 마목에 따라 본 사채가 조기상환되는 경우 이에 따른 조기상환수수료는 없는 것으로 한다. </TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="109">
+<TD COLSPAN="2" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Terms and methods for extending maturity" WIDTH="216" HEIGHT="102">만기연장 조건 및 방법</TD>
+<TE COLSPAN="5" ACODE="EXP_RNW_MTH" VALIGN="MIDDLE" WIDTH="543" HEIGHT="102">각 만기일에 "본 사채"가 "발행회사"의 선택에 따라 상환되지 않는 경우"본 사채"의 만기는 위 만기일로부터 다음 만기일까지 30년간 자동적으로 연장된다. 어느 만기일이 영업일에 해당하지 않는 날인 경우에는, 직후영업일을만기일로 하되 그로 인한 지급금액의 변경은 없는 것으로 한다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="8. Method of bond issuance" WIDTH="395" HEIGHT="23">8. 사채발행방법</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="ISSU_MTH" AUNITVALUE="2" WIDTH="543" HEIGHT="23" ENG="Private placement">사모</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="3" VALIGN="MIDDLE" AUPDATECONT="N" ENG="9. Details on debt adjustment" WIDTH="170" HEIGHT="83">9. 채무재조정에    관한 사항</TD>
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Cause of debt adjustment" WIDTH="216" HEIGHT="23">채무재조정의 사유</TD>
+<TE COLSPAN="5" ACODE="DP_RSCH_RSN" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Scope of debt adjustment" WIDTH="216" HEIGHT="23">채무재조정의 범위</TD>
+<TE COLSPAN="5" ACODE="DP_RSCH_SCP" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="Methods used to determine scope of debt adjustment" WIDTH="216" HEIGHT="23">채무재조정의 범위 결정방법</TD>
+<TE COLSPAN="5" ACODE="DP_RSCH_MTH" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="174">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="9-1. Details of option" WIDTH="395" HEIGHT="167">9-1. 옵션에 관한 사항</TD>
+<TE COLSPAN="5" ACODE="OPT_FCT" WIDTH="543" HEIGHT="167">다. 발행회사의 선택에 따른 상환: 발행회사는 위 나.목 (i) 및 (ii)의 조기상환요건이 만족된 경우에 한하여, "최초중도상환일" 및 그 이후의 각 "이자지급일”에 본항 나.목에 따라 본 사채의 전부에 대하여(일부에 대하여만 할 수는 없음) 상환일로부터 30일 이전까지 사채권자, 한국예탁결제원 및 지급대리인에게 사전 통지(당해 통지는 취소 불가능함)함으로써, 발행회사의 선택에 따른 상환 사유가 발생한 이후 도래하는 각 이자지급일에 해당일까지 발생하였으나 지급되지 아니한 이자(미지급이자 및 연체 이자 포함)와 원금에 상당하는 금액으로 상환할 수 있다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="10. Subscription date" WIDTH="395" HEIGHT="23">10. 청약일</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="SBSC_DT" AUNITVALUE="20261230" WIDTH="543" HEIGHT="23">2026년 12월 30일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="11. Payment date" WIDTH="395" HEIGHT="23">11. 납입일 </TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="PYM_DT" AUNITVALUE="20261230" WIDTH="543" HEIGHT="23">2026년 12월 30일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="12. Lead underwriter" WIDTH="395" HEIGHT="23">12. 대표주관회사</TD>
+<TE COLSPAN="5" ACODE="CHF_AGN" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="13. Guarantor" WIDTH="395" HEIGHT="23">13. 보증기관</TD>
+<TE COLSPAN="5" ACODE="WTY_ORG" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="14. Board resolution date (decision date)" WIDTH="395" HEIGHT="23">14. 이사회결의일(결정일)</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="DRC_DT" AUNITVALUE="20261215" WIDTH="543" HEIGHT="23">2026년 12월 15일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="2" COLSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="- Attendance of independent(outside) directors" WIDTH="315" HEIGHT="53">   - 독립(사외)이사* 참석여부</TD>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Present (No.)" WIDTH="71" HEIGHT="23">참석 (명)</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="ATD_CNT" WIDTH="543" HEIGHT="23">4</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Absent (No.)" WIDTH="71" HEIGHT="23">불참 (명)</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="NATD_CNT" WIDTH="543" HEIGHT="23">0</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="- Attendance of auditors (members of Audit Committee)" WIDTH="395" HEIGHT="23">   - 감사(감사위원) 참석여부</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="ADT_ATD_YN" AUNITVALUE="Y" WIDTH="543" HEIGHT="23" ENG="Present">참석</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="15. Whether subject to file securities registration statement" WIDTH="395" HEIGHT="23">15. 증권신고서 제출대상 여부</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="RPT_SM_YN" AUNITVALUE="N" WIDTH="543" HEIGHT="23" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="16. Reasons for exemption from filing securities registration statement, if exempted" WIDTH="395" HEIGHT="23">16. 제출을 면제받은 경우 그 사유</TD>
+<TE COLSPAN="5" VALIGN="MIDDLE" ACODE="RPT_SBM" ALIGN="CENTER" WIDTH="543" HEIGHT="23">사모발행</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="17. Details of securities lending and borrowing transactions related to overseas issuance of bonds" WIDTH="395" HEIGHT="23">17. 당해 사채의 해외발행과 연계된 대차거래 내역</TD>
+<TE COLSPAN="5" ACODE="TRD_BD" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="543" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="18. Whether subject to the Fair Trade Commission reporting requirements" WIDTH="395" HEIGHT="23">18. 공정거래위원회 신고대상 여부 </TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="TRD_YN" AUNITVALUE="Y" WIDTH="543" HEIGHT="23" ENG="Applicable">해당</TU>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P USERMARK="F-GL10 ">* 상장회사는 독립이사, 비상장회사는 사외이사에 해당</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="599" BORDER="0">
+
+<COLGROUP WIDTH="599">
+<COL WIDTH="599"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="590" AUPDATECONT="N" ENG="19. Other matters to be factored into investment decisions" HEIGHT="23">19. 기타 투자판단에 참고할 사항</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+
+<TABLE-GROUP ACLASS="CRP_ISSU" ADELETETABLE="N">
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="591" AUPDATECONT="N" ENG="【Issuance of Bonds for Specific Persons per Recipient】" HEIGHT="23">【특정인에 대한 대상자별 사채발행내역】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="N" WIDTH="601" BORDER="1">
+
+<COLGROUP WIDTH="601">
+<COL WIDTH="165"></COL>
+<COL WIDTH="213"></COL>
+<COL WIDTH="223"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TH VALIGN="MIDDLE" WIDTH="156" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name" HEIGHT="23">발행 대상자명</TH>
+<TH VALIGN="MIDDLE" WIDTH="204" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Relationship to company or the largest shareholder" HEIGHT="23">회사 또는 최대주주와의 관계</TH>
+<TH VALIGN="MIDDLE" WIDTH="214" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Total face (or electronically registered) value (KRW)" HEIGHT="23">발행권면(전자등록) 총액(원)</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="N" HEIGHT="30">
+<TE ACODE="ISSU_NM" ALIGN="CENTER" WIDTH="156" HEIGHT="23">흥국생명보험(주)</TE>
+<TE ACODE="RLT" ALIGN="CENTER" WIDTH="204" HEIGHT="23">계열회사</TE>
+<TE ALIGN="RIGHT" ACODE="ISSU_AMT" WIDTH="214" HEIGHT="23">60,000,000,000</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P></P>
+
+<TABLE-GROUP ACLASS="TBL_FND" ADELETETABLE="N">
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" AUPDATECONT="N" ENG="【Intended Use of Funds in Detail】" HEIGHT="23">【조달자금의 구체적 사용 목적】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="600" BORDER="1">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE WIDTH="591" ACODE="FND_USE_PPS" HEIGHT="23">운영자금</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P></P>
+</SECTION-1>
+</BODY>
+</DOCUMENT>

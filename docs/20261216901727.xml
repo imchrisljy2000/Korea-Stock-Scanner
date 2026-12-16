@@ -1,0 +1,173 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>에이치피오/현금ㆍ현물배당 결정/(2026.12.16)현금ㆍ현물배당 결정</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:588px;font-weight:bold;text-align:center;">현금ㆍ현물배당 결정</span> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD1_Form0_Table0" style="margin:0px 0px 20px 0px;width:592px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">1. 배당구분</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">결산배당</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">2. 배당종류</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">현금배당</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">- 현물자산의 상세내역</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="186"> <span style="width:186px;font-size:10pt;">3. 1주당 배당금(원)</span> </td> 
+       <td width="85"> <span style="width:85px;font-size:10pt;text-align:center;">보통주식</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;text-align:right;">80</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="85"> <span style="width:85px;font-size:10pt;text-align:center;">종류주식</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">- 차등배당 여부</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">해당</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="186"> <span style="width:186px;font-size:10pt;">4. 시가배당률(%)</span> </td> 
+       <td width="85"> <span style="width:85px;font-size:10pt;text-align:center;">보통주식</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;text-align:right;">4.32</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="85"> <span style="width:85px;font-size:10pt;text-align:center;">종류주식</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">5. 배당금총액(원)</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;text-align:right;">2,698,564,100</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">6. 배당기준일</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">2027-02-28</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">7. 배당금지급 예정일자</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">8. 승인기관</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">이사회</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">9. 주주총회 예정일자</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">10. 이사회결의일(결정일)</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">2026-12-16</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="186"> <span style="width:186px;font-size:10pt;">- 사외이사 참석여부</span> </td> 
+       <td width="85"> <span style="width:85px;font-size:10pt;text-align:center;">참석(명)</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;text-align:right;">3</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="85"> <span style="width:85px;font-size:10pt;text-align:center;">불참(명)</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;text-align:right;">1</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">- 감사(감사위원) 참석여부</span> </td> 
+       <td width="321"> <span class="xforms_input" style="width:321px;font-size:10pt;">참석</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="3" width="592"> <span style="width:592px;font-size:10pt;">11. 기타 투자판단과 관련한 중요사항</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="3" width="592"> <span class="xforms_input" style="width:592px;font-size:10pt;">당사는 26년 예상실적을 고려하여 선제적인 배당금 확정으로 투자자 불확실성을 제거하고, 주주와 신뢰를 구축함과 동시에 시장과 적극적으로 소통하며 기업가치제고를 위한 노력을 지속하고자 합니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">1) 승인기관 관련하여 당사는 상법 제449조2(재무제표등의 승인에 대한 특칙) 및 당사 정관 제50조에 따라 외부감사인의 감사의견이 적정이고 감사위원 전원의 동의가 있는 경우 이사회에서 재무제표(연결포함) 및 배당을 승인하고, 주주총회에서 보고할 예정입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">2) 상기 내용은 외부감사인의 감사결과 및 제15기 정기주주총회 승인 과정에서 변동될 수 있습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">3) 상기 3항의 1주당 배당금은 차등배당에 따라 최대주주를 제외한 일반주주 기준(보통주 1주당 80원)으로 기재하였으며, 최대주주에 대한 1주당 배당금은 60원입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">4) 상기 4항의 시가배당률은 배당결정일 직전 매매거래일(2026.12.15)부터 과거 1주일간 증권시장에서 형성된 최종가격의 산술평균가격(1,849.8원)에 대한 1주당 배당금의 백분율입니다. 시가배당률 최대주주 외 일반주주 기준 4.32%를 표기하였으며, 최대주주는 3.24%입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">5) 상기 5항의 배당금총액은 발행주식총수 41,102,473주 대상이며, 최대주주(29,481,687주)는 1주당 배당금 60원, 일반주주(11,620,786주)는 1주당 배당금 80원을 계산한 배당금 총액입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">6) 상기 7항의 배당금 지급 예정일자는 상법 464조 2의 규정에 의거 주주총회일로부터 1개월 이내에 지급 예정입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">7) 상기 9항의 주주총회 예정일자는 이사회를 통해 결정되는 대로 '주주총회소집결의' 공시를 통해 공고할 예정입니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="186"> <span style="width:186px;font-size:10pt;">※ 관련공시</span> </td> 
+       <td colspan="2" width="406"> <span style="width:406px;font-size:10pt;"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261216001676&amp;rcpno=20261216001676&amp;orgid=K&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-12-16 현금ㆍ현물배당을 위한 주주명부폐쇄(기준일) 결정</a> <br xmlns:java="http://xml.apache.org/xalan/java"> </span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+   </div> 
+  </div>  
+ </body>
+</html>

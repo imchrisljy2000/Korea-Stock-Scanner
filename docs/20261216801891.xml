@@ -1,0 +1,329 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>HD현대마린솔루션/유상증자결정(종속회사의 주요경영사항)/(2026.12.16)유상증자결정(종속회사의 주요경영사항)</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:600px;font-weight:bold;text-align:center;">유상증자결정(종속회사의 주요경영사항)</span> 
+     </div> 
+    </div> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD3_Form0_Table0" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td width="136"> <span style="width:136px;font-size:10pt;">종속회사인</span> </td> 
+       <td width="264"> <span class="xforms_input" style="width:264px;font-size:10pt;">HD Hyundai Marine Solution Global Pte. Ltd.</span> </td> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">의 주요경영사항 신고</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD3_Form0_Table3" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td rowspan="2" width="143"> <span style="width:143px;font-size:10pt;">1. 신주의 종류와 수</span> </td> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">보통주식(주)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">253,000,000</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">종류주식(주)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="289"> <span style="width:289px;font-size:10pt;">2. 1주당 액면가액(원)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="143"> <span style="width:143px;font-size:10pt;">3. 증자전 발행주식총수(주)</span> </td> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">보통주식(주)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">1</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">종류주식(주)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="6" width="143"> <span style="width:143px;font-size:10pt;">4. 자금조달의 목적</span> </td> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">시설자금(원)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">영업양수자금(원)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">운영자금(원)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">채무상환자금(원)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">타법인 증권 취득자금(원)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">337,932,100,000</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">기타자금(원)</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="289"> <span style="width:289px;font-size:10pt;">5. 증자방식</span> </td> 
+       <td width="311"> <span class="xforms_input" style="width:311px;font-size:10pt;">주주배정증자</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <div id="LIB_L9042" style="width:600px;font-size:10pt;;padding:0 0 20 0"> 
+     <div> 
+      <div> 
+       <span style="width:600px;font-size:11pt;font-weight:bold;">[주주배정증자의 경우]</span> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormG1_Form0_Table0" style="margin:0px 0px 20px 0px;width:585px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td rowspan="4" width="151"> <span style="width:151px;font-size:10pt;">6. 신주 발행가액</span> </td> 
+          <td rowspan="2" width="90"> <span style="width:90px;font-size:10pt;text-align:center;">확정발행가</span> </td> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">보통주식(원)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;text-align:right;">1,336</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">종류주식(원)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;text-align:right;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td rowspan="2" width="90"> <span style="width:90px;font-size:10pt;text-align:center;">예정발행가</span> </td> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">보통주식(원)</span> </td> 
+          <td width="82"> <span class="xforms_input" style="width:82px;font-size:10pt;text-align:right;">-</span> </td> 
+          <td width="83"> <span style="width:83px;font-size:10pt;text-align:center;">확정 예정일</span> </td> 
+          <td width="83"> <span class="xforms_input" style="width:83px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">종류주식(원)</span> </td> 
+          <td width="82"> <span class="xforms_input" style="width:82px;font-size:10pt;text-align:right;">-</span> </td> 
+          <td width="83"> <span style="width:83px;font-size:10pt;text-align:center;">확정 예정일</span> </td> 
+          <td width="83"> <span class="xforms_input" style="width:83px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">7. 발행가 산정방법</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">8. 신주배정기준일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">2027-01-13</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">9. 1주당 신주배정주식수(주)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;text-align:right;">253,000,000</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">10. 우리사주조합원 우선배정비율(%)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;text-align:right;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td rowspan="4" width="151"> <span style="width:151px;font-size:10pt;">11. 청약예정일</span> </td> 
+          <td rowspan="2" width="90"> <span style="width:90px;font-size:10pt;text-align:center;">우리사주조합</span> </td> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">시작일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">종료일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td rowspan="2" width="90"> <span style="width:90px;font-size:10pt;text-align:center;">구주주</span> </td> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">시작일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">2027-01-13</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="96"> <span style="width:96px;font-size:10pt;text-align:center;">종료일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">2027-01-13</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">12. 납입일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">2027-01-13</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">13. 실권주 처리계획</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">14. 신주의 배당기산일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">15. 신주권교부예정일</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">2027-01-13</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">16. 대표주관회사(직접공모가 아닌 경우)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">17. 신주인수권양도여부</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">미해당</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">18. 이사회결의일(결정일)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">2026-12-16</span> </td> 
+         </tr> 
+         <tr> 
+          <td rowspan="2" width="151"> <span style="width:151px;font-size:10pt;"> - 독립(사외)이사* 참석여부</span> </td> 
+          <td colspan="2" width="186"> <span style="width:186px;font-size:10pt;text-align:center;">참석(명)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;text-align:right;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="2" width="186"> <span style="width:186px;font-size:10pt;text-align:center;">불참(명)</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;text-align:right;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;"> - 감사(독립(사외)이사가 아닌 감사위원) 참석여부</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">-</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">19. 증권신고서 제출대상 여부</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">아니오</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">20. 제출을 면제받은 경우 그 사유</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">해당회사는 해외 비상장법인이며, 증권신고서 제출대상에 해당하지 않음</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="337"> <span style="width:337px;font-size:10pt;">21. 공정거래위원회 신고대상 여부</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">아니오</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" rowspan="2" width="337"> <span style="width:337px;font-size:10pt;">22. 기타 투자판단과 관련한 중요사항</span> </td> 
+          <td colspan="3" width="248"> <span class="xforms_input" style="width:248px;font-size:10pt;">1. 본 공시는 당사가 100% 지분을 보유하고 있는 종속회사 HD Hyundai Marine Solution Global Pte. Ltd.의 유상증자 결의에 관한 사항입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">2. HD Hyundai Marine Solution Global Pte. Ltd.는 본건 유상증자를 통해 Goltens New York Corp. 및 Goltens Oslo AS 지분 취득을 위한 매매대금 지급 재원을 마련할 계획입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">3. 상기 '2. 1주당 액면가액'은 싱가포르 현지법령에 따라 무액면주식만 발행 가능하여 별도 표기하지 아니하였습니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">4. 상기 '4. 자금조달의 목적'의 타법인 증권 취득자금 및 '6. 신주 발행가액'은 외화 금액에 2026년 12월 16일 최초고시 매매기준율(1,335.70)을 적용하여 원화로 환산한 금액이며, 실제 납입일의 환율에 따라 원화 환산 금액은 변동될 수 있습니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">5. 상기 '18. 이사회결의일(결정일)'은 종속회사 HD Hyundai Marine Solution Global Pte. Ltd.의 결의일을 의미합니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">6. 하기 [종속회사에 관한 사항]에서 종속회사의 자산총액은 종속회사가 2026년 12월 8일 설립된 신설법인이므로 기재하지 않았으며, 지배회사의 연결 자산총액은 당사의 2025년 말 연결재무제표 기준입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">7. 상기 일정 및 내용은 향후 진행 상황에 따라 변동될 수 있습니다.</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="82"> <span style="width:82px;font-size:10pt;">※ 관련공시</span> </td> 
+          <td colspan="2" width="166"> <span style="width:166px;font-size:10pt;"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261216001566&amp;rcpno=20261216000371&amp;orgid=F&amp;tran=Y&amp;langTpCd=0" target="_blank" xf="http://www.w3.org/2002/xforms" xh="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/1999/xhtml" xsd="http://www.w3.org/2001/XMLSchema">2026-12-16 타법인 주식 및 출자증권 양수결정</a> <br java="http://xml.apache.org/xalan/java"> </span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+      </div> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span style="width:600px;font-size:11pt;font-weight:bold;">[종속회사에 관한 사항]</span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD3_Form0_Table1" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td width="237"> <span style="width:237px;font-size:10pt;">종속회사명</span> </td> 
+       <td width="153"> <span class="xforms_input" style="width:153px;font-size:10pt;">HD Hyundai Marine Solution Global Pte. Ltd.</span> </td> 
+       <td width="58"> <span style="width:58px;font-size:10pt;text-align:center;">영문</span> </td> 
+       <td width="152"> <span class="xforms_input" style="width:152px;font-size:10pt;">HD Hyundai Marine Solution Global Pte. Ltd.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="237"> <span style="width:237px;font-size:10pt;">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->- 대표자</span> </td> 
+       <td colspan="3" width="363"> <span class="xforms_input" style="width:363px;font-size:10pt;">박영언</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="237"> <span style="width:237px;font-size:10pt;">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->- 주요사업</span> </td> 
+       <td colspan="3" width="363"> <span class="xforms_input" style="width:363px;font-size:10pt;">투자 및 지주회사 관련 사업</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="237"> <span style="width:237px;font-size:10pt;">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->- 주요종속회사 여부</span> </td> 
+       <td colspan="3" width="363"> <span class="xforms_input" style="width:363px;font-size:10pt;">미해당</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="237"> <span style="width:237px;font-size:10pt;">종속회사의 자산총액(원)</span> </td> 
+       <td colspan="3" width="363"> <span class="xforms_input" style="width:363px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="237"> <span style="width:237px;font-size:10pt;">지배회사의 연결 자산총액(원)</span> </td> 
+       <td colspan="3" width="363"> <span class="xforms_input" style="width:363px;font-size:10pt;text-align:right;">1,272,320,058,801</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="237"> <span style="width:237px;font-size:10pt;">지배회사의 연결 자산총액 대비(%)</span> </td> 
+       <td colspan="3" width="363"> <span class="xforms_input" style="width:363px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+   </div> 
+  </div>  
+ </body>
+</html>

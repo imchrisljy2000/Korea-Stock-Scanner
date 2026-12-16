@@ -1,0 +1,106 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>한국주강/투자유의안내/(2026.12.14)투자유의안내(관리종목지정 우려 예고)</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:598px;font-weight:bold;text-align:center;">투자유의안내</span> 
+     </div> 
+    </div> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD5_Form0_Table7" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td width="196"> <span style="width:196px;font-size:10pt;">1. 제목</span> </td> 
+       <td colspan="2" width="404"> <span class="xforms_input" style="width:404px;font-size:10pt;">한국주강(주) 주권 관리종목지정 우려 예고(2026.12.14.)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="196"> <span style="width:196px;font-size:10pt;">2. 내용</span> </td> 
+       <td colspan="2" width="404"> <span class="xforms_input" style="width:404px;font-size:10pt;">동사의 보통주권이 다음과 같은 사유로 관리종목으로 지정될 우려가 있음을 예고하오니 투자에 유의하시기 바랍니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">1. 사유 : 2026.12.14. 현재 동사 보통주권의 상장시가총액이 300억원에 미달하는 상태가 25일(매매거래일 기준)간 계속 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">2. 근거 : 유가증권시장상장규정 제47조, 제154조 및 부칙규정 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">3. 기타 : 상장시가총액이 300억원에 미달하는 상태가 30일(매매거래일 기준)간 계속되는 경우 해당 보통주권이 관리종목으로 지정됨 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">(한국거래소)</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="196"> <span style="width:196px;font-size:10pt;">3. 기타 투자판단과 관련한 중요사항</span> </td> 
+       <td colspan="2" width="404"> <span class="xforms_input" style="width:404px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="122"> <span style="width:122px;font-size:10pt;">※ 관련공시</span> </td> 
+       <td width="282"> <span class="xforms_input" style="width:282px;font-size:10pt;">-</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+   </div> 
+  </div>  
+ </body>
+</html>

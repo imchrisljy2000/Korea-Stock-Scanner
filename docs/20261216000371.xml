@@ -1,0 +1,680 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<DOCUMENT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="dart4.xsd">
+
+<DOCUMENT-NAME ACODE="11340">타법인 주식 및 출자증권 양수결정</DOCUMENT-NAME>
+<FORMULA-VERSION ADATE="20260723">6.1</FORMULA-VERSION>
+<COMPANY-NAME AREGCIK="01194689">에이치디현대마린솔루션(주)</COMPANY-NAME>
+
+
+<BODY ATOCID="3">
+
+<LIBRARY>
+<CORRECTION>
+<TITLE ATOC="Y" AASSOCNOTE="CORRECTION" ENG="Report of Disclosure Revision" ATOCID="3">정 정 신 고 (보고)</TITLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="RIGHT" WIDTH="591" HEIGHT="23">2026년 12월 16일</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<P></P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="165"></COL>
+<COL WIDTH="435"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="156" VALIGN="MIDDLE" AUPDATECONT="N" ENG="1. Disclosure document to be revised:" HEIGHT="23">1. 정정대상 공시서류 :</TD>
+<TD WIDTH="426" VALIGN="MIDDLE" HEIGHT="23">타법인 주식 및 출자증권 양수결정</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="260"></COL>
+<COL WIDTH="340"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="251" VALIGN="MIDDLE" AUPDATECONT="N" ENG="2. First submission date of disclosure document to be revised:" HEIGHT="23">2. 정정대상 공시서류의 최초제출일 :</TD>
+<TD WIDTH="331" VALIGN="MIDDLE" HEIGHT="23">2026년 10월 8일</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" VALIGN="MIDDLE" AUPDATECONT="N" ENG="3. Revised Information" HEIGHT="23">3. 정정사항</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="N" WIDTH="1120" BORDER="1">
+
+<COLGROUP WIDTH="1120">
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="643"></COL>
+<COL WIDTH="177"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TH WIDTH="141" VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Items" HEIGHT="23">항  목</TH>
+<TH WIDTH="141" VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Reason for revision" HEIGHT="23">정정사유</TH>
+<TH WIDTH="634" VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Before revision" HEIGHT="23">정 정 전</TH>
+<TH WIDTH="168" VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="After revision" HEIGHT="23">정 정 후</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="145">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="138">2. 양수내역</TD>
+<TD ALIGN="CENTER" ROWSPAN="7" WIDTH="141" HEIGHT="732">주식매매 계약 상매수인 지위 이전결정에 따른거래구조 변경</TD>
+<TD VALIGN="MIDDLE" WIDTH="634" HEIGHT="138">양수주식수(주): 13,479양수금액(원)(A): 331,489,452,067총자산(원)(B): 1,272,320,058,801총자산대비(%)(A/B): 26.05자기자본(원)(C): 824,724,855,468자기자본대비(%)(A/C): 40.19</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="168" HEIGHT="138">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="46">3. 양수후 소유주식수 및 지분비율</TD>
+<TD VALIGN="MIDDLE" WIDTH="634" HEIGHT="46">소유주식수(주): 13,479지분비율(%): 100</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="168" HEIGHT="46">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="23">4. 양수목적</TD>
+<TD VALIGN="MIDDLE" WIDTH="634" HEIGHT="23">글로벌 기술서비스 역량 및 해외 서비스 네트워크 확보를 통한 사업 경쟁력 강화</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="168" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="23">5. 양수예정일자</TD>
+<TD VALIGN="MIDDLE" WIDTH="634" HEIGHT="23">2027년 02월 28일</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="168" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="122">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="115">6. 거래상대방</TD>
+<TD VALIGN="MIDDLE" WIDTH="634" HEIGHT="115">회사명(성명): Kasper Family Holdings LLC 외 2인자본금(원): 4,874,164,373주요사업: 지주회사 (투자 및 지분 보유업)본점소재지(주소): 850 New Burton Road Suite 201, Dover, Kent, De, 19904회사와의 관계: -</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="168" HEIGHT="115">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="306">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="299">7. 거래대금지급</TD>
+<TD VALIGN="MIDDLE" WIDTH="634" HEIGHT="299">1) 대금 지급방법: 현금 지급2) 거래상대방별 지급 금액: ① Kasper Family Holdings LLC   - 양도주식수: GNY 보통주 200주, 우선주A 1,354.6주, 우선주B 200주 / GO 보통주 2,739주   - 매매대금: USD 82,509,322 (110,496,484,022원) ② Bayley Family Holdings LLC   - 양도주식수: GNY 보통주 200주, 우선주A 1,354.6주, 우선주B 200주 / GO 보통주 2,738주   - 매매대금: USD 82,509,322 (110,496,484,022원) ③ Strand Family Holdings LLC   - 양도주식수: GNY 보통주 200주, 우선주A 1,354.6주, 우선주B 200주 / GO 보통주 2,738주   - 매매대금: USD 82,509,322 (110,496,484,022원)3) 대금 지급시기: 주식매매계약상 선행조건 충족 후 거래종결일에 일시 지급4) 자금조달 방법: 당사 보유자금(IPO 공모자금)</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="168" HEIGHT="299">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="46">15. 기타 투자판단과 관련한 중요사항</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="634" HEIGHT="46">주1)</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="168" HEIGHT="46">주2)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>주1) 정정전     1) 본 거래는 당사가 Kasper Family Holdings LLC, Bayley Family Holdings LLC 및 Strand Family Holdings LLC로부터 Goltens New York Corp.의 발행주식 전부 및 Goltens Oslo AS의 발행주식 중 41.07%를 취득하는 거래입니다. 당사는 2026년 10월 8일 Kasper Family Holdings LLC, Bayley Family Holdings LLC 및 Strand Family Holdings LLC 등 3개 회사와 사이에 각 발행회사들 발행 주식에 관한 주식매매계약을 체결하였습니다.향후 본 거래를 위해 당사가 설립할 종속회사가 매수인으로서의 지위를 이전 받고 그에 따른 권리·의무의 전부를 양수할 수 있으며, 당사는 종속회사로의 지위 이전 및 권리·의무 양도가 이루어질 경우 정정공시를 이행할 예정입니다.2) 각 발행회사의 세부 내용은 다음과 같습니다(원단위 미만 버림).<Goltens New York Corp.>- 국적: 미국, 대표자: Sandeep Seth, 자본금(원): 626,617,599, 회사와 관계: -, 발행주식총수(주): 5,263.80, 주요사업: 선박 및 육상 엔진·기계설비의 유지보수, 엔지니어링 서비스※ 상기 '1. 발행회사'에서 기재한 발행주식총수는 소수점 이하를 반올림하여 5,264주로 기재하였으며. 정확한 수치는 위 표에 기재된 바와 같이 5,263.8주입니다.<Goltens Oslo AS>- 국적: 노르웨이, 대표자: Sandeep Seth, 자본금(원): 736,559,988, 회사와 관계: -, 발행주식총수(주): 20,001, 주요사업: 선박 및 육상 엔진·기계설비의 유지보수, 엔지니어링 서비스※ 상기 '1. 발행회사'의 자본금은 2025년 12월 31일 기준이며, 발행회사가 제시한 자료를 기준으로 작성하였습니다. 외화 금액의 원화환산에는 2026년 10월 8일 최초 매매 기준율(USD/KRW 1,339.20)을 적용하였습니다.3)상기 '2. 양수내역'의 양수주식수 및 '3. 양수 후 소유주식수 및 지분비율'의 소유주식수는 소수점 이하를 반올림하여 13,479주로 기재하였으며, 정확한 수치는 13,478.8주(Goltens New York Corp. 5,263.8주, Goltens Oslo AS 8,215주)입니다.4) 상기 '2. 양수내역'의 양수금액은 주식매매계약상 기본 매매대금 USD 247,527,966에 2026년 10월 8일 최초 매매 기준율(USD/KRW 1,339.20)을 적용하여 환산한 금액입니다. 최종 양수금액은 거래종결일까지 발생하거나 확인되는 현금, 차입금, 운전자본 및 기타 주식매매계약상 조정항목의 반영 여부와 실제 지급시점의 환율 등에 따라 변동될 수 있습니다.5) 상기 '2. 양수내역'의 총자산 및 자기자본은 당사의 최근 사업연도 말(2025년 12월 31일) 연결재무제표 기준입니다. 총자산대비 및 자기자본대비 비율은 원 단위 금액을 기준으로 산정하였습니다.6) 상기 '3. 양수후 소유주식수 및 지분비율'의 지분비율은 발행회사별로 상이하여 기재하지 않았으며, 각 발행회사별 양수후 소유주식수 및 지분비율은 다음과 같습니다.<Goltens New York Corp.>- 소유주식수(주): 5,263.8 (보통주 600주, 우선주A 4063.8주, 우선주B 600주), 지분비율(%): 100<Goltens Oslo AS>- 소유주식수(주): 8,215, 지분비율(%): 41.07%7) Goltens Oslo AS의 잔여 지분은 Goltens New York Corp. 및 Goltens 그룹 내 관계회사가 보유하고 있습니다. 당사가 Goltens New York Corp. 지분 100.00%와 Goltens Oslo AS 지분 41.07%를 동시에 취득하고 그룹 내 순환·교차 보유구조를 고려할 경우, 본 거래를 통해 취득하는 Goltens Oslo AS에 대한 실질 지분율은 100.00%입니다.8) '5. 양수예정일자'는 국내외 관계기관의 기업결합 승인 및 기타 주식매매계약상 선행조건의 충족을 전제로 한 예상 거래종결일입니다. 관계기관의 승인 일정, 선행조건의 충족 여부 및 거래당사자 간 협의 등에 따라 변경될 수 있습니다.9) 상기 '6. 거래상대방'의 내역은 다음과 같습니다.<Bayley Family Holdings LLC>- 자본금(원): 553,027,997, 주요사업: 지주회사 (투자 및 지분 보유업), 본점소재지(주소): 850 New Burton Road Suite 201, Dover, Kent, De, 19904, 회사와의 관계: -<Kasper Family Holdings LLC>- 자본금(원): 3,681,210,370, 주요사업: (상동), 본점소재지(주소): (상동), 회사와의 관계: -<Strand Family Holdings LLC>- 자본금(원): 639,926,006, 주요사업: (상동), 본점소재지(주소): (상동), 회사와의 관계: -(자본금은 2025. 12. 31.을 기준으로 함)10) 상기 '7. 거래대금지급'의 '2) 거래상대방별 지급금액'은 매도인 3개사의 균등 지분(각 1/3)을 기준으로 배분하였습니다. 매매대금은 주식매계약상 기본 매매대금 기준이며, 거래종결 시 조정사항 반영에 따라 변동될 수 있습니다.11) 본 거래의 외부평가기관인 삼덕회계법인은 현금흐름할인법을 적용하여 2025년 12월 31일을 평가기준일로 양수대상자산의 가치를 평가하였습니다. 평가 결과 양수대상자산의 가치는 최소 USD 216,286천에서 최대 USD 261,069천으로 산출되었으며, 실제 양수 예정가액 USD 247,527,966에 대하여 중요성의 관점에서 부적정하다고 판단할 만한 근거가 발견되지 아니하였다는 의견을 제시하였습니다.12) 본 거래는 관계기관의 기업결합 승인, 진술 및 보장의 정확성, 거래종결 시점까지의 의무 이행 등 주식매매계약에서 정한 선행조건이 충족되지 않는 경우 거래가 종결되지 않을 수 있습니다.13) 본 거래는 「자본시장과 금융투자업에 관한 법률」 제161조 제1항 제7호, 같은 법 시행령 제171조 제2항 제5호 및 관련 공시규정에 따라 주요사항보고서 제출 대상에 해당하여 본 공시를 제출합니다.14) 상기 내용은 관계기관의 승인, 주식매매계약상 선행조건 충족, 거래종결 절차의 진행상황 및 거래당사자 간 협의 등에 따라 변경될 수 있으며, 주요사항이 확정되거나 변경되는 경우 관련 법령 및 공시규정에 따라 정정공시 또는 후속공시를 진행할 예정입니다.15) 본 거래와 관련하여 이사회에서 정하지 않은 사항 및 기타 세부 업무의 처리는 대표이사 또는 대표이사가 지정하는 자에게 위임하였습니다.16) 기타 세부사항은 첨부된 외부평가기관의 평가의견서를 참고하시기 바랍니다.※ 관련공시 : 해당사항 없음     주2) 정정후     1) 당사는 2026년 10월 8일 Kasper Family Holdings LLC, Bayley Family Holdings LLC 및 Strand Family Holdings LLC 등 3개 회사와 사이에 Goltens New York Corp.의 발행주식 전부 및 Goltens Oslo AS의 발행주식 중 41.07%를 취득하는 거래에 관한 주식매매계약을 체결하였습니다.당사는 2026년 12월 16일 이사회에서 본 거래를 위해 싱가포르에 설립한 100% 종속회사인 HD HYUNDAI MARINE SOLUTION GLOBAL PTE. LTD. 에 주식매매계약상 매수인 지위 및 이에 따른 권리·의무를 이전하기 위한 합의서 체결을 승인하였으며, 같은 날 해당 합의서를 체결하여 매수인 지위 및 이에 따른 권리·의무의 전부를 이전하였습니다.이에 따라 HD HYUNDAI MARINE SOLUTION GLOBAL PTE. LTD.가 본 거래의 매수인으로서 대상회사 주식을 취득할 예정입니다.본건은 종속회사인 HD HYUNDAI MARINE SOLUTION GLOBAL PTE. LTD.를 통한 간접취득에 해당합니다.본건 지위이전으로 인한 양수대상 주식 및 양수금액의 변경은 없으며, 향후 계약 체결 및 거래 진행과정에서 주요사항이 변경되는 경우 관련 내용을 정정공시할 예정입니다.2) 각 발행회사의 세부 내용은 다음과 같습니다(원단위 미만 버림).<Goltens New York Corp.>- 국적: 미국, 대표자: Sandeep Seth, 자본금(원): 626,617,599, 회사와 관계: -, 발행주식총수(주): 5,263.80, 주요사업: 선박 및 육상 엔진·기계설비의 유지보수, 엔지니어링 서비스※ 상기 '1. 발행회사'에서 기재한 발행주식총수는 소수점 이하를 반올림하여 5,264주로 기재하였으며. 정확한 수치는 위 표에 기재된 바와 같이 5,263.8주입니다.<Goltens Oslo AS>- 국적: 노르웨이, 대표자: Sandeep Seth, 자본금(원): 736,559,988, 회사와 관계: -, 발행주식총수(주): 20,001, 주요사업: 선박 및 육상 엔진·기계설비의 유지보수, 엔지니어링 서비스※ 상기 '1. 발행회사'의 자본금은 2025년 12월 31일 기준이며, 발행회사가 제시한 자료를 기준으로 작성하였습니다. 외화 금액의 원화환산에는 2026년 10월 8일 최초 매매 기준율(USD/KRW 1,339.20)을 적용하였습니다.3) 본 거래의 외부평가기관인 삼덕회계법인은 현금흐름할인법을 적용하여 2025년 12월 31일을 평가기준일로 양수대상자산의 가치를 평가하였습니다. 평가 결과 양수대상자산의 가치는 최소 USD 216,286천에서 최대 USD 261,069천으로 산출되었으며, 실제 양수 예정가액 USD 247,527,966에 대하여 중요성의 관점에서 부적정하다고 판단할 만한 근거가 발견되지 아니하였다는 의견을 제시하였습니다.4) 본 거래는 관계기관의 기업결합 승인, 진술 및 보장의 정확성, 거래종결 시점까지의 의무 이행 등 주식매매계약에서 정한 선행조건이 충족되지 않는 경우 거래가 종결되지 않을 수 있습니다.5) 상기 내용은 관계기관의 승인, 주식매매계약상 선행조건 충족, 거래종결 절차의 진행상황 및 거래당사자 간 협의 등에 따라 변경될 수 있으며, 주요사항이 확정되거나 변경되는 경우 관련 법령 및 공시규정에 따라 정정공시 또는 후속공시를 진행할 예정입니다.6) 본 거래와 관련하여 이사회에서 정하지 않은 사항 및 기타 세부 업무의 처리는 대표이사 또는 대표이사가 지정하는 자에게 위임하였습니다.7) 기타 세부사항은 첨부된 외부평가기관의 평가의견서를 참고하시기 바랍니다.※ 관련공시 : 타법인 주식 및 출자증권 취득 결정 공시(26.12.16), 유상증자결정(종속회사의 주요경영사항) 공시(26.12.16)
+</P>
+<PGBRK></PGBRK>
+</CORRECTION>
+</LIBRARY>
+
+
+<LIBRARY>
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-0-0-0" ENG="Report on Major Issues／Reporting Obligations to the KRX" ATOCID="2">주요사항보고서 / 거래소 신고의무 사항</TITLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="141"></COL>
+<COL WIDTH="232"></COL>
+<COL WIDTH="227"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" WIDTH="364" HEIGHT="23">금융위원회 / 한국거래소 귀중</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="218" HEIGHT="23">2026 년   10 월   8 일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">회     사     명  :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">에이치디현대마린솔루션 주식회사</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">대  표   이  사  :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">김성준</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">본 점  소 재 지 :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">경기도 성남시 분당구 분당수서로 477(정자동)</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(전  화)02-479-9500</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(홈페이지)http://hd-marinesolution.com</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD WIDTH="132" HEIGHT="24">작 성 책 임 자 :</TD>
+<TD WIDTH="223" HEIGHT="24">(직  책) 경영지원부문장</TD>
+<TD WIDTH="218" HEIGHT="24">(성  명) 김 정 혁</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(전  화) 02-479-9649</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<PGBRK></PGBRK>
+</SECTION-1>
+</LIBRARY>
+
+
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-1-0-0" ENG="Decision on Acquisition of Shares or Investment Securities of Other Corporations" ATOCID="1">타법인 주식 및 출자증권 양수결정</TITLE>
+<P></P>
+
+<TABLE-GROUP ACLASS="TBL_ACOC" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" WIDTH="1059" BORDER="1">
+
+<COLGROUP WIDTH="1059">
+<COL WIDTH="217"></COL>
+<COL WIDTH="164"></COL>
+<COL WIDTH="115"></COL>
+<COL WIDTH="159"></COL>
+<COL WIDTH="122"></COL>
+<COL WIDTH="282"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="214">
+<TD WIDTH="372" COLSPAN="2" ROWSPAN="4" VALIGN="MIDDLE" AUPDATECONT="N" ENG="1. Issuing company" HEIGHT="320">1. 발행회사</TD>
+<TD WIDTH="106" ALIGN="CENTER" AUPDATECONT="N" ENG="Company name" HEIGHT="207">회사명</TD>
+<TE WIDTH="554" COLSPAN="3" ACODE="PC_NM" ALIGN="JUSTIFY" HEIGHT="207">1. Goltens New York Corp 2. Goltens Oslo AS 아래'국적', '대표자', '자본금', '회사와 관계', '발행주식총수' 및 '주요사업'은 상기 1번 GNY를 기준으로 작성되었으며, 상기 2번의 '국적', '대표자', '자본금', '회사와 관계', '발행주식총수' 및 '주요사업'은 아래 '15. 기타 투자판단과 관련한 중요사항'에 별도 기재하였으니 참고하시길 바랍니다. 또한 '2. 양수내역'은 Goltens New York Corp  및 Goltens Oslo AS  전체를 기준으로 반영되었으며, 구체적인 구분은 '15. 기타 투자판단과 관련한 중요사항'을 참고하시기 바랍니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Nationality" WIDTH="106" HEIGHT="23">국적</TD>
+<TE ACODE="PC_NT" ALIGN="CENTER" WIDTH="150" HEIGHT="23">미국</TE>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Representative" WIDTH="113" HEIGHT="23">대표자</TD>
+<TE ACODE="PC_CEO" ALIGN="CENTER" WIDTH="273" HEIGHT="23">Sandeep Seth</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Issued capital (KRW)" WIDTH="106" HEIGHT="23">자본금(원)</TD>
+<TE ACODE="PC_CPT" ALIGN="RIGHT" WIDTH="150" HEIGHT="23">626,617,037</TE>
+<TD ALIGN="CENTER" AUPDATECONT="N" VALIGN="MIDDLE" ENG="Relationship to company" WIDTH="113" HEIGHT="23">회사와 관계</TD>
+<TU VALIGN="MIDDLE" ALIGN="CENTER" AUNIT="PC_RLT" AUNITVALUE="-" WIDTH="273" HEIGHT="23" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Total number of shares issued (shrs.)" WIDTH="106" HEIGHT="46">발행주식총수(주)</TD>
+<TE ACODE="PC_STK_CNT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="150" HEIGHT="46">5,264</TE>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" AUPDATECONT="N" ENG="Main business" WIDTH="113" HEIGHT="46">주요사업</TD>
+<TE ACODE="PC_MNB" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="273" HEIGHT="46">선박 및 육상 엔진·기계설비의 유지보수, 엔지니어링 서비스</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="- Whether new shares were acquired within the last six months by third-party allotment" WIDTH="372" HEIGHT="46">   - 최근 6월 이내 제3자 배정에 의한     신주취득 여부</TD>
+<TU COLSPAN="4" VALIGN="MIDDLE" ALIGN="CENTER" AUNIT="AQ_NST_YN" AUNITVALUE="N" WIDTH="669" HEIGHT="46" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="6" VALIGN="MIDDLE" AUPDATECONT="N" ENG="2. Details of acquisition" WIDTH="208" HEIGHT="173">2. 양수내역</TD>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Number of shares to be acquired" WIDTH="155" HEIGHT="23">양수주식수(주)</TD>
+<TE COLSPAN="4" ACODE="AC_STK_CNT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Acquisition amount (KRW)(A)" WIDTH="155" HEIGHT="23">양수금액(원)(A)</TD>
+<TE COLSPAN="4" ACODE="AC_AMT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Total assets (KRW) (B)" WIDTH="155" HEIGHT="23">총자산(원)(B)</TD>
+<TE COLSPAN="4" ACODE="CRP_ASST" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Ratio to total assets (%) (A/B)" WIDTH="155" HEIGHT="23">총자산대비(%)(A/B)</TD>
+<TE COLSPAN="4" ACODE="ASST_RT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Equity (KRW)(C)" WIDTH="155" HEIGHT="23">자기자본(원)(C)</TD>
+<TE COLSPAN="4" ACODE="CRP_EQT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Ratio to equity (%) (A/C)" WIDTH="155" HEIGHT="23">자기자본대비(%)(A/C)</TD>
+<TE COLSPAN="4" ACODE="EQT_RT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" ROWSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="3. Number of shares held and shareholding ratio after acquisition" WIDTH="372" HEIGHT="53">3. 양수후 소유주식수 및 지분비율</TD>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Number of shares held (shrs.)" WIDTH="106" HEIGHT="23">소유주식수(주)</TD>
+<TE COLSPAN="3" ALIGN="RIGHT" ACODE="AFT_AC_STK_CNT" WIDTH="554" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Shareholding ratio (%)" WIDTH="106" HEIGHT="23">지분비율(%)</TD>
+<TE COLSPAN="3" ALIGN="RIGHT" ACODE="AFT_AC_SHR_RT" WIDTH="554" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="4. Purpose of acquisition" WIDTH="372" HEIGHT="23">4. 양수목적</TD>
+<TE COLSPAN="4" ACODE="AC_PPS" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="5. Scheduled acquisition date" WIDTH="372" HEIGHT="23">5. 양수예정일자</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="AC_EXT_DT" AUNITVALUE="-" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="5" VALIGN="MIDDLE" AUPDATECONT="N" ENG="6. Counterparty" WIDTH="208" HEIGHT="143">6. 거래상대방</TD>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Company name (Entity name)" WIDTH="155" HEIGHT="23">회사명(성명)</TD>
+<TE COLSPAN="4" ALIGN="CENTER" ACODE="OTH_NM" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Issued capital (KRW)" WIDTH="155" HEIGHT="23">자본금(원)</TD>
+<TE COLSPAN="4" ALIGN="CENTER" ACODE="OTH_CPT" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Main business" WIDTH="155" HEIGHT="23">주요사업</TD>
+<TE COLSPAN="4" ACODE="OTH_MNB" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Location of head office (Address)" WIDTH="155" HEIGHT="23">본점소재지(주소)</TD>
+<TE COLSPAN="4" ACODE="OTH_ADRS" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Relationship to company" WIDTH="155" HEIGHT="23">회사와의 관계</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="OTH_RLT" AUNITVALUE="-" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="7. Transaction payment" WIDTH="372" HEIGHT="23">7. 거래대금지급</TD>
+<TE COLSPAN="4" ACODE="PRC_PAY" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="5" VALIGN="MIDDLE" AUPDATECONT="N" ENG="8. Matters related to external evaluation" WIDTH="208" HEIGHT="304">8. 외부평가에 관한 사항</TD>
+<TD AUPDATECONT="N" ENG="Whether external valuation was conducted" WIDTH="155" HEIGHT="23">외부평가 여부</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="EXV_YN" AUNITVALUE="Y" WIDTH="669" HEIGHT="23" ENG="Yes">예</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="122">
+<TD AUPDATECONT="N" ENG="- Basis and reasons" WIDTH="155" HEIGHT="115"> - 근거 및 사유</TD>
+<TE COLSPAN="4" ACODE="EXV_BSS" ALIGN="JUSTIFY" WIDTH="669" HEIGHT="115">1. 근거: 「자본시장과 금융투자업에 관한 법률」제161조 및 동법 시행령 제171조에 따라 금융위원회에 제출하는 주요사항보고서 첨부서류로 사용될 목적2. 사유: 발행회사 주식을 양수함에 있어 양수도가액의 적정성 여부를 판단하기 위한 참고 자료를 제시하고, 당사가 「자본시장과 금융투자업에 관한 법률」의 규정에 따라 제출하는 주요사항보고서의 첨부 서류로 사용하기 위함</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD AUPDATECONT="N" ENG="External evaluator’s name" WIDTH="155" HEIGHT="23">외부평가기관의 명칭</TD>
+<TE COLSPAN="4" ACODE="EXV_NM" ALIGN="CENTER" WIDTH="669" HEIGHT="23">삼덕회계법인</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD AUPDATECONT="N" ENG="Period of external valuation" WIDTH="155" HEIGHT="23">외부평가 기간</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="EXV_PROD" AUNITVALUE="20260917-20261008" WIDTH="669" HEIGHT="23">2026년 09월 17일 ~ 2026년 10월 08일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="99">
+<TD AUPDATECONT="N" ENG="Opinion of external valuation" WIDTH="155" HEIGHT="92">외부평가 의견</TD>
+<TE COLSPAN="4" ACODE="EXV_OPN" ALIGN="JUSTIFY" WIDTH="669" HEIGHT="92">상기 평가인이 현금흐름할인법을 적용하여 평가한 양수대상자산의 가치는 평가기준일인 2025년 12월 31일 현재 최소 USD 216,286천에서 최대 USD 261,069천으로 산출되었습니다. 실제 양수 예정가액은 USD 247,527,966으로, 중요성의 관점에서 부적정하다고 판단할 만한 근거가 발견되지 아니하였습니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="9. Board resolution date (decision date)" WIDTH="372" HEIGHT="23">9. 이사회결의일(결정일)</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="DRT_RSLT_DT" AUNITVALUE="20261008" WIDTH="669" HEIGHT="23">2026년 10월 08일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="- Attendance of independent(outside) directors" WIDTH="208" HEIGHT="53">   - 독립(사외)이사* 참석여부</TD>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Present (No.)" WIDTH="155" HEIGHT="23">참석(명)</TD>
+<TE COLSPAN="4" ALIGN="RIGHT" ACODE="ODRT_ATD_CNT" WIDTH="669" HEIGHT="23">4</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Absent (No.)" WIDTH="155" HEIGHT="23">불참(명)</TD>
+<TE COLSPAN="4" ALIGN="RIGHT" ACODE="ODRT_NATD_CNT" WIDTH="669" HEIGHT="23">0</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="- Attendance of auditors (members of Audit Committee who are not independent(outside) directors)" WIDTH="372" HEIGHT="23">   - 감사(독립(사외)이사*가 아닌 감사위원) 참석여부</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="ADT_ATD_YN" AUNITVALUE="-" WIDTH="669" HEIGHT="23" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="10. Whether deemed a backdoor listing" WIDTH="372" HEIGHT="23">10. 우회상장 해당 여부</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="BDL_YN" AUNITVALUE="N" WIDTH="669" HEIGHT="23" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="- Plans for capital increase by third-party allotment, etc. within the next 6 months" WIDTH="372" HEIGHT="23">   - 향후 6월이내 제3자배정 증자 등 계획</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="INC_PLAN_YN" AUNITVALUE="N" WIDTH="669" HEIGHT="23" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="11. Whether satisfying backdoor listing requirements for the issuing company (Other corporation)" WIDTH="372" HEIGHT="23">11. 발행회사(타법인)의 우회상장 요건 충족여부</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="BDL_RQST_YN" AUNITVALUE="N" WIDTH="669" HEIGHT="23" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="12. Whether subject to the Fair Trade Commission reporting requirements" WIDTH="372" HEIGHT="23">12. 공정거래위원회 신고대상 여부</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="FTC_RPT_YN" AUNITVALUE="N" WIDTH="669" HEIGHT="23" ENG="Non-applicable">미해당</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="13. Whether signed a put option contract, etc." WIDTH="372" HEIGHT="23">13. 풋옵션 등 계약 체결여부</TD>
+<TU COLSPAN="4" ALIGN="CENTER" AUNIT="PO_CTRT_YN" AUNITVALUE="N" WIDTH="669" HEIGHT="23" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ENG="- Contract details" WIDTH="372" HEIGHT="23">   - 계약내용</TD>
+<TE COLSPAN="4" ACODE="PO_CTRT_DTL" ALIGN="CENTER" WIDTH="669" HEIGHT="23">-</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P USERMARK="F-GL10 ">* 상장회사는 독립이사, 비상장회사는 사외이사에 해당</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="608" BORDER="0">
+
+<COLGROUP WIDTH="608">
+<COL WIDTH="608"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="599" AUPDATECONT="N" ENG="14. Plans for future corporate restructuring" HEIGHT="23">14. 향후 회사구조개편에 관한 계획</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>보고서 제출일 현재 본 거래 완료 이후 발행회사의 합병, 분할, 영업양수도 또는 별도 상장 등 구체적으로 결정된 회사구조개편 계획은 없습니다. 향후 조직 및 사업운영 효율화 등을 위한 구조개편 사항이 구체적으로 결정되는 경우 관련 법령 및 공시규정에 따라 공시할 예정입니다.</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="608" BORDER="0">
+
+<COLGROUP WIDTH="608">
+<COL WIDTH="608"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="599" AUPDATECONT="N" ENG="15. Other matters to be factored into investment decisions" HEIGHT="23">15. 기타 투자판단과 관련한 중요사항</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>1) 당사는 2026년 10월 8일 Kasper Family Holdings LLC, Bayley Family Holdings LLC 및 Strand Family Holdings LLC 등 3개 회사와 사이에 Goltens New York Corp.의 발행주식 전부 및 Goltens Oslo AS의 발행주식 중 41.07%를 취득하는 거래에 관한 주식매매계약을 체결하였습니다.당사는 2026년 12월 16일 이사회에서 본 거래를 위해 싱가포르에 설립한 100% 종속회사인 *HD HYUNDAI MARINE SOLUTION GLOBAL PTE. LTD. 에 주식매매계약상 매수인 지위 및 이에 따른 권리·의무를 이전하기 위한 합의서 체결을 승인하였으며, 같은 날 해당 합의서를 체결하여 매수인 지위 및 이에 따른 권리·의무의 전부를 이전하였습니다.이에 따라 *HD HYUNDAI MARINE SOLUTION GLOBAL PTE. LTD.가 본 거래의 매수인으로서 대상회사 주식을 취득할 예정입니다.본건은 종속회사인 HD HYUNDAI MARINE SOLUTION GLOBAL PTE. LTD.를 통한 간접취득에 해당합니다.본건 지위이전으로 인한 양수대상 주식 및 양수금액의 변경은 없으며, 향후 계약 체결 및 거래 진행과정에서 주요사항이 변경되는 경우 관련 내용을 정정공시할 예정입니다.2) 각 발행회사의 세부 내용은 다음과 같습니다(원단위 미만 버림).<Goltens New York Corp.></P>
+
+<TABLE WIDTH="727" BORDER="1" ACLASS="NORMAL">
+
+<COLGROUP WIDTH="727">
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="277"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="141" ALIGN="CENTER" USERMARK="BC0XD7D7D7" HEIGHT="23">국적</TD>
+<TD WIDTH="141" ALIGN="CENTER" USERMARK="BC0XD7D7D7" HEIGHT="23">미국</TD>
+<TD WIDTH="141" ALIGN="CENTER" USERMARK="BC0XD7D7D7" HEIGHT="23">대표자</TD>
+<TD WIDTH="268" ALIGN="CENTER" USERMARK="BC0XD7D7D7" HEIGHT="23">Sandeep Seth</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23">자본금(원)</TD>
+<TD ALIGN="CENTER" WIDTH="141" HEIGHT="23">626,617,599</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23">회사와 관계</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="268" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD ALIGN="CENTER" WIDTH="141" HEIGHT="46">발행주식총수(주)</TD>
+<TD VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="141" HEIGHT="46">5,263.8</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="46">주요사업</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="268" HEIGHT="46">선박 및 육상 엔진·기계설비의 유지보수, 엔지니어링 서비스</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P>※ 상기 '1. 발행회사'에서 기재한 발행주식총수는 소수점 이하를 반올림하여 5,264주로 기재하였으며. 정확한 수치는 위 표에 기재된 바와 같이 5,263.8주입니다. <Goltens Oslo AS></P>
+
+<TABLE WIDTH="726" ACLASS="NORMAL" AFIXTABLE="N" BORDER="1">
+
+<COLGROUP WIDTH="726">
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="276"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" WIDTH="141" USERMARK="BC0XD7D7D7" HEIGHT="23">국적</TD>
+<TD ALIGN="CENTER" WIDTH="141" USERMARK="BC0XD7D7D7" HEIGHT="23">노르웨이</TD>
+<TD ALIGN="CENTER" WIDTH="141" USERMARK="BC0XD7D7D7" HEIGHT="23">대표자</TD>
+<TD ALIGN="CENTER" WIDTH="267" USERMARK="BC0XD7D7D7" HEIGHT="23">Sandeep Seth</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23">자본금(원)</TD>
+<TD ALIGN="CENTER" WIDTH="141" HEIGHT="23">736,559,988</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23">회사와 관계</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="267" HEIGHT="23">-</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD ALIGN="CENTER" WIDTH="141" HEIGHT="46">발행주식총수(주)</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="46">20,001</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="46">주요사업</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="267" HEIGHT="46">선박 및 육상 엔진·기계설비의 유지보수, 엔지니어링 서비스</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<P>※ 상기 '1. 발행회사'의 자본금은 2025년 12월 31일 기준이며, 발행회사가 제시한 자료를 기준으로 작성하였습니다. 외화 금액의 원화환산에는 2026년 10월 8일 최초 매매 기준율(USD/KRW 1,339.20)을 적용하였습니다.3) 본 거래의 외부평가기관인 삼덕회계법인은 현금흐름할인법을 적용하여 2025년 12월 31일을 평가기준일로 양수대상자산의 가치를 평가하였습니다. 평가 결과 양수대상자산의 가치는 최소 USD 216,286천에서 최대 USD 261,069천으로 산출되었으며, 실제 양수 예정가액 USD 247,527,966에 대하여 중요성의 관점에서 부적정하다고 판단할 만한 근거가 발견되지 아니하였다는 의견을 제시하였습니다.4) 본 거래는 관계기관의 기업결합 승인, 진술 및 보장의 정확성, 거래종결 시점까지의 의무 이행 등 주식매매계약에서 정한 선행조건이 충족되지 않는 경우 거래가 종결되지 않을 수 있습니다.5) 상기 내용은 관계기관의 승인, 주식매매계약상 선행조건 충족, 거래종결 절차의 진행상황 및 거래당사자 간 협의 등에 따라 변경될 수 있으며, 주요사항이 확정되거나 변경되는 경우 관련 법령 및 공시규정에 따라 정정공시 또는 후속공시를 진행할 예정입니다.6) 본 거래와 관련하여 이사회에서 정하지 않은 사항 및 기타 세부 업무의 처리는 대표이사 또는 대표이사가 지정하는 자에게 위임하였습니다.7) 기타 세부사항은 첨부된 외부평가기관의 평가의견서를 참고하시기 바랍니다.
+<SPAN>※ 관련공시 : 타법인 주식 및 출자증권 취득 결정 공시(26.12.16), 유상증자결정(종속회사의 주요경영사항) 공시(26.12.16)</SPAN>
+<SPAN></SPAN>
+</P>
+<P></P>
+
+<TABLE-GROUP ACLASS="TBL_PC_FS" ADELETETABLE="N">
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="611" BORDER="0">
+
+<COLGROUP WIDTH="611">
+<COL WIDTH="611"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD VALIGN="MIDDLE" WIDTH="602" AUPDATECONT="N" ENG="【 Condensed Financial Statement of Issuing Company 】" HEIGHT="23">【 발행회사의 요약 재무상황 】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="881" BORDER="0">
+
+<COLGROUP WIDTH="881">
+<COL WIDTH="881"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TU ALIGN="RIGHT" WIDTH="872" AUNIT="WON" AUNITVALUE="2" HEIGHT="23" ENG="(Unit: KRW 1,000)">(단위 : 천원)</TU>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="882" BORDER="1">
+
+<COLGROUP WIDTH="882">
+<COL WIDTH="78"></COL>
+<COL WIDTH="113"></COL>
+<COL WIDTH="100"></COL>
+<COL WIDTH="100"></COL>
+<COL WIDTH="92"></COL>
+<COL WIDTH="113"></COL>
+<COL WIDTH="100"></COL>
+<COL WIDTH="82"></COL>
+<COL WIDTH="104"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TH VALIGN="MIDDLE" WIDTH="69" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Category" HEIGHT="23">구  분</TH>
+<TH VALIGN="MIDDLE" WIDTH="104" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Total assets" HEIGHT="23">자산총계</TH>
+<TH VALIGN="MIDDLE" WIDTH="91" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Total liabilities" HEIGHT="23">부채총계</TH>
+<TH VALIGN="MIDDLE" WIDTH="91" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Total equity" HEIGHT="23">자본총계</TH>
+<TH VALIGN="MIDDLE" WIDTH="83" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Issued capital" HEIGHT="23">자본금</TH>
+<TH VALIGN="MIDDLE" WIDTH="104" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Sales" HEIGHT="23">매출액</TH>
+<TH VALIGN="MIDDLE" WIDTH="91" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Profit" HEIGHT="23">당기순이익</TH>
+<TH VALIGN="MIDDLE" WIDTH="73" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Audit opinion" HEIGHT="23">감사의견</TH>
+<TH VALIGN="MIDDLE" WIDTH="95" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="External auditor" HEIGHT="23">외부감사인</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Current year" WIDTH="69" HEIGHT="23">당해연도</TD>
+<TE VALIGN="MIDDLE" ACODE="PC_ASST_01" ALIGN="RIGHT" WIDTH="104" HEIGHT="23">138,188,389</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_DBT_01" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">67,574,556</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_CPT_SUM_01" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">70,613,833</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_CPT_01" ALIGN="RIGHT" WIDTH="83" HEIGHT="23">1,363,178</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_SALE_01" ALIGN="RIGHT" WIDTH="104" HEIGHT="23">202,527,650</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_NP_01" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">11,140,038</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_AD_OPN_01" ALIGN="CENTER" WIDTH="73" HEIGHT="23">미확인</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_EXAD_01" ALIGN="CENTER" WIDTH="95" HEIGHT="23">미확인</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Previous fiscal year" WIDTH="69" HEIGHT="23">전년도</TD>
+<TE VALIGN="MIDDLE" ACODE="PC_ASST_02" ALIGN="RIGHT" WIDTH="104" HEIGHT="23">145,139,176</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_DBT_02" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">78,108,726</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_CPT_SUM_02" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">67,030,450</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_CPT_02" ALIGN="RIGHT" WIDTH="83" HEIGHT="23">1,398,251</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_SALE_02" ALIGN="RIGHT" WIDTH="104" HEIGHT="23">197,369,837</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_NP_02" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">10,495,925</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_AD_OPN_02" ALIGN="CENTER" WIDTH="73" HEIGHT="23">미확인</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_EXAD_02" ALIGN="CENTER" WIDTH="95" HEIGHT="23">미확인</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Two fiscal years prior" WIDTH="69" HEIGHT="23">전전년도</TD>
+<TE VALIGN="MIDDLE" ACODE="PC_ASST_03" ALIGN="RIGHT" WIDTH="104" HEIGHT="23">150,707,161</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_DBT_03" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">86,855,641</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_CPT_SUM_03" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">63,851,520</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_CPT_03" ALIGN="RIGHT" WIDTH="83" HEIGHT="23">1,457,608</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_SALE_03" ALIGN="RIGHT" WIDTH="104" HEIGHT="23">198,778,279</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_NP_03" ALIGN="RIGHT" WIDTH="91" HEIGHT="23">14,034,858</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_AD_OPN_03" ALIGN="CENTER" WIDTH="73" HEIGHT="23">미확인</TE>
+<TE VALIGN="MIDDLE" ACODE="PC_EXAD_03" ALIGN="CENTER" WIDTH="95" HEIGHT="23">미확인</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+
+<P>
+<SPAN>※ 요약 재무상황은 Goltens New York Corp.(이하 "GNY") 및 Goltens Oslo AS(이하 "GO")와 각 사가 지배하는 계열회사를 하나의 가상 보고실체로 합산한 pro-forma 재무정보입니다. 당사는 본 거래의 실사 및 외부평가기관의 가치평가를 위 pro-forma 기준으로 수행하였습니다. 이는 양수대상 사업이 GNY와 GO 및 그 계열회사들에 걸쳐 단일 사업(엔진 등 유지보수 서비스 및 부품 판매)으로 운영되고 있어, 개별 법인의 단독 재무제표로는 양수대상 사업의 경제적 실질을 파악할 수 없다고 판단했기 때문입니다.※ GNY와 GO의 별도 재무제표는 하위 계열회사에 대한 투자를 원가법으로 계상하고 있어 계열회사의 자산, 부채, 매출이 반영되지 않습니다. 이에 각 법인 별 요약 재무상황은 기재하지 않았으며, 투자자의 이해를 돕기 위해 아래 핵심 사항을 기재합니다.- GNY(2025년 말, 단독 기준): 자산총계 [13,304]백만 원, 부채총계 [23,316]백만 원, 자본총계 [-10,012]백만 원(자본잠식), 당기순손실 [1,708]백만 원. 미국 외부 감사인으로부터 검토된 재무제표.- GO(2025년 말, 단독 기준): 자산총계 [2,841]백만 원, 부채총계 [164]백만 원, 자본총계 [2,677]백만 원, 당기순손실 [94]백만 원. 감사의견 미확인.※ 합산 시 법인 간 내부거래 및 채권·채무는 제거 하였으며, 합산 기준과 조정 내역은 첨부된 외부평가기관의 평가의견서를 참고하시기 바랍니다.※ pro-forma 정보는 양수 대상 법인들의 법적 재무상태를 나타내는 것이 아님을 유의하시기 바랍니다.</SPAN>
+<SPAN USERMARK="F-10 "></SPAN>
+</P>
+
+<P></P>
+
+<P></P>
+<P></P>
+</SECTION-1>
+</BODY>
+</DOCUMENT>

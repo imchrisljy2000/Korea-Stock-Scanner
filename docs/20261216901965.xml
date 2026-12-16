@@ -1,0 +1,149 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>휴림에이텍/불성실공시법인지정/(2026.12.16)불성실공시법인지정(공시번복)</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:596px;font-weight:bold;text-align:center;">불성실공시법인지정</span> 
+     </div> 
+    </div> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD2_Form0_Table0" style="margin:0px 0px 20px 0px;width:588px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td colspan="2" width="588"> <span style="width:588px;font-size:10pt;">1. 불성실공시법인 지정내역</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">유형</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">공시번복</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">내용</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">유상증자결정(주주배정 후 실권주 일반공모) 철회</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">원공시일</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">2026-03-11</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">공시일</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">2026-11-05</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">지정예고일</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">2026-12-04</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">지정일</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">2026-12-17</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">부과벌점</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;text-align:right;">0.0</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">공시위반제재금(원)</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;text-align:right;">10,000,000</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">공시책임자 등 교체요구 여부</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">미해당</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">- 교체요구 대상</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">- 교체사유</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">2. 최근 1년간 불성실공시법인 부과벌점(당해 부과벌점 포함)</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;text-align:right;">0.0</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">3. 근거규정</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">코스닥시장 공시규정 제28조, 제32조 및 제34조</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="200"> <span style="width:200px;font-size:10pt;">4. 기타</span> </td> 
+       <td width="388"> <span class="xforms_input" style="width:388px;font-size:10pt;">* 동사의 부과벌점은 2.5점이나, 이에 대하여 공시위반제재금 1,000만원(2.5점*400만원)을 대체부과함 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">* 공시위반제재금 납부기한은 부과통지일로부터 1월 이내이며, 제재금 미납시에는 가중벌점[(미납 제재금/부과벌점에 곱한 금액)*1.2]이 부과될 수 있음</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+   </div> 
+  </div>  
+ </body>
+</html>

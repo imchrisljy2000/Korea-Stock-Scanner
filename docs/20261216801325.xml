@@ -1,0 +1,130 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>STX/회생절차 종결신청/(2026.12.16)회생절차 종결신청</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:592px;font-weight:bold;text-align:center;">회생절차 종결신청</span> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD1_Form0_Table0" style="margin:0px 0px 20px 0px;width:591px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">1. 사건번호</span> </td> 
+       <td colspan="2" width="365"> <span class="xforms_input" style="width:365px;font-size:10pt;">2025회합347 회생</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">2. 신청인(회사와의 관계)</span> </td> 
+       <td colspan="2" width="365"> <span class="xforms_input" style="width:365px;font-size:10pt;">주식회사 STX(본인)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">3. 관할법원</span> </td> 
+       <td colspan="2" width="365"> <span class="xforms_input" style="width:365px;font-size:10pt;">서울회생법원</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">4. 신청사유</span> </td> 
+       <td colspan="2" width="365"> <span class="xforms_input" style="width:365px;font-size:10pt;">1. 당사는 2025.12.19. 회생절차개시를 신청하여 2025.12.19. 보전처분, 2026. 4. 6. 회생절차 개시결정 및 2026.9.16. 회생계획 인가결정을 받은 회사입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">2. 당사는 2026.2.5. 서울회생법원으로부터 인가 전 M&amp;A 추진 허가를 받아 2026.3.24. 범한산업 컨소시엄과 조건부 투자계약을 체결하였습니다. 이후 공개경쟁입찰을 거쳐 범한산업 컨소시엄을 최종인수예정자로 선정하였으며, 2026.6.26. 법원의 허가에 따라 투자계약상 인수자 지위를 범한산업 주식회사로 변경하였습니다. 총 인수대금 680억원(유상증자 100%) 등 투자계약의 내용을 반영한 회생계획안이 2026.9.16. 관계인집회에서 가결되어 인가결정을 받았습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">3. 인가된 회생계획에 따라 인수대금 중 매각주간사 용역보수 1,002,000,000원(부가가치세 별도)을 차감한 66,998,000,000원을 변제재원으로 편성하였으며, 법원의 허가를 받아 확정 회생담보권 및 회생채권의 현금변제 대상액 52,476,794,965원을 전액 변제하였습니다. 또한 미확정·미발생채권의 변제를 위한 유보금 14,514,977,293원을 2026.10.26. 한국산업은행 에스크로 계좌에 예치하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">4. 당사는 회생계획에 따른 출자전환, 주식병합 및 유상증자를 완료하였으며, 2026.11.19. 임시주주총회 및 이사회를 통해 신규 이사 및 감사위원 선임과 대표이사 선임을 완료하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">5. 이와 같이 당사는 회생채권 변제 및 임원 변경 등 인가된 회생계획의 주요 사항을 이행하였으며, 개선된 재무구조와 인수자의 적극적인 사업 활성화 정책을 기반으로 향후 안정적인 성장 및 발전이 가능한 입지를 확보하였다고 판단되는 바, 첨부와 같은 내용으로 회생절차 종결을 신청하오니 허가하여 주시기 바랍니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">5. 신청일자</span> </td> 
+       <td colspan="2" width="365"> <span class="xforms_input" style="width:365px;font-size:10pt;">2026-12-08</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">6. 확인일자</span> </td> 
+       <td colspan="2" width="365"> <span class="xforms_input" style="width:365px;font-size:10pt;">2026-12-08</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">7. 향후대책 및 일정</span> </td> 
+       <td colspan="2" width="365"> <span class="xforms_input" style="width:365px;font-size:10pt;">회생절차 종결신청에 대한 법원의 결정이 있을 경우 즉시 공시할 예정입니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="3" width="591"> <span style="width:591px;font-size:10pt;">8. 기타 투자판단과 관련한 중요사항</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="3" width="591"> <span class="xforms_input" style="width:591px;font-size:10pt;">- 상기 '5. 신청일자' 및 '6. 확인일자'는 당사가 회생절차 종결신청을 서울회생법원에 제출한 일자입니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="226"> <span style="width:226px;font-size:10pt;">※ 관련공시</span> </td> 
+       <td colspan="2" width="365"> <span style="width:365px;font-size:10pt;"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20251219000410&amp;rcpno=20251219000324&amp;orgid=F&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2025-12-19 회생절차개시신청</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20251222000728&amp;rcpno=20251222000449&amp;orgid=F&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2025-12-22 회생절차개시신청</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260403001166&amp;rcpno=20260403003189&amp;orgid=F&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-04-03 회생절차개시신청</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260406000930&amp;rcpno=20260406000930&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-04-06 회생절차개시결정</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260916000442&amp;rcpno=20260916000442&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-09-16 회생계획 인가</a> <br xmlns:java="http://xml.apache.org/xalan/java"> </span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+   </div> 
+  </div>  
+ </body>
+</html>

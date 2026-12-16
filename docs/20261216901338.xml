@@ -1,0 +1,228 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>휴맥스/주식소각 결정/(2026.12.16)주식소각 결정</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <div id="LIB_LC000" style="width:600px;font-size:10pt;;padding:0 0 20 0"> 
+     <div> 
+      <div> 
+       <span style="width:600px;font-size:10pt;font-weight:bold;text-align:center;">정정신고(보고)</span> 
+       <table border="0" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_Table1" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;"> 
+        <tbody> 
+         <tr> 
+          <td width="434"> <span style="width:434px;font-size:10pt;text-align:right;">정정일자</span> </td> 
+          <td width="166"> <span class="xforms_input" style="width:166px;font-size:10pt;">2026-12-16</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_RepeatTable0" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">1. 정정관련 공시서류</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">주식소각결정</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">2. 정정관련 공시서류제출일</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">2026년 11월 10일</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">3. 정정사유</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">합병 승계 자기주식의 장부가액 재산정에 따른 소각예정금액 정정</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="600"> <span style="width:600px;font-size:10pt;">4. 정정사항</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정항목</span> </td> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정전</span> </td> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정후</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">4. 소각예정금액(원)</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">77,955,043,595</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">44,723,637,583</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">11. 기타 투자판단에 참고할 사항</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">- 상기 '4. 소각예정금액'은 소각 대상 자기주식의 이사회 결의일 현재 장부가액 기준입니다.</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">- 상기 '4. 소각예정금액'은 소각 대상 자기주식의 장부가액 기준이며, 합병으로 승계한 자기주식은 동일지배하 합병에 해당하여 소멸회사인 ㈜휴맥스홀딩스의 연결재무제표상 장부금액으로 산정하였습니다.</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_Table0" style="margin:0px 0px 20px 0px;width:599px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td width="599"> <span class="xforms_input" style="width:599px;font-size:10pt;">- 당사가 합병(합병기일: 2026.10.01)으로 승계한 자기주식 1,535,273주의 장부가액을 합병 후 재무제표 기준으로 재산정함에 따라 소각예정금액을 정정합니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">- 최초 공시 시점에는 합병 후 재무제표 작성 전으로, 소멸회사인 ㈜휴맥스홀딩스의 별도재무제표상 장부가액(77,062,747,386원)을 기준으로 기재하였으나, 본 합병이 동일지배하 거래에 해당하여 ㈜휴맥스홀딩스의 연결재무제표상 장부금액(43,831,341,374원)으로 승계하는 것으로 확정되어 이를 반영하였습니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">- 소각한 주식의 종류와 수 등 그 밖의 사항은 변동 없습니다.</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+      </div> 
+     </div> 
+    </div> 
+    <div class="xforms_title"> 
+     <div> 
+      <span class="title" style="width:596px;font-weight:bold;text-align:center;">주식소각 결정</span> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD6_Form0_Table0" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td rowspan="2" width="191"> <span style="width:191px;font-size:10pt;">1. 소각할 주식의 종류와 수</span> </td> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">보통주식(주)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">1,671,373</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">종류주식(주)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="191"> <span style="width:191px;font-size:10pt;">2. 발행주식총수</span> </td> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">보통주식(주)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">7,524,831</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">종류주식(주)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">3. 1주당 가액(원)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">5,000</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">4. 소각예정금액(원)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">44,723,637,583</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="191"> <span style="width:191px;font-size:10pt;">5. 소각을 위한 자기주식 취득 예정기간</span> </td> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">시작일</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">종료일</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">6. 소각할 주식의 취득방법</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">기취득 자기주식</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">7. 소각 예정일</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">2026-11-18</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">8. 자기주식 취득 위탁 투자중개업자</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">9. 이사회결의일</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">2026-11-10</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="2" width="191"> <span style="width:191px;font-size:10pt;">-사외이사 참석여부</span> </td> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">참석(명)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">1</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="89"> <span style="width:89px;font-size:10pt;text-align:center;">불참(명)</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;text-align:right;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">-감사(감사위원) 참석여부</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">참석</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="280"> <span style="width:280px;font-size:10pt;">10. 공정거래위원회 신고대상 여부</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">미해당</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" rowspan="2" width="280"> <span style="width:280px;font-size:10pt;">11. 기타 투자판단에 참고할 사항</span> </td> 
+       <td colspan="2" width="320"> <span class="xforms_input" style="width:320px;font-size:10pt;">- 상기 사항은 당사의 자기주식 1,671,373주를 주주환원 및 주주가치 제고를 위해 소각하는 건입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 '6. 소각할 주식의 취득방법'의 기취득 자기주식 내역은 다음과 같습니다. <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> ① 합병기일(2026년 10월 01일)에 소멸회사인 ㈜휴맥스홀딩스가 보유하던 당사 주식 1,535,273주를 승계하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> ② 합병반대주주의 주식매수청구권 행사 및 매수가격 조정 합의에 따라 132,457주를 취득하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> ③ 합병신주 배정 시 발생한 단수주 3,643주를 취득하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 금번 소각은 이사회 결의에 따라 기취득 자기주식을 소각하는 건으로, 발행주식총수(보통주)가 감소하나 자본금은 감소하지 않습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 '4. 소각예정금액'은 소각 대상 자기주식의 장부가액 기준이며, 합병으로 승계한 자기주식은 동일지배하 합병에 해당하여 소멸회사인 ㈜휴맥스홀딩스의 연결재무제표상 장부금액으로 산정하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 '7. 소각 예정일'은 이사회 결의에 의하며, 관계기관 협의에 따라 변동될 수 있습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 주식 소각은 기 취득한 자기주식을 소각하는 경우로 본 공시로 주요사항보고서인 자기주식처분공시를 갈음합니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="94"> <span style="width:94px;font-size:10pt;">※관련공시</span> </td> 
+       <td width="226"> <span class="xforms_input" style="width:226px;font-size:10pt;">-</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+   </div> 
+  </div>  
+ </body>
+</html>

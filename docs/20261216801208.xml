@@ -1,0 +1,222 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>한국자산신탁/소송등의제기ㆍ신청(일정금액 이상의 청구)/(2026.12.16)소송등의제기ㆍ신청(일정금액 이상의 청구)</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <div id="LIB_LC000" style="width:600px;font-size:10pt;;padding:0 0 20 0"> 
+     <div> 
+      <div> 
+       <span style="width:600px;font-size:10pt;font-weight:bold;text-align:center;">정정신고(보고)</span> 
+       <table border="0" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_Table1" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;"> 
+        <tbody> 
+         <tr> 
+          <td width="434"> <span style="width:434px;font-size:10pt;text-align:right;">정정일자</span> </td> 
+          <td width="166"> <span class="xforms_input" style="width:166px;font-size:10pt;">2026-12-16</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_RepeatTable0" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">1. 정정관련 공시서류</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">소송 등의 제기ㆍ신청(일정금액 이상의 청구)</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">2. 정정관련 공시서류제출일</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">2026-12-14</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">3. 정정사유</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">청구금액의 변경 등(소 일부 취하)</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="600"> <span style="width:600px;font-size:10pt;">4. 정정사항</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정항목</span> </td> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정전</span> </td> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정후</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2. 원고·신청인</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">노○○ 외 438명</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">노○○ 외 434명</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">4. 청구금액</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">175,176,601,000</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">173,335,851,000</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">4. 자기자본대비(%)</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">16.17</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">16.00</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">7. 제기ㆍ신청일자</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2026-12-09</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2026-12-14</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">8. 확인일자</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2026-12-14</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2026-12-16</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">9. 기타 투자판단에 참고할 사항</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2. 최초 소송 제기 당시('24.07.17) 소가(94억원)는 공시해당금원에 미치지 아니하였으나, 청구취지 변경(원고 465명, 소가:192,066,911,000원)을 통해 청구금액이 증액되어 '25.10.27자로 공시하였으며, 본 정정공시는 '26.12.09.~10.기간 중 원고 중 3인의 소일부취하에 따라 원고 및 소가가 변동(원고 439명, 소가: 175,176,601,000원)되었음을 '26.12.14.자로 소송대리인으로부터 확인하였기에, 그 사실을 동일 일자로 정정공시하는 건입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">※ 지난 변동내역은 다음과 같습니다. (공시일자 기준) <br java="http://xml.apache.org/xalan/java">○ 원고의 청구취지 및 청구원인 변경 <br java="http://xml.apache.org/xalan/java">25.10.27., '25.11.12., '26.6.2, '26.7.23. <br java="http://xml.apache.org/xalan/java">○ 일부 원고측의 소취하 : <br java="http://xml.apache.org/xalan/java">25.12.03., '25.12.29., '25.12.30., '26.1.6., '26.1.8., '26.1.26. '26.6.12. '26.9.21., '26.11.6., '26.11.17., '26.11.19., '26.11.23., '26.11.26., '26.12.03., '26.12.14.</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2. 최초 소송 제기 당시('24.07.17) 소가(94억원)는 공시해당금원에 미치지 아니하였으나, 청구취지 변경(원고 465명, 소가:192,066,911,000원)을 통해 청구금액이 증액되어 '25.10.27자로 공시하였으며, 본 정정공시는 '26.12.14.~15.기간 중 원고 중 4인의 소일부취하에 따라 원고 및 소가가 변동(원고 435명, 소가: 173,335,851,000원)되었음을 '26.12.16.자로 소송대리인으로부터 확인하였기에, 그 사실을 동일 일자로 정정공시하는 건입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">※ 지난 변동내역은 다음과 같습니다. (공시일자 기준) <br java="http://xml.apache.org/xalan/java">○ 원고의 청구취지 및 청구원인 변경 <br java="http://xml.apache.org/xalan/java">25.10.27., '25.11.12., '26.6.2, '26.7.23. <br java="http://xml.apache.org/xalan/java">○ 일부 원고측의 소취하 : <br java="http://xml.apache.org/xalan/java">25.12.03., '25.12.29., '25.12.30., '26.1.6., '26.1.8., '26.1.26. '26.6.12. '26.9.21., '26.11.6., '26.11.17., '26.11.19., '26.11.23., '26.11.26., '26.12.03., '26.12.14., '26.12.16.</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_Table0" style="margin:0px 0px 20px 0px;width:599px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td width="599"> <span class="xforms_input" style="width:599px;font-size:10pt;">-</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+      </div> 
+     </div> 
+    </div> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:592px;font-weight:bold;text-align:center;">소송등의제기ㆍ신청(일정금액 이상의 청구)</span> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD1_Form0_Table0" style="margin:0px 0px 20px 0px;width:595px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td colspan="2" width="219"> <span style="width:219px;font-size:10pt;">1. 사건의 명칭</span> </td> 
+       <td width="138"> <span class="xforms_input" style="width:138px;font-size:10pt;">분양계약 취소, 해제 및 원상회복 등</span> </td> 
+       <td width="70"> <span style="width:70px;font-size:10pt;text-align:center;">사건번호</span> </td> 
+       <td width="168"> <span class="xforms_input" style="width:168px;font-size:10pt;">2024가합76544</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="219"> <span style="width:219px;font-size:10pt;">2. 원고(신청인)</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">노○○ 외 434명</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="219"> <span style="width:219px;font-size:10pt;">3. 청구내용</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">원고의 소 일부 취하로 인한 소가 변동</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="4" width="99"> <span style="width:99px;font-size:10pt;">4. 청구금액</span> </td> 
+       <td width="120"> <span style="width:120px;font-size:10pt;">청구금액(원)</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;text-align:right;">173,335,851,000</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="120"> <span style="width:120px;font-size:10pt;">자기자본(원)</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;text-align:right;">1,083,326,461,953</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="120"> <span style="width:120px;font-size:10pt;">자기자본대비(%)</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;text-align:right;">16.00</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="120"> <span style="width:120px;font-size:10pt;">대규모법인여부</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">미해당</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="219"> <span style="width:219px;font-size:10pt;">5. 관할법원</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">서울중앙지방법원</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="219"> <span style="width:219px;font-size:10pt;">6. 향후대책</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">원고들의 분양대금반환청구와 관련하여, 당사는 원고들과 체결한 공급계약서상의 기재사실에 따라 신탁재산의 범위 내에서 책임을 부담한다는 항변을 개진할 예정으로, 고유재산에 미치는 영향은 사실상 거의 없을 것으로 판단됨</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="219"> <span style="width:219px;font-size:10pt;">7. 제기ㆍ신청일자</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">2026-12-14</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="219"> <span style="width:219px;font-size:10pt;">8. 확인일자</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">2026-12-16</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" rowspan="2" width="219"> <span style="width:219px;font-size:10pt;">9. 기타 투자판단과 관련한 중요사항</span> </td> 
+       <td colspan="3" width="376"> <span class="xforms_input" style="width:376px;font-size:10pt;">1. 본 건은 당사가 관리형토지신탁으로 참여한 "인천 송도 C8-1BL 생활형숙박시설 신축사업 관리형토지신탁" 사업과 관련된 소송 제기 건입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">2. 최초 소송 제기 당시('24.07.17) 소가(94억원)는 공시해당금원에 미치지 아니하였으나, 청구취지 변경(원고 465명, 소가:192,066,911,000원)을 통해 청구금액이 증액되어 '25.10.27자로 공시하였으며, 본 정정공시는 '26.12.14.~15.기간 중 원고 중 4인의 소일부취하에 따라 원고 및 소가가 변동(원고 435명, 소가: 173,335,851,000원)되었음을 '26.12.16.자로 소송대리인으로부터 확인하였기에, 그 사실을 동일 일자로 정정공시하는 건입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">※ 지난 변동내역은 다음과 같습니다. (공시일자 기준) <br xmlns:java="http://xml.apache.org/xalan/java">○ 원고의 청구취지 및 청구원인 변경 <br xmlns:java="http://xml.apache.org/xalan/java">25.10.27., '25.11.12., '26.6.2, '26.7.23. <br xmlns:java="http://xml.apache.org/xalan/java">○ 일부 원고측의 소취하 : <br xmlns:java="http://xml.apache.org/xalan/java">25.12.03., '25.12.29., '25.12.30., '26.1.6., '26.1.8., '26.1.26. '26.6.12. '26.9.21., '26.11.6., '26.11.17., '26.11.19., '26.11.23., '26.11.26., '26.12.03., '26.12.14., '26.12.16. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">3. 상기 확인일자는 당사가 소송대리인(법무법인)으로부터 소일부취하서를 전달받아 소가 변동을 확인한 날짜입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">4. 상기 자기자본은 2025년말 연결자기자본에서 최근 사업연도말 경과후 신고/공시사유 발생일까지의 자본금 및 자본잉여금의 증감액을 반영한 자기자본입니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="138"> <span style="width:138px;font-size:10pt;">※관련공시</span> </td> 
+       <td colspan="2" width="238"> <span style="width:238px;font-size:10pt;"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20251027000700&amp;rcpno=20251027000700&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2025-10-27 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20251112000418&amp;rcpno=20251112000418&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2025-11-12 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20251203000120&amp;rcpno=20251203000120&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2025-12-03 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20251231000416&amp;rcpno=20251231000416&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2025-12-31 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260107000490&amp;rcpno=20260107000490&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-01-07 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260109000393&amp;rcpno=20260109000393&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-01-09 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260128000661&amp;rcpno=20260128000661&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-01-28 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260604000622&amp;rcpno=20260604000622&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-06-04 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260615000741&amp;rcpno=20260615000741&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-06-15 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260731000901&amp;rcpno=20260731000901&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-07-31 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20260921000357&amp;rcpno=20260921000357&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-09-21 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261106000894&amp;rcpno=20261106000894&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-11-06 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261117000552&amp;rcpno=20261117000552&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-11-17 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261119000610&amp;rcpno=20261119000610&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-11-19 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261123000606&amp;rcpno=20261123000606&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-11-23 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261126000642&amp;rcpno=20261126000642&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-11-26 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261203000641&amp;rcpno=20261203000641&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-12-03 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> <a href="http://kind.krx.co.kr/common/disclsviewer.do?method=search&amp;acptno=20261214001049&amp;rcpno=20261214001049&amp;orgid=G&amp;tran=Y&amp;langTpCd=0" target="_blank" xmlns="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xsd="http://www.w3.org/2001/XMLSchema">2026-12-14 소송등의제기ㆍ신청(일정금액 이상의 청구)</a> <br xmlns:java="http://xml.apache.org/xalan/java"> </span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+   </div> 
+  </div>  
+ </body>
+</html>

@@ -1,0 +1,1271 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<DOCUMENT xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="dart4.xsd">
+
+<DOCUMENT-NAME ACODE="11324">주요사항보고서(전환사채권 발행결정)</DOCUMENT-NAME>
+<FORMULA-VERSION ADATE="20260723">6.4</FORMULA-VERSION>
+<COMPANY-NAME AREGCIK="01203808">에이피시스템 주식회사</COMPANY-NAME>
+
+
+<BODY ATOCID="2">
+
+<LIBRARY>
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-0-0-0" ENG="Report on Major Issues／Reporting Obligations to the KRX" ATOCID="2">주요사항보고서 / 거래소 신고의무 사항</TITLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="141"></COL>
+<COL WIDTH="183"></COL>
+<COL WIDTH="276"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" WIDTH="315" HEIGHT="23">금융위원회 / 한국거래소 귀중</TD>
+<TD ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="267" HEIGHT="23">  2026년     12월     15일</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="46"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">회     사     명  :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">에이피시스템 주식회사</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">대  표   이  사  :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">유호선</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">본 점  소 재 지 :</TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">경기도 화성시 동탄구 동탄산단8길 15-5</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(전  화) 031-379-2700</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(홈페이지) http://www.apsystems.co.kr</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23">작 성 책 임 자 :</TD>
+<TD WIDTH="174" HEIGHT="23">(직  책) 경영지원본부장</TD>
+<TD WIDTH="267" HEIGHT="23">(성  명) 정희광</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="132" HEIGHT="23"></TD>
+<TD COLSPAN="2" WIDTH="450" HEIGHT="23">(전  화) 031-379-2680</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD COLSPAN="3" WIDTH="591" HEIGHT="23"></TD>
+</TR>
+</TBODY>
+</TABLE>
+<P></P>
+<PGBRK></PGBRK>
+</SECTION-1>
+</LIBRARY>
+
+
+<SECTION-1 ACLASS="MANDATORY" APARTSOURCE="SOURCE">
+<TITLE ATOC="Y" AASSOCNOTE="D-0-1-0-0" ENG="Decision on Issuance of Convertible Bonds" ATOCID="1">전환사채권 발행결정</TITLE>
+<P USERMARK="F-GL "></P>
+
+<TABLE-GROUP ACLASS="CB_PUB" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="935" BORDER="1">
+
+<COLGROUP WIDTH="935">
+<COL WIDTH="120"></COL>
+<COL WIDTH="99"></COL>
+<COL WIDTH="21"></COL>
+<COL WIDTH="149"></COL>
+<COL WIDTH="54"></COL>
+<COL WIDTH="53"></COL>
+<COL WIDTH="53"></COL>
+<COL WIDTH="21"></COL>
+<COL WIDTH="365"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" WIDTH="380" AUPDATECONT="N" ENG="1. Type of bonds" VALIGN="MIDDLE" HEIGHT="23">1. 사채의 종류</TD>
+<TD ALIGN="CENTER" WIDTH="45" AUPDATECONT="N" ENG="Ordinal" VALIGN="MIDDLE" HEIGHT="23">회차</TD>
+<TE ALIGN="CENTER" WIDTH="44" ACODE="SEQ_NO" VALIGN="MIDDLE" HEIGHT="23">3</TE>
+<TD ALIGN="CENTER" WIDTH="44" AUPDATECONT="N" ENG="Class of shares" VALIGN="MIDDLE" HEIGHT="23">종류</TD>
+<TE COLSPAN="2" ALIGN="CENTER" WIDTH="377" ACODE="PL_KND" VALIGN="MIDDLE" USERMARK="F-10 " HEIGHT="23">무기명식 무보증 사모 전환사채</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="2. Total face (or electronically registered) value of bonds (KRW)" WIDTH="380" HEIGHT="23">2. 사채의 권면(전자등록)총액 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="DNM_SUM" WIDTH="537" HEIGHT="23">45,000,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="2-1. Remaining issuance limit under the articles of incorporation (KRW)" WIDTH="380" HEIGHT="23">2-1. 정관상 잔여 발행한도 (원)</TD>
+<TE COLSPAN="5" VALIGN="MIDDLE" ALIGN="RIGHT" ACODE="ARI_LMT" WIDTH="537" HEIGHT="23">50,000,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="4" VALIGN="MIDDLE" AUPDATECONT="N" ENG="2-2. (Overseas issuance)" WIDTH="111" HEIGHT="113">2-2. (해외발행)</TD>
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Total face (or electronically registered) value (currency unit)" WIDTH="260" HEIGHT="23">권면(전자등록)총액(통화단위)</TD>
+<TE COLSPAN="4" ALIGN="RIGHT" ACODE="FRN_AMT" WIDTH="172" HEIGHT="23">-</TE>
+<TU ALIGN="CENTER" AUNIT="AMT_UNIT" AUNITVALUE="-" WIDTH="356" HEIGHT="23" ENG="-">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Base exchange rate, etc." WIDTH="260" HEIGHT="23">기준환율등</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="EXC_RT" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Region of issuance" WIDTH="260" HEIGHT="23">발행지역</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="ISSU_AREA" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Name of exchange (Overseas listing)" WIDTH="260" HEIGHT="23">해외상장시 시장의 명칭</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FRN_NM" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="6" VALIGN="MIDDLE" AUPDATECONT="N" ENG="3. Purpose of funding" WIDTH="111" HEIGHT="173">3. 자금조달의    목적</TD>
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Facility investment (KRW)" WIDTH="260" HEIGHT="23">시설자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE1" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Business acquisition (KRW)" WIDTH="260" HEIGHT="23">영업양수자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE_SQ" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Operating capital (KRW)" WIDTH="260" HEIGHT="23">운영자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE2" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Debt repayment (KRW)" WIDTH="260" HEIGHT="23">채무상환자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE_RD" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Acquisition of securities issued by other corporations (KRW)" WIDTH="260" HEIGHT="23">타법인 증권 취득자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="ANC_ACQ_PRC" WIDTH="537" HEIGHT="23">45,000,000,000</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Other purposes (KRW)" WIDTH="260" HEIGHT="23">기타자금 (원)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="FND_USE3" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="4. Interest rate of bonds" WIDTH="111" HEIGHT="53">4. 사채의 이율</TD>
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Coupon rate (%)" WIDTH="260" HEIGHT="23">표면이자율 (%)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="PRFT_RATE" WIDTH="537" HEIGHT="23">0.0</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Yield to maturity (%)" WIDTH="260" HEIGHT="23">만기이자율 (%)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="LST_RTN_RT" WIDTH="537" HEIGHT="23">1.0</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="5. Bond maturity date" WIDTH="380" HEIGHT="23">5. 사채만기일</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="EXP_DT" AUNITVALUE="20320113" WIDTH="537" HEIGHT="23">2032년 01월 13일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="6. Method of interest payment" WIDTH="380" HEIGHT="23">6. 이자지급방법</TD>
+<TE COLSPAN="5" ACODE="INT_GV_MTH" WIDTH="537" HEIGHT="23">본 사채의 표면이자율은 0.0%로 별도의 이자지급기일은 없습니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="99">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="7. Method of principal repayment" WIDTH="380" HEIGHT="92">7. 원금상환방법</TD>
+<TE COLSPAN="5" ACODE="RTN_MTH" WIDTH="537" HEIGHT="92">만기까지 보유하고 있는 본 사채의 원금에 대하여는 2032년 01월 13일에 전자등록금액의 105.1010%에 해당하는 금액(원 단위 미만 절사)을 일시 상환합니다(만기보장수익률 연 1.0%, 연복리). 다만, 상환기일이 영업일이 아닌 경우에는 그 다음 영업일에 상환하고, 원래의 상환기일 이후의 이자는 계산하지 아니합니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="8. Method of bond issuance" WIDTH="380" HEIGHT="23">8. 사채발행방법</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="ISSU_MTH" AUNITVALUE="2" WIDTH="537" HEIGHT="23" ENG="Private placement">사모</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="12" VALIGN="MIDDLE" AUPDATECONT="N" ENG="9. Matters concerning conversion" WIDTH="111" HEIGHT="2377">9. 전환에 관한    사항</TD>
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Conversion ratio (%)" WIDTH="260" HEIGHT="23">전환비율 (%)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="EXE_RT" WIDTH="537" HEIGHT="23">100</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Conversion price (KRW/share)" WIDTH="260" HEIGHT="23">전환가액 (원/주)</TD>
+<TE COLSPAN="5" ALIGN="RIGHT" ACODE="EXE_PRC" WIDTH="537" HEIGHT="23">16,666</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="237">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Determination method for the conversion price" WIDTH="260" HEIGHT="230">전환가액 결정방법</TD>
+<TE COLSPAN="5" ACODE="EXE_FUNC" VALIGN="MIDDLE" WIDTH="537" HEIGHT="230">본 사채의 전환가액은 기준주가 대비 10% 할증된 가액으로 결정하였습니다.본 사채 발행을 위한 이사회 결의일 전일을 기산일로 하여 그 기산일로부터 소급하여 산정한 다음 가목 및 나목의 가액 중 높은 가액을 기준주가로 하고, 기준주가에 10%의 할증률을 적용한 가액(기준주가의 110%)을 전환가액으로 하되, 원 단위 미만은 절상한다.가. 발행회사 보통주의 1개월 가중산술평균주가(해당 기간 동안 한국거래소에서 거래된 해당 종목의 총 거래금액을 총 거래량으로 나눈 가격을 말한다. 이하 같다), 1주일 가중산술평균주가 및 최근일 가중산술평균주가를 산술평균한 가액나. 발행회사 보통주의 최근일 가중산술평균주가</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" AUPDATECONT="N" ROWSPAN="3" VALIGN="MIDDLE" ENG="Shares to be issued by conversion" WIDTH="111" HEIGHT="106">전환에 따라발행할 주식</TD>
+<TD AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Class of shares" WIDTH="140" HEIGHT="23">종류</TD>
+<TE COLSPAN="5" ACODE="STK_KND" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="537" HEIGHT="23">에이피시스템 주식회사 기명식 보통주식</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Number of shares" WIDTH="140" HEIGHT="23">주식수</TD>
+<TE COLSPAN="5" ACODE="STK_CNT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="537" HEIGHT="23">2,700,108</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="CENTER" ENG="Ratio to total number of shares (%)" WIDTH="140" HEIGHT="46">주식총수 대비비율(%)</TD>
+<TE COLSPAN="5" ACODE="STK_RT" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="537" HEIGHT="46">15.32</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="2" COLSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Conversion request period" WIDTH="111" HEIGHT="53">전환청구기간</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Start date" WIDTH="140" HEIGHT="23">시작일</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="SB_BGN_DT" AUNITVALUE="20280114" WIDTH="537" HEIGHT="23">2028년 01월 14일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="End date" WIDTH="140" HEIGHT="23">종료일</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="SB_END_DT" AUNITVALUE="20311213" WIDTH="537" HEIGHT="23">2031년 12월 13일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="1709">
+<TD COLSPAN="3" AUPDATECONT="N" ENG="Details of conversion price adjustment" WIDTH="260" HEIGHT="1702">전환가액 조정에 관한 사항</TD>
+<TE COLSPAN="5" ACODE="EXE_REG" WIDTH="537" HEIGHT="1702">1. 발행회사가 본건 전환사채를 발행한 후 사채권자가 전환청구를 하기 전에 시가보다 낮은 발행가액으로 유ㆍ무상증자, 주식배당, 준비금의 자본전입 등을 통해 신주를 발행하거나, 시가를 하회하는 최초의 전환가액 또는 행사가격으로 주식연계증권을 발행하는 경우, 다음과 같이 전환가액을 조정하기로 한다. 다만 유상증자와 무상증자를 병행하여 실시하는 경우, 유상증자의 1주당 발행가액이 시가를 상회하는 때에는 유상증자에 의하여 발행된 신주에 대하여는 전환가액 조정을 적용하지 아니하고, 무상증자에 의하여 발행된 신주에 한하여 전환가액 조정을 적용하기로 한다. 본항에 따른 전환가액의 조정일은 유ㆍ무상증자, 주식배당, 준비금의 자본전입 등으로 인한 신주 또는 주식연계증권의 발행일로 한다. 조정 후 전환가액 = 조정 전 전환가액 × [A + B × (C ÷ D)] ÷ (A + B)   A: 발행회사의 기 발행주식수   B: 발행회사의 신 발행주식수   C: 발행회사의 신 발행주식의 1주당 발행가격    D: 시가 가. 기발행주식수는 당해 조정사유가 발생하기 직전일 현재 발행회사의 발행주식 총수로 한다. 나. 전환사채 또는 신주인수권부사채를 발행하는 경우, 신발행주식수는 당해 사채 발행시의 전환가액으로 당해 사채 전부가 주식으로 전환되거나 당해 사채 발행시 행사가격으로 신주인수권이 전부 행사될 경우 발행될 주식의 수로 한다. 다. 1주당 발행가격은 무상증자ㆍ주식배당ㆍ준비금의 자본전입의 경우 영(0)으로 하고, 전환사채 또는 신주인수권부사채를 발행하는 경우 당해 사채발행시 전환가액 또는 행사가격으로 한다. 라. 시가라 함은 당해 발행가액 산정의 기준이 되는 기준주가 또는 이론권리락 주가(유상증자 이외의 경우에는 조정사유 발생 전일을 기산일로 계산한 기준주가)로 한다.2. 합병, 분할, 감자, 주식분할 또는 주식병합 등에 의하여 전환가액의 조정이 필요한 경우, 당해 합병, 분할, 감자, 주식분할 또는 주식병합 등의 직전에 사채권자가 전환권을 행사하여 본건 전환사채가 전액 주식으로 전환되었더라면 사채권자가 가질 수 있었던 주식수를 산출할 수 있는 가액으로 전환가액을 조정한다. 합병, 자본의 감소, 주식분할 및 주식병합의 사유가 중복하여 발생한 경우에는 각각 그 비율을 고려하여 전환가액을 조정한다. 발행회사가 이러한 조치를 하지 못함으로 인하여 본건 전환사채의 사채권자가 손해를 입은 경우 발행회사는 그 손해를 배상하여야 한다. 또한, 발행회사는 사채권자의 권리에 불리한 영향을 미치게 되는 방식으로 합병, 분할 및 영업양수도 행위를 하여서는 아니되며, 계속하여 상장을 유지할 의무를 부담한다. 본 호에 따른 전환가액의 조정일은 합병, 분할, 감자, 주식분할 또는 주식병합 등의 효력이 발생하는 날로 한다.3. 감자 및 주식병합 등 주식가치 상승사유가 발생하는 경우 감자 및 주식병합 등으로 인한 조정비율만큼 상향하여 반영하는 조건으로 전환가액을 조정한다. 단, 감자 및 주식병합 등을 위한 주주총회 결의일 전일을 기산일로 하여 증권의 발행 및 공시 등에 관한 규정 제5-22조 제1항 본문의 규정에 의하여 산정(제3호는 제외한다)한 가액(이하 "산정가액")이 액면가액 미만이면서 기산일 전에 전환가액을 액면가액으로 이미 조정한 경우(전환가액을 액면가액 미만으로 조정할 수 있는 경우는 제외한다)에는 조정 후 전환가액은 산정가액을 기준으로 감자 및 주식병합 등으로 인한 조정비율만큼 상향 조정한 가액 이상으로 조정한다.4. 위 제1호 내지 제3호와는 별도로 본건 전환사채 발행일로부터 매 7개월이 되는 날을 전환가액 조정일로 하고, (i) 각 전환가액 조정일 전일을 기산일로 하여 그 기산일로부터 소급한 1개월 가중산술평균주가, 1주일 가중산술평균주가 및 최근일 가중산술평균주가를 산술평균한 가액과 (ii) 최근일 가중산술평균주가 중 높은 가격이 해당 조정일 직전일 현재의 전환가액보다 낮은 경우 그 낮은 가격을 새로운 전환가액으로 한다. 단, 새로운 전환가액은 발행 당시 할증 전 기준주가(상기 "전환가액 결정방법"에 따른 기준주가를 말하며, 조정일 전에 신주의 할인발행 등의 사유로 전환가액을 이미 조정한 경우에는 이를 감안하여 산정한 가격) 이상이어야 한다.5. 위 제1호 내지 제3호와는 별도로 제4호에 이어 본건 전환사채 발행일로부터 매 7개월이 되는 날을 전환가액 조정일로 하고, (i) 각 전환가액 조정일 전일을 기산일로 하여 그 기산일로부터 소급한 1개월 가중산술평균주가, 1주일 가중산술평균주가 및 최근일 가중산술평균주가를 산술평균한 가액과 (ii) 최근일 가중산술평균주가 중 높은 가격이 해당 조정일 직전일 현재의 전환가액보다 높은 경우 그 높은 가격을 새로운 전환가액으로 상향조정한다. 단 전환가액을 상향조정하는 경우 조정 후 전환가액은 발행 당시 전환가액(조정일 전에 신주의 할인발행 등 또는 감자 등의 사유로 전환가액을 이미 하향 또는 상향 조정한 경우에는 이를 감안하여 산정한 가액) 이내로 한다.6. 본 항에 의해 조정된 전환가액이 주식의 액면가 이하일 경우에는 액면가를 전환가액으로 한다. 본 항에 따라 전환가액을 조정하여야 하는 사유가 수 회 발생하는 경우 각 사유별로 전환가액을 조정한다.7. 본 항에 의한 조정 후 전환가액 중 원 미만은 절상한다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="3" COLSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Adjustment of the conversion prices due to a decrease in the market price" WIDTH="111" HEIGHT="198">시가하락에따른전환가액조정</TD>
+<TD VALIGN="MIDDLE" AUPDATECONT="N" ENG="Minimum refixing price (KRW)" WIDTH="140" HEIGHT="23">최저 조정가액 (원)</TD>
+<TE COLSPAN="5" VALIGN="MIDDLE" ALIGN="RIGHT" ACODE="MIN_PRC" WIDTH="537" HEIGHT="23">15,151</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TD VALIGN="MIDDLE" AUPDATECONT="N" ENG="Legal basis of minimum refixing" WIDTH="140" HEIGHT="69">최저 조정가액 근거</TD>
+<TE COLSPAN="5" VALIGN="MIDDLE" ACODE="MIN_RSN" WIDTH="537" HEIGHT="69">발행당시 전환가액의 70% 이상으로 하되(「증권의 발행 및 공시 등에 관한 규정」 제5-23조 제2호), 본 사채 인수계약에 따라 발행 당시 할증 전 기준주가(15,150.88원)의 원 단위 미만을 절상한 15,151원을 최저 조정가액으로 한다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="99">
+<TD VALIGN="MIDDLE" AUPDATECONT="N" ENG="The remaining issuance limit that may be adjusted to below 70% of the conversion price at the time of issuance (KRW)" WIDTH="140" HEIGHT="92">발행당시 전환가액의70% 미만으로조정가능한 잔여발행한도 (원)</TD>
+<TE COLSPAN="5" VALIGN="MIDDLE" ALIGN="RIGHT" ACODE="CTR_LMT" WIDTH="537" HEIGHT="92">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="513">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="9-1. Details of option" WIDTH="380" HEIGHT="506">9-1. 옵션에 관한 사항</TD>
+<TE COLSPAN="5" ACODE="OPT_FCT" VALIGN="MIDDLE" WIDTH="537" HEIGHT="506">[조기상환청구권(Put Option)에 관한 사항]본 사채의 사채권자는 본 사채의 발행일로부터 3년이 되는 날인 2030년 01월 13일 및 이후 매 3개월에 해당되는 날(이하 "조기상환지급일")에 본 사채의 전자등록금액의 전부 또는 일부에 대하여 만기 전 조기상환을 청구할 수 있다. 이 경우 발행회사는 조기상환을 청구한 전자등록금액에 조기상환율을 곱한 금액(원 단위 미만 절사)을 조기상환지급일에 지급한다. 단, 조기상환지급일이 은행의 휴업일인 경우에는 그 직후 영업일에 상환하고, 조기상환지급일 이후의 이자는 계산하지 아니한다.[매도청구권(Call Option)에 관한 사항]가. 제3자의 성명 : 발행일 현재 미정(발행회사 또는 발행회사가 지정하는 자)나. 제3자와 회사와의 관계 : 발행일 현재 미정다. 취득규모 : 최대 11,250,000,000원(각 인수인의 최초 인수금액의 25%)라. 취득목적 : 발행일 현재 미정마. 제3자가 얻게 될 경제적 이익 : 제3자가 될 수 있는 자가 콜옵션을 통하여 취득한 전환사채로 전환권을 행사할 경우 최초 전환가액 기준 당사 보통주를 최대 675,027주까지 취득 가능합니다. 이에 제3자가 될 수 있는 자는 당사 지분율을 최대 3.83%까지 보유 가능하며, 이 경우 전환으로 인한 이익은 전환시점의 주가 수준에 따라 달라질 수 있습니다.※ 조기상환청구권(Put Option) 및 매도청구권(Call Option)에 관한 세부내용은 "23. 기타 투자판단에 참고할 사항"을 참고하시기 바랍니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="168">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="10. Matters related to merger" WIDTH="380" HEIGHT="161">10. 합병 관련 사항</TD>
+<TE COLSPAN="5" ACODE="MRG_FCT" WIDTH="537" HEIGHT="161">합병, 분할, 감자, 주식분할 또는 주식병합 등에 의하여 전환가액 조정이 필요한 경우, 그 직전에 사채권자가 전환권을 행사하여 본 사채가 전액 주식으로 전환되었더라면 가질 수 있었던 주식수를 산출할 수 있는 가액으로 전환가액을 조정합니다. 발행회사가 이러한 조치를 하지 못하여 사채권자가 손해를 입은 경우 그 손해를 배상합니다. 또한 발행회사는 사채권자의 권리에 불리한 영향을 미치는 방식으로 합병, 분할 및 영업양수도를 하지 않으며, 계속하여 상장을 유지할 의무를 부담합니다.</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="11. Subscription date" WIDTH="380" HEIGHT="23">11. 청약일</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="SBSC_DT" AUNITVALUE="20270113" WIDTH="537" HEIGHT="23">2027년 01월 13일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="12. Payment date" WIDTH="380" HEIGHT="23">12. 납입일 </TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="PYM_DT" AUNITVALUE="20270113" WIDTH="537" HEIGHT="23">2027년 01월 13일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="13. Methods of payment" WIDTH="380" HEIGHT="23">13. 납입방법 </TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="PYM_DET" AUNITVALUE="1" WIDTH="537" HEIGHT="23" ENG="Cash">현금</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="14. Lead underwriter" WIDTH="380" HEIGHT="23">14. 대표주관회사</TD>
+<TE COLSPAN="5" ACODE="CHF_AGN" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="15. Guarantor" WIDTH="380" HEIGHT="23">15. 보증기관</TD>
+<TE COLSPAN="5" ACODE="WTY_ORG" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="16. Details of the provision of collateral" WIDTH="380" HEIGHT="23">16. 담보제공에 관한 사항</TD>
+<TE COLSPAN="5" ACODE="MOR_OFR" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="17. Board resolution date (decision date)" WIDTH="380" HEIGHT="23">17. 이사회결의일(결정일)</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="DRC_DT" AUNITVALUE="20261215" WIDTH="537" HEIGHT="23">2026년 12월 15일</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ROWSPAN="2" COLSPAN="2" VALIGN="MIDDLE" AUPDATECONT="N" ENG="- Attendance of independent(outside) directors" WIDTH="210" HEIGHT="53">   - 독립(사외)이사* 참석여부</TD>
+<TD COLSPAN="2" ALIGN="CENTER" AUPDATECONT="N" ENG="Present (No.)" WIDTH="161" HEIGHT="23">참석 (명)</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="ATD_CNT" WIDTH="537" HEIGHT="23">1</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" AUPDATECONT="N" ENG="Absent (No.)" WIDTH="161" HEIGHT="23">불참 (명)</TD>
+<TE COLSPAN="5" ALIGN="CENTER" ACODE="NATD_CNT" WIDTH="537" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="- Attendance of auditors (members of Audit Committee)" WIDTH="380" HEIGHT="23">   - 감사(감사위원) 참석여부</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="ADT_ATD_YN" AUNITVALUE="N" WIDTH="537" HEIGHT="23" ENG="Absent">불참</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="18. Whether subject to file securities registration statement" WIDTH="380" HEIGHT="23">18. 증권신고서 제출대상 여부</TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="RPT_SM_YN" AUNITVALUE="N" WIDTH="537" HEIGHT="23" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="19. Reasons for exemption from filing securities registration statement, if exempted" WIDTH="380" HEIGHT="46">19. 제출을 면제받은 경우 그 사유</TD>
+<TE COLSPAN="5" VALIGN="MIDDLE" ACODE="RPT_SBM" ALIGN="CENTER" WIDTH="537" HEIGHT="46">사모발행(사채발행일로부터 1년간 전환권 행사 금지 및 거래단위 분할/병합 금지)</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="20. Short selling transaction period during which the acquisition of  bonds is prohibited" ROWSPAN="3" WIDTH="380" HEIGHT="83">20. 본 건 전환사채의 취득이 금지되는 공매도 거래 기간</TD>
+<TD COLSPAN="2" VALIGN="MIDDLE" ALIGN="CENTER" AUPDATECONT="N" ENG="Whether applicable" WIDTH="98" HEIGHT="23">해당여부</TD>
+<TU COLSPAN="3" VALIGN="MIDDLE" AUNIT="SSL_YN" AUNITVALUE="N" ALIGN="CENTER" WIDTH="430" HEIGHT="23" ENG="No">아니오</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" ALIGN="CENTER" AUPDATECONT="N" ENG="Start date" WIDTH="98" HEIGHT="23">시작일</TD>
+<TU COLSPAN="3" VALIGN="MIDDLE" AUNIT="SSL_BGN_DT" AUNITVALUE="-" ALIGN="CENTER" WIDTH="430" HEIGHT="23">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" VALIGN="MIDDLE" ALIGN="CENTER" AUPDATECONT="N" ENG="End date" WIDTH="98" HEIGHT="23">종료일</TD>
+<TU COLSPAN="3" VALIGN="MIDDLE" AUNIT="SSL_END_DT" AUNITVALUE="-" ALIGN="CENTER" WIDTH="430" HEIGHT="23">-</TU>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="99">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="21. Details of securities lending and borrowing transactions related to overseas issuance of bonds" WIDTH="380" HEIGHT="92">21. 당해 사채의 해외발행과 연계된 대차거래 내역   - 목적, 주식수, 대여자 및 차입자 인적사항,예정처분시기, 대차조건(기간, 상환조건, 이율),상환방식, 당해 전환사채 발행과의 연계성, 수수료 등</TD>
+<TE COLSPAN="5" ACODE="TRD_BD" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="537" HEIGHT="92">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="4" AUPDATECONT="N" ENG="22. Whether subject to the Fair Trade Commission reporting requirements" WIDTH="380" HEIGHT="23">22. 공정거래위원회 신고대상 여부 </TD>
+<TU COLSPAN="5" ALIGN="CENTER" AUNIT="TRD_YN" AUNITVALUE="N" WIDTH="537" HEIGHT="23" ENG="Non-applicable">미해당</TU>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P USERMARK="F-GL10 ">* 상장회사는 독립이사, 비상장회사는 사외이사에 해당</P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="608" BORDER="0">
+
+<COLGROUP WIDTH="608">
+<COL WIDTH="608"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="599" AUPDATECONT="N" ENG="23. Other matters to be factored into investment decisions" HEIGHT="23">23. 기타 투자판단에 참고할 사항</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P USERMARK="F-GL11 "></P>
+<P USERMARK="F-GL11 ">[조기상환청구권(Put Option)에 관한 사항]사채권자는 본 사채의 발행일로부터 3년이 되는 날인 2030년 01월 13일 및 이후 매 3개월에 해당되는 날(이하 "조기상환지급일")에 본 사채의 전자등록금액의 전부 또는 일부에 대하여 만기 전 조기상환할 것을 청구할 수 있다. 이 경우 발행회사는 조기상환을 청구한 전자등록금액에 조기상환율을 곱한 금액(원 단위 미만 절사)을 조기상환지급일에 지급한다. 단, 조기상환지급일이 은행의 휴업일인 경우에는 그 직후 영업일에 상환하고 조기상환지급일 이후의 이자는 계산하지 아니한다.(1) 조기상환 청구장소: 발행회사의 본점(2) 조기상환 지급장소: 우리은행 동탄역금융센터(3) 조기상환 청구기간: 사채권자는 조기상환지급일로부터 60일 전부터 30일 전까지 한국예탁결제원에 조기상환청구를 하여야 한다. 단, 조기상환 청구기간의 종료일이 영업일이 아닌 경우에는 그 다음 영업일까지로 한다.(4) 조기상환 청구절차: 사채권자가 고객계좌에 전자등록된 경우에는 거래하는 계좌관리기관을 통하여 한국예탁결제원에 조기상환을 청구하고, 자기계좌에 전자등록된 경우에는 한국예탁결제원에 조기상환을 청구하면 한국예탁결제원이 이를 취합하여 청구장소에 조기상환을 청구한다.</P>
+
+<TABLE BORDER="1" ACLASS="NORMAL" AFIXTABLE="N" WIDTH="600">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="120"></COL>
+<COL WIDTH="120"></COL>
+<COL WIDTH="120"></COL>
+<COL WIDTH="120"></COL>
+<COL WIDTH="120"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ROWSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="55">구분</TD>
+<TD COLSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="231" HEIGHT="24">조기상환청구기간</TD>
+<TD ROWSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="55">조기상환지급일</TD>
+<TD ROWSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="55">조기상환율</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">FROM</TD>
+<TD USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">TO</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">1차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2029-11-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2029-12-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-01-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">103.0301%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-02-12</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-03-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-04-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">103.2867%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">3차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-05-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-06-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-07-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">103.5440%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">4차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-08-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-09-16</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-10-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">103.8019%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">5차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-11-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2030-12-16</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-01-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">104.0604%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">6차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-02-12</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-03-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-04-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">104.3196%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">7차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-05-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-06-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-07-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">104.5794%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="31">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">8차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-08-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-09-15</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">2031-10-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="111" HEIGHT="24">104.8399%</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P USERMARK="F-GL11 ">[매도청구권(Call Option)에 관한 사항]발행회사 또는 발행회사가 지정하는 자(이하 "매수인")는 본 사채의 발행일로부터 1년이 경과하는 날인 2028년 01월 13일로부터 이후 1년이 경과하는 날(발행일로부터 2년이 경과하는 날)인 2029년 01월 13일까지의 기간 중 매 3개월에 해당되는 날(이하 "매매대금 지급기일")에 각 사채권자가 최초로 인수한 본 사채 전자등록금액의 25% 이내의 사채를 매수인에게 매도할 것을 청구할 수 있으며, 사채권자는 이 청구에 응하여야 한다.(1) 매도청구권 행사 방법: 매수인은 매매대금 지급기일로부터 60일 전부터 10영업일 전까지(종료일이 영업일이 아닌 경우 그 다음 영업일까지) 사채권자에게 매수인명, 매수대상 사채의 수량 및 매매대금을 서면으로 통지하는 방식으로 매도청구권을 행사하며, 본 매도청구권 행사에 따른 매매계약은 매수인의 매도청구가 사채권자에게 도달한 시점에 체결된 것으로 본다.(2) 매매대금: 매도청구의 대상이 되는 본 사채의 매매대금은 매도청구한 전자등록금액에 아래 표의 매도청구권 행사율을 곱한 금액(원 단위 미만 절사)으로 한다.(3) 대금지급 및 사채의 인도: 매수인은 매매대금 지급기일에 사채권자가 지정하는 방식으로 매매대금을 지급하고, 사채권자는 이를 지급받음과 동시에 매수인에게 매도청구 대상 사채를 계좌대체 방식으로 인도한다. 단, 매매대금 지급기일이 은행의 휴업일인 경우에는 그 직후 영업일에 매도하고 이후의 이자는 계산하지 아니한다. 매수인이 매매대금의 지급을 지연하는 경우 매매대금 지급기일의 다음 날부터 실제 지급일까지 연 복리 12%의 이율로 계산한 지연손해금을 가산하여 지급한다.(4) 매도청구권 행사 범위: 매수인은 각 사채권자에 대하여 각 사채권자의 발행 당시 인수금액의 25%를 초과하여 매도청구권을 행사할 수 없으며, 각 사채권자가 보유한 매도청구 대상 사채의 비율에 따라 안분하여 행사하여야 한다. 발행회사의 최대주주 및 그 특수관계인(이하 "최대주주 등")이 매수인이 되는 경우(발행회사가 매도청구권 행사로 취득한 본 사채를 최대주주 등에게 매도하는 경우 포함), 각 최대주주 등이 매수할 수 있는 본 사채의 수량은 「증권의 발행 및 공시 등에 관한 규정」 제5-21조 제3항에서 정하는 한도로 제한된다.(5) 사채권자의 본 사채 의무보유: 사채권자는 매도청구권의 행사를 보장하기 위하여 2029년 01월 13일까지 발행 당시 인수금액의 25%에 해당하는 본 사채에 대하여 전환권을 행사하지 않고 사채의 형태로 보유하여야 하며, 이를 제3자에게 매각하여서는 아니 된다. 다만, 매도청구권이 일부 행사된 경우 사채권자는 그 행사 후 남은 매도청구 대상 사채에 대하여만 위 제한을 부담하며, 이를 초과하는 본 사채는 제한 없이 전환하거나 제3자에게 매각할 수 있다. 또한 매수인이 매매대금 지급기일로부터 10영업일 이내에 매매대금 및 지연손해금을 모두 지급하지 아니하는 경우, 매수인이 매도청구권을 포기하는 경우 또는 발행회사에 기한이익상실 사유가 발생한 경우에는 매도청구권은 취소되며 의무보유는 해제된다. 매매대금 미지급으로 매도청구권이 취소되는 경우 해당 매매계약은 취소일부터 장래를 향하여 효력을 상실하며, 매수인은 매매대금에 대하여 매매대금 지급기일 다음 날부터 취소일까지 연 복리 12%의 이율로 계산한 금액을 사채권자에게 지급한다.</P>
+
+<TABLE BORDER="1" ACLASS="NORMAL" AFIXTABLE="N" WIDTH="629">
+
+<COLGROUP WIDTH="629">
+<COL WIDTH="95"></COL>
+<COL WIDTH="124"></COL>
+<COL WIDTH="123"></COL>
+<COL WIDTH="144"></COL>
+<COL WIDTH="143"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ROWSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="86" HEIGHT="53">구분</TD>
+<TD COLSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="238" HEIGHT="23">매도청구권 행사통지기간</TD>
+<TD ROWSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="53">매매대금 지급기일</TD>
+<TD ROWSPAN="2" USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="134" HEIGHT="53">매도청구권 행사율</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="115" HEIGHT="23">FROM</TD>
+<TD USERMARK="BC0XF6F1EE" ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">TO</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="86" HEIGHT="23">1차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="115" HEIGHT="23">2027-11-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">2027-12-30</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="23">2028-01-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="134" HEIGHT="23">102.0000%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="86" HEIGHT="23">2차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="115" HEIGHT="23">2028-02-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">2028-03-29</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="23">2028-04-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="134" HEIGHT="23">102.5062%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="86" HEIGHT="23">3차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="115" HEIGHT="23">2028-05-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">2028-06-29</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="23">2028-07-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="134" HEIGHT="23">103.0150%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="86" HEIGHT="23">4차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="115" HEIGHT="23">2028-08-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">2028-09-22</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="23">2028-10-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="134" HEIGHT="23">103.5262%</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="86" HEIGHT="23">5차</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="115" HEIGHT="23">2028-11-14</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="114" HEIGHT="23">2028-12-29</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="135" HEIGHT="23">2029-01-13</TD>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="134" HEIGHT="23">104.0400%</TD>
+</TR>
+</TBODY>
+</TABLE>
+<P USERMARK="F-GL11 ">[기타]1) 본 사채의 전환가액(16,666원)은 「증권의 발행 및 공시 등에 관한 규정」 제5-22조에 따라 산정한 기준주가 대비 10% 할증하여 결정하였습니다.2) 상기 "9. 전환에 관한 사항"의 주식총수 대비 비율은 이사회 결의일 현재 발행주식총수(14,925,056주)에 본 사채의 전환에 따라 발행할 주식수(2,700,108주)를 합산한 주식수 대비 비율입니다.3) 상기 "9. 전환에 관한 사항"의 시가하락에 따른 전환가액 조정 시 최저 조정가액은 「증권의 발행 및 공시 등에 관한 규정」 제5-23조 제2호에 따라 발행당시 전환가액의 70%(11,667원) 이상이어야 하며, 본 사채 인수계약(별첨 본건 전환사채의 조건 제4조 제(2)항 제4호)에 따라 발행 당시 할증 전 기준주가(15,150.88원)의 원 단위 미만을 절상한 15,151원을 최저 조정가액으로 합니다.</P>
+<P USERMARK="F-GL "></P>
+
+<TABLE-GROUP ACLASS="CRP_ISSU" ADELETETABLE="N">
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TD WIDTH="591" AUPDATECONT="N" ENG="【Issuance of Bonds for Specific Persons per Recipient】" HEIGHT="23">【특정인에 대한 대상자별 사채발행내역】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="N" WIDTH="1152" BORDER="1">
+
+<COLGROUP WIDTH="1152">
+<COL WIDTH="365"></COL>
+<COL WIDTH="108"></COL>
+<COL WIDTH="368"></COL>
+<COL WIDTH="113"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="48"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="99">
+<TH VALIGN="MIDDLE" WIDTH="356" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name" HEIGHT="92">발행 대상자명</TH>
+<TH VALIGN="MIDDLE" WIDTH="99" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Relationship to company or the largest shareholder" HEIGHT="92">회사 또는최대주주와의관계</TH>
+<TH VALIGN="MIDDLE" WIDTH="359" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Circumstances of selection" HEIGHT="92">선정경위</TH>
+<TH VALIGN="MIDDLE" WIDTH="104" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Transaction details and plan within 6 months before and after issuance decision" HEIGHT="92">발행결정 전후6월이내거래내역 및계획</TH>
+<TH VALIGN="MIDDLE" WIDTH="141" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Total face (or electronically registered) value (KRW)" HEIGHT="92">발행권면(전자등록)총액(원)</TH>
+<TH VALIGN="MIDDLE" WIDTH="39" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Note" HEIGHT="92">비고</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="N" HEIGHT="53">
+<TE ACODE="ISSU_NM" WIDTH="356" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">제이앤원더 주식회사</TE>
+<TE ACODE="RLT" WIDTH="99" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">-</TE>
+<TE ACODE="ISSU_SLT" WIDTH="359" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">회사 경영상 목적 달성, 투자자의 의향, 납입능력 및 시기 등을 고려하여 이사회에서 선정함</TE>
+<TE ACODE="ISSU_HST" WIDTH="104" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">주)</TE>
+<TE ALIGN="CENTER" ACODE="ISSU_AMT" WIDTH="141" HEIGHT="46" VALIGN="MIDDLE">40,000,000,000</TE>
+<TE ALIGN="CENTER" ACODE="ISSU_ETC" WIDTH="39" HEIGHT="46" VALIGN="MIDDLE">-</TE>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="53">
+<TE ACODE="ISSU_NM" WIDTH="356" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">2026 IBKC-대신-삼성 메자닌 신기술투자조합 제1호</TE>
+<TE ACODE="RLT" WIDTH="99" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">-</TE>
+<TE ACODE="ISSU_SLT" WIDTH="359" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">회사 경영상 목적 달성, 투자자의 의향, 납입능력 및 시기 등을 고려하여 이사회에서 선정함</TE>
+<TE ACODE="ISSU_HST" WIDTH="104" HEIGHT="46" ALIGN="CENTER" VALIGN="MIDDLE">-</TE>
+<TE ALIGN="CENTER" ACODE="ISSU_AMT" WIDTH="141" HEIGHT="46" VALIGN="MIDDLE">5,000,000,000</TE>
+<TE ALIGN="CENTER" ACODE="ISSU_ETC" WIDTH="39" HEIGHT="46" VALIGN="MIDDLE">-</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P USERMARK="F-GL ">주) 제이앤원더 주식회사는 2026년 12월 15일 당사와 함께 공동매수인으로서 주식회사 우익반도체의 주주들과 주식매매계약을 체결하였습니다. 이 계약에 따라 제이앤원더 주식회사는 30,770주(40,001,000,000원)를, 당사는 69,230주(89,999,000,000원)를 양수할 예정이며, 거래종결 예정일은 2027년 1월 14일입니다.</P>
+<P USERMARK="F-GL "></P>
+
+<LIBRARY>
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" HEIGHT="23" AUPDATECONT="N" ENG="When the corporation or organization to which bonds are issued becomes a shareholder through the exercise of rights">【사채발행 대상 법인 또는 단체가 권리 행사로 주주가 되는 경우】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="300"></COL>
+<COL WIDTH="300"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="291" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="(1) Basic information on the corporation or organization">(1) 법인 또는 단체에 관한 기본정보</TD>
+<TD WIDTH="291" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="RIGHT"></TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE-GROUP ACLASS="THD_ASN_BAS" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="N" WIDTH="734" BORDER="1">
+
+<COLGROUP WIDTH="734">
+<COL WIDTH="158"></COL>
+<COL WIDTH="78"></COL>
+<COL WIDTH="63"></COL>
+<COL WIDTH="71"></COL>
+<COL WIDTH="64"></COL>
+<COL WIDTH="71"></COL>
+<COL WIDTH="158"></COL>
+<COL WIDTH="71"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TH VALIGN="MIDDLE" WIDTH="149" HEIGHT="76" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ROWSPAN="2" ENG="Name">명 칭</TH>
+<TH VALIGN="MIDDLE" WIDTH="69" HEIGHT="76" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ROWSPAN="2" ENG="Number of investors (persons)">출자자수(명)</TH>
+<TH VALIGN="MIDDLE" WIDTH="125" HEIGHT="46" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" COLSPAN="2" ENG="CEO (Representative member)">대표이사(대표조합원)</TH>
+<TH VALIGN="MIDDLE" WIDTH="126" HEIGHT="46" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" COLSPAN="2" ENG="Executor (Executive member)">업무집행자(업무집행조합원)</TH>
+<TH VALIGN="MIDDLE" WIDTH="220" HEIGHT="46" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" COLSPAN="2" ENG="Largest shareholder (Largest investor)">최대주주(최대출자자)</TH>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TH VALIGN="MIDDLE" WIDTH="54" HEIGHT="23" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name">성명</TH>
+<TH VALIGN="MIDDLE" WIDTH="62" HEIGHT="23" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Ratio (%)">지분(%)</TH>
+<TH VALIGN="MIDDLE" WIDTH="55" HEIGHT="23" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name">성명</TH>
+<TH VALIGN="MIDDLE" WIDTH="62" HEIGHT="23" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Ratio (%)">지분(%)</TH>
+<TH VALIGN="MIDDLE" WIDTH="149" HEIGHT="23" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name">성명</TH>
+<TH VALIGN="MIDDLE" WIDTH="62" HEIGHT="23" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Ratio (%)">지분(%)</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE WIDTH="149" HEIGHT="53" ACODE="BAS_NAME" VALIGN="MIDDLE" ALIGN="CENTER" ROWSPAN="2">제이앤원더 주식회사</TE>
+<TE WIDTH="69" HEIGHT="53" ACODE="BAS_CNT" VALIGN="MIDDLE" ALIGN="RIGHT" ROWSPAN="2">1</TE>
+<TE WIDTH="54" HEIGHT="23" ACODE="BAS_NAM1" VALIGN="MIDDLE" ALIGN="CENTER">현상진</TE>
+<TE WIDTH="62" HEIGHT="23" ACODE="BAS_RAT1" VALIGN="MIDDLE" ALIGN="RIGHT">-</TE>
+<TE WIDTH="55" HEIGHT="23" ACODE="BAS_NAM2" VALIGN="MIDDLE" ALIGN="CENTER">-</TE>
+<TE WIDTH="62" HEIGHT="23" ACODE="BAS_RAT2" VALIGN="MIDDLE" ALIGN="RIGHT">-</TE>
+<TE ALIGN="CENTER" WIDTH="149" HEIGHT="23" ACODE="BAS_NAM3" VALIGN="MIDDLE">제이앤알파 유한회사</TE>
+<TE WIDTH="62" HEIGHT="23" ACODE="BAS_RAT3" VALIGN="MIDDLE" ALIGN="RIGHT">100</TE>
+</TR>
+
+<TR ACOPY="Y" ADELETE="N" HEIGHT="30">
+<TE WIDTH="54" HEIGHT="23" ACODE="BAS_NAM1" VALIGN="MIDDLE" ALIGN="CENTER">-</TE>
+<TE WIDTH="62" HEIGHT="23" ACODE="BAS_RAT1" VALIGN="MIDDLE" ALIGN="RIGHT">-</TE>
+<TE WIDTH="55" HEIGHT="23" ACODE="BAS_NAM2" VALIGN="MIDDLE" ALIGN="CENTER">-</TE>
+<TE WIDTH="62" HEIGHT="23" ACODE="BAS_RAT2" VALIGN="MIDDLE" ALIGN="RIGHT">-</TE>
+<TE ALIGN="CENTER" WIDTH="149" HEIGHT="23" ACODE="BAS_NAM3" VALIGN="MIDDLE">-</TE>
+<TE WIDTH="62" HEIGHT="23" ACODE="BAS_RAT3" VALIGN="MIDDLE" ALIGN="RIGHT">-</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+
+<P USERMARK="F-GL "></P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="459"></COL>
+<COL WIDTH="141"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="450" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="(2) Major financial details of the corporation or organization for the latest fiscal year">(2) 법인 또는 단체의 최근 결산기 주요 재무사항</TD>
+<TD WIDTH="132" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="RIGHT" ENG="(Unit: KRW million)">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE-GROUP ACLASS="THD_ASN_FIN" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="N" WIDTH="598" BORDER="1">
+
+<COLGROUP WIDTH="598">
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="149"></COL>
+<COL WIDTH="149"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Fiscal year">회계연도</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_YER">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Period">결산기</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_CLO">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total assets">자산총계</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_AST">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Sales">매출액</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_SAL">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total liabilities">부채총계</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_DEB">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Profit (loss)">당기순손익</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_PRF">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total equity">자본총계</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_CAP">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="External auditor">외부감사인</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_AUD">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Issued capital">자본금</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_CAS">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Audit opinion">감사의견</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_OPN">-</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+
+<LIBRARY>
+<TABLE-GROUP ACLASS="MTH_BCK" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="598" BORDER="1">
+
+<COLGROUP WIDTH="598">
+<COL WIDTH="93"></COL>
+<COL WIDTH="207"></COL>
+<COL WIDTH="80"></COL>
+<COL WIDTH="218"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="99">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="84" HEIGHT="92" AUPDATECONT="N" ENG="Method of Fundraising">조달방법</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="198" HEIGHT="92" ACODE="FUDR_MTH">자기자금(주주 출자금)</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="71" HEIGHT="92" AUPDATECONT="N" ENG="Background of Fundraising">조성경위</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="209" HEIGHT="92" ACODE="FUDR_BCK">주주(제이앤알파 유한회사 및 제이앤 원더 사모투자합자회사(설립 예정))의 출자를 통해 조성 예정</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+</LIBRARY>
+
+<P USERMARK="F-GL ">- 2026년 중 설립되어 아직 결산기가 도래하지 않았으므로, 최근 사업연도 재무제표가 존재하지 않습니다.</P>
+
+</LIBRARY><LIBRARY>
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" HEIGHT="23" AUPDATECONT="N" ENG="When the corporation or organization to which bonds are issued becomes a shareholder through the exercise of rights">【사채발행 대상 법인 또는 단체가 권리 행사로 주주가 되는 경우】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="300"></COL>
+<COL WIDTH="300"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="291" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="(1) Basic information on the corporation or organization">(1) 법인 또는 단체에 관한 기본정보</TD>
+<TD WIDTH="291" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="RIGHT"></TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE-GROUP ACLASS="THD_ASN_BAS" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="N" WIDTH="861" BORDER="1">
+
+<COLGROUP WIDTH="861">
+<COL WIDTH="216"></COL>
+<COL WIDTH="78"></COL>
+<COL WIDTH="48"></COL>
+<COL WIDTH="71"></COL>
+<COL WIDTH="153"></COL>
+<COL WIDTH="71"></COL>
+<COL WIDTH="153"></COL>
+<COL WIDTH="71"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TH VALIGN="MIDDLE" WIDTH="207" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ROWSPAN="2" ENG="Name" HEIGHT="76">명 칭</TH>
+<TH VALIGN="MIDDLE" WIDTH="69" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ROWSPAN="2" ENG="Number of investors (persons)" HEIGHT="76">출자자수(명)</TH>
+<TH VALIGN="MIDDLE" WIDTH="110" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" COLSPAN="2" ENG="CEO (Representative member)" HEIGHT="46">대표이사(대표조합원)</TH>
+<TH VALIGN="MIDDLE" WIDTH="215" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" COLSPAN="2" ENG="Executor (Executive member)" HEIGHT="46">업무집행자(업무집행조합원)</TH>
+<TH VALIGN="MIDDLE" WIDTH="215" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" COLSPAN="2" ENG="Largest shareholder (Largest investor)" HEIGHT="46">최대주주(최대출자자)</TH>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TH VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name" WIDTH="39" HEIGHT="23">성명</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Ratio (%)" WIDTH="62" HEIGHT="23">지분(%)</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name" WIDTH="144" HEIGHT="23">성명</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Ratio (%)" WIDTH="62" HEIGHT="23">지분(%)</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Name" WIDTH="144" HEIGHT="23">성명</TH>
+<TH VALIGN="MIDDLE" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Ratio (%)" WIDTH="62" HEIGHT="23">지분(%)</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TE ACODE="BAS_NAME" VALIGN="MIDDLE" ALIGN="CENTER" ROWSPAN="3" WIDTH="207" HEIGHT="83">2026 IBKC-대신-삼성 메자닌 신기술투자조합 제1호</TE>
+<TE ACODE="BAS_CNT" VALIGN="MIDDLE" ALIGN="RIGHT" ROWSPAN="3" WIDTH="69" HEIGHT="83">11</TE>
+<TE ACODE="BAS_NAM1" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="39" HEIGHT="23">-</TE>
+<TE ACODE="BAS_RAT1" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">-</TE>
+<TE ACODE="BAS_NAM2" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="144" HEIGHT="23" USERMARK="F-10 ">㈜아이비케이캐피탈</TE>
+<TE ACODE="BAS_RAT2" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">36.42</TE>
+<TE ALIGN="CENTER" ACODE="BAS_NAM3" VALIGN="MIDDLE" WIDTH="144" HEIGHT="23" USERMARK="F-10 ">㈜아이비케이캐피탈</TE>
+<TE ACODE="BAS_RAT3" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">36.42</TE>
+</TR>
+
+<TR ACOPY="Y" ADELETE="N" HEIGHT="30">
+<TE ACODE="BAS_NAM1" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="39" HEIGHT="23">-</TE>
+<TE ACODE="BAS_RAT1" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">-</TE>
+<TE ACODE="BAS_NAM2" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="144" HEIGHT="23" USERMARK="F-10 ">대신증권㈜</TE>
+<TE ACODE="BAS_RAT2" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">13.01</TE>
+<TE ALIGN="CENTER" ACODE="BAS_NAM3" VALIGN="MIDDLE" WIDTH="144" HEIGHT="23">-</TE>
+<TE ACODE="BAS_RAT3" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TE ACODE="BAS_NAM1" VALIGN="MIDDLE" ALIGN="CENTER" WIDTH="39" HEIGHT="23">-</TE>
+<TE ACODE="BAS_RAT1" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">-</TE>
+<TE ACODE="BAS_NAM2" VALIGN="MIDDLE" ALIGN="CENTER" USERMARK="F-10 " WIDTH="144" HEIGHT="23">삼성증권㈜</TE>
+<TE ACODE="BAS_RAT2" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">13.01</TE>
+<TE ALIGN="CENTER" ACODE="BAS_NAM3" VALIGN="MIDDLE" WIDTH="144" HEIGHT="23">-</TE>
+<TE ACODE="BAS_RAT3" VALIGN="MIDDLE" ALIGN="RIGHT" WIDTH="62" HEIGHT="23">-</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+
+<P USERMARK="F-GL "></P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="459"></COL>
+<COL WIDTH="141"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="450" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ENG="(2) Major financial details of the corporation or organization for the latest fiscal year">(2) 법인 또는 단체의 최근 결산기 주요 재무사항</TD>
+<TD WIDTH="132" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE" ALIGN="RIGHT" ENG="(Unit: KRW million)">(단위 : 백만원)</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE-GROUP ACLASS="THD_ASN_FIN" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="N" WIDTH="598" BORDER="1">
+
+<COLGROUP WIDTH="598">
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="149"></COL>
+<COL WIDTH="149"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Fiscal year">회계연도</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_YER">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Period">결산기</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_CLO">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total assets">자산총계</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_AST">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Sales">매출액</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_SAL">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total liabilities">부채총계</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_DEB">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Profit (loss)">당기순손익</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_PRF">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total equity">자본총계</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_CAP">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="External auditor">외부감사인</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_AUD">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Issued capital">자본금</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_CAS">-</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Audit opinion">감사의견</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_OPN">-</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+
+<LIBRARY>
+<TABLE-GROUP ACLASS="MTH_BCK" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="598" BORDER="1">
+
+<COLGROUP WIDTH="598">
+<COL WIDTH="93"></COL>
+<COL WIDTH="207"></COL>
+<COL WIDTH="80"></COL>
+<COL WIDTH="218"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="84" HEIGHT="23" AUPDATECONT="N" ENG="Method of Fundraising">조달방법</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="198" HEIGHT="23" ACODE="FUDR_MTH">조합원의 출자</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="71" HEIGHT="23" AUPDATECONT="N" ENG="Background of Fundraising">조성경위</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="209" HEIGHT="23" ACODE="FUDR_BCK">신기술투자조합 결성</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+</LIBRARY>
+
+<P USERMARK="F-GL ">- 2026년 중 설립되어 아직 결산기가 도래하지 않았으므로, 최근 사업연도 재무제표가 존재하지 않습니다.</P>
+
+</LIBRARY><P USERMARK="F-GL "></P>
+
+<P USERMARK="F-GL "></P>
+
+<P USERMARK="F-GL "></P>
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" AUPDATECONT="N" ENG="【Intended Use of Funds in Detail】" HEIGHT="23">【조달자금의 구체적 사용 목적】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<LIBRARY>
+<TABLE-GROUP ACLASS="TBL_FND2" ADELETETABLE="N">
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" HEIGHT="23" AUPDATECONT="N" ENG="【Funds for Acquisition of other Corporation’s Securities and Business】">【타법인 증권 취득자금ㆍ영업양수자금의 경우】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" WIDTH="976" BORDER="1">
+
+<COLGROUP WIDTH="976">
+<COL WIDTH="163"></COL>
+<COL WIDTH="240"></COL>
+<COL WIDTH="158"></COL>
+<COL WIDTH="323"></COL>
+<COL WIDTH="92"></COL>
+</COLGROUP>
+
+<THEAD>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="76">
+<TH VALIGN="MIDDLE" WIDTH="154" HEIGHT="69" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Purpose of fund use">자금용도</TH>
+<TH VALIGN="MIDDLE" WIDTH="231" HEIGHT="69" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Counterparty">거래상대방</TH>
+<TH VALIGN="MIDDLE" WIDTH="149" HEIGHT="69" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Securities issuing company">증권발행회사*</TH>
+<TH VALIGN="MIDDLE" WIDTH="314" HEIGHT="69" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Business details of the securities issuing company (details of business to be acquired)">증권 발행회사의사업내용(양수영업 주요내용)</TH>
+<TH VALIGN="MIDDLE" WIDTH="83" HEIGHT="69" ACOPYCOL="N" ADELETECOL="N" AMOVECOL="N" AUPDATECONT="N" ENG="Basis for calculating acquisition price**">취득가격산정근거**</TH>
+</TR>
+</THEAD>
+
+<TBODY>
+
+<TR ACOPY="Y" ADELETE="N" HEIGHT="53">
+<TU ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="154" HEIGHT="46" AUNIT="FND2_PPS" AUNITVALUE="1" ENG="Acquisition of other corporation’s securities">타법인 증권 취득자금</TU>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="231" HEIGHT="46" ACODE="FND2_PTN">정OO 외 3인</TE>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="149" HEIGHT="46" ACODE="FND2_ISS">주식회사 우익반도체</TE>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="314" HEIGHT="46" ACODE="FND2_ISS_BSN">메모리 모듈 및 SSD의 SMT 및 후공정 임가공</TE>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="83" HEIGHT="46" ACODE="FND2_RSN">*주)</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+
+<P USERMARK="F-GL ">* 증권 발행회사는 타법인 증권 취득자금의 경우에만 기재하며, 이 경우 증권 발행회사의 최근 결산기 주요 재무사항을 아래 표에 기재한다. (단, 증권 발행회사가 사업보고서 제출대상법인인 경우 제외)*주) 취득가격 산정근거외부평가1) 평가기관: 다산회계법인2) 평가일자: 2026년 09월 30일 ~ 2026년 12월 14일
+<SPAN USERMARK="B"> </SPAN>(평가기준일: 2026년 06월 30일)3) 평가방법: 수익가치평가법(현금흐름할인법, DCF)4) 평가결과: 평가의견서에 기술된 평가인의 분석에 기초한 결과, 평가기준일(2026년 6월 30일) 현재 평가대상자산의 가치는 78,903백만원에서 99,803백만원의 범위(가중평균자본비용 10.29%~12.29%, 영구성장률 -1.0%~1.0%)에 있는 것으로 산정되었습니다. 실제 양수 예정가액은 89,999백만원으로, 평가기준일 현재 현금흐름할인법으로 평가한 상기 평가금액 범위를 고려할 때 적정한 것으로 판단됩니다.
+</P>
+
+<LIBRARY>
+<TABLE-GROUP ACLASS="SEC_CMP_FIN" ADELETETABLE="N">
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="459"></COL>
+<COL WIDTH="141"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="450" HEIGHT="23" AUPDATECONT="N" VALIGN="MIDDLE"></TD>
+<TU WIDTH="132" HEIGHT="23" VALIGN="MIDDLE" ALIGN="RIGHT" AUNIT="WON" AUNITVALUE="3" ENG="(Unit: KRW million)">(단위 : 백만원)</TU>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="Y" WIDTH="598" BORDER="1">
+
+<COLGROUP WIDTH="598">
+<COL WIDTH="150"></COL>
+<COL WIDTH="150"></COL>
+<COL WIDTH="149"></COL>
+<COL WIDTH="149"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Fiscal year">회계연도</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_YER">2025</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Period">결산기</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_CLO">12월</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total assets">자산총계</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_AST">94,625</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Sales">매출액</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_SAL">99,786</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total liabilities">부채총계</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_DEB">44,119</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Profit (loss)">당기순손익</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_PRF">5,493</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Total equity">자본총계</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_CAP">50,506</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="External auditor">외부감사인</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_AUD">가율회계법인</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" AUPDATECONT="N" ENG="Issued capital">자본금</TD>
+<TE ALIGN="RIGHT" VALIGN="MIDDLE" WIDTH="141" HEIGHT="23" ACODE="FIN_CAS">500</TE>
+<TD ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" AUPDATECONT="N" ENG="Audit opinion">감사의견</TD>
+<TE ALIGN="CENTER" VALIGN="MIDDLE" WIDTH="140" HEIGHT="23" ACODE="FIN_OPN">적정</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+</LIBRARY>
+
+<P USERMARK="F-GL "></P>
+<P USERMARK="F-GL ">** 외부평가를 받은 경우 평가기관명 및 평가일자, 평가결과 등을 포함하여 기재하되, 외부평가 등을 받지 않은 경우에는 외부평가 면제여부 및 그 근거를 기재하고 취득ㆍ양수가액을 산정한 근거를 구체적으로 기재한다. (산출방법 및 근거 법령이 있으면 동 법령 기재) </P>
+</LIBRARY>
+
+<P USERMARK="F-GL "></P>
+<P USERMARK="F-GL "></P>
+
+<TABLE-GROUP ACLASS="TBL_NSB" ADELETETABLE="N">
+
+<TABLE ACLASS="NORMAL" AFIXTABLE="Y" WIDTH="600" BORDER="0">
+
+<COLGROUP WIDTH="600">
+<COL WIDTH="600"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD WIDTH="591" AUPDATECONT="N" ENG="[Matters Related to Unredeemed Equity-Related Bonds]" HEIGHT="23">【미상환 주권 관련 사채권에 관한 사항】</TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE ACLASS="EXTRACTION" AFIXTABLE="N" WIDTH="838" BORDER="1">
+
+<COLGROUP WIDTH="838">
+<COL WIDTH="60"></COL>
+<COL WIDTH="85"></COL>
+<COL WIDTH="48"></COL>
+<COL WIDTH="121"></COL>
+<COL WIDTH="90"></COL>
+<COL WIDTH="40"></COL>
+<COL WIDTH="84"></COL>
+<COL WIDTH="277"></COL>
+<COL WIDTH="33"></COL>
+</COLGROUP>
+
+<TBODY>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="53">
+<TD WIDTH="51" ROWSPAN="6" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Shares to be issued by conversion/exercise" HEIGHT="196">전환(행사)가능주식</TD>
+<TD WIDTH="76" ROWSPAN="4" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Outstanding unredeemed bonds" HEIGHT="136">기발행미상환사채권</TD>
+<TD WIDTH="39" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Class of shares" HEIGHT="46">종류</TD>
+<TD WIDTH="112" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Outstanding balance (KRW)" HEIGHT="46">잔액(원)</TD>
+<TD WIDTH="81" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Conversion/exercise price (KRW)" HEIGHT="46">전환(행사)가액(원)</TD>
+<TD WIDTH="115" COLSPAN="2" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Number of shares to be issued by conversion/exercise (shrs.)" HEIGHT="46">전환(행사)가능주식수(주)</TD>
+<TD WIDTH="268" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Conversion/exercise period" HEIGHT="46">전환(행사)가능기간</TD>
+<TD WIDTH="24" ALIGN="CENTER" VALIGN="MIDDLE" AUPDATECONT="N" ENG="Note" HEIGHT="46">비고</TD>
+</TR>
+
+<TR ACOPY="Y" ADELETE="N" HEIGHT="30">
+<TE ALIGN="CENTER" ACODE="DEB_KND" WIDTH="39" HEIGHT="23">-</TE>
+<TE ALIGN="RIGHT" ACODE="BAL_AMT" WIDTH="112" HEIGHT="23">-</TE>
+<TE ALIGN="RIGHT" ACODE="EXE_MN" WIDTH="81" HEIGHT="23">-</TE>
+<TE COLSPAN="2" ALIGN="RIGHT" ACODE="EXE_STK" WIDTH="115" HEIGHT="23">-</TE>
+<TU ALIGN="CENTER" AUNIT="EXE_DT" AUNITVALUE="-" WIDTH="268" HEIGHT="23">-</TU>
+<TE ALIGN="CENTER" ACODE="NOTE_CONT" WIDTH="24" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="Y" ADELETE="Y" HEIGHT="30">
+<TE ALIGN="CENTER" ACODE="DEB_KND" WIDTH="39" HEIGHT="23">-</TE>
+<TE ALIGN="RIGHT" ACODE="BAL_AMT" WIDTH="112" HEIGHT="23">-</TE>
+<TE ALIGN="RIGHT" ACODE="EXE_MN" WIDTH="81" HEIGHT="23">-</TE>
+<TE COLSPAN="2" ALIGN="RIGHT" ACODE="EXE_STK" WIDTH="115" HEIGHT="23">-</TE>
+<TU ALIGN="CENTER" AUNIT="EXE_DT" AUNITVALUE="-" WIDTH="268" HEIGHT="23">-</TU>
+<TE ALIGN="CENTER" ACODE="NOTE_CONT" WIDTH="24" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="Subtotal" WIDTH="39" HEIGHT="23">소계</TD>
+<TE ALIGN="RIGHT" ACODE="SUB_TOT_BAL" WIDTH="112" HEIGHT="23">-</TE>
+<TE ALIGN="RIGHT" ACODE="SUB_TOT_EXE" WIDTH="81" HEIGHT="23">-</TE>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="(A)" WIDTH="31" HEIGHT="23">(A)</TD>
+<TE ALIGN="RIGHT" ACODE="SUB_TOT_STK" WIDTH="75" HEIGHT="23">-</TE>
+<TD ALIGN="CENTER" AUPDATECONT="N" WIDTH="268" HEIGHT="23">-</TD>
+<TE ALIGN="CENTER" ACODE="SUB_NOTE" WIDTH="24" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" AUPDATECONT="N" ENG="On-the-run convertible bonds" WIDTH="124" HEIGHT="23">신규 발행 사채권</TD>
+<TE ALIGN="RIGHT" ACODE="ISSU_BAL" WIDTH="112" HEIGHT="23">45,000,000,000</TE>
+<TE ALIGN="RIGHT" ACODE="ISSU_EXE" WIDTH="81" HEIGHT="23">16,666</TE>
+<TD ALIGN="CENTER" AUPDATECONT="N" ENG="(B)" WIDTH="31" HEIGHT="23">(B)</TD>
+<TE ALIGN="RIGHT" ACODE="ISSU_STK" WIDTH="75" HEIGHT="23">2,700,108</TE>
+<TU ALIGN="CENTER" AUNIT="ISSU_DT" AUNITVALUE="20280114-20311213" WIDTH="268" HEIGHT="23">2028년 01월 14일 ~ 2031년 12월 13일</TU>
+<TE ALIGN="CENTER" ACODE="ISSU_NOTE" WIDTH="24" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="2" ALIGN="CENTER" AUPDATECONT="N" ENG="Total" WIDTH="124" HEIGHT="23">합계</TD>
+<TE ALIGN="RIGHT" ACODE="TOT_BAL" WIDTH="112" HEIGHT="23">45,000,000,000</TE>
+<TE ALIGN="RIGHT" ACODE="TOT_EXE" WIDTH="81" HEIGHT="23">-</TE>
+<TE COLSPAN="2" ALIGN="RIGHT" ACODE="TOT_STK" WIDTH="115" HEIGHT="23">2,700,108</TE>
+<TD ALIGN="CENTER" AUPDATECONT="N" WIDTH="268" HEIGHT="23">-</TD>
+<TE ALIGN="CENTER" ACODE="TOT_NOTE" WIDTH="24" HEIGHT="23">-</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" ALIGN="CENTER" AUPDATECONT="N" ENG="Total number of shares issued (shrs.) (C)" WIDTH="395" HEIGHT="23">기발행주식 총수(주) (C)</TD>
+<TE COLSPAN="4" ALIGN="CENTER" ACODE="ISSU_TOT" WIDTH="425" HEIGHT="23">14,925,056</TE>
+</TR>
+
+<TR ACOPY="N" ADELETE="N" HEIGHT="30">
+<TD COLSPAN="5" ALIGN="CENTER" AUPDATECONT="N" ENG="Ratio to total number of shares issued (%) (D=(A+B)/C)" WIDTH="395" HEIGHT="23">기발행주식총수 대비 비율(%) (D=(A+B)/C)</TD>
+<TE COLSPAN="4" ALIGN="CENTER" ACODE="ISSU_STK_RT" WIDTH="425" HEIGHT="23">18.09</TE>
+</TR>
+</TBODY>
+</TABLE>
+</TABLE-GROUP>
+<P USERMARK="F-GL "></P>
+</SECTION-1>
+</BODY>
+</DOCUMENT>

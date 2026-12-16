@@ -1,0 +1,404 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>육일씨엔에쓰/최대주주 변경을 수반하는 주식양수도 계약 체결/(2026.12.16)최대주주 변경을 수반하는 주식양수도 계약 체결</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <div id="LIB_LC000" style="width:600px;font-size:10pt;;padding:0 0 20 0"> 
+     <div> 
+      <div> 
+       <span style="width:600px;font-size:10pt;font-weight:bold;text-align:center;">정정신고(보고)</span> 
+       <table border="0" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_Table1" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;"> 
+        <tbody> 
+         <tr> 
+          <td width="434"> <span style="width:434px;font-size:10pt;text-align:right;">정정일자</span> </td> 
+          <td width="166"> <span class="xforms_input" style="width:166px;font-size:10pt;">2026-12-16</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_RepeatTable0" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">1. 정정관련 공시서류</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">최대주주 변경을 수반하는 주식양수도 계약 체결</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">2. 정정관련 공시서류제출일</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">2026-11-30</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;">3. 정정사유</span> </td> 
+          <td colspan="2" width="400"> <span class="xforms_input" style="width:400px;font-size:10pt;">주식양수도계약의 거래종결 일정 변경 합의에 따른 정정</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="3" width="600"> <span style="width:600px;font-size:10pt;">4. 정정사항</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정항목</span> </td> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정전</span> </td> 
+          <td width="200"> <span style="width:200px;font-size:10pt;text-align:center;">정정후</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2. 계약 내역 <br java="http://xml.apache.org/xalan/java">- 양수도 대금의 지급일정 및 지급조건 등에 관한 사항</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">1. 양도인 : 허정혜 외 2인 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">나. 양도인2 : 구본승 <br java="http://xml.apache.org/xalan/java">  - 양도(예정)일자 : 2026년 12월 16일까지 <br java="http://xml.apache.org/xalan/java">   <br java="http://xml.apache.org/xalan/java">다. 양도인3 : 구예원 <br java="http://xml.apache.org/xalan/java">  - 양도예정일자 : 2026년 12월 16일까지 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">2. 양수인 : 커피스미스에프씨 주식회사 외 2사 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java"> - 양수인별 내역 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">나. 양수인2 : 라이저1호조합 <br java="http://xml.apache.org/xalan/java">  - 양수(예정)일자 및 양수주식수 <br java="http://xml.apache.org/xalan/java">  ② 2026년 12월 16일까지 : 보통주 1,469,764주 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">다. 양수인3 : 아트나인투자조합 <br java="http://xml.apache.org/xalan/java">  - 양수예정일자 : 2026년 12월 16일까지 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">(생략) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">5. 매매대금 지급일정 <br java="http://xml.apache.org/xalan/java">- 2차(최종):7,629,920,000원(2026년12월16일까지) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">6.경영권 이전에 관한 사항 <br java="http://xml.apache.org/xalan/java">2026년 12월 10일자 주식양수도계약 일정변경합의(2차) 및 에스크로 계약에 따라, 2026년 12월 16일 개최 예정인 당사 임시주주총회에서 정관일부 변경의 건 및 양수인이 지정한 이사 및 감사 선임 안건이 원안대로 가결되어 거래종결이 완료되면 당사의 경영권이 양수인에게 이전될 예정입니다.</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">1. 양도인 : 허정혜 외 2인 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">나. 양도인2 : 구본승 <br java="http://xml.apache.org/xalan/java">  - 양도(예정)일자 : 2026년 12월 18일까지 <br java="http://xml.apache.org/xalan/java">   <br java="http://xml.apache.org/xalan/java">다. 양도인3 : 구예원 <br java="http://xml.apache.org/xalan/java">  - 양도예정일자 : 2026년 12월 18일까지 <br java="http://xml.apache.org/xalan/java">   <br java="http://xml.apache.org/xalan/java">2. 양수인 : 커피스미스에프씨 주식회사 외 2사 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java"> - 양수인별 내역 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">나. 양수인2 : 라이저1호조합 <br java="http://xml.apache.org/xalan/java">  - 양수(예정)일자 및 양수주식수 <br java="http://xml.apache.org/xalan/java">  ② 2026년 12월 18일까지 : 보통주 1,469,764주 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">다. 양수인3 : 아트나인투자조합 <br java="http://xml.apache.org/xalan/java">  - 양수예정일자 : 2026년 12월 18일까지 <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">(생략) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">5. 매매대금 지급일정 <br java="http://xml.apache.org/xalan/java">- 2차(최종):7,629,920,000원(2026년12월18일까지) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">6.경영권 이전에 관한 사항 <br java="http://xml.apache.org/xalan/java">2026년 12월 10일자 주식양수도계약 일정변경합의(2차) 및 에스크로 계약에 따라, 2026년 12월 16일 개최한 당사 임시주주총회에서 정관일부 변경의 건 및 양수인이 지정한 이사 및 감사 선임 안건이 원안대로 가결되어 당사의 경영권이 양수 예정인에게 이전되었습니다.</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">3. 변경예정 최대주주 <br java="http://xml.apache.org/xalan/java">-변경 예정일자</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2026-12-16</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">2026-12-18</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">5. 기타 투자판단에 참고할 사항</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">- 변경예정 최대주주의 변경 예정일자는 계약 당사자 간에 대한 잔금 지급 및 주식양도가 완료되는 날로, 기재상 2026년 12월 16일로 되어 있으나 계약서상 잔금 지급일정은 2026년 12월 16일까지로 되어 있어 지급일이 변동될 수 있으며 해당 내용이 변동될 경우, 즉시 공시할 예정입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">-상기 2. 계약 내역 '5.매매대금 지급일정' 2차(최종) 지급금액 및 지급일은 2026년 12월 10일자 주식양수도계약 일정변경합의서(2차) 및 에스크로 계약에 따라, 2026년 12월 16일까지 에스크로 예치금 지급 및 주식 인도가 완료될 예정입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">(생략) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">- 상기 '변경예정 최대주주'의 '예정 소유주식수(주) 및 예정 소유비율(%)'은 2026년 11월 30일 (주)육일씨엔에쓰 여수-커피스미스에프씨 간 당사의 우선주 667,129주를 장외주식매매 하는 계약 내용(매매대금지급일:2026년 12월16일까지)을 포함하여 작성하였습니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">(생략) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">- 2026년 12월 3일, 일부 계약당사자간 합의에 따른 변경계약 합의서(1차)를 체결하였으며, 2026년 12월 10일, 일부 계약당사자간 합의에 따른 변경계약 합의서(2차)계약을 체결함에 따라 양수인별 잔금 지급일 및 주식양도 일정이 변경되었습니다.</span> </td> 
+          <td width="200"> <span class="xforms_input" style="width:200px;font-size:10pt;">- 최대주주의 변경 예정일자는 계약 당사자 간에 대한 잔금 지급 및 주식양도가 완료되는 날로, 기재상 2026년 12월 18일로 되어 있으나 계약서상 잔금 지급일정은 2026년 12월 18일까지로 되어 있어 지급일이 변동될 수 있으며 해당 내용이 변동될 경우, 즉시 공시할 예정입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">- 상기 2. 계약 내역 '5.매매대금 지급일정' 2차(최종) 지급금액 및 지급일은 2026년 12월 16일자 주식양수도계약 일정변경합의서(3차) 및 에스크로 일정변경합의서에 따라, 2026년 12월 18일까지 에스크로 예치금 지급 및 주식 인도가 완료될 예정입니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">(생략) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">- 상기 '변경예정 최대주주'의 '예정 소유주식수(주) 및 예정 소유비율(%)'은 2026년 11월 30일 (주)육일씨엔에쓰 여수-커피스미스에프씨 간 당사의 우선주 667,129주를 장외주식매매 하는 계약 내용(매매대금 지급일:2026년 12월18일까지)을 포함하여 작성하였습니다. <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">(생략) <br java="http://xml.apache.org/xalan/java"> <br java="http://xml.apache.org/xalan/java">- 2026년 12월 3일, 2026년 12월 10일, 일부 계약당사자간 합의에 따른 변경계약 합의서(1차ㆍ2차)를 체결하였으며, 2026년 12월 16일 일부 계약당사자간 합의에 따른 변경계약 합의서(3차) 및 에스크로 일정변경 합의서를 체결함에 따라 양수인별 잔금 지급일 및 주식양도 일정이 변경되었습니다.</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD8_Form0_Table0" style="margin:0px 0px 20px 0px;width:599px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td width="599"> <span class="xforms_input" style="width:599px;font-size:10pt;">-</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+      </div> 
+     </div> 
+    </div> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:598px;font-weight:bold;text-align:center;">최대주주 변경을 수반하는 주식양수도 계약 체결</span> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD2_Form0_Table0" style="margin:0px 0px 20px 0px;width:596px;font-size:10pt;border:1px solid #666666;"> 
+     <tbody> 
+      <tr> 
+       <td rowspan="2" width="110"> <span style="width:110px;font-size:10pt;">1. 계약 당사자</span> </td> 
+       <td width="151"> <span style="width:151px;font-size:10pt;">-양도인</span> </td> 
+       <td width="105"> <span class="xforms_input" style="width:105px;font-size:10pt;">허정혜 외 2인</span> </td> 
+       <td width="124"> <span style="width:124px;font-size:10pt;text-align:center;">회사와의 관계</span> </td> 
+       <td width="106"> <span class="xforms_input" style="width:106px;font-size:10pt;">변경전 최대주주</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="151"> <span style="width:151px;font-size:10pt;">-양수인</span> </td> 
+       <td width="105"> <span class="xforms_input" style="width:105px;font-size:10pt;">커피스미스에프씨 주식회사 외2사</span> </td> 
+       <td width="124"> <span style="width:124px;font-size:10pt;text-align:center;">회사와의 관계</span> </td> 
+       <td width="106"> <span class="xforms_input" style="width:106px;font-size:10pt;">변경후 최대주주 및 주요주주</span> </td> 
+      </tr> 
+      <tr> 
+       <td rowspan="3" width="110"> <span style="width:110px;font-size:10pt;">2. 계약 내역</span> </td> 
+       <td width="151"> <span style="width:151px;font-size:10pt;">양수도 주식수(주)</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;text-align:right;">5,406,401</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="151"> <span style="width:151px;font-size:10pt;">1주당 가액(원)</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;text-align:right;">2,470</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="151"> <span style="width:151px;font-size:10pt;">양수도 대금(원)</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;text-align:right;">13,352,370,000</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="261"> <span style="width:261px;font-size:10pt;">-양수도 대금의 지급일정 및 지급조건 등에 관한 사항</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;">1. 양도인 : 허정혜 외 2인 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 회사와의 관계 : 변경 전 최대주주 및 그 특수관계인 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양도인별 내역 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">가. 양도인1 :허정혜 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양도주식수 : 보통주 1,617,422주, 우선주 699,607주 (13.12%) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양도일자 : 2026년 11월 30일 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 매매대금 : 5,722,450,000원 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">나. 양도인2 : 구본승 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양도주식수 및 양도일자: 보통주 1,544,686주 (8.74%) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양도(예정)일자 : 2026년 12월 18일까지 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 매매대금 : 3,814,960,000원 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">다. 양도인3 : 구예원 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양도주식수 : 보통주 1,544,686주 (8.74%) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양도예정일자 : 2026년 12월 18일까지 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 매매대금 : 3,814,960,000원 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">2. 양수인 : 커피스미스에프씨 주식회사 외 2사 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수인별 내역 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">가. 양수인1 : 커피스미스에프씨 주식회사(변경후 최대주주) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수주식수 : 보통주 1,062,676주, 우선주 699,607주 (9.97%) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수일자 : 2026년 11월 30일 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">나. 양수인2 : 라이저1호조합 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수주식수 : 보통주 2,024,510주 (11.46%) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수(예정)일자 및 양수주식수 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> ① 2026년 11월 30일 : 보통주 554,746주) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> ② 2026년 12월 18일까지 : 보통주 1,469,764주 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">다. 양수인3 : 아트나인투자조합 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수주식수 : 보통주 1,619,608주 (9.17%) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수예정일자 : 2026년 12월 18일까지 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">3. 양수도 주식수(주) : 보통주 4,706,794주, 우선주 699.607주 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 양수도 비율(%) : 30.60% <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">4. 매매대금(원) : 13,352,370,000원 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">5. 매매대금 지급일정 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 1차:5,722,450,000원(2026년11월30일) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?--> - 2차(최종):7,629,920,000원(2026년12월18일까지) <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">6.경영권 이전에 관한 사항 <br xmlns:java="http://xml.apache.org/xalan/java">2026년 12월 10일자 주식양수도계약 일정변경합의(2차) 및 에스크로 계약에 따라, 2026년 12월 16일 개최한 당사 임시주주총회에서 정관일부 변경의 건 및 양수인이 지정한 이사 및 감사 선임 안건이 원안대로 가결되어 당사의 경영권이 양수 예정인에게 이전되었습니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="261"> <span style="width:261px;font-size:10pt;">-양수도 주식의 의무보유 여부</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;">아니오</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="261"> <span style="width:261px;font-size:10pt;">3. 변경예정 최대주주</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;">커피스미스에프씨 주식회사</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="261"> <span style="width:261px;font-size:10pt;">-변경 예정일자</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;">2026-12-18</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="261"> <span style="width:261px;font-size:10pt;">-예정 소유주식수(주)</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;text-align:right;">2,429,412</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="261"> <span style="width:261px;font-size:10pt;">-예정 소유비율(%)</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;text-align:right;">13.75</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" width="261"> <span style="width:261px;font-size:10pt;">4. 계약일자</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;">2026-11-30</span> </td> 
+      </tr> 
+      <tr> 
+       <td colspan="2" rowspan="2" width="261"> <span style="width:261px;font-size:10pt;">5. 기타 투자판단에 참고할 사항</span> </td> 
+       <td colspan="3" width="335"> <span class="xforms_input" style="width:335px;font-size:10pt;">- 최대주주의 변경 예정일자는 계약 당사자 간에 대한 잔금 지급 및 주식양도가 완료되는 날로, 기재상 2026년 12월 18일로 되어 있으나 계약서상 잔금 지급일정은 2026년 12월 18일까지로 되어 있어 지급일이 변동될 수 있으며 해당 내용이 변동될 경우, 즉시 공시할 예정입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 2. 계약 내역 '5.매매대금 지급일정' 2차(최종) 지급금액 및 지급일은 2026년 12월 16일자 주식양수도계약 일정변경합의서(3차) 및 에스크로 일정변경합의서에 따라, 2026년 12월 18일까지 에스크로 예치금 지급 및 주식 인도가 완료될 예정입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 변경예정 최대주주의 예정 소유주식수는 전체 주식양수도 거래 완료 시점 기준으로 합니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 '변경예정 최대주주'의 '예정 소유주식수(주) 및 예정 소유비율(%)'은 2026년 11월 30일 (주)육일씨엔에쓰 여수-커피스미스에프씨 간 당사의 우선주 667,129주를 장외주식매매 하는 계약 내용(매매대금 지급일:2026년 12월18일까지)을 포함하여 작성하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 잔금 지급 및 주식양도 완료에 따른 최대주주 변경이 확정되는 경우 관련 공시를 진행할 예정입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 2026년 12월 3일, 2026년 12월 10일, 일부 계약당사자간 합의에 따른 변경계약 합의서(1차ㆍ2차)를 체결하였으며, 2026년 12월 16일 일부 계약당사자간 합의에 따른 변경계약 합의서(3차) 및 에스크로 일정변경 합의서를 체결함에 따라 양수인별 잔금 지급일 및 주식양도 일정이 변경되었습니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="105"> <span style="width:105px;font-size:10pt;">※관련공시</span> </td> 
+       <td colspan="2" width="230"> <span class="xforms_input" style="width:230px;font-size:10pt;">-</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <span style="width:598px;font-size:11pt;font-weight:bold;">[세부변경내역]</span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD7_Form0_RepeatTable0" style="margin:0px 0px 20px 0px;width:602px;font-size:10pt;text-align:center;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td rowspan="2" width="86"> <span style="width:86px;font-size:10pt;text-align:center;">성명(법인명, 조합명, 기타 단체명)</span> </td> 
+       <td rowspan="2" width="105"> <span style="width:105px;font-size:10pt;text-align:center;">관계</span> </td> 
+       <td colspan="2" width="170"> <span style="width:170px;font-size:10pt;text-align:center;">변경전</span> </td> 
+       <td colspan="2" width="173"> <span style="width:173px;font-size:10pt;text-align:center;">변경후</span> </td> 
+       <td rowspan="2" width="68"> <span style="width:68px;font-size:10pt;text-align:center;">비고</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="86"> <span style="width:86px;font-size:10pt;text-align:center;">주식수</span> </td> 
+       <td width="84"> <span style="width:84px;font-size:10pt;text-align:center;">지분율(%)</span> </td> 
+       <td width="90"> <span style="width:90px;font-size:10pt;text-align:center;">주식수</span> </td> 
+       <td width="83"> <span style="width:83px;font-size:10pt;text-align:center;">지분율(%)</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;">허정혜</span> </td> 
+       <td width="105"> <span class="xforms_input" style="width:105px;font-size:10pt;">변경전 최대주주</span> </td> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;text-align:right;">2,432,029</span> </td> 
+       <td width="84"> <span class="xforms_input" style="width:84px;font-size:10pt;text-align:right;">13.77</span> </td> 
+       <td width="90"> <span class="xforms_input" style="width:90px;font-size:10pt;text-align:right;">115,000</span> </td> 
+       <td width="83"> <span class="xforms_input" style="width:83px;font-size:10pt;text-align:right;">0.65</span> </td> 
+       <td width="68"> <span class="xforms_input" style="width:68px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;">구본승</span> </td> 
+       <td width="105"> <span class="xforms_input" style="width:105px;font-size:10pt;">변경전 최대주주의 특수관계인</span> </td> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;text-align:right;">1,544,686</span> </td> 
+       <td width="84"> <span class="xforms_input" style="width:84px;font-size:10pt;text-align:right;">8.74</span> </td> 
+       <td width="90"> <span class="xforms_input" style="width:90px;font-size:10pt;text-align:right;">-</span> </td> 
+       <td width="83"> <span class="xforms_input" style="width:83px;font-size:10pt;text-align:right;">-</span> </td> 
+       <td width="68"> <span class="xforms_input" style="width:68px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;">구예원</span> </td> 
+       <td width="105"> <span class="xforms_input" style="width:105px;font-size:10pt;">변경전 최대주주의 특수관계인</span> </td> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;text-align:right;">1,544,686</span> </td> 
+       <td width="84"> <span class="xforms_input" style="width:84px;font-size:10pt;text-align:right;">8.74</span> </td> 
+       <td width="90"> <span class="xforms_input" style="width:90px;font-size:10pt;text-align:right;">-</span> </td> 
+       <td width="83"> <span class="xforms_input" style="width:83px;font-size:10pt;text-align:right;">-</span> </td> 
+       <td width="68"> <span class="xforms_input" style="width:68px;font-size:10pt;">-</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;">커피스미스에프씨 주식회사</span> </td> 
+       <td width="105"> <span class="xforms_input" style="width:105px;font-size:10pt;">변경예정 최대주주</span> </td> 
+       <td width="86"> <span class="xforms_input" style="width:86px;font-size:10pt;text-align:right;">-</span> </td> 
+       <td width="84"> <span class="xforms_input" style="width:84px;font-size:10pt;text-align:right;">-</span> </td> 
+       <td width="90"> <span class="xforms_input" style="width:90px;font-size:10pt;text-align:right;">2,429,412</span> </td> 
+       <td width="83"> <span class="xforms_input" style="width:83px;font-size:10pt;text-align:right;">13.75</span> </td> 
+       <td width="68"> <span class="xforms_input" style="width:68px;font-size:10pt;">2026년 11월 30일에 장외주식매매 계약으로 당사의 우선주 667,129주 취득예정</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+    <div id="LIB_L7075" style="width:600px;font-size:10pt;;padding:0 0 20 0"> 
+     <div> 
+      <div> 
+       <span style="width:600px;font-size:11pt;font-weight:bold;">[변경예정 최대주주(법인인 경우)에 관한 사항]</span> 
+       <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormG2_Form0_Table0" style="margin:0px 0px 20px 0px;width:596px;font-size:10pt;border:1px solid #7f7f7f;"> 
+        <tbody> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;">1. 법인명</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;">커피스미스에프씨 주식회사</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;">2. 설립연월</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;">2011-01-03</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;">3. 국적</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;">대한민국</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;">4. 주소(본점소재지) [읍ㆍ면ㆍ동까지만]</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;">서울특별시 강남구 테헤란로</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;">5. 법인의 최대주주명</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;">김동욱</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;"> - 보유지분율(%)</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;text-align:right;">100</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;">6. 법인의 대표이사</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;">김동욱(각자대표), 안세진(각자대표)</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;">7. 주요 사업내용</span> </td> 
+          <td colspan="3" width="447"> <span class="xforms_input" style="width:447px;font-size:10pt;">프랜차이즈 커피 제조 및 유통업</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="4" width="596"> <span style="width:596px;font-size:10pt;">8. 주요 재무사항 등 (단위 : 백만원)</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">해당 사업연도</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">2025년</span> </td> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">결산기</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">12월</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">자산총계</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;text-align:right;">11,308</span> </td> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">자본금</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;text-align:right;">1,200</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">부채총계</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;text-align:right;">9,484</span> </td> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">매출액</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;text-align:right;">4,999</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">자본총계</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;text-align:right;">1,824</span> </td> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">당기순손익</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;text-align:right;">405</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">외부감사인</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">진명공인회계사감사반(제183호)</span> </td> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">휴업 여부</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">아니오</span> </td> 
+         </tr> 
+         <tr> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">감사의견</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">적정</span> </td> 
+          <td width="149"> <span style="width:149px;font-size:10pt;text-align:center;">폐업 여부</span> </td> 
+          <td width="149"> <span class="xforms_input" style="width:149px;font-size:10pt;">아니오</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="4" width="596"> <span style="width:596px;font-size:10pt;">9. 당해 상장법인과 변경예정 최대주주(법인)의 관계 등</span> </td> 
+         </tr> 
+         <tr> 
+          <td colspan="4" width="596"> <span class="xforms_input" style="width:596px;font-size:10pt;">-</span> </td> 
+         </tr> 
+        </tbody> 
+       </table> 
+      </div> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+   </div> 
+  </div>  
+ </body>
+</html>

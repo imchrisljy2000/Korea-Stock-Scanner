@@ -1,0 +1,129 @@
+<html>
+ <head> 
+  <meta content="gdi" http-equiv="X-UA-TextLayoutMetrics"> 
+  <meta content="text/html; charset=euc-kr" http-equiv="Content-Type"> 
+  <STYLE>
+.xforms * { font-family: 돋움체;}
+.xforms_title * { font-size: 13pt; padding : 0 0 10 0;}
+
+.xforms table {
+    font-size: 10px;
+    padding:0px;
+    border-collapse:collapse;
+    color: #3D3D3D;
+}
+.xforms td {
+    padding-left:0px;
+    padding-top:0px;
+    border-collapse:collapse;
+    line-height:22px;
+    color: #3D3D3D;
+    /*text-align:right;*/
+    vertical-align:middle;
+    border: 1px solid #7f7f7f;
+}
+
+.xforms span {
+    /*display: inline-block;*/
+    padding-left:3px;
+    padding-right: 1px;
+    line-height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+    vertical-align:middle;
+    border: 0px solid #DBDBDB;
+}
+
+.xforms.img{
+    border : 0px;
+}
+
+.xforms a:link {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:active {
+
+    color: #194866;
+    text-decoration: none;
+}
+.xforms a:visited {
+    color: #194866;
+    text-decoration: none;
+}
+
+.xforms A:hover {
+    color:008BE3;
+    text-decoration: none;
+}
+
+.xforms_input{
+    border: 0px solid #DBDBDB;
+    padding-left:3px;
+    padding-right: 1px;
+    height:22px;
+    padding-top:0px;
+    padding-bottom:0px;
+    text-align:left;
+}
+</STYLE> 
+  <title>드림인사이트/기타 주요경영사항/(2026.12.16)기타 주요경영사항(유상증자결정(제3자배정-소액공모) 철회)</title> 
+ </head> 
+ <body> 
+  <div class="xforms"> 
+   <div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <div class="xforms_title"> 
+     <div> 
+      <span style="width:596px;font-weight:bold;text-align:center;">기타 주요경영사항</span> 
+     </div> 
+    </div> 
+    <span class="noprint" style="display:none;width:600px;font-size:10pt;"> </span> 
+    <table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD6_Form0_Table0" style="margin:0px 0px 20px 0px;width:600px;font-size:10pt;border:1px solid #7f7f7f;"> 
+     <tbody> 
+      <tr> 
+       <td width="232"> <span style="width:232px;font-size:10pt;">1. 제출사유</span> </td> 
+       <td width="368"> <span class="xforms_input" style="width:368px;font-size:10pt;">유상증자결정(제3자배정-소액공모) 철회</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="232"> <span style="width:232px;font-size:10pt;">2. 주요내용</span> </td> 
+       <td width="368"> <span class="xforms_input" style="width:368px;font-size:10pt;">1. 개요 <br xmlns:java="http://xml.apache.org/xalan/java">당사는 최초 2026년 11월 26일 이사회 결의로 제3자배정 유상증자(소액공모)를 결정하여 관련 공시를 진행한 바 있습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">2. 철회 내용 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    1) 신주의 종류와 수: 보통주식 2,180,230주 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    2) 발행예정금액: 2,999,996,480원 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    3) 증자방식: 제3자배정증자(소액공모) <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    4) 주식의 내용 : 보통주 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    5) 납입일: 2026년 12월16일 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    6) 신주 발행가액: 1,376원 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    7) 자금조달 목적: 운영자금 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    8) 최초 이사회 결의일: 2026년 11월 26일 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->    9) 제3자배정 대상자 및 배정주식수 : <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->       루미나투자조합 732,560주, 서진원 569,770주 <br xmlns:java="http://xml.apache.org/xalan/java">
+         <!--?javax.xml.transform.disable-output-escaping?--> 
+         <!--?javax.xml.transform.enable-output-escaping?-->       유근종 447,670주, 강태윤 430,230주 <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">3. 철회 사유 <br xmlns:java="http://xml.apache.org/xalan/java">당사의 제3자배정 대상자들은 청약일인 2026년 12월 7일 정상적으로 신주 청약을 완료하였으나, 납입기일인 2026년 12월 16일까지 주금 납입을 이행하지 않았으며, 최종적으로 주금 납입이 불가함을 당사에 통보해 왔습니다. 이에 따라 본 유상증자 발행 결정을 철회하게 되었습니다.</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="232"> <span style="width:232px;font-size:10pt;">3. 결정(발생)일자</span> </td> 
+       <td width="368"> <span class="xforms_input" style="width:368px;font-size:10pt;">2026-12-16</span> </td> 
+      </tr> 
+      <tr> 
+       <td width="232"> <span style="width:232px;font-size:10pt;">4. 기타 투자판단에 참고할 사항</span> </td> 
+       <td width="368"> <span class="xforms_input" style="width:368px;font-size:10pt;">*관련공시 <br xmlns:java="http://xml.apache.org/xalan/java">2026-12-03 [기재정정]주요사항보고서(유상증자결정) <br xmlns:java="http://xml.apache.org/xalan/java">2026-12-01 [기재정정]주요사항보고서(유상증자결정) <br xmlns:java="http://xml.apache.org/xalan/java">2026-12-01 [기재정정]주요사항보고서(유상증자결정) <br xmlns:java="http://xml.apache.org/xalan/java">2026-11-30 [기재정정]주요사항보고서(유상증자결정) <br xmlns:java="http://xml.apache.org/xalan/java">2026-11-26 주요사항보고서(유상증자결정)</span> </td> 
+      </tr> 
+     </tbody> 
+    </table> 
+   </div> 
+  </div>  
+ </body>
+</html>
