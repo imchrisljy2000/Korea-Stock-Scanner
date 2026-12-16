@@ -420,3 +420,8 @@ def test_record_scores_with_real_prices():
     v = record.view(rec)["sum"]["swing"]; assert (v["n"], v["win"], v["miss"]) == (1, 1.0, 1)
     again = dict(days=[], rows=[]); record.add(again, rec_result(), datetime(2026, 12, 16, 22)); record.score(again, m(3, .2))
     assert again["rows"][0]["st"] == "목표" and again["rows"][0]["b"] == 98                # 액면분할이 있어도 같은 결과
+
+
+def test_us_index_file_skips_holidays():
+    from scanner import us
+    assert us.parse("observation_date,NASDAQCOM\n2026-12-11,23587.960\n2026-12-12,\n2026-12-14,23308.750\n") == [["2026-12-11", 23587.96], ["2026-12-14", 23308.75]]

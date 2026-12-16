@@ -103,4 +103,4 @@
 
 공부용 도구이며 투자 자문이 아닙니다.
 
-Made by Chris.LEE
+Copyright © 2026 Chris.LEE. All rights reserved.
