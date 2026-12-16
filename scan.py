@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import data, export, news, telegram
+from scanner import data, export, news, telegram, themes
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -99,6 +99,7 @@ def run(live=False):
             result = export.scan(m, mode, found)
     if kw:
         add_flows(result, kw, m.dates[-1])
+    result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     export.save(result, export.charts(m, result["detail"]))
     print("소식 모으는 중...")
     result["news"] = save_news(result)
