@@ -115,14 +115,27 @@ def _perf(m: Market, tech, pl, ok, partial, near, days: int = 40) -> dict:
     return out
 
 
-def charts(m: Market, codes, n: int = 80) -> dict:
-    """화면은 최근 60일을 그리고, 앞의 20일은 20일 이동평균을 첫날부터 그리는 데 씁니다."""
+def pack(o, h, l, c, v) -> list:
+    """일봉을 작게 묶음: 종가는 앞날과의 차이, 시·고·저는 종가와의 차이, 거래량은 단위를 줄여 적음(앞 세 자리쯤)."""
+    c = [None if not np.isfinite(x) else int(round(x)) for x in c]
+    unit = 10 ** max(0, int(np.log10(max(1.0, np.nanmedian(v) if np.isfinite(v).any() else 1.0))) - 2)
+    out, prev = [unit, [], [], [], [], []], 0
+    for q, x in enumerate(c):
+        if x is None:
+            for a in out[1:]:
+                a.append(None)
+            continue
+        for a, y in zip(out[1:], (o[q] - x, h[q] - x, l[q] - x, x - prev, v[q] / unit)):
+            a.append(int(round(y)))
+        prev = x
+    return out
+
+
+def charts(m: Market, codes, yearly: dict | None = None, minute: dict | None = None, n: int = 190) -> dict:
+    """일봉(d), 연봉(y), 5분봉(m, 한국투자증권을 연결했을 때만). 앞의 20일은 이동평균 계산에만 씁니다."""
     p = {k: m.px[k].iloc[-n:] for k in ("Open", "High", "Low", "Close", "Volume")}
-    out = {}
-    for code in codes:
-        cols = [p[k][code] for k in p]
-        out[code] = [[None if not np.isfinite(v) else int(round(v)) for v in s] for s in cols]
-    return dict(dates=list(m.dates[-n:]), bars=out)
+    d = {c: pack(*(p[k][c].to_numpy(float) for k in p)) for c in codes}
+    return dict(v=2, dates=list(m.dates[-n:]), d=d, y=yearly or {}, m=minute or {})
 
 
 def save(result: dict, chart: dict, site: Path = SITE) -> None:

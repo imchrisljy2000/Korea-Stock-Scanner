@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import data, export, news, record, telegram, themes, us
+from scanner import data, export, news, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -108,13 +108,42 @@ def run(live=False):
     result["record"] = record.view(rec)
     result["us"] = us.load()
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
-    export.save(result, export.charts(m, result["detail"]))
+    codes = list(result["detail"])
+    export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates)))
     print("소식 모으는 중...")
     result["news"] = save_news(result)
     for k, name in export.KINDS.items():
         n = {s[0]: s[1] for s in result["stocks"]}
         print(f"  {name}: " + (", ".join(n[c] + ("" if c in result["gate"][k] else "(기준 미달)") for c in result["picks"][k][:5]) or "추천 안 함"))
     return result
+
+
+def year_bars(m, codes):
+    """연봉. 실패해도 일봉은 그대로 나갑니다."""
+    try:
+        return years.bars(data.yearly_raw(), codes, {k: m.px[k] for k in ("Open", "High", "Low", "Close", "Volume")})
+    except (OSError, KeyError, ValueError) as e:
+        print("  연봉을 만들지 못했습니다:", type(e).__name__)
+        return {}
+
+
+def minute_bars(kw, result, dates, days=3):
+    """추천·예비 후보의 최근 3거래일 5분봉 {코드: {날짜: 봉}}. 한국투자증권을 연결했을 때만 새로 받습니다."""
+    path = data.CACHE / "minute.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
+    keep = list(dates[-days:])
+    old = {c: {d: b for d, b in v.items() if d in keep} for c, v in old.items()}
+    if isinstance(kw, Kis):
+        try:
+            for c in sorted(top_codes(result)):
+                have = old.setdefault(c, {})
+                for d in keep:
+                    if d not in have or (d == keep[-1] and (not have[d] or have[d][-1][0] < "1520")):
+                        have[d] = kw.minutes(c, d.replace("-", ""))
+        except KisError as e:
+            print("  5분봉 일부를 받지 못했습니다:", e)
+        path.write_text(json.dumps(old, separators=(",", ":")))
+    return {c: v for c, v in old.items() if c in result["detail"] and any(v.values())}
 
 
 def check():

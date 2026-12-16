@@ -425,3 +425,50 @@ def test_record_scores_with_real_prices():
 def test_us_index_file_skips_holidays():
     from scanner import us
     assert us.parse("observation_date,NASDAQCOM\n2026-12-11,23587.960\n2026-12-12,\n2026-12-14,23308.750\n") == [["2026-12-11", 23587.96], ["2026-12-14", 23308.75]]
+
+
+def test_filed_titles():
+    f = news.filed
+    assert f("주요사항보고서(유상증자결정)")[:2] == (-1, 2) and f("주권매매거래정지 (투자자 보호)")[:2] == (-1, 2)
+    assert f("[기재정정]주요사항보고서(유상증자결정)") == (0, 1, 0)
+    assert f("주요사항보고서(자기주식취득신탁계약해지결정)") == (0, 1, 0)       # 예전에는 큰 악재로 잘못 나눔
+    assert f("주요사항보고서(자기전환사채만기전취득결정)") == (0, 1, 0)
+    assert f("주요사항보고서(자기주식취득결정)") == (1, 1, 0) and f("단일판매ㆍ공급계약체결") == (1, 1, 0)
+    assert f("최대주주변경") == f("타법인주식및출자증권취득결정") == f("투자판단관련주요경영사항 (임상시험 결과)") == (-1, 1, -5)
+    assert f("단일판매ㆍ공급계약해지") == (-1, 1, 0)
+    assert f("기타경영사항(자율공시) (배당기준일 안내)") is None and f("유상증자또는주식관련사채등의발행결과(자율공시)") is None
+
+
+def test_bad_filing_is_never_crowded_out(monkeypatch):
+    bad = {"900001": [dict(t="공시: 유상증자결정", d=-1, s=2, w="2026-12-13", n="DART 공시", v=1, u="u")]}
+    dull = {f"{c:06d}": [dict(t="공시: 조회공시", d=0, s=1, w="2026-12-15", n="DART 공시", v=1, u=f"u{c}")] for c in range(500)}
+    monkeypatch.setattr(news, "dart", lambda now: {**dull, **bad}); monkeypatch.setattr(news, "rss", lambda *a: [])
+    n = news.gather({c: "가나" for c in [*dull, *bad]}, NOW)
+    assert sum(x["c"] == "900001" for x in n["stocks"]) == 1 and len(n["stocks"]) == 101
+
+
+def test_pack_round_trip():
+    o, h, l, c, v = (np.array(a, float) for a in ([10, np.nan, 12], [13, np.nan, 14], [9, np.nan, 11], [11, np.nan, 13], [5000, np.nan, 12345]))
+    unit, po, ph, pl, pc, pv = export.pack(o, h, l, c, v)
+    assert pc == [11, None, 2] and po == [-1, None, -1] and ph == [2, None, 1] and pl == [-2, None, -2] and pv[2] * unit == 12340 or pv[2] * unit == 12345
+
+
+def test_yearly_adjusts_splits():
+    from scanner import years
+    row = lambda d, o, h, l, c, chg, v: dict(Date=d, Code="A", Open=o, High=h, Low=l, Close=c, Changes=chg, Volume=v)
+    raw = pd.DataFrame([row("2026-01-02", 1000, 1100, 900, 1000, 0, 10), row("2026-06-01", 200, 260, 190, 250, 50, 100)])     # 5대 1 액면분할
+    t, last = years.yearly(raw, pd.Series({"A": 1000.0}))
+    assert list(t.loc["A", ["o", "h", "l", "c", "v"]]) == [200, 260, 180, 250, 150] and abs(t.loc["A", "link"] - .2) < 1e-9 and last["A"] == 250
+
+
+def test_minutes_to_five(monkeypatch):
+    monkeypatch.setattr(kis.time, "sleep", lambda s: None)
+    k = kis.Kis("a", "b", False, object()); calls = []
+    every = [f"{t // 60:02d}{t % 60:02d}00" for t in range(540, 931)]
+    def get(path, q):
+        calls.append(q["FID_INPUT_HOUR_1"]); assert path in kis.ALLOWED
+        ts = [t for t in every if t <= q["FID_INPUT_HOUR_1"]][-120:]
+        return dict(output2=[dict(stck_bsop_date="20261215", stck_cntg_hour=t, stck_oprc="10", stck_hgpr="12", stck_lwpr="9", stck_prpr="11", cntg_vol="1") for t in ts[::-1]])
+    monkeypatch.setattr(k, "get", get)
+    b = k.minutes("005930", "20261215")
+    assert len(b) == 79 and b[0] == ["0900", 10, 12, 9, 11, 5] and b[-1][0] == "1530" and sum(x[5] for x in b) == 391 and len(calls) == 4

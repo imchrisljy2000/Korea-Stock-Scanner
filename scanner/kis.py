@@ -1,6 +1,6 @@
 """한국투자증권 Open API: 시세 조회 전용.
 
-이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 세 개만 호출할 수 있게 막아 두었습니다.
+이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 네 개만 호출할 수 있게 막아 두었습니다.
 주소와 필드 이름은 공식 저장소(koreainvestment/open-trading-api)를 따랐습니다.
 """
 from __future__ import annotations
@@ -14,7 +14,8 @@ import requests
 QUOTE = "/uapi/domestic-stock/v1/quotations/"
 ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 현재가(최대 30개)
            QUOTE + "inquire-price": "FHKST01010100",          # 종목 상태(투자경고 등)
-           QUOTE + "inquire-investor": "FHKST01010900"}       # 투자자별 매매동향
+           QUOTE + "inquire-investor": "FHKST01010900",       # 투자자별 매매동향
+           QUOTE + "inquire-time-dailychartprice": "FHKST03010230"}   # 하루치 1분봉(한 번에 최대 120개)
 WARN = {"02": "투자경고", "03": "투자위험"}
 
 
@@ -104,3 +105,33 @@ class Kis:
         streak = next((i for i, v in enumerate(f) if not v > 0), len(f))
         days = [[str(x.get("stck_bsop_date", "")), round(a / 100, 1), round(b / 100, 1)] for x, a, b in zip(rows, f, o)]
         return dict(foreign=round(sum(f) / 100, 1), inst=round(sum(o) / 100, 1), streak=streak, days=days)
+
+    def minutes(self, code: str, day: str) -> list[list]:
+        """하루치 5분봉 [[시각 "0905", 시, 고, 저, 종, 거래량], ...]. day: YYYYMMDD. 시각은 그 5분이 시작한 때."""
+        got, at = {}, "153000"
+        for _ in range(6):
+            rows = self.get(QUOTE + "inquire-time-dailychartprice", dict(
+                FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD=code, FID_INPUT_HOUR_1=at, FID_INPUT_DATE_1=day,
+                FID_PW_DATA_INCU_YN="N", FID_FAKE_TICK_INCU_YN="")).get("output2") or []
+            new = {x["stck_cntg_hour"]: x for x in rows if x.get("stck_bsop_date") == day and "090000" <= x.get("stck_cntg_hour", "") <= "153000"}
+            if not set(new) - set(got):
+                break
+            got.update(new)
+            first = min(new)
+            if first <= "090000":
+                break
+            t = int(first[:2]) * 60 + int(first[2:4]) - 1
+            at = f"{t // 60:02d}{t % 60:02d}00"
+        out = []
+        for t in sorted(got):
+            x, q = got[t], int(t[:2]) * 60 + int(t[2:4])
+            o, h, l, c, v = (num(x[k]) for k in ("stck_oprc", "stck_hgpr", "stck_lwpr", "stck_prpr", "cntg_vol"))
+            if not c > 0:
+                continue
+            key = f"{q // 5 * 5 // 60:02d}{q // 5 * 5 % 60:02d}"
+            if out and out[-1][0] == key:
+                b = out[-1]
+                b[2], b[3], b[4], b[5] = max(b[2], int(h)), min(b[3], int(l)), int(c), b[5] + int(v)
+            else:
+                out.append([key, int(o), int(h), int(l), int(c), int(v)])
+        return out

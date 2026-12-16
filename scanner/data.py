@@ -72,7 +72,8 @@ def update(today: date | None = None, log=print) -> None:
 
 
 def _official(today: date, log) -> None:
-    for y in sorted({today.year, (today - timedelta(config.HISTORY_DAYS)).year}):
+    # 연봉을 그리려면 미리 계산해 둔 해(config.YEARS_TO) 다음부터 모두 필요합니다
+    for y in sorted({today.year, (today - timedelta(config.HISTORY_DAYS)).year, *range(config.YEARS_TO + 1, today.year + 1)}):
         path = CACHE / f"official-{y}.parquet"
         if path.exists() and time.time() - path.stat().st_mtime < (2 if y == today.year else 60) * 86400:
             continue
@@ -205,8 +206,8 @@ def build(raw: pd.DataFrame, industry: pd.Series | None = None) -> Market:
     return Market({k: v.reindex(columns=cols) for k, v in px.items()}, info)
 
 
-def load() -> Market:
-    start = str(date.today() - timedelta(config.HISTORY_DAYS))
+def _raw(start: str) -> tuple[pd.DataFrame, str]:
+    """받아 둔 파일을 이어 붙인 원본, 공식 자료의 마지막 날."""
     frames = [pd.read_parquet(p) for p in sorted(CACHE.glob("official-*.parquet"))]
     frames = [f[f.Date >= start] for f in frames]
     known = max((f.Date.max() for f in frames if len(f)), default="")
@@ -215,14 +216,30 @@ def load() -> Market:
             df = pd.read_csv(f, dtype={"Code": str, "Dept": str})
             df["Date"] = f.name[:10]
             frames.append(df)
-    raw = pd.concat([f for f in frames if len(f)], ignore_index=True) if any(len(f) for f in frames) else pd.DataFrame(columns=["Date"])
+    return (pd.concat([f for f in frames if len(f)], ignore_index=True) if any(len(f) for f in frames) else pd.DataFrame(columns=["Date"])), known
+
+
+def load() -> Market:
+    raw, known = _raw(str(date.today() - timedelta(config.HISTORY_DAYS)))
     if raw.Date.nunique() < config.MIN_HISTORY:
         raise DataError("시세 파일이 부족합니다. 먼저 데이터를 받아야 합니다.")
     have = set(raw.Date.unique())
     holes = {d for d in pd.bdate_range(known or min(have), max(have)).strftime("%Y-%m-%d") if d > known and d not in have}
-    m = build(repair(drop_copies(raw, holes), holes), industries())
+    raw = repair(drop_copies(raw, holes), holes)
+    m = build(raw, industries())
     m.known = known
     return m
+
+
+def yearly_raw() -> dict[int, pd.DataFrame]:
+    """연봉용: 미리 계산해 둔 해 다음부터의 공식 원본. 공식 자료가 아직 없는 최근 며칠은 화면용 일봉으로 채웁니다."""
+    out = {}
+    for p in sorted(CACHE.glob("official-*.parquet")):
+        y = int(p.stem[-4:])
+        if y > config.YEARS_TO:
+            df = pd.read_parquet(p, columns=["Date", "Code", "Market", "Open", "High", "Low", "Close", "Volume", "Changes"])
+            out[y] = df[df.Market.isin(MARKETS)]
+    return out
 
 
 def overlay_live(m: Market, live: pd.DataFrame, day: str) -> Market:
