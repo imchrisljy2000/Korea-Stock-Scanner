@@ -102,4 +102,5 @@ class Kis:
         rows = [x for x in rows if str(x.get("frgn_ntby_tr_pbmn", "")).strip()][:5]
         f, o = ([num(x[k]) for x in rows] for k in ("frgn_ntby_tr_pbmn", "orgn_ntby_tr_pbmn"))
         streak = next((i for i, v in enumerate(f) if not v > 0), len(f))
-        return dict(foreign=round(sum(f) / 100, 1), inst=round(sum(o) / 100, 1), streak=streak)
+        days = [[str(x.get("stck_bsop_date", "")), round(a / 100, 1), round(b / 100, 1)] for x, a, b in zip(rows, f, o)]
+        return dict(foreign=round(sum(f) / 100, 1), inst=round(sum(o) / 100, 1), streak=streak, days=days)

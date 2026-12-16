@@ -84,6 +84,12 @@
 
 고친 뒤에는 `python -m pytest tests`로 시험하고, `python scan.py`로 검증 성적을 다시 보세요. 성적이 좋아질 때까지 계속 고치면 과거에만 맞는 규칙이 됩니다.
 
+## 실전 채점
+
+추천을 다음 거래일 아침 8시 30분 전에 `record` 브랜치에 적고, 나중에 실제 시세로 채점합니다(`scanner/record.py`). 한 번 적은 추천은 고치지 않고 날마다 커밋으로 쌓입니다. 늦게 계산된 날은 적지 않습니다.
+
+간밤 나스닥이 1.5% 넘게 내린 다음 날 아침에 산 종목의 성적이 가장 좋았습니다(2018~2023년 승률 77%, 2024~2026년 79%). 참고 안내일 뿐 순위에는 반영하지 않습니다.
+
 ## 계산 방식
 
 - **시세:** 공식 종가와 맞는 연도별 자료([quant-marcap-runner](https://github.com/Horororong/quant-marcap-runner), 원자료 FinanceData/marcap)를 먼저 쓰고, 그 뒤 날짜는 [fdr_krx_data_cache](https://github.com/FinanceData/fdr_krx_data_cache)로 채웁니다. 뒤쪽 자료에는 장중에 저장된 날이 섞여 있어 다음 날 기준가로 종가를 바로잡습니다. **가장 최근 날은 다음 날이 되어야 확인됩니다.**

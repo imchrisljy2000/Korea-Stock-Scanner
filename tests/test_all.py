@@ -349,7 +349,7 @@ def test_kis_is_read_only_and_parses(monkeypatch):
     h = FakeKis(over=2); k = kis.Kis("a", "b", False, h)
     q = k.quotes([f"{i:06d}" for i in range(65)])
     assert len(q) == 65 and q.iloc[0].to_dict() == dict(Open=100, High=110, Low=95, Close=105, Volume=10, Amount=1050, base=100)
-    assert k.warning("005930") == "투자경고" and k.flow("005930") == dict(foreign=10.0, inst=-3.0, streak=1)
+    assert k.warning("005930") == "투자경고" and k.flow("005930") == dict(foreign=10.0, inst=-3.0, streak=1, days=[["", 12.0, -3.0], ["", -2.0, 0.0]])
     with pytest.raises(kis.KisError): k.get("/uapi/domestic-stock/v1/trading/order-cash", {})
     assert [u for m, u in h.calls if m == "POST"] == [k.host + "/oauth2/tokenP"]      # POST는 로그인뿐
     assert not any("trading" in u or "order" in u for _, u in h.calls)
@@ -384,3 +384,39 @@ def test_live_holiday_is_detected(market, monkeypatch):
             q = pd.DataFrame({k: market.px[k].iloc[-1] for k in data.FIELDS}); q["base"] = q.Close; return q
     monkeypatch.setattr(scan, "broker", lambda: B()); monkeypatch.setattr(data, "update", lambda: None); monkeypatch.setattr(data, "load", lambda: market)
     with pytest.raises(scan.Closed): scan.run(live=True)
+
+
+# ── 실전 채점 ─────────────────────────────────────
+from scanner import record
+
+
+def rec_result(asof="2026-12-16"):
+    d = dict(p=[100, 90, 105])
+    return dict(mode="close", asof=asof, cfg=dict(pick=5, lead=3), stocks=[["A", "가", "Q", 102], ["B", "나", "Q", 102]], gate=dict(lead=[], swing=["A", "B"], overnight=["A"]),
+                detail=dict(A=dict(swing=d, overnight=dict(p=[102, 98, 106])), B=dict(swing=d)))
+
+
+def test_record_is_written_once_and_only_before_open():
+    r, rec = rec_result(), dict(days=[], rows=[])
+    at = lambda s: datetime.fromisoformat(s)
+    assert not record.add(rec, r, at("2026-12-17T08:30")) and not rec["rows"]           # 동시호가가 시작된 뒤에는 적지 않음
+    assert record.add(rec, r, at("2026-12-16T22:00")) and len(rec["rows"]) == 3
+    r["detail"]["A"]["swing"]["p"] = [1, 1, 1]
+    assert not record.add(rec, r, at("2026-12-16T23:00")) and rec["rows"][0]["e"] == 100  # 다시 실행해도 처음 적은 값 그대로
+    assert record.deadline("2026-12-18") == datetime(2026, 12, 21, 8, 30)                # 금요일 목록은 월요일 아침까지
+    assert not record.add(rec, dict(r, mode="live", asof="2026-12-17"), at("2026-12-17T15:00"))
+
+
+def test_record_scores_with_real_prices():
+    days = ["2026-12-16", "2026-12-17", "2026-12-18"]
+    P = {"Open": [[101, 101], [98, 101], [103, 100]], "High": [[103, 103], [101, 102], [104, 101]], "Low": [[100, 100], [97, 100], [101, 99]], "Close": [[102, 102], [100, 101], [103, 100]]}
+    m = lambda n, f=1.: data.Market({k: pd.DataFrame(np.array(v[:n], float) * f, days[:n], ["A", "B"]) for k, v in P.items()}, None)
+    rec = dict(days=[], rows=[]); record.add(rec, rec_result(), datetime(2026, 12, 16, 22)); frozen = [(x["e"], x["s"], x["t"], x["at"]) for x in rec["rows"]]
+    record.score(rec, m(1)); assert {x["st"] for x in rec["rows"]} == {"대기"}
+    record.score(rec, m(2)); a, b, o = rec["rows"]
+    assert (a["st"], a["b"]) == ("보유", 98) and b["st"] == "미체결" and o["st"] == "시가" and o["ret"] == pytest.approx(98 / 102 - 1 - config.ROUND_TRIP, abs=1e-4)
+    record.score(rec, m(3)); assert a["st"] == "목표" and a["ret"] == pytest.approx(103 / 98 - 1 - config.ROUND_TRIP, abs=1e-4) and a["xd"] == days[2]
+    assert frozen == [(x["e"], x["s"], x["t"], x["at"]) for x in rec["rows"]]             # 추천 내용은 그대로
+    v = record.view(rec)["sum"]["swing"]; assert (v["n"], v["win"], v["miss"]) == (1, 1.0, 1)
+    again = dict(days=[], rows=[]); record.add(again, rec_result(), datetime(2026, 12, 16, 22)); record.score(again, m(3, .2))
+    assert again["rows"][0]["st"] == "목표" and again["rows"][0]["b"] == 98                # 액면분할이 있어도 같은 결과

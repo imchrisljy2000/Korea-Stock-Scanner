@@ -115,7 +115,8 @@ def _perf(m: Market, tech, pl, ok, partial, near, days: int = 40) -> dict:
     return out
 
 
-def charts(m: Market, codes, n: int = 60) -> dict:
+def charts(m: Market, codes, n: int = 80) -> dict:
+    """화면은 최근 60일을 그리고, 앞의 20일은 20일 이동평균을 첫날부터 그리는 데 씁니다."""
     p = {k: m.px[k].iloc[-n:] for k in ("Open", "High", "Low", "Close", "Volume")}
     out = {}
     for code in codes:

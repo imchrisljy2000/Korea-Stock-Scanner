@@ -18,9 +18,29 @@ jobs:
       - uses: actions/cache@v6
         with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
       - run: pip install -q -r requirements.txt
+      - name: 지금까지 쌓인 실전 채점 기록 가져오기
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p cache && rm -f cache/record.json
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          code=0; git ls-remote --exit-code "$URL" refs/heads/record > /dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git clone -q --depth 1 -b record "$URL" "$RUNNER_TEMP/rec" && cp "$RUNNER_TEMP/rec/record.json" cache/record.json
+          elif [ "$code" = 2 ]; then
+            mkdir -p "$RUNNER_TEMP/rec" && git init -q -b record "$RUNNER_TEMP/rec" && git -C "$RUNNER_TEMP/rec" remote add origin "$URL"
+          else
+            echo "기록을 확인하지 못해 멈춥니다"; exit 1
+          fi
       - run: python scan.py
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - name: 실전 채점 기록 쌓기(지난 기록을 덮어쓰지 않음)
+        run: |
+          cp cache/record.json "$RUNNER_TEMP/rec/record.json" && cd "$RUNNER_TEMP/rec" && git add record.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "채점 $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git push -q origin record
       - name: Claude 앱이 가져갈 시세를 data 브랜치에 저장
         env:
           TOKEN: ${{ github.token }}

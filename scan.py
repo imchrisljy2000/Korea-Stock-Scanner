@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import data, export, news, telegram, themes
+from scanner import data, export, news, record, telegram, themes
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -99,6 +99,13 @@ def run(live=False):
             result = export.scan(m, mode, found)
     if kw:
         add_flows(result, kw, m.dates[-1])
+    rec = record.load()
+    if mode == "close":                                       # 장중 시세로는 채점하지 않음
+        new = record.add(rec, result, datetime.now(export.KST))
+        record.score(rec, m)
+        record.save(rec)
+        print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
+    result["record"] = record.view(rec)
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     export.save(result, export.charts(m, result["detail"]))
     print("소식 모으는 중...")
