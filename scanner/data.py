@@ -171,8 +171,8 @@ def industries() -> pd.Series:
 class Market:
     """날짜 × 종목 표 묶음. px['Close'] 처럼 사용합니다(수정주가)."""
 
-    def __init__(self, px: dict[str, pd.DataFrame], info: pd.DataFrame):
-        self.px, self.info = px, info
+    def __init__(self, px: dict[str, pd.DataFrame], info: pd.DataFrame, part: float = 1.):
+        self.px, self.info, self.part = px, info, part        # part: 마지막 날 거래량을 하루치로 늘려 잡았을 때, 실제로 거래된 비율
 
     @property
     def dates(self):
@@ -278,8 +278,8 @@ def yearly_raw() -> dict[int, pd.DataFrame]:
     return out
 
 
-def overlay_live(m: Market, live: pd.DataFrame, day: str) -> Market:
-    """장중 현재가(키움)를 오늘 일봉으로 얹습니다. live 컬럼: FIELDS + base(기준가)."""
+def overlay_live(m: Market, live: pd.DataFrame, day: str, part: float = 1.) -> Market:
+    """장중 현재가를 오늘 일봉으로 얹습니다. live 컬럼: FIELDS + base(기준가). 거래량과 거래대금은 part로 나눠 하루치로 늘려 잡습니다."""
     live = live.reindex(m.info.index)
     last = m.px["Close"].ffill().iloc[-1]
     # 오늘 권리락이 있으면 과거 가격도 맞춰 줌
@@ -294,8 +294,8 @@ def overlay_live(m: Market, live: pd.DataFrame, day: str) -> Market:
             row = v.ffill().iloc[-1] * (live["Close"] / live["base"]).fillna(1)
             px[k] = pd.concat([v, pd.DataFrame([row], index=[day])])
             continue
-        row = live[k].where((live["Volume"] > 0) & (live["Open"] > 0)).astype(float)
+        row = live[k].where((live["Volume"] > 0) & (live["Open"] > 0)).astype(float) / (part if k in ("Volume", "Amount") else 1)
         px[k] = pd.concat([v, pd.DataFrame([row], index=[day])])
     info = m.info.copy()
     info["Halted"] = px["Close"].iloc[-1].isna()
-    return Market(px, info)
+    return Market(px, info, part)

@@ -39,7 +39,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     names, i, strong, mret = list(ex), -1, close_type(tech), market_return(tech)
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
-    amt = m.px["Amount"].iloc[i]
+    amt = m.px["Amount"].iloc[i] * m.part                     # 화면에는 실제로 거래된 만큼만
     industries = sorted(set(m.info.Industry) - {""})
     ind_id = {n: j for j, n in enumerate(industries)}
 
@@ -139,6 +139,9 @@ def pack(o, h, l, c, v) -> list:
 def charts(m: Market, codes, yearly: dict | None = None, minute: dict | None = None, n: int = 190) -> dict:
     """일봉(d), 연봉(y), 5분봉(m, 한국투자증권을 연결했을 때만). 앞의 20일은 이동평균 계산에만 씁니다."""
     p = {k: m.px[k].iloc[-n:] for k in ("Open", "High", "Low", "Close", "Volume")}
+    if m.part < 1:                                            # 화면에는 실제로 거래된 만큼만
+        p["Volume"] = p["Volume"].copy()
+        p["Volume"].iloc[-1] *= m.part
     d = {c: pack(*(p[k][c].to_numpy(float) for k in p)) for c in codes}
     return dict(v=2, dates=list(m.dates[-n:]), d=d, y=yearly or {}, m=minute or {})
 

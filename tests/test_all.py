@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scan
-from scanner import backtest, config, data, export, kis, kiwoom, model, risk, strategies, telegram
+from scanner import backtest, config, data, export, kis, kiwoom, model, pace, risk, strategies, telegram
 
 
 def raw(days=140, codes=60, seed=1):
@@ -190,6 +190,33 @@ def test_live_overlay_matches_close_data(market):
     assert a["picks"] == b["picks"] and a["detail"] == b["detail"]
     assert all(len(a["picks"][k]) == config.RESERVE_N for k in model.PARTS) and a["picks"]["day"] == []
     assert all(set(a["gate"][k]) <= set(a["picks"][k]) for k in a["gate"])
+
+
+def test_partial_volume_is_scaled_to_a_full_day(market):
+    """장중에 하루의 일부만 거래된 값을 넣어도, 비율을 알려 주면 종가 스캔과 같은 추천이 나오고 화면에는 실제 거래량이 남아야 합니다."""
+    n = len(market.dates)
+    live = pd.DataFrame({k: market.px[k].iloc[-1] for k in data.FIELDS}); live["base"] = market.px["Close"].iloc[-2]
+    live[["Volume", "Amount"]] *= .8
+    m = data.overlay_live(market.upto(n - 1), live, market.dates[-1], .8)
+    a, b = export.scan(market), export.scan(m, "live", partial=False)
+    assert a["picks"] == b["picks"]
+    x, y = ({s[0]: s[8] for s in r["stocks"]} for r in (a, b))
+    c = a["picks"]["swing"][0]
+    assert y[c] == pytest.approx(x[c] * .8, rel=.02)
+    v = lambda m: export.charts(m, [c])["d"][c][5][-1] * export.charts(m, [c])["d"][c][0]
+    assert v(m) == pytest.approx(v(market) * .8, rel=.05)
+
+
+def test_pace_learns_from_real_days(tmp_path, monkeypatch):
+    monkeypatch.setattr(pace, "FILE", tmp_path / "p.json"); monkeypatch.setattr(pace, "SNAP", tmp_path / "s")
+    q = [pace.share(t) for t in ("09:10", "10:00", "13:30", "14:47", "15:20")]
+    assert q == sorted(q) and .78 < q[3] < .9
+    codes = [f"{i:06d}" for i in range(400)]
+    full = pd.DataFrame(5e9, index=["2026-12-17", "2026-12-18"], columns=codes)
+    pace.keep("2026-12-17", "14:47", pd.Series(4.75e9, codes)); pace.keep("2026-12-18", "14:47", pd.Series(1e9, codes))
+    pace.learn(dict(Amount=full))
+    assert json.loads(pace.FILE.read_text()) == {"2026-12-17": {"14:47": .95}} and len(list(pace.SNAP.glob("*"))) == 1
+    assert q[3] < pace.share("14:47") < .95
 
 
 class Fake:

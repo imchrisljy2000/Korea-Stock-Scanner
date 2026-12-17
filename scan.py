@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import config, data, export, finance, news, record, telegram, themes, us, years
+from scanner import config, data, export, finance, news, pace, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -71,6 +71,7 @@ def run(live=False):
     t0, step = time.time(), lambda s: print(f"[{time.time() - t0:.0f}초] {s}", flush=True)
     data.update()
     m = data.load()
+    pace.learn(m.px)
     kw, warn, mode = None, {}, "close"
     try:
         kw = broker()
@@ -90,7 +91,12 @@ def run(live=False):
         last = m.px["Volume"].iloc[-1].reindex(q.index)
         if today not in m.dates and (q.Volume == last).mean() > 0.6:
             raise Closed("오늘은 휴장일입니다.")
-        m, mode = data.overlay_live(m, q, today), "live"
+        part, hm = 1., datetime.now(export.KST).strftime("%H:%M")
+        if hm < "15:30":
+            part = pace.share(hm)
+            print(f"하루 거래량의 {part:.0%}가 거래된 것으로 보고 늘려 계산합니다.")
+            pace.keep(today, hm, q.Amount)
+        m, mode = data.overlay_live(m, q, today, part), "live"
     print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
     fin = finance.load(m.info.index, **(dict(fresh_hours=24 * 30, limit=5) if live else {}))
     step("재무 자료")
