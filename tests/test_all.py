@@ -769,3 +769,12 @@ def test_events_before_the_next_open(tmp_path):
     assert [(x["n"], x["c"]) for x in e] == [("마이크론 실적", ["111111"])]
     assert events.next_open(datetime(2026, 12, 18, 16)) == datetime(2026, 12, 21, 9)
     assert events.upcoming(r, datetime(2026, 12, 17, 14, 50), tmp_path / "x") == []
+
+
+def test_event_calendar_parsing():
+    assert events.kst("2026-12-17", "16:00") == "2026-12-18 06:00" and events.kst("2026-07-22", "16:00") == "2026-07-23 05:00"
+    e = events.earnings([dict(symbol="MU", time="time-after-hours"), dict(symbol="TSM", time="time-pre-market"), dict(symbol="ZZZ")], "2026-12-17")
+    assert [(x["n"], x["at"]) for x in e] == [("마이크론 실적 발표", "2026-12-18 06:00"), ("TSMC 실적 발표", "2026-12-17 21:00")]
+    p = "<h4>2027 FOMC Meetings</h4><b>January</b> <i>26-27</i> <b>March</b> 16-17* <b>April</b> 27-28 released May 5, 2027 <h4>2026 FOMC Meetings</h4> January 27-28 Statement: (Released February 18, 2026) April/May 30-1"
+    assert [x["at"] for x in events.fomc(p)] == ["2027-01-28 04:00", "2027-03-18 03:00", "2027-04-29 03:00", "2026-01-29 04:00", "2026-05-02 03:00"]
+    assert all(x["g"] == "all" or x["g"] in events.GROUPS for x in events.known()) and {f[1] for f in events.FIRMS.values()} <= set(events.GROUPS)

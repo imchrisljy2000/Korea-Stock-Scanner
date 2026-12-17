@@ -149,6 +149,7 @@ def run(live=False, final=False):
         if c in result["detail"]:
             result["detail"][c]["ins"] = v
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
+    events.refresh()
     result["events"] = events.upcoming(result, now_())
     codes = list(result["detail"])
     export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live or bool(os.getenv("GITHUB_ACTIONS")))))
