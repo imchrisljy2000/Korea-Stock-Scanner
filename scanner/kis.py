@@ -1,6 +1,6 @@
 """한국투자증권 Open API: 시세 조회 전용.
 
-이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 일곱 개만 호출할 수 있게 막아 두었습니다.
+이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 여섯 개만 호출할 수 있게 막아 두었습니다.
 주소와 필드 이름은 공식 저장소(koreainvestment/open-trading-api)를 따랐습니다.
 """
 from __future__ import annotations
@@ -22,8 +22,7 @@ ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 �
            QUOTE + "inquire-price": "FHKST01010100",          # 종목 상태(투자경고 등)
            QUOTE + "inquire-investor": "FHKST01010900",       # 투자자별 매매동향
            "/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice": "FHKST03030200",      # 미국 지수
-           "/uapi/overseas-price/v1/quotations/price": "HHDFS00000300",                             # 미국 주식 현재가(시간외 포함)
-           "/uapi/overseas-price/v1/quotations/dailyprice": "HHDFS76240000",                        # 미국 주식 일봉
+           "/uapi/overseas-price/v1/quotations/inquire-time-itemchartprice": "HHDFS76950200",       # 미국 주식 분봉(시간외 포함)
            QUOTE + "inquire-time-dailychartprice": "FHKST03010230"}   # 하루치 1분봉(한 번에 최대 120개)
 TOKEN = Path(__file__).resolve().parent.parent / "cache" / "kis_token.bin"
 WARN = {"02": "투자경고", "03": "투자위험"}
@@ -169,11 +168,12 @@ class Kis:
     def us_after_hours(self, symbol: str) -> float | None:
         """미국 주식의 마지막 정규장 종가 대비 지금 값(%)."""
         for ex in ("NAS", "NYS"):
-            p = num((self.get("/uapi/overseas-price/v1/quotations/price", dict(AUTH="", EXCD=ex, SYMB=symbol)).get("output") or {}).get("last"))
-            rows = self.get("/uapi/overseas-price/v1/quotations/dailyprice", dict(AUTH="", EXCD=ex, SYMB=symbol, GUBN="0", BYMD="", MODP="1")).get("output2") or []
-            close = num(rows[0].get("clos")) if rows else 0
-            if p > 0 and close > 0:
-                return round((p / close - 1) * 100, 1)
+            rows = self.get("/uapi/overseas-price/v1/quotations/inquire-time-itemchartprice",
+                            dict(AUTH="", EXCD=ex, SYMB=symbol, NMIN="5", PINC="1", NEXT="", NREC="120", FILL="", KEYB="")).get("output2") or []
+            day = rows and rows[0].get("xymd")
+            reg = [r for r in rows if r.get("xymd") == day and "093000" <= str(r.get("xhms")) < "160000"]       # 미국 정규장의 마지막 5분봉
+            if rows and reg and num(rows[0].get("last")) > 0 and num(reg[0].get("last")) > 0:
+                return round((num(rows[0]["last"]) / num(reg[0]["last"]) - 1) * 100, 1)
         return None
 
     def warning(self, code: str) -> str:
