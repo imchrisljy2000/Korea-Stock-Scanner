@@ -1,0 +1,12 @@
+name: 일정 자료 모으기(연구용)
+on: {push: {branches: [research], paths: [collect_ev.py]}}
+permissions: {contents: write}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q requests && python collect_ev.py
