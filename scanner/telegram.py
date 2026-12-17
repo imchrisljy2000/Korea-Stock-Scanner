@@ -100,5 +100,8 @@ def send(text: str, token=None, chat=None) -> bool:
 def find_chat(token=None) -> list[tuple[str, str]]:
     token = token or os.getenv("TELEGRAM_TOKEN")
     r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=15).json()
+    if not r.get("ok"):                                     # 토큰이 틀리면 401이나 404
+        raise RuntimeError(f"텔레그램이 토큰을 받아들이지 않았습니다({r.get('error_code')}). BotFather가 준 토큰을 다시 복사해 TELEGRAM_TOKEN에 넣어 주세요.")
+    print(f"토큰이 맞습니다. 봇에게 온 소식 {len(r['result'])}건")
     seen = {str(u["message"]["chat"]["id"]): u["message"]["chat"].get("first_name", "") for u in r.get("result", []) if "message" in u and u["message"]["chat"].get("type", "private") == "private"}
     return list(seen.items())

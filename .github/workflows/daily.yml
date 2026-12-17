@@ -34,7 +34,8 @@ jobs:
           else
             echo "기록을 확인하지 못해 멈춥니다"; exit 1
           fi
-      - run: python scan.py
+      - run: python -u scan.py
+        timeout-minutes: 12
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
       - name: 실전 채점 기록 쌓기(지난 기록을 덮어쓰지 않음)

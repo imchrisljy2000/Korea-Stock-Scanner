@@ -628,3 +628,9 @@ def test_telegram_setup_and_timing(monkeypatch, capsys):
     monkeypatch.setenv("TELEGRAM_TOKEN", "t"); assert telegram.welcome() is True
     assert sent[0][0] == "123456" and "123456" in sent[0][1] and "123456" not in capsys.readouterr().out    # 공개 기록에 남기지 않음
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "1"); assert telegram.welcome() is False
+    monkeypatch.undo()
+    class Bad:
+        def json(self): return dict(ok=False, error_code=401)
+    monkeypatch.setattr(telegram.requests, "get", lambda *a, **k: Bad())
+    with pytest.raises(RuntimeError, match="토큰"):
+        telegram.find_chat("비밀")
