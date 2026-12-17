@@ -64,7 +64,7 @@ def does(body: str) -> list[str]:
         if not (22 <= len(x) <= 230 and x.endswith("다.")):
             continue
         n = len(re.findall(DOES, x)) - 3 * len(re.findall(DULL, x)) + (2 if re.match(r"(당사|회사|동사|지배회사|연결회사|저희)", x) else 0) + (2 if re.search(r"영위|전문|주력|주된|주요\s*사업", x) else 0) - q * .25 - (1.5 if len(x) > 150 else 0) - (2 if re.match(LATER, x) else 0)
-        if re.match(r"(당사|회사|동사|지배회사|연결회사|저희)", x) or re.search(r"영위|전문\s*(기업|업체|회사)|주력|주된|주요\s*(사업|제품)|부문(이|으로|과)", x):
+        if re.match(r"(당사|회사|동사|지배회사|연결회사|저희)", x) or re.search(r"영위|전문\s*(기업|업체|회사)|주력|주된|주요\s*(사업|제품|영업)|사업부문을|부문(이|으로|과)|(기업|회사|업체|소재사|그룹|은행)입니다", x):
             got.append((n, q, x))
     top = sorted(got, reverse=True)[:2]
     if len(top) == 2 and (top[1][0] < 2 or len(top[0][2]) + len(top[1][2]) > 260):      # 둘째 문장은 꼭 필요할 때만
