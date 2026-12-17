@@ -1,7 +1,8 @@
 name: 아침 확인 알림
 on:
-  schedule:                          # 예약이 늦어지는 일이 많아 일찍 켜 두고 7:56까지 기다림. 둘째 예약은 첫째가 빠졌을 때를 위한 것
-    - cron: "49 21 * * 0-4"          # 한국 06:49
+  schedule:                          # 예약이 늦어지는 일이 많아 일찍 켜 두고 7:56까지 기다림. 뒤의 예약은 앞의 것이 빠졌을 때를 위한 것
+    - cron: "41 20 * * 0-4"          # 한국 05:41
+    - cron: "32 21 * * 0-4"          # 한국 06:32
     - cron: "24 22 * * 0-4"          # 한국 07:24
   workflow_dispatch:
 permissions: {contents: read}
@@ -9,7 +10,7 @@ concurrency: {group: morning, cancel-in-progress: false}
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

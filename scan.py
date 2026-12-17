@@ -313,7 +313,7 @@ def morning():
     """아침 8시 알림. 밤사이 미국 시장과 실적 결과, 새 악재를 보고 어제 확정 추천을 다시 확인합니다."""
     now = now_()
     today = now.strftime("%Y-%m-%d")
-    if now.weekday() > 4 or today in config.HOLIDAYS or not "06:00" <= now.strftime("%H:%M") <= "08:55":
+    if now.weekday() > 4 or today in config.HOLIDAYS or not "05:00" <= now.strftime("%H:%M") <= "08:55":
         return print("오늘은 아침 알림을 보낼 때가 아닙니다.")
     if mark("morning").get("day") == today:
         return print("오늘 아침 알림은 이미 보냈습니다.")

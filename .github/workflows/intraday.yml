@@ -4,7 +4,7 @@ on:
     - cron: "7,22,37,52 0-5 * * 1-5"
     - cron: "7,22 6 * * 1-5"
   workflow_dispatch:
-permissions: {contents: write, pages: write, id-token: write}
+permissions: {actions: write, contents: write, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   scan:
@@ -64,3 +64,10 @@ jobs:
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
+      - name: 장 마감 전 추천을 미리 켜 두기(이미 켜져 있거나 보냈으면 아무 일도 하지 않음)
+        if: always() && !cancelled()
+        continue-on-error: true
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          t=$(TZ=Asia/Seoul date +%H%M)
+          if [ "$t" -ge 1320 ] && [ "$t" -le 1505 ]; then gh workflow run overnight.yml -R "$GITHUB_REPOSITORY"; fi
