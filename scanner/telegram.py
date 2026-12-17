@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 import requests
 
 from . import config
-from .model import KINDS, SCORED
+from .model import KINDS
 
 
 LIMIT = ("lead", "swing")                                  # 다음 날 아침 지정가로 사는 방식
@@ -56,16 +56,18 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
             out.append("🛒 지금 종가에 사서 다음 날 시가에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
         for q, code in enumerate(good[:r["cfg"]["pick"]]):
             s, x = S[code], r["detail"][code]
-            p, pr = x[k]["p"], x["lead"]["pr"] if k == "lead" else s[12][SCORED.index(k)]
+            p = x[k]["p"]
             tags = [f"🏷 {esc(t)}" for t in [_theme(r, code, S)] if t]
             if x.get("fin") and x["fin"][1]:
                 tags.append("💪 영업흑자" if x["fin"][1] > 0 else "⚠️ 영업적자")
             if abs(s[4] or 0) >= .07:
                 tags.append(f"{'🚀' if s[4] > 0 else '💧'} {day.split('(')[0]} {s[4]:+.1%}")
-            out += ["", f"{NUM[q]} <b>{esc(s[1])}</b>  ⭐ 확률 {pr:.0f}%", *(["  ".join(tags)] if tags else []),
+            box = [*(["  ".join(tags)] if tags else []),
                     f"🟢 살 가격  <b>{p[0]:,}</b>원", f"🎯 {'팔 가격' if k in LIMIT else '목표'}  <b>{p[2]:,}</b>원 ({p[2] / p[0] - 1:+.0%})", f"🛑 손절  <b>{p[1]:,}</b>원 ({p[1] / p[0] - 1:+.0%})"]
             if code in worst:
-                out.append(f"{'📣' if worst[code]['d'] > 0 else '⚠️'} {told(worst[code])}")
+                box.append(f"{'📣' if worst[code]['d'] > 0 else '⚠️'} {told(worst[code])}")
+            # 텔레그램은 글자 크기를 바꿀 수 없어, 이름만 상자 밖에 두어 도드라지게 함
+            out += ["", f"{NUM[q]} <b>【 {esc(s[1])} 】</b>", "<blockquote>" + "\n".join(box) + "</blockquote>"]
         for code in [c for c in r["gate"][k] if cut(c, k)]:
             out += ["", f"🚫 <b>{esc(S[code][1])}</b> 제외", told(worst[code])]
         if not good:
@@ -76,17 +78,18 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     out += ["", "➖➖➖➖➖➖➖➖➖"]
     if any(k in LIMIT for k in kinds):
         out += ["💡 <b>주문 방법</b>", "살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소", "손절가에 닿으면 꼭 팔기"]
-    out.append("📊 ⭐ 확률은 과거 비슷한 순위 종목이 비용을 빼고 이익이었던 비율입니다. 앞으로의 수익을 보장하지 않습니다.")
+    out.append("⚠️ 수익을 보장하지 않습니다. 사기 전에 공시를 확인하세요.")
     if site:
         out += ["", f'📱 <a href="{esc(site)}">앱에서 자세히 보기</a>']
     return "\n".join(out)
 
 
 def clip(text: str, n: int = 4000) -> str:
-    """텔레그램은 4096자까지. 줄 중간에서 자르면 <b>가 안 닫혀 전송이 거절되므로 줄 단위로 자릅니다."""
+    """텔레그램은 4096자까지. 태그가 안 닫히면 전송이 거절되므로 빈 줄에서 자릅니다."""
     if len(text) <= n:
         return text
-    return text[:n - 20].rsplit("\n", 1)[0] + "\n(뒷부분 생략)"
+    t = text[:n - 20]
+    return t.rsplit("\n\n" if "\n\n" in t else "\n", 1)[0] + "\n(뒷부분 생략)"
 
 
 def due_day(now: datetime) -> str:
