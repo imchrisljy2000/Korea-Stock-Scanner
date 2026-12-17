@@ -1,0 +1,23 @@
+name: 회사 소개 새로 만들기
+on:
+  schedule:                       # 분기보고서 마감(5/15, 8/14, 11/14)과 사업보고서 마감(3/31) 며칠 뒤
+    - cron: "20 16 5 4 *"
+    - cron: "20 16 20 5,8,11 *"
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  firms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - run: python -m scanner.firms
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - run: |
+          git add site/firm && git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "회사 소개 갱신"
+          git pull -q --rebase && git push -q
