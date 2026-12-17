@@ -211,7 +211,7 @@ def check():
     day, bad = datetime.now(export.KST).strftime("%Y%m%d"), 0
     def price():
         q = k.quotes(["005930", "000660"]); return f"삼성전자 {int(q.Close['005930']):,}원, SK하이닉스 {int(q.Close['000660']):,}원, 거래량 {int(q.Volume['005930']):,}주"
-    for name, f in (("현재가", price), ("종목 상태", lambda: k.warning("005930") or "정상"), ("외국인·기관", lambda: k.flow("005930")), ("미국 지수", lambda: {c: k.us_index(c) for c in ("COMP", "SOX", "SPX")}),
+    for name, f in (("현재가", price), ("종목 상태", lambda: k.warning("005930") or "정상"), ("외국인·기관", lambda: k.flow("005930")), ("미국 지수", lambda: {c: k.us_index(c) for c in ("COMP", "SOX", "SPX")}), ("마이크론 시간외", lambda: k.us_after_hours("MU")),
                     ("5분봉", lambda: (lambda m: f"{len(m)}개, 처음 {m[:1]}, 마지막 {m[-1:]}")(k.minutes("005930", day)))):
         try:
             print(f"{name}: {f()}")
@@ -330,8 +330,9 @@ def morning():
             us_[name] = kw and kw.us_index(code)
         except KisError as e:
             print("  미국 지수를 받지 못했습니다:", e)
-    moved = [dict(n=e["n"], c=e["c"], v=us.after_hours(e["s"])) for e in events.upcoming(r, datetime.strptime(r["asof"] + " 15:30", "%Y-%m-%d %H:%M"))
+    moved = [dict(n=e["n"], c=e["c"], v=us.after_hours(e["s"], kw)) for e in events.upcoming(r, datetime.strptime(r["asof"] + " 15:30", "%Y-%m-%d %H:%M"))
              if e["w"] > 1 and e.get("s") and e["at"] <= now_().strftime("%Y-%m-%d %H:%M")]
+    print("  미국:", us_, "실적 뒤:", [(e["n"], e["v"]) for e in moved], flush=True)
     r["news"] = news.gather({s[0]: s[1] for s in r["stocks"]}, limit=60)
     S, late = {s[0]: s[1] for s in r["stocks"]}, mark("overnight")
     sold = [[x[0], S.get(x[0], x[0])] for x in late.get("rows", [])] if late.get("day") == r["asof"] else []

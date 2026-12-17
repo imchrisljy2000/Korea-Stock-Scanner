@@ -5,6 +5,8 @@ import csv
 import io
 from datetime import date, timedelta
 
+import time
+
 import requests
 
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
@@ -21,14 +23,19 @@ def parse(text: str) -> list:
     return out[-10:]
 
 
-def after_hours(symbol: str) -> float | None:
-    """실적을 낸 회사의 정규장 종가 대비 시간외 등락률(%). 시간외 거래가 없으면 None."""
+def after_hours(symbol: str, kis=None) -> float | None:
+    """실적을 낸 회사의 정규장 종가 대비 시간외 등락률(%). 야후 차트를 먼저 보고, 안 되면 한국투자증권에 묻습니다."""
+    for k in range(2):
+        try:
+            x = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}", params=dict(range="1d", interval="5m", includePrePost="true"),
+                             headers={"User-Agent": "Mozilla/5.0"}, timeout=20).json()["chart"]["result"][0]
+            last = [v for v in x["indicators"]["quote"][0]["close"] if v][-1]
+            return round((last / x["meta"]["regularMarketPrice"] - 1) * 100, 1)
+        except (requests.RequestException, ValueError, KeyError, TypeError, IndexError):
+            time.sleep(3)
     try:
-        d = requests.get(f"https://api.nasdaq.com/api/quote/{symbol}/info", params=dict(assetclass="stocks"), timeout=30,
-                         headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}).json()["data"]
-        f = lambda x: float(x["lastSalePrice"].replace("$", "").replace(",", ""))
-        return round((f(d["primaryData"]) / f(d["secondaryData"]) - 1) * 100, 1) if d.get("secondaryData") else None
-    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        return kis and kis.us_after_hours(symbol)
+    except Exception:                                   # 알림은 보내야 하므로 어떤 오류든 값 없이 넘어감
         return None
 
 

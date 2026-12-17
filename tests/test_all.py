@@ -787,7 +787,7 @@ def test_morning_alert(market, monkeypatch, tmp_path):
     monkeypatch.setattr(data, "CACHE", tmp_path / "c"); monkeypatch.setattr(export, "SITE", tmp_path); monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
     sent, naps = [], []; monkeypatch.setattr(telegram, "send", lambda t: sent.append(t) or True); monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s))
     monkeypatch.setattr(scan, "Kis", lambda: type("K", (), dict(us_index=lambda s, c: (r["asof"], -2.0)))())
-    monkeypatch.setattr(events, "upcoming", lambda *x, **k: [dict(at="2000-01-01 06:00", n="마이크론 실적 발표", s="MU", w=2, c=[b])]); monkeypatch.setattr(scan.us, "after_hours", lambda s: -7.5)
+    monkeypatch.setattr(events, "upcoming", lambda *x, **k: [dict(at="2000-01-01 06:00", n="마이크론 실적 발표", s="MU", w=2, c=[b])]); monkeypatch.setattr(scan.us, "after_hours", lambda s, k=None: -7.5)
     monkeypatch.setattr(news, "gather", lambda names, limit=None: dict(stocks=[dict(c=a, d=-1, s=2, t="대규모 유상증자", u="")], market=[]))
     nxt = d + timedelta(1)
     while nxt.weekday() > 4 or nxt.strftime("%Y-%m-%d") in config.HOLIDAYS: nxt += timedelta(1)
