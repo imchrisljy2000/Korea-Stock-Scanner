@@ -1,0 +1,33 @@
+name: 아침 확인 알림
+on:
+  schedule:                          # 예약이 늦어지는 일이 많아 일찍 켜 두고 7:56까지 기다림. 둘째 예약은 첫째가 빠졌을 때를 위한 것
+    - cron: "49 21 * * 0-4"          # 한국 06:49
+    - cron: "24 22 * * 0-4"          # 한국 07:24
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: morning, cancel-in-progress: false}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v6
+        with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - uses: actions/cache@v6           # 오늘 무엇을 이미 보냈는지 표시
+        with: {path: cache/marks, key: "marks-${{ github.run_id }}", restore-keys: marks-}
+      - run: pip install -q -r requirements.txt
+      - name: 어제 확정 추천 가져오기
+        run: |
+          git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d" && cp "$RUNNER_TEMP"/d/*.json site/
+      - run: python -u scan.py --morning
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/

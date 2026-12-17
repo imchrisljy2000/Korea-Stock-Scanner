@@ -102,10 +102,51 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         out += ["", "➖➖➖➖➖➖➖➖➖", "📰 <b>시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:3]]]
     out += ["", "➖➖➖➖➖➖➖➖➖"]
     if live and any(k in LIMIT for k in kinds):
-        out += ["💡 <b>주도 테마와 스윙은 두 번 기회가 있습니다</b>", "① 오늘 15:20~15:30에 종가로 사기", "② 4시쯤 보내는 확정 목록을 보고 내일 아침 지정가로 사기", "과거 성적은 ②가 더 좋았지만, 값이 안 맞아 못 사는 날이 많습니다.", "손절가에 닿으면 꼭 팔기"]
+        out += ["💡 <b>스윙은 두 번 기회가 있습니다</b>", "① 오늘 15:20~15:30에 종가로 사기", "② 4시쯤 보내는 확정 목록(주도 테마 포함)을 보고 내일 아침 지정가로 사기", "과거 성적은 ②가 더 좋았지만, 값이 안 맞아 못 사는 날이 많습니다.", "손절가에 닿으면 꼭 팔기"]
     elif any(k in LIMIT for k in kinds):
         out += ["💡 <b>주문 방법</b>", "살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소", "손절가에 닿으면 꼭 팔기"]
     out.append("⚠️ 수익을 보장하지 않습니다. 사기 전에 공시를 확인하세요.")
+    if site:
+        out += ["", f'📱 <a href="{esc(site)}">앱에서 자세히 보기</a>']
+    return "\n".join(out)
+
+
+def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str = "") -> str:
+    """아침 8시 알림. us: {나스닥: (날짜, %)}, moved: 밤사이 실적을 낸 회사 [{n, v, c}], sold: 어제 오버나잇 [[코드, 이름]]."""
+    esc, S, N = html.escape, {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
+    out = ["☀️ <b>KOSCAN 아침 확인</b> ☀️", f"📅 {now.month}/{now.day}({'월화수목금토일'[now.weekday()]}) {now:%H:%M}", "", "🌎 <b>간밤 미국 시장</b>"]
+    fresh = {k: v for k, v in us.items() if v and v[0] >= r["asof"]}
+    out.append("  ".join(f"{'🔺' if v > 0 else '🔻' if v < 0 else '▫️'} {k} <b>{v:+.1f}%</b>" for k, (_, v) in fresh.items()) if fresh else "휴장이었거나 값을 받지 못했습니다." )
+    for e in moved:
+        out.append(f"⚡ {esc(e['n'])}: " + (f"시간외 <b>{e['v']:+.1f}%</b>" if e["v"] is not None else "시간외 시세를 받지 못했습니다. 뉴스를 확인하세요."))
+    if sold:
+        out += ["", "➖➖➖➖➖➖➖➖➖", "🌙 <b>어제 오버나잇을 샀다면</b>", "⏰ 오늘 아침 동시호가(8:30~9:00)에 시장가로 팔기", "🔹 " + ", ".join(f"<b>{esc(n)}</b>" for _, n in sold)]
+    count = 0
+    for k in ("lead", "swing"):
+        L = r["gate"][k][:r["cfg"]["pick"]]
+        if not L:
+            continue
+        out += ["", "➖➖➖➖➖➖➖➖➖", f"{ICON[k]} <b>{KINDS[k]}</b> 아침 주문"]
+        for c in L:
+            p, x, hit = r["detail"][c][k]["p"], bad(N, c, k), [e for e in moved if c in e["c"] and e["v"] is not None and e["v"] <= -3]
+            if x:
+                out += ["", f"🚫 <b>【 {esc(S[c][1])} 】</b> 사지 마세요", f"<blockquote>{esc((x.get('f') or {}).get('e', [x['t']])[0])}</blockquote>"]
+                continue
+            count += 1
+            box = [f"🟢 살 가격 <b>{p[0]:,}</b>원 이하", f"🎯 <b>{p[2]:,}</b>원  🛑 <b>{p[1]:,}</b>원"] + [f"⚠️ {esc(e['n'])} 뒤 시간외 {e['v']:+.1f}%. 수량을 줄이거나 쉬세요" for e in hit]
+            out += ["", f"{'⚠️' if hit else '✅'} <b>【 {esc(S[c][1])} 】</b>", "<blockquote>" + "\n".join(box) + "</blockquote>"]
+    v = (fresh.get("나스닥") or (0, None))[1]
+    if count:
+        out += ["", "➖➖➖➖➖➖➖➖➖", "💡 <b>오늘 아침 참고</b>"]
+        if v is not None and v <= -1.5:
+            out.append("미국이 크게 빠져 함께 싸게 시작하는 아침입니다. 과거에는 이런 날 지정가로 산 종목이 잘 회복했습니다.")
+        elif v is not None and v > -.3:
+            out.append("미국은 버텼습니다. 이런 날 혼자 싸게 시작하는 종목은 과거 성적이 좋지 않았습니다. 소식을 확인하고 수량을 줄이세요.")
+        out.append("8:30~9:00에 살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소")
+    lines = (r.get("news") or {}).get("market") or []
+    if lines:
+        out += ["", "📰 <b>밤사이 시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:4]]]
+    out += ["", "⚠️ 수익을 보장하지 않습니다. 사기 전에 공시를 확인하세요."]
     if site:
         out += ["", f'📱 <a href="{esc(site)}">앱에서 자세히 보기</a>']
     return "\n".join(out)

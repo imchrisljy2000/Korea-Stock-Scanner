@@ -102,35 +102,39 @@ def next_open(now: datetime) -> datetime:
     return d
 
 
-def _work(code: str) -> str:
-    """회사가 하는 일(앱의 회사 소개 자료)."""
+def _works() -> dict:
+    """회사마다 하는 일(앱의 회사 소개 자료)."""
+    out = {}
     for f in (HERE.parent / "site" / "firm").glob("*.json"):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        if code in d:
-            return json.dumps(d[code], ensure_ascii=False)
-    return ""
+        out.update(json.loads(f.read_text(encoding="utf-8")))
+    return out
 
 
-def upcoming(r: dict, now: datetime, path: Path | None = None) -> list[dict]:
-    """다음 장이 열리기 전에 나오는 일정 [{at, n, g, w, c: 영향받을 후보 종목}]. now는 한국 시간."""
+def upcoming(r: dict, now: datetime, path: Path | None = None, days: int = 0) -> list[dict]:
+    """예정된 일정 [{at, n, g, w, c: 영향받을 후보 종목}]. now는 한국 시간.
+    days=0이면 다음 장이 열리기 전까지, 5면 그 뒤 5거래일 동안(다음 날 아침에 사서 들고 있는 기간)의 큰 일정만."""
     try:
         L = known(path)
     except (OSError, ValueError, KeyError):
         return []
     now = now.replace(tzinfo=None)
-    end, out, work = next_open(now).strftime("%Y-%m-%d %H:%M"), [], {}
-    codes = list(dict.fromkeys(c for k in r["gate"] for c in r["gate"][k]))
+    start, end = now, next_open(now)
+    if days:
+        start = end
+        for _ in range(days):
+            end = next_open(end)
+    a_, b_ = start.strftime("%Y-%m-%d %H:%M"), end.strftime("%Y-%m-%d %H:%M")
+    out, work = [], None
+    codes = list(dict.fromkeys(c for d in (r["gate"], r.get("picks") or {}) for k in d for c in d[k]))
     for e in sorted(L, key=lambda e: e["at"]):
-        if not now.strftime("%Y-%m-%d %H:%M") <= e["at"] <= end:
+        if not a_ <= e["at"] <= b_ or (days and e["w"] < 2):
             continue
         hit = []
         if e["g"] in GROUPS:
             a, b = GROUPS[e["g"]]
             named = {c for n, x in r.get("themes") or [] if a.search(n) for c in x}
-            for c in codes:
-                if b and c not in named and c not in work:
-                    work[c] = _work(c)
-                if c in named or b and b.search(work.get(c, "")):
-                    hit.append(c)
+            if b and work is None:
+                work = _works()
+            hit = [c for c in codes if c in named or b and b.search(json.dumps(work.get(c, ""), ensure_ascii=False))]
         out.append(dict(e, c=hit))
     return out

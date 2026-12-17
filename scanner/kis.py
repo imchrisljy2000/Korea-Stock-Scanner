@@ -1,6 +1,6 @@
 """한국투자증권 Open API: 시세 조회 전용.
 
-이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 네 개만 호출할 수 있게 막아 두었습니다.
+이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 다섯 개만 호출할 수 있게 막아 두었습니다.
 주소와 필드 이름은 공식 저장소(koreainvestment/open-trading-api)를 따랐습니다.
 """
 from __future__ import annotations
@@ -21,6 +21,7 @@ QUOTE = "/uapi/domestic-stock/v1/quotations/"
 ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 현재가(최대 30개)
            QUOTE + "inquire-price": "FHKST01010100",          # 종목 상태(투자경고 등)
            QUOTE + "inquire-investor": "FHKST01010900",       # 투자자별 매매동향
+           "/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice": "FHKST03030200",      # 미국 지수
            QUOTE + "inquire-time-dailychartprice": "FHKST03010230"}   # 하루치 1분봉(한 번에 최대 120개)
 TOKEN = Path(__file__).resolve().parent.parent / "cache" / "kis_token.bin"
 WARN = {"02": "투자경고", "03": "투자위험"}
@@ -151,6 +152,17 @@ class Kis:
                         Volume=num(x["acml_vol"]), Amount=num(x["acml_tr_pbmn"]), base=num(x["inter2_sdpr"]), Name=str(x.get("inter_kor_isnm") or "").strip())
         log(f"  {len(rows)} / {len(codes)} 종목 현재가 수신, 조회 간격 {self.delay:.2f}초")
         return pd.DataFrame.from_dict(rows, orient="index")
+
+    def us_index(self, code: str) -> tuple[str, float] | None:
+        """미국 지수의 가장 최근 정규장. (미국 날짜, 등락률 %). code: COMP 나스닥, SOX 반도체, SPX S&P500"""
+        b = self.get("/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice",
+                     dict(FID_COND_MRKT_DIV_CODE="N", FID_INPUT_ISCD=code, FID_HOUR_CLS_CODE="0", FID_PW_DATA_INCU_YN="Y"))
+        x, rows = b.get("output1") or {}, b.get("output2") or []
+        now, prev = num(x.get("ovrs_nmix_prpr")), num(x.get("ovrs_nmix_prdy_clpr"))
+        if not (rows and now > 0 and prev > 0):
+            return None
+        d = str(rows[0].get("stck_bsop_date", ""))
+        return f"{d[:4]}-{d[4:6]}-{d[6:]}", round((now / prev - 1) * 100, 2)
 
     def warning(self, code: str) -> str:
         x = self.get(QUOTE + "inquire-price", dict(FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD=code)).get("output") or {}

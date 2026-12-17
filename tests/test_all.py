@@ -428,6 +428,13 @@ def test_kis_is_read_only_and_parses(monkeypatch):
     assert not any("trading" in u or "order" in u for _, u in h.calls)
 
 
+def test_us_index():
+    class H(FakeKis):
+        def get(self, url, **k): return self._r(dict(rt_cd="0", output1=dict(ovrs_nmix_prpr="103", ovrs_nmix_prdy_clpr="100"), output2=[dict(stck_bsop_date="20261216")] if "COMP" in str(k) else []))
+    k = kis.Kis("a", "b", False, H())
+    assert k.us_index("COMP") == ("2026-12-16", 3.0) and k.us_index("SOX") is None
+
+
 def test_kis_errors_never_show_keys(monkeypatch):
     class Bad:
         def post(self, *a, **k): raise kis.requests.ConnectionError("appkey=SECRETKEY")
@@ -453,7 +460,7 @@ def test_intraday_flow(market, monkeypatch, tmp_path):
     monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
     assert scan.intraday() and not sent                       # 장중 실행은 시세만 새로 만듦
     naps = []; monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s)); monkeypatch.setattr(scan, "config", type("C", (), dict(HOLIDAYS=set())))
-    At.t = "14:02"; assert scan.overnight() and naps == [45 * 60] and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" in sent[0]
+    At.t = "14:02"; assert scan.overnight() and naps == [45 * 60] and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" in sent[0] and "<b>주도 테마</b>" not in sent[0]
     assert scan.overnight() is False and len(sent) == 1        # 하루 한 번
     At.t = "15:30"; (tmp_path / "marks" / "overnight.json").unlink(); assert scan.overnight() is False
     At.t = "16:00"; assert scan.intraday() is False
@@ -769,6 +776,27 @@ def test_events_before_the_next_open(tmp_path):
     assert [(x["n"], x["c"]) for x in e] == [("마이크론 실적", ["111111"])]
     assert events.next_open(datetime(2026, 12, 18, 16)) == datetime(2026, 12, 21, 9)
     assert events.upcoming(r, datetime(2026, 12, 17, 14, 50), tmp_path / "x") == []
+    f.write_text(json.dumps(dict(events=[dict(at=a, n=a, g="semi", w=w) for a, w in (("2026-12-18 06:00", 2), ("2026-12-22 06:00", 2), ("2026-12-22 07:00", 1), ("2027-01-20 06:00", 2))])))
+    assert [x["at"] for x in events.upcoming(r, datetime(2026, 12, 17, 14, 50), f, days=5)] == ["2026-12-22 06:00"]
+
+
+def test_morning_alert(market, monkeypatch, tmp_path):
+    r = export.scan(market); d = datetime.strptime(r["asof"], "%Y-%m-%d"); a, b = r["picks"]["swing"][:2]
+    r["gate"]["swing"] = [a, b]; n = {s[0]: s[1] for s in r["stocks"]}
+    (tmp_path / "data.json").write_text(json.dumps(r, default=int))
+    monkeypatch.setattr(data, "CACHE", tmp_path / "c"); monkeypatch.setattr(export, "SITE", tmp_path); monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
+    sent, naps = [], []; monkeypatch.setattr(telegram, "send", lambda t: sent.append(t) or True); monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s))
+    monkeypatch.setattr(scan, "Kis", lambda: type("K", (), dict(us_index=lambda s, c: (r["asof"], -2.0)))())
+    monkeypatch.setattr(events, "upcoming", lambda *x, **k: [dict(at="2000-01-01 06:00", n="마이크론 실적 발표", s="MU", w=2, c=[b])]); monkeypatch.setattr(scan.us, "after_hours", lambda s: -7.5)
+    monkeypatch.setattr(news, "gather", lambda names, limit=None: dict(stocks=[dict(c=a, d=-1, s=2, t="대규모 유상증자", u="")], market=[]))
+    nxt = d + timedelta(1)
+    while nxt.weekday() > 4 or nxt.strftime("%Y-%m-%d") in config.HOLIDAYS: nxt += timedelta(1)
+    monkeypatch.setattr(scan, "now_", lambda: nxt.replace(hour=7, minute=26))
+    scan.mark("overnight", dict(day=r["asof"], rows=[[b, 50, 1, 2]]))
+    scan.morning(); t = sent[0]
+    assert naps == [30 * 60] and "나스닥 <b>-2.0%</b>" in t and f"🚫 <b>【 {n[a]} 】</b>" in t and f"⚠️ <b>【 {n[b]} 】</b>" in t and "-7.5%" in t and "어제 오버나잇" in t and "잘 회복" in t
+    scan.morning(); assert len(sent) == 1
+    monkeypatch.setattr(scan, "now_", lambda: nxt.replace(hour=9, minute=5)); scan.mark("morning", {"day": ""}); scan.morning(); assert len(sent) == 1
 
 
 def test_event_calendar_parsing():

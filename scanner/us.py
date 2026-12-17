@@ -21,6 +21,17 @@ def parse(text: str) -> list:
     return out[-10:]
 
 
+def after_hours(symbol: str) -> float | None:
+    """실적을 낸 회사의 정규장 종가 대비 시간외 등락률(%). 시간외 거래가 없으면 None."""
+    try:
+        d = requests.get(f"https://api.nasdaq.com/api/quote/{symbol}/info", params=dict(assetclass="stocks"), timeout=30,
+                         headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}).json()["data"]
+        f = lambda x: float(x["lastSalePrice"].replace("$", "").replace(",", ""))
+        return round((f(d["primaryData"]) / f(d["secondaryData"]) - 1) * 100, 1) if d.get("secondaryData") else None
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
 def load(log=print) -> list:
     try:
         r = requests.get(URL, params=dict(id="NASDAQCOM", cosd=str(date.today() - timedelta(days=30))), timeout=30)

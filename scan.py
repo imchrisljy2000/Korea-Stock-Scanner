@@ -150,7 +150,7 @@ def run(live=False, final=False):
             result["detail"][c]["ins"] = v
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     events.refresh()
-    result["events"] = events.upcoming(result, now_())
+    result["events"], result["ahead"] = events.upcoming(result, now_()), events.upcoming(result, now_(), days=5)
     codes = list(result["detail"])
     export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live or bool(os.getenv("GITHUB_ACTIONS")))))
     step("차트와 5분봉")
@@ -211,7 +211,7 @@ def check():
     day, bad = datetime.now(export.KST).strftime("%Y%m%d"), 0
     def price():
         q = k.quotes(["005930", "000660"]); return f"삼성전자 {int(q.Close['005930']):,}원, SK하이닉스 {int(q.Close['000660']):,}원, 거래량 {int(q.Volume['005930']):,}주"
-    for name, f in (("현재가", price), ("종목 상태", lambda: k.warning("005930") or "정상"), ("외국인·기관", lambda: k.flow("005930")),
+    for name, f in (("현재가", price), ("종목 상태", lambda: k.warning("005930") or "정상"), ("외국인·기관", lambda: k.flow("005930")), ("미국 지수", lambda: {c: k.us_index(c) for c in ("COMP", "SOX", "SPX")}),
                     ("5분봉", lambda: (lambda m: f"{len(m)}개, 처음 {m[:1]}, 마지막 {m[-1:]}")(k.minutes("005930", day)))):
         try:
             print(f"{name}: {f()}")
@@ -240,7 +240,7 @@ def intraday():
 
 
 def overnight():
-    """장 마감 전 추천(오버나잇, 주도 테마, 스윙). GitHub 예약은 몇십 분씩 늦기도 해서, 일찍 켜 두고 14:47까지 기다렸다가 계산해 15시 전에 보냅니다."""
+    """장 마감 전 추천(오버나잇, 스윙). 주도 테마는 장중에 자꾸 바뀌어 종가로 확정한 뒤에만 보냅니다. GitHub 예약은 몇십 분씩 늦기도 해서, 일찍 켜 두고 14:47까지 기다렸다가 계산해 15시 전에 보냅니다."""
     now = datetime.now(export.KST)
     today = now.strftime("%Y-%m-%d")
     if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")) or now.weekday() > 4 or today in config.HOLIDAYS or now.strftime("%H:%M") > "15:12":
@@ -263,7 +263,7 @@ def overnight():
     except Closed as e:
         print(e)
         return False
-    if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["overnight", "lead", "swing"])):
+    if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["overnight", "swing"])):
         S, N = {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
         told = [c for c in r["gate"]["overnight"][:r["cfg"]["pick"]] if not telegram.bad(N, c, "overnight")]
         mark("overnight", dict(day=today, at=now_().strftime("%Y-%m-%d %H:%M"), rows=[[c, record.chance(r, S[c], "overnight"), *r["detail"][c]["overnight"]["p"][1:]] for c in told],
@@ -307,6 +307,37 @@ def closing():
         mark("daily", dict(day=today))
         print("확정 추천을 보냈습니다.")
     return True
+
+
+def morning():
+    """아침 8시 알림. 밤사이 미국 시장과 실적 결과, 새 악재를 보고 어제 확정 추천을 다시 확인합니다."""
+    now = now_()
+    today = now.strftime("%Y-%m-%d")
+    if now.weekday() > 4 or today in config.HOLIDAYS or not "06:00" <= now.strftime("%H:%M") <= "08:55":
+        return print("오늘은 아침 알림을 보낼 때가 아닙니다.")
+    if mark("morning").get("day") == today:
+        return print("오늘 아침 알림은 이미 보냈습니다.")
+    wait = (now.replace(hour=7, minute=56, second=0) - now).total_seconds()
+    if wait > 0:
+        print(f"7:56까지 {wait / 60:.0f}분 기다립니다.", flush=True)
+        time.sleep(wait)
+    r = json.loads((export.SITE / "data.json").read_text(encoding="utf-8"))
+    if r["mode"] != "close" or r["asof"] != telegram.due_day(now.replace(hour=0)):
+        return print(f"어제 확정 추천이 없어 보내지 않습니다({r['asof']} {r['mode']}).")
+    kw, us_ = Kis() if os.getenv("KIS_APP_KEY") else None, {}
+    for code, name in (("COMP", "나스닥"), ("SOX", "반도체지수"), ("SPX", "S&P500")):
+        try:
+            us_[name] = kw and kw.us_index(code)
+        except KisError as e:
+            print("  미국 지수를 받지 못했습니다:", e)
+    moved = [dict(n=e["n"], c=e["c"], v=us.after_hours(e["s"])) for e in events.upcoming(r, datetime.strptime(r["asof"] + " 15:30", "%Y-%m-%d %H:%M"))
+             if e["w"] > 1 and e.get("s") and e["at"] <= now_().strftime("%Y-%m-%d %H:%M")]
+    r["news"] = news.gather({s[0]: s[1] for s in r["stocks"]}, limit=60)
+    S, late = {s[0]: s[1] for s in r["stocks"]}, mark("overnight")
+    sold = [[x[0], S.get(x[0], x[0])] for x in late.get("rows", [])] if late.get("day") == r["asof"] else []
+    if telegram.send(telegram.morning(r, us_, moved, sold, now_(), os.getenv("SITE_URL", ""))):
+        mark("morning", dict(day=today))
+        print("아침 알림을 보냈습니다.")
 
 
 def holdings():
@@ -481,7 +512,7 @@ def serve(result, port=8080):
 def main():
     load_env()
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "overnight", "closing", "holdings", "telegram-setup", "telegram-channel"):
+    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "overnight", "closing", "morning", "holdings", "telegram-setup", "telegram-channel"):
         a.add_argument("--" + x, action="store_true")
     a = a.parse_args()
     try:
@@ -496,6 +527,8 @@ def main():
             return watch()
         if a.check:
             return check()
+        if a.morning:
+            return morning()
         if a.holdings:
             return holdings()
         if a.intraday or a.overnight or a.closing:
