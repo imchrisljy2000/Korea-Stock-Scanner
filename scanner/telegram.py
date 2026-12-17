@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import os
+import re
 import time
 from datetime import datetime, timedelta
 
@@ -114,10 +115,19 @@ def welcome() -> bool:
     return True
 
 
+def channel_id(v: str | None) -> str:
+    """손으로 옮겨 적다 생기는 실수를 바로잡습니다: 빈칸, 다른 모양의 빼기표, 빠진 - 나 -100."""
+    v = re.sub(r"\s", "", v or "")
+    if v.startswith("@") or not re.search(r"\d", v):
+        return v
+    n = re.sub(r"\D", "", v)
+    return "-" + n if n.startswith("100") and len(n) >= 13 else "-100" + n if len(n) == 10 else v
+
+
 def send(text: str, token=None, chat=None) -> bool:
     """chat을 정하지 않으면 내 톡방과 채널(있으면) 모두에 보냅니다."""
     token = token or os.getenv("TELEGRAM_TOKEN")
-    to = [chat] if chat else [x.strip() for x in (os.getenv("TELEGRAM_CHAT_ID"), os.getenv("TELEGRAM_CHANNEL_ID")) if x and x.strip()]
+    to = [chat] if chat else [x for x in ((os.getenv("TELEGRAM_CHAT_ID") or "").strip(), channel_id(os.getenv("TELEGRAM_CHANNEL_ID"))) if x]
     if not (token and to):
         return False
     failed = []
@@ -126,7 +136,7 @@ def send(text: str, token=None, chat=None) -> bool:
             r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=15,
                               json=dict(chat_id=who, text=clip(text), parse_mode="HTML", disable_web_page_preview=True))
             if not r.ok:
-                failed.append(f"{'채널' if n else '톡방'} {r.status_code}")
+                failed.append(f"{'채널' if n else '톡방'} {r.status_code} {r.json().get('description', '')}")
         except requests.RequestException:                   # 오류 문구에 토큰이 섞이지 않게
             failed.append(f"{'채널' if n else '톡방'} 연결 안 됨")
     if failed:                                              # 한 곳이 안 돼도 나머지에는 보낸 뒤에 알림

@@ -646,18 +646,18 @@ def test_telegram_channel(monkeypatch, capsys):
     posts = []
     class Reply:
         def __init__(self, ok=True, x=None): self.ok, self.status_code, self.x = ok, 200 if ok else 403, x
-        def json(self): return dict(ok=True, result=self.x)
+        def json(self): return dict(ok=True, result=self.x, description="이유")
     bad = set()
     monkeypatch.setattr(telegram.requests, "post", lambda url, timeout, json: posts.append((json["chat_id"], json["text"])) or Reply(json["chat_id"] not in bad))
     monkeypatch.setenv("TELEGRAM_TOKEN", "t"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "77"); monkeypatch.delenv("TELEGRAM_CHANNEL_ID", raising=False)
     assert telegram.send("가") and [p[0] for p in posts] == ["77"]
-    monkeypatch.setenv("TELEGRAM_CHANNEL_ID", "-100123"); posts.clear()
-    assert telegram.send("나") and [p[0] for p in posts] == ["77", "-100123"]
-    bad.add("-100123"); assert telegram.send("다") and "채널 403" in capsys.readouterr().out          # 채널이 안 돼도 톡방에는 감
+    monkeypatch.setenv("TELEGRAM_CHANNEL_ID", " 1001234567890 "); posts.clear()
+    assert telegram.send("나") and [p[0] for p in posts] == ["77", "-1001234567890"]
+    bad.add("-1001234567890"); assert telegram.send("다") and "채널 403" in capsys.readouterr().out          # 채널이 안 돼도 톡방에는 감
     bad.add("77")
     with pytest.raises(RuntimeError): telegram.send("라")
     bad.clear(); posts.clear()
     monkeypatch.setattr(telegram.requests, "get", lambda url, **k: Reply(x=[dict(update_id=1, channel_post=dict(chat=dict(id=-100999, type="channel", title="내 <방>")))]))
     assert telegram.find_channel() and posts[0][0] == "77" and "-100999" in posts[0][1] and "&lt;방&gt;" in posts[0][1] and len(posts) == 1
     out = capsys.readouterr().out; assert "-100999" not in out and "방>" not in out
-
+    assert telegram.channel_id("–1001234567890") == telegram.channel_id("1234567890") == "-1001234567890" and telegram.channel_id("@abc") == "@abc" and telegram.channel_id(None) == ""
