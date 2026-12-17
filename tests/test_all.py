@@ -311,7 +311,7 @@ def test_filings_attached_to_news(monkeypatch):
     from scanner import filing as f
     X = lambda t, d, s, a, n: dict(t="공시: " + t, d=d, s=s, a=a, w="2026-12-16", u="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + n, c="005930")
     S = [X("투자판단관련주요경영사항", -1, 1, -5, "1"), X("[기재정정]최대주주변경", 0, 1, 0, "2"), X("최대주주변경", -1, 1, -5, "3")]
-    monkeypatch.setattr(f, "load", lambda nos, t, n: {"1": dict(e=["가"], m=f.OUT, r=[], z=1), "2": dict(e=["나"], m=f.LOW, r=[]), "3": dict(e=["다"], m=f.LOW, r=[])})
+    monkeypatch.setattr(f, "load", lambda nos, t, n, limit=None: {"1": dict(e=["가"], m=f.OUT, r=[], z=1), "2": dict(e=["나"], m=f.LOW, r=[]), "3": dict(e=["다"], m=f.LOW, r=[])})
     news.read_filings(S, {})
     assert (S[0]["d"], S[0]["s"], S[0]["a"], S[0]["f"]["m"]) == (-1, 2, 0, f.OUT)
     assert "5%p" not in S[1]["f"]["m"] and "5%p" in S[2]["f"]["m"] and "r" not in S[2]["f"]

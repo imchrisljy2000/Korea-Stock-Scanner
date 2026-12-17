@@ -162,7 +162,7 @@ def _mentions(name: str, title: str) -> bool:
     return re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}{josa}(?![가-힣A-Za-z0-9])", title) is not None
 
 
-def gather(names: dict[str, str], now: datetime | None = None) -> dict:
+def gather(names: dict[str, str], now: datetime | None = None, limit: float | None = None) -> dict:
     """names: {종목코드: 종목명} 전 종목. 화면이 읽는 모양으로 돌려줍니다."""
     now = now or datetime.now(KST)
     items = rss(now, 72)
@@ -173,7 +173,7 @@ def gather(names: dict[str, str], now: datetime | None = None) -> dict:
     for code, rows in dart(now).items():
         if code in names:
             stocks += [dict(x, c=code) for x in rows[:3]]
-    read_filings(stocks, names)
+    read_filings(stocks, names, limit)
     recent = (now - timedelta(hours=30)).strftime("%Y-%m-%d %H:%M")
     market = [x for x in items if re.search(MARKET, x["t"]) and x["w"] >= recent]
     newest = lambda a: sorted(a, key=lambda x: x["w"], reverse=True)
@@ -183,12 +183,12 @@ def gather(names: dict[str, str], now: datetime | None = None) -> dict:
     return dict(at=now.strftime("%Y-%m-%d %H:%M"), by="rss", ok=bool(items or stocks), market=newest(market)[:10], stocks=stocks)
 
 
-def read_filings(stocks: list[dict], names: dict[str, str]) -> None:
+def read_filings(stocks: list[dict], names: dict[str, str], limit: float | None = None) -> None:
     """공시 원문을 읽어 쉬운 요약(f)을 붙이고, 제목에 안 드러난 상장폐지 결정 같은 일은 큰 악재로 올립니다."""
     no = lambda x: x["u"].rsplit("=", 1)[-1]
     mine = sorted((x for x in stocks if x.get("a") is not None), key=lambda x: (not x["d"], x["w"]))
     try:
-        got = filing.load(list(dict.fromkeys(map(no, mine))), {no(x): x["t"].removeprefix("공시: ") for x in mine}, names)
+        got = filing.load(list(dict.fromkeys(map(no, mine))), {no(x): x["t"].removeprefix("공시: ") for x in mine}, names, limit)
     except Exception as e:                                  # 요약이 없어도 공시 목록은 그대로 나가야 함
         print(f"  공시 원문을 읽지 못했습니다: {type(e).__name__}")
         return

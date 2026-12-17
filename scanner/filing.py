@@ -286,7 +286,7 @@ def explain(title: str, R: list[list[str]]) -> tuple[list[str], str, list[tuple[
 
 
 # ── 원문 받기 ──
-def load(nos: list[str], titles: dict[str, str], names: dict[str, str]) -> dict[str, dict]:
+def load(nos: list[str], titles: dict[str, str], names: dict[str, str], limit: float | None = None) -> dict[str, dict]:
     """접수번호 목록 → {번호: {e, m, r, z}}. 한 번 읽은 공시는 보관해 다시 받지 않습니다."""
     key = os.getenv("DART_API_KEY")
     try:
@@ -298,7 +298,7 @@ def load(nos: list[str], titles: dict[str, str], names: dict[str, str]) -> dict[
     by = sorted(((n, c) for c, n in names.items() if len(n) >= 2), key=lambda x: -len(x[0]))
 
     def one(no):
-        if time.time() - t0 > BUDGET:
+        if time.time() - t0 > (limit or BUDGET):
             return None
         try:
             r = requests.get("https://opendart.fss.or.kr/api/document.xml", params=dict(crtfc_key=key, rcept_no=no), timeout=40)

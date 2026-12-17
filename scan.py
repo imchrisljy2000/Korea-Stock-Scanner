@@ -64,6 +64,8 @@ def broker():
 
 
 def run(live=False):
+    """live=True면 장중 현재가로 계산. 15분마다 도니 하루에 한 번이면 되는 자료(재무, 임원 보유)는 밤에 받아 둔 것을 씁니다."""
+    t0, step = time.time(), lambda s: print(f"[{time.time() - t0:.0f}초] {s}", flush=True)
     data.update()
     m = data.load()
     kw, warn, mode = None, {}, "close"
@@ -87,8 +89,10 @@ def run(live=False):
             raise Closed("오늘은 휴장일입니다.")
         m, mode = data.overlay_live(m, q, today), "live"
     print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
-    fin = finance.load(m.info.index)
+    fin = finance.load(m.info.index, **(dict(fresh_hours=24 * 30, limit=5) if live else {}))
+    step("재무 자료")
     result = export.scan(m, mode, warn, fin=fin)
+    step("확률 계산")
     if isinstance(kw, Kis):                                   # 후보만 투자경고를 확인하고, 해당되면 빼고 다시 채움
         try:
             found = {c: w for c in sorted(top_codes(result)) if (w := kw.warning(c))}
@@ -100,6 +104,7 @@ def run(live=False):
             result = export.scan(m, mode, found, fin=fin)
     if kw:
         add_flows(result, kw, m.dates[-1])
+    step("투자경고와 수급")
     rec = record.load()
     if mode == "close":                                       # 장중 시세로는 채점하지 않음
         new = record.add(rec, result, datetime.now(export.KST))
@@ -108,14 +113,16 @@ def run(live=False):
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
     result["record"] = record.view(rec) | dict(cut=record.adjust(rec, result))      # 적어 둔 뒤에 조정(기록에는 조정 전 확률이 남음)
     result["us"] = us.load()
-    for c, v in finance.insiders(sorted(top_codes(result))).items():
+    for c, v in finance.insiders(sorted(top_codes(result)), **(dict(limit=0) if live else {})).items():
         if c in result["detail"]:
             result["detail"][c]["ins"] = v
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     codes = list(result["detail"])
-    export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates)))
+    export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live)))
+    step("차트와 5분봉")
     print("소식 모으는 중...")
-    result["news"] = save_news(result)
+    result["news"] = save_news(result, 45 if live else None)
+    step("소식")
     for k, name in export.KINDS.items():
         n = {s[0]: s[1] for s in result["stocks"]}
         print(f"  {name}: " + (", ".join(n[c] for c in result["gate"][k]) or "추천 안 함"))
@@ -131,15 +138,15 @@ def year_bars(m, codes):
         return {}
 
 
-def minute_bars(kw, result, dates, days=3):
-    """추천·예비 후보의 최근 3거래일 5분봉 {코드: {날짜: 봉}}. 한국투자증권을 연결했을 때만 새로 받습니다."""
+def minute_bars(kw, result, dates, days=3, live=False):
+    """추천·예비 후보의 최근 3거래일 5분봉 {코드: {날짜: 봉}}. 한국투자증권을 연결했을 때만 새로 받습니다. 장중에는 방식마다 위 3종목만."""
     path = data.CACHE / "minute.json"
     old = json.loads(path.read_text()) if path.exists() else {}
     keep = list(dates[-days:])
     old = {c: {d: b for d, b in v.items() if d in keep} for c, v in old.items()}
     if isinstance(kw, Kis):
         try:
-            for c in sorted(top_codes(result)):
+            for c in sorted({c for k in result["picks"] for c in result["gate"][k] + result["picks"][k][:3]} if live else top_codes(result)):
                 have = old.setdefault(c, {})
                 for d in keep:
                     if d not in have or (d == keep[-1] and (not have[d] or have[d][-1][0] < "1520")):
@@ -212,8 +219,8 @@ def intraday():
     return True
 
 
-def save_news(result):
-    n = news.gather({s[0]: s[1] for s in result["stocks"]})
+def save_news(result, limit=None):
+    n = news.gather({s[0]: s[1] for s in result["stocks"]}, limit=limit)
     (export.SITE / "news.json").write_text(json.dumps(n, ensure_ascii=False), encoding="utf-8")
     print(f"  시장 {len(n['market'])}건, 종목 {len(n['stocks'])}건" if n["ok"] else "  소식을 가져오지 못했습니다(후보 계산에는 영향 없음).")
     return n

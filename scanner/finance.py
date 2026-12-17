@@ -114,7 +114,7 @@ def insiders(codes, today: date | None = None, days: int = 60, limit: float = 15
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     old = old if old.get("day") == str(today) else dict(day=str(today), rows={})
     todo, t0 = [c for c in codes if c not in old["rows"]], time.time()
-    if key and todo:
+    if key and todo and limit > 0:
         try:
             corp = corps(key)
         except (requests.RequestException, zipfile.BadZipFile, ET.ParseError):
