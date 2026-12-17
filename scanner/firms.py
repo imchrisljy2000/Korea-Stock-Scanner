@@ -25,6 +25,8 @@ OUT = Path(__file__).resolve().parent.parent / "site" / "firm"
 SHARDS = 16
 TOTAL = r"^(합|총|소|누|중|전체)?\s*계$|합\s*계|소\s*계|총\s*계|총\s*매\s*출|조정|상계|제거|내부거래|^-?$"
 
+MONEY = "대출|유가증권|현금|차입금|예수금|예금|자기자본|사채"                  # 매출이 아니라 자금 표
+
 
 def shard(code: str) -> int:
     """화면의 계산과 같아야 합니다."""
@@ -47,7 +49,7 @@ def sections(doc: str) -> list[tuple[str, str]]:
 
 # ── 하는 일 ──
 DOES = r"영위|제조|생산|판매|공급|서비스|개발|운영|유통|시공|전문\s*(기업|업체|회사)|주력|주요\s*사업|사업을"
-DULL = r"설립되|설립하|분할|합병|상장(되|하|을)|본점|연결대상|보고서|참고하|기재|매출액|영업이익|억\s*원|백만원|전년|다음과\s*같|아래와\s*같|시장\s*규모|경쟁이|성장률|전망|예상|K-IFRS|지주회사의\s*정의|공정거래법|산업은|산업의\s*특성|시장은|의미하며|의미합니다|계획입니다|노력하고|나가고\s*있|추구|힘써|집중했|도전을|가치를\s*제공|성장\s*동력|없어서는|판매경로|대금회수|출처"
+DULL = r"설립되|설립하|분할|합병|상장(되|하|을)|본점|연결대상|보고서|참고하|기재|매출액|영업이익|억\s*원|백만원|전년|다음과\s*같|아래와\s*같|시장\s*규모|경쟁이|성장률|전망|예상|K-IFRS|지주회사의\s*정의|공정거래법|산업은|산업의\s*특성|시장은|의미하며|의미합니다|계획입니다|노력하고|나가고\s*있|추구|비율은|유동성|힘써|집중했|도전을|가치를\s*제공|성장\s*동력|없어서는|판매경로|대금회수|출처"
 LATER = r"^(이처럼|뿐만|또한|특히|그\s*외|이와|이러한|이에|이를|최근|한편|향후|구체적|아울러|그리고|중국|자체개발)"
 
 
@@ -149,7 +151,7 @@ def sales(t: str) -> list[list]:
                 out[x] = out.get(x, 0) + v
             items = {}
         items = {k: v for k, v in items.items() if not all(re.fullmatch(r"(수출|내수|국내|해외|합계|\s)+", x) for _, x in v)}
-        if not out or not 90 <= sum(out.values()) <= 115 or all(re.search(r"수출|내수|국내|해외", k) for k in out) or re.search("대출|유가증권|현금", " ".join(out)):
+        if not out or not 90 <= sum(out.values()) <= 115 or all(re.search(r"수출|내수|국내|해외", k) for k in out) or re.search(MONEY, " ".join(out)):
             continue
         tidy = lambda x, n: (lambda y: y if len(y) <= n else y[:n - 1].rstrip() + "…")(re.sub(r"\s*\((?=[^()]*[A-Za-z]{6})[^()]*\)", "", x).strip(" -·"))
         rows = sorted(out.items(), key=lambda z: (re.fullmatch(r"기\s*타.{0,4}", z[0].strip()) is not None, -z[1]))
@@ -204,7 +206,7 @@ def listing():
 
 def basics(x) -> dict:
     site = re.sub(r"^(https?:/*)+", "", str(x.get("HomePage", "")).strip().lower()).strip("/")
-    p = re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", str(x.get("Products", "")))).strip()
+    p = re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", str(x.get("Products", "")))).strip(" -")
     return {k: v for k, v in dict(p=p if len(p) <= 90 else p[:89].rstrip() + "…", h=site if re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}(/[\w./-]*)?", site) else "",
                                   b=str(x.get("Representative", "")).strip()[:40], l=str(x.get("ListingDate", ""))[:10], a=str(x.get("Region", "")).strip()).items() if v}
 

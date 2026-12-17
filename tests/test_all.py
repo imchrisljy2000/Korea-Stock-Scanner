@@ -320,6 +320,19 @@ def test_filings_attached_to_news(monkeypatch):
     news.read_filings(S, {})
 
 
+def test_firm_profile():
+    from scanner import firms as f
+    row = lambda *c: "<TR>" + "".join(x if x.startswith("<") else f"<TD>{x}</TD>" for x in c) + "</TR>"
+    table = "<TABLE>" + row("사업부문", "품목", "매출액", "비율") + row('<TD ROWSPAN="2">반도체</TD>', "메모리", "600", "60.0%") + row("파운드리", "100", "10.0%") + row("가전", "TV", "300", "30.0%") + row("합계", "-", "1,000", "100.0%") + "</TABLE>"
+    doc = "<TITLE>II. 사업의 내용</TITLE><TITLE>1. 사업의 개요</TITLE><P>당사는 2002년 설립되었습니다. 당사는 반도체(Semi Conductor)와 가전제품의 제조 및 판매를 주된 사업으로 영위하고 있습니다. 반도체 시장은 경쟁이 심합니다.</P><TITLE>2. 주요 제품 및 서비스</TITLE>" + table + "<SECTION-1><TITLE>III. 재무</TITLE>"
+    r = f.read(doc)
+    assert r["d"] == ["이 회사는 반도체와 가전제품의 제조 및 판매를 주로 하고 있습니다."]
+    assert r["s"] == [["반도체", 70.0, "메모리, 파운드리"], ["가전", 30.0, "TV"]]
+    assert f.sales(table.replace("반도체", "장기차입금")) == [] and f.sales(table.replace("60.0%", "10.0%")) == [] and f.read("<P>없음</P>") == {}
+    assert f.basics(dict(Products="-", HomePage="http://https://www.a.co.kr/kr", ListingDate="2000-10-25")) == dict(h="www.a.co.kr/kr", l="2000-10-25")
+    assert 0 <= f.shard("005930") < 16 and f.share("△3.2%") == -3.2 and f.share("1,234(45.6%)") == 45.6
+
+
 def test_telegram_includes_news(market):
     r = export.scan(market); code = r["picks"]["swing"][0]
     r["gate"]["swing"], r["gate"]["overnight"], r["gate"]["lead"] = r["picks"]["swing"][:3], [], []
