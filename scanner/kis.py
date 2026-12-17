@@ -47,7 +47,7 @@ class Kis:
         self.host = "https://openapivts.koreainvestment.com:29443" if mock else "https://openapi.koreainvestment.com:9443"
         self.delay = 0.6 if mock else self.DELAY
         self.http, self.token = session or requests.Session(), None
-        self.lock, self.next = threading.Lock(), 0.0
+        self.lock, self.next, self.slowed = threading.Lock(), 0.0, 0.0
         if not (self.key and self.secret):
             raise KisError("KIS_APP_KEY 와 KIS_APP_SECRET 이 없습니다.")
 
@@ -111,8 +111,7 @@ class Kis:
             raise KisError("허용되지 않은 주소입니다.")
         if not self.token:
             self._login()
-        for attempt in range(5):
-            time.sleep(self.delay * 4 * attempt)
+        for attempt in range(12):
             self._turn()
             try:
                 r = self.http.get(self.host + path, params=params, timeout=20, headers={
@@ -120,14 +119,20 @@ class Kis:
                     "appkey": self.key, "appsecret": self.secret, "tr_id": ALLOWED[path], "custtype": "P"})
                 body = r.json()
             except (requests.RequestException, ValueError):
+                time.sleep(.5 * min(attempt + 1, 4))
                 continue
             if str(body.get("rt_cd")) == "0":
                 return body
             if body.get("msg_cd") in ("EGW00121", "EGW00123") and attempt < 2:    # 보관한 로그인이 만료됨
                 self._login(fresh=True)
                 continue
-            if body.get("msg_cd") != "EGW00201":              # 호출 한도 초과만 다시 시도
-                raise KisError(f"조회 실패({body.get('msg_cd')}): {str(body.get('msg1', '')).strip()}")
+            if body.get("msg_cd") == "EGW00201":              # 초당 한도를 넘었으면 모두의 간격을 넓히고 잠시 쉼(새 키는 한도가 낮음)
+                with self.lock:
+                    t = time.monotonic()
+                    if t - self.slowed > 1.2:                # 같은 때 걸린 것들은 한 번으로 침
+                        self.delay, self.next, self.slowed = min(1.1, self.delay * 1.35), max(self.next, t + 1.1), t
+                continue
+            raise KisError(f"조회 실패({body.get('msg_cd')}): {str(body.get('msg1', '')).strip()}")
         raise KisError("한국투자증권 응답이 없거나 호출 한도를 넘었습니다.")
 
     def quotes(self, codes, log=lambda s: None) -> pd.DataFrame:
@@ -144,7 +149,7 @@ class Kis:
                     rows[x["inter_shrn_iscd"]] = dict(
                         Open=num(x["inter2_oprc"]), High=num(x["inter2_hgpr"]), Low=num(x["inter2_lwpr"]), Close=num(x["inter2_prpr"]),
                         Volume=num(x["acml_vol"]), Amount=num(x["acml_tr_pbmn"]), base=num(x["inter2_sdpr"]))
-        log(f"  {len(rows)} / {len(codes)} 종목 현재가 수신")
+        log(f"  {len(rows)} / {len(codes)} 종목 현재가 수신, 조회 간격 {self.delay:.2f}초")
         return pd.DataFrame.from_dict(rows, orient="index")
 
     def warning(self, code: str) -> str:
