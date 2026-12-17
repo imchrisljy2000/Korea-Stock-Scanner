@@ -224,7 +224,12 @@ def overnight():
         print(f"14:47까지 {wait / 60:.0f}분 기다립니다.", flush=True)
         time.sleep(wait)
     try:
-        r = run(live=True)
+        try:
+            r = run(live=True)
+        except KisError as e:                  # 하루 한 번뿐이라 잠깐 끊긴 것이면 한 번 더
+            print(f"조회가 끊겨 다시 합니다: {e}", flush=True)
+            time.sleep(20)
+            r = run(live=True)
     except Closed as e:
         print(e)
         return False
