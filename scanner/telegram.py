@@ -15,43 +15,70 @@ from .model import KINDS, SCORED
 LIMIT = ("lead", "swing")                                  # 다음 날 아침 지정가로 사는 방식
 
 
+ICON = {"lead": "🔥", "swing": "🌊", "overnight": "🌙", "day": "⚡"}
+NUM = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
+
+
+def _theme(r: dict, code: str, S: dict) -> str:
+    """종목의 테마 중 최근 20일에 가장 강한 것."""
+    best = ("", .05)
+    for name, codes in r.get("themes") or []:
+        if code in codes:
+            v = sorted(S[c][6] for c in codes if c in S and S[c][6] is not None)
+            if len(v) >= 3 and v[len(v) // 2] > best[1]:
+                best = (name, v[len(v) // 2])
+    return best[0]
+
+
 def message(r: dict, site: str = "", kinds=KINDS) -> str:
-    names = {s[0]: s for s in r["stocks"]}
-    b = r["market"]["breadth"][-1] or 0
-    when = r["asof"] + (" 장중 " + r["generated"][-5:] if r["mode"] == "live" else " 종가 기준")
-    out = [f"<b>KOSCAN</b> · {when}", f"{len(r['stocks']):,}개 종목 확인 · 상승 {r['market']['up']:,} / 하락 {r['market']['down']:,}",
-           f"20일선 위 종목 {b:.0%}" + (" · 시장이 약합니다" if b < .4 else "")]
-    news = r.get("news") or {}
-    by = {}
-    for x in news.get("stocks", []):
-        if x["d"] and (x["c"] not in by or (x["d"] < 0 and x["s"] > by[x["c"]]["s"])):      # 종목마다 가장 무거운 소식 하나
-            by[x["c"]] = x
-    cut = lambda c, k: any(x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True)) for x in news.get("stocks", []))    # 앱과 같은 기준
-    if news.get("market"):
-        out.append("\n<b>시장 소식</b>")
-        out += ["• " + html.escape(x["t"]) for x in news["market"][:3]]
+    esc, S, m = html.escape, {s[0]: s for s in r["stocks"]}, r["market"]
+    live, b = r["mode"] == "live", m["breadth"][-1] or 0
+    d = datetime.strptime(r["asof"], "%Y-%m-%d")
+    day = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]})"
+    mood = "⛈ 크게 빠진 날, 조심하세요" if m.get("drop") else "🌧 약한 시장, 수량을 줄이세요" if b < .4 else "⛅ 보통 시장, 특별히 조심할 신호 없음"
+    out = [f"✨ <b>KOSCAN 오늘의 추천</b> ✨", f"📅 {day} {'장중 ' + r['generated'][-5:] if live else '종가'} 기준", "",
+           mood, f"🔺 오른 종목 {m['up']:,}  🔻 내린 종목 {m['down']:,}"]
+    news = (r.get("news") or {}).get("stocks", [])
+    worst = {}
+    for x in news:
+        if x["d"] and (x["c"] not in worst or (x["d"] < 0 and x["s"] > worst[x["c"]]["s"])):      # 종목마다 가장 무거운 소식 하나
+            worst[x["c"]] = x
+    told = lambda x: esc((x.get("f") or {}).get("e", [x["t"]])[0])
+    cut = lambda c, k: any(x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True)) for x in news)    # 앱과 같은 기준
     for k in kinds:
-        out.append(f"\n<b>{KINDS[k]}</b>")
-        good = [c for c in r["gate"][k] if not cut(c, k)]
-        if not good and k != "day":                            # 추천이 모두 악재로 빠지면 다음 순위로 채움
-            good = [c for c in r["picks"][k] if not cut(c, k)][:2]
-        if k in LIMIT and r["market"].get("drop"):
-            out.append(f"시장이 {-r['market']['ret']:.1%} 빠진 날입니다. 종가에 사지 말고 다음 거래일 아침 지정가만 쓰세요.")
-        if k in LIMIT and good:
-            out.append("다음 거래일 8:30~9:00 동시호가에 살 가격으로 지정가 주문을 넣고, 9시에 체결되지 않으면 취소하세요.")
-        for code in good[:r["cfg"]["pick"]]:
-            s, p = names[code], r["detail"][code][k]["p"]
-            out.append(f"• <b>{html.escape(s[1])}</b>{' [종가형]' if r['detail'][code][k].get('close') else ' [아침형]' if k in LIMIT else ''} 승률 추정 {r['detail'][code]['lead']['pr'] if k == 'lead' else s[12][SCORED.index(k)]:.0f}%\n   살 가격 {p[0]:,} / 손절 {p[1]:,} / {'팔 가격' if k in LIMIT else '목표'} {p[2]:,}")
-            if code in by:
-                x = by[code]
-                out.append(f"   {'호재' if x['d'] > 0 else '주의'}: {html.escape((x.get('f') or {}).get('e', [x['t']])[0])}")
+        if k == "day":                                      # 추천하지 않는 방식은 싣지 않음
+            continue
+        good = [c for c in r["gate"][k] if not cut(c, k)] or [c for c in r["picks"][k] if not cut(c, k)][:2]     # 추천이 모두 악재로 빠지면 다음 순위로 채움
+        out += ["", "➖➖➖➖➖➖➖➖➖", f"{ICON[k]} <b>{KINDS[k]}</b>"]
+        if k in LIMIT:
+            out.append("⏰ 다음 거래일 아침 8:30~9:00 주문")
+        else:
+            out.append("🛒 지금 종가에 사서 다음 날 시가에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
+        for q, code in enumerate(good[:r["cfg"]["pick"]]):
+            s, x = S[code], r["detail"][code]
+            p, pr = x[k]["p"], x["lead"]["pr"] if k == "lead" else s[12][SCORED.index(k)]
+            tags = [f"🏷 {esc(t)}" for t in [_theme(r, code, S)] if t]
+            if x.get("fin") and x["fin"][1]:
+                tags.append("💪 영업흑자" if x["fin"][1] > 0 else "⚠️ 영업적자")
+            if abs(s[4] or 0) >= .07:
+                tags.append(f"{'🚀' if s[4] > 0 else '💧'} {day.split('(')[0]} {s[4]:+.1%}")
+            out += ["", f"{NUM[q]} <b>{esc(s[1])}</b>  ⭐ 확률 {pr:.0f}%", *(["  ".join(tags)] if tags else []),
+                    f"🟢 살 가격  <b>{p[0]:,}</b>원", f"🎯 {'팔 가격' if k in LIMIT else '목표'}  <b>{p[2]:,}</b>원 ({p[2] / p[0] - 1:+.0%})", f"🛑 손절  <b>{p[1]:,}</b>원 ({p[1] / p[0] - 1:+.0%})"]
+            if code in worst:
+                out.append(f"{'📣' if worst[code]['d'] > 0 else '⚠️'} {told(worst[code])}")
         for code in [c for c in r["gate"][k] if cut(c, k)]:
-            out.append(f"✕ {html.escape(names[code][1])} 제외: {html.escape(by[code]['t'])}")
+            out += ["", f"🚫 <b>{esc(S[code][1])}</b> 제외", told(worst[code])]
         if not good:
-            out.append("단타는 검증에서 손실이라 추천하지 않습니다." if k == "day" else "지금 조건에 맞는 종목이 없습니다.")
-    out.append("\n승률은 과거 같은 순위대 종목이 비용을 빼고 이익이었던 비율입니다. 공시와 투자경고를 확인하세요.")
+            out += ["", "지금 조건에 맞는 종목이 없습니다."]
+    lines = (r.get("news") or {}).get("market") or []
+    if lines:
+        out += ["", "➖➖➖➖➖➖➖➖➖", "📰 <b>시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:3]]]
+    out += ["", "➖➖➖➖➖➖➖➖➖"]
+    if any(k in LIMIT for k in kinds):
+        out += ["💡 <b>주문 방법</b>", "살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소", "손절가에 닿으면 꼭 팔기"]
+    out.append("📊 ⭐ 확률은 과거 비슷한 순위 종목이 비용을 빼고 이익이었던 비율입니다. 앞으로의 수익을 보장하지 않습니다.")
     if site:
-        out.append(html.escape(site))
+        out += ["", f'📱 <a href="{esc(site)}">앱에서 자세히 보기</a>']
     return "\n".join(out)
 
 

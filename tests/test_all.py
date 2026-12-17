@@ -338,8 +338,8 @@ def test_telegram_includes_news(market):
     r["gate"]["swing"], r["gate"]["overnight"], r["gate"]["lead"] = r["picks"]["swing"][:3], [], []
     r["news"] = dict(market=[dict(t="환율 <급등>")], stocks=[dict(c=code, d=-1, s=2, t="유상증자 결정")])
     text = telegram.message(r); name = next(s[1] for s in r["stocks"] if s[0] == code)
-    assert "환율 &lt;급등&gt;" in text and "제외: 유상증자 결정" in text and f"<b>{name}</b>" not in text
-    assert "쉬는 날" not in text and "단타는 검증에서 손실" in text and text.count("•") >= 1 + 2
+    assert "환율 &lt;급등&gt;" in text and f"🚫 <b>{name}</b> 제외\n유상증자 결정" in text and f"⃣ <b>{name}</b>" not in text
+    assert "단타" not in text and text.count("🟢 살 가격") >= 2 and text.count("<b>") == text.count("</b>")
 
 
 def test_market_hours_and_live(market, monkeypatch, tmp_path):
