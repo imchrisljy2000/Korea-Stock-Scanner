@@ -296,17 +296,19 @@ def watch(seconds=30):
 
 
 def send_daily():
-    """오늘 데이터일 때만, 하루 한 번만 보냅니다."""
+    """가장 최근 거래일의 목록을 한 번만 보냅니다. 시세가 자정 무렵 올라와도 빠지지 않게 다음 날 오후 4시 전까지는 전날 목록을 보냅니다."""
+    if telegram.welcome():
+        return
     r = json.loads((export.SITE / "data.json").read_text(encoding="utf-8"))
-    today, mark = datetime.now(export.KST).strftime("%Y-%m-%d"), data.CACHE / "last_sent.txt"
+    due, mark = telegram.due_day(datetime.now(export.KST)), data.CACHE / "last_sent.txt"
     if (export.SITE / "news.json").exists():
         r["news"] = json.loads((export.SITE / "news.json").read_text(encoding="utf-8"))
-    if r["asof"] != today:
+    if r["asof"] < due:
         print(f"최신 데이터가 {r['asof']} 이라 보내지 않습니다(휴장일이거나 아직 올라오지 않음).")
-    elif mark.exists() and mark.read_text() == today:
-        print("오늘은 이미 보냈습니다.")
+    elif mark.exists() and mark.read_text() == r["asof"]:
+        print("이 목록은 이미 보냈습니다.")
     elif telegram.send(telegram.message(r, os.getenv("SITE_URL", ""))):
-        mark.write_text(today)
+        mark.write_text(r["asof"])
         print("텔레그램 전송 완료")
     else:
         print("텔레그램 설정이 없어 전송을 건너뜁니다.")

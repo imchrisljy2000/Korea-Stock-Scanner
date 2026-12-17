@@ -610,3 +610,21 @@ def test_empty_file_is_skipped(monkeypatch, tmp_path):
         def raise_for_status(s): pass
     monkeypatch.setattr(data.requests, "get", lambda *a, **k: Rsp())
     assert data._download(date(2026, 12, 16)) == "none" and not list(tmp_path.iterdir())
+
+
+def test_telegram_setup_and_timing(monkeypatch, capsys):
+    from datetime import datetime
+    K = news.KST
+    assert telegram.due_day(datetime(2026, 12, 17, 22, 0, tzinfo=K)) == "2026-12-17"
+    assert telegram.due_day(datetime(2026, 12, 18, 0, 20, tzinfo=K)) == "2026-12-17"          # 자정을 넘겨도 전날 목록
+    assert telegram.due_day(datetime(2026, 12, 21, 9, 0, tzinfo=K)) == "2026-12-18"           # 월요일 아침이면 금요일
+    assert telegram.clip("가" * 10) == "가" * 10
+    t = telegram.clip("\n".join("<b>줄</b>" for _ in range(900))); assert len(t) <= 4000 and t.count("<b>") == t.count("</b>")
+    sent = []
+    monkeypatch.setattr(telegram, "send", lambda x, token=None, chat=None: sent.append((chat, x)) or True)
+    monkeypatch.setattr(telegram, "find_chat", lambda token=None: [("123456", "Chris")])
+    monkeypatch.delenv("TELEGRAM_TOKEN", raising=False); monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+    assert telegram.welcome() is False
+    monkeypatch.setenv("TELEGRAM_TOKEN", "t"); assert telegram.welcome() is True
+    assert sent[0][0] == "123456" and "123456" in sent[0][1] and "123456" not in capsys.readouterr().out    # 공개 기록에 남기지 않음
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "1"); assert telegram.welcome() is False
