@@ -238,14 +238,14 @@ def intraday():
 
 
 def overnight():
-    """오버나잇 알림. GitHub 예약은 몇십 분씩 늦기도 해서, 일찍 켜 두고 14:47까지 기다렸다가 계산해 15시 전에 보냅니다."""
+    """장 마감 전 추천(오버나잇, 주도 테마, 스윙). GitHub 예약은 몇십 분씩 늦기도 해서, 일찍 켜 두고 14:47까지 기다렸다가 계산해 15시 전에 보냅니다."""
     now = datetime.now(export.KST)
     today = now.strftime("%Y-%m-%d")
     if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")) or now.weekday() > 4 or today in config.HOLIDAYS or now.strftime("%H:%M") > "15:12":
         print("오늘은 오버나잇 알림을 보낼 때가 아닙니다.")
         return False
     if mark("overnight").get("day") == today:
-        print("오늘 오버나잇 알림은 이미 보냈습니다.")
+        print("오늘 장 마감 전 추천은 이미 보냈습니다.")
         return False
     wait = (now.replace(hour=14, minute=47, second=0) - now).total_seconds()
     if wait > 0:
@@ -261,11 +261,12 @@ def overnight():
     except Closed as e:
         print(e)
         return False
-    if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["overnight"])):
+    if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["overnight", "lead", "swing"])):
         S, N = {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
         told = [c for c in r["gate"]["overnight"][:r["cfg"]["pick"]] if not telegram.bad(N, c, "overnight")]
-        mark("overnight", dict(day=today, at=now_().strftime("%Y-%m-%d %H:%M"), rows=[[c, record.chance(r, S[c], "overnight"), *r["detail"][c]["overnight"]["p"][1:]] for c in told]))
-        print("오버나잇 알림을 보냈습니다.")
+        mark("overnight", dict(day=today, at=now_().strftime("%Y-%m-%d %H:%M"), rows=[[c, record.chance(r, S[c], "overnight"), *r["detail"][c]["overnight"]["p"][1:]] for c in told],
+                               pre={k: [[c, S[c][3]] for c in r["gate"][k][:r["cfg"]["pick"]] if not telegram.bad(N, c, k)] for k in ("lead", "swing")}))
+        print("장 마감 전 추천을 보냈습니다.")
     return True
 
 

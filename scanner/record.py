@@ -79,7 +79,7 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
         rec["days"].append(r["asof"])
     sent = [x for x in (late or {}).get("rows", []) if x[0] in names] if late and late["day"] == r["asof"] else []
     if sent:
-        rec.setdefault("late", {})[r["asof"]] = dict(sent=[x[0] for x in sent], close=r["gate"]["overnight"][:r["cfg"]["pick"]])
+        rec.setdefault("late", {})[r["asof"]] = dict(sent=[x[0] for x in sent], close=r["gate"]["overnight"][:r["cfg"]["pick"]], pre=late.get("pre", {}))
         for rank, (c, pr, s, t) in enumerate(sent, 1):
             px = names[c][3]
             rec["rows"].append(dict(d=r["asof"], at=late["at"], k="overnight", r=rank, c=c, n=names[c][1], px=px, e=px, s=s, t=t, pr=pr, st="대기"))

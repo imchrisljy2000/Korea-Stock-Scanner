@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 import requests
 
-from . import config
+from . import config, risk
 from .model import KINDS
 
 
@@ -53,7 +53,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     d = datetime.strptime(r["asof"], "%Y-%m-%d")
     day = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]})"
     mood = "⛈ 크게 빠진 날, 조심하세요" if m.get("drop") else "🌧 약한 시장, 수량을 줄이세요" if b < .4 else "⛅ 보통 시장, 특별히 조심할 신호 없음"
-    out = [f"✨ <b>KOSCAN {'오버나잇 추천' if list(kinds) == ['overnight'] else '오늘의 추천'}</b> ✨", f"📅 {day} {'장중 ' + r['generated'][-5:] if live else '종가'} 기준", "",
+    out = [f"✨ <b>KOSCAN {'오버나잇 추천' if list(kinds) == ['overnight'] else '장 마감 전 추천' if live else '오늘의 추천'}</b> ✨", f"📅 {day} {'장중 ' + r['generated'][-5:] if live else '종가'} 기준", "",
            mood, f"🔺 오른 종목 {m['up']:,}  🔻 내린 종목 {m['down']:,}"]
     news = (r.get("news") or {}).get("stocks", [])
     worst = {}
@@ -68,19 +68,21 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         good = [c for c in r["gate"][k] if not cut(c, k)] or [c for c in r["picks"][k] if not cut(c, k)][:2]     # 추천이 모두 악재로 빠지면 다음 순위로 채움
         out += ["", "➖➖➖➖➖➖➖➖➖", f"{ICON[k]} <b>{KINDS[k]}</b>"]
         if k in LIMIT:
-            out.append("⏰ 다음 거래일 아침 8:30~9:00 주문")
+            out.append("🛒 오늘 장 마감 때(15:20~15:30) 사려면 아래 가격" if live else "⏰ 다음 거래일 아침 8:30~9:00 주문")
         else:
             out.append("🛒 오늘 장 마감 때(15:20~15:30) 사서 다음 거래일 9시에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
         for q, code in enumerate(good[:r["cfg"]["pick"]]):
             s, x = S[code], r["detail"][code]
             p = x[k]["p"]
+            if live and k in LIMIT:                          # 오늘 종가에 살 때: 지금 가격에서 같은 비율로 손절과 팔 가격을 다시 잡음
+                p = [s[3], risk.to_tick(s[3] * p[1] / p[0]), risk.to_tick(s[3] * p[2] / p[0])]
             tags = [f"🏷 {esc(t)}" for t in [_theme(r, code, S)] if t]
             if x.get("fin") and x["fin"][1]:
                 tags.append("💪 영업흑자" if x["fin"][1] > 0 else "⚠️ 영업적자")
             if abs(s[4] or 0) >= .07:
                 tags.append(f"{'🚀' if s[4] > 0 else '💧'} {day.split('(')[0]} {s[4]:+.1%}")
             box = [*(["  ".join(tags)] if tags else []),
-                    f"🟢 살 가격  <b>{p[0]:,}</b>원", f"🎯 {'팔 가격' if k in LIMIT else '목표'}  <b>{p[2]:,}</b>원 ({p[2] / p[0] - 1:+.0%})", f"🛑 손절  <b>{p[1]:,}</b>원 ({p[1] / p[0] - 1:+.0%})"]
+                    f"🟢 {'지금 가격' if live else '살 가격'}  <b>{p[0]:,}</b>원", f"🎯 {'팔 가격' if k in LIMIT else '목표'}  <b>{p[2]:,}</b>원 ({p[2] / p[0] - 1:+.0%})", f"🛑 손절  <b>{p[1]:,}</b>원 ({p[1] / p[0] - 1:+.0%})"]
             if code in worst:
                 box.append(f"{'📣' if worst[code]['d'] > 0 else '⚠️'} {told(worst[code])}")
             # 텔레그램은 글자 크기를 바꿀 수 없어, 이름만 상자 밖에 두어 도드라지게 함
@@ -93,7 +95,9 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     if lines:
         out += ["", "➖➖➖➖➖➖➖➖➖", "📰 <b>시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:3]]]
     out += ["", "➖➖➖➖➖➖➖➖➖"]
-    if any(k in LIMIT for k in kinds):
+    if live and any(k in LIMIT for k in kinds):
+        out += ["💡 <b>주도 테마와 스윙은 두 번 기회가 있습니다</b>", "① 오늘 15:20~15:30에 종가로 사기", "② 4시쯤 보내는 확정 목록을 보고 내일 아침 지정가로 사기", "과거 성적은 ②가 더 좋았지만, 값이 안 맞아 못 사는 날이 많습니다.", "손절가에 닿으면 꼭 팔기"]
+    elif any(k in LIMIT for k in kinds):
         out += ["💡 <b>주문 방법</b>", "살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소", "손절가에 닿으면 꼭 팔기"]
     out.append("⚠️ 수익을 보장하지 않습니다. 사기 전에 공시를 확인하세요.")
     if site:
