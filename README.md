@@ -35,6 +35,7 @@
 3. GitHub `Settings → Secrets and variables → Actions → New repository secret`에 `TELEGRAM_TOKEN`을 넣습니다.
 4. `Actions → 텔레그램 연결 확인 → Run workflow`를 누르면 봇이 채팅 ID를 알려 줍니다. 그 숫자를 `TELEGRAM_CHAT_ID`로 넣습니다.
 5. 다시 한 번 실행하면 추천 목록이 옵니다. 그 뒤로는 새 종가가 나온 날마다 한 번 옵니다.
+6. 여러 명이 함께 보려면 비공개 채널에 봇을 관리자로 넣고, `텔레그램 연결 확인`을 `채널 ID 찾기`로 실행한 뒤 채널에 글을 올립니다. 봇이 알려 준 값을 `TELEGRAM_CHANNEL_ID`로 넣습니다.
 
 토큰과 키는 코드 파일에 적지 마세요. 이 저장소는 공개되어 있습니다.
 

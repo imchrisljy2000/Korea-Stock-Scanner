@@ -343,10 +343,13 @@ def serve(result, port=8080):
 def main():
     load_env()
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "telegram-setup"):
+    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "telegram-setup", "telegram-channel"):
         a.add_argument("--" + x, action="store_true")
     a = a.parse_args()
     try:
+        if a.telegram_channel:
+            telegram.find_channel(float(os.getenv("TELEGRAM_WAIT") or 0))
+            return
         if a.telegram_setup:
             found = telegram.find_chat()
             print("\n".join(f"TELEGRAM_CHAT_ID={i}   ({n})" for i, n in found) or "봇에게 아무 메시지나 보낸 뒤 다시 실행해 주세요.")

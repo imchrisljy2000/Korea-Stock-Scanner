@@ -115,16 +115,48 @@ def welcome() -> bool:
 
 
 def send(text: str, token=None, chat=None) -> bool:
-    token, chat = token or os.getenv("TELEGRAM_TOKEN"), chat or os.getenv("TELEGRAM_CHAT_ID")
-    if not (token and chat):
+    """chat을 정하지 않으면 내 톡방과 채널(있으면) 모두에 보냅니다."""
+    token = token or os.getenv("TELEGRAM_TOKEN")
+    to = [chat] if chat else [x.strip() for x in (os.getenv("TELEGRAM_CHAT_ID"), os.getenv("TELEGRAM_CHANNEL_ID")) if x and x.strip()]
+    if not (token and to):
         return False
-    try:
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=15,
-                          json=dict(chat_id=chat, text=clip(text), parse_mode="HTML", disable_web_page_preview=True))
-    except requests.RequestException:
-        raise RuntimeError("텔레그램 서버에 연결하지 못했습니다.") from None      # 오류 문구에 토큰이 섞이지 않게
-    if not r.ok:
-        raise RuntimeError(f"텔레그램 전송 실패({r.status_code}): 토큰과 채팅 ID를 확인해 주세요.")
+    failed = []
+    for n, who in enumerate(to):
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=15,
+                              json=dict(chat_id=who, text=clip(text), parse_mode="HTML", disable_web_page_preview=True))
+            if not r.ok:
+                failed.append(f"{'채널' if n else '톡방'} {r.status_code}")
+        except requests.RequestException:                   # 오류 문구에 토큰이 섞이지 않게
+            failed.append(f"{'채널' if n else '톡방'} 연결 안 됨")
+    if failed:                                              # 한 곳이 안 돼도 나머지에는 보낸 뒤에 알림
+        print("텔레그램 일부 전송 실패:", ", ".join(failed))
+    if len(failed) == len(to):
+        raise RuntimeError("텔레그램 전송 실패: 토큰과 채팅 ID, 채널 ID와 봇의 관리자 권한을 확인해 주세요.")
+    return True
+
+
+def find_channel(wait: float = 0) -> bool:
+    """봇이 관리자인 채널에 글이 올라오면 그 채널의 ID를 내 톡방으로만 알려 줍니다. 공개된 실행 기록에는 ID와 이름을 남기지 않습니다."""
+    api, end, seen = f"https://api.telegram.org/bot{os.getenv('TELEGRAM_TOKEN')}/", time.time() + wait, {}
+    if not os.getenv("TELEGRAM_CHAT_ID"):
+        raise RuntimeError("TELEGRAM_CHAT_ID를 먼저 넣어 주세요.")
+    print("채널에 글이 올라오기를 기다립니다.", flush=True)
+    while not seen:
+        hold = int(max(0, min(40, end - time.time())))
+        r = requests.get(api + "getUpdates", timeout=hold + 20, params=dict(timeout=hold, allowed_updates='["message","channel_post","my_chat_member"]')).json()
+        if not r.get("ok"):
+            raise RuntimeError(f"텔레그램에서 소식을 받지 못했습니다({r.get('error_code')}).")
+        for u in r["result"]:
+            c = (u.get("channel_post") or u.get("my_chat_member") or u.get("message") or {}).get("chat", {})
+            if c.get("type") in ("channel", "group", "supergroup"):
+                seen[str(c["id"])] = c.get("title", "")
+        if not seen and time.time() >= end:
+            print("채널에 올라온 글이 없습니다. 봇이 채널 관리자인지 확인하고, 채널에 아무 글이나 올린 뒤 다시 실행해 주세요.")
+            return False
+    for who, name in seen.items():
+        send(f"📢 <b>{html.escape(name)}</b> 채널을 찾았습니다.\n채널 ID: <code>{html.escape(who)}</code>\n\n내 채널이 맞으면 GitHub에 <b>TELEGRAM_CHANNEL_ID</b> 이름으로 이 값을 넣어 주세요. 맨 앞의 - 도 함께 넣어야 합니다.", chat=os.getenv("TELEGRAM_CHAT_ID"))
+    print("채널 ID를 내 톡방으로 보냈습니다.")
     return True
 
 

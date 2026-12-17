@@ -45,6 +45,7 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
       - name: Claude 앱이 가져갈 시세를 data 브랜치에 저장
         if: steps.scan.outputs.updated == 'true'
