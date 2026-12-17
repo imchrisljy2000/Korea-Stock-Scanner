@@ -136,6 +136,16 @@ def send(text: str, token=None, chat=None) -> bool:
     return True
 
 
+def _updates(api: str, hold: int, kinds: str) -> dict:
+    """새 소식을 hold초까지 기다려 받습니다. 기다리는 동안 연결이 끊기는 일이 있어 다시 시도합니다."""
+    for attempt in range(4):
+        try:
+            return requests.get(api + "getUpdates", timeout=hold + 20, params=dict(timeout=hold, allowed_updates=kinds)).json()
+        except (requests.RequestException, ValueError):
+            time.sleep(2 * attempt)
+    raise RuntimeError("텔레그램 서버에 연결하지 못했습니다.") from None
+
+
 def find_channel(wait: float = 0) -> bool:
     """봇이 관리자인 채널에 글이 올라오면 그 채널의 ID를 내 톡방으로만 알려 줍니다. 공개된 실행 기록에는 ID와 이름을 남기지 않습니다."""
     api, end, seen = f"https://api.telegram.org/bot{os.getenv('TELEGRAM_TOKEN')}/", time.time() + wait, {}
@@ -144,7 +154,7 @@ def find_channel(wait: float = 0) -> bool:
     print("채널에 글이 올라오기를 기다립니다.", flush=True)
     while not seen:
         hold = int(max(0, min(40, end - time.time())))
-        r = requests.get(api + "getUpdates", timeout=hold + 20, params=dict(timeout=hold, allowed_updates='["message","channel_post","my_chat_member"]')).json()
+        r = _updates(api, hold, '["message","channel_post","my_chat_member"]')
         if not r.get("ok"):
             raise RuntimeError(f"텔레그램에서 소식을 받지 못했습니다({r.get('error_code')}).")
         for u in r["result"]:
@@ -174,7 +184,7 @@ def find_chat(token=None, wait: float = 0) -> list[tuple[str, str]]:
     while True:
         left = end - time.time()
         hold = int(max(0, min(40, left)))
-        r = requests.get(api + "getUpdates", timeout=hold + 20, params=dict(timeout=hold, allowed_updates='["message"]')).json()
+        r = _updates(api, hold, '["message","channel_post","my_chat_member"]')
         if not r.get("ok"):
             raise RuntimeError(f"텔레그램에서 메시지를 받지 못했습니다({r.get('error_code')}).")
         for u in r["result"]:
