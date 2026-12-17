@@ -1,0 +1,100 @@
+"""보유 종목 알림. 앱의 매매일지에서 '텔레그램 알림 받기'를 누르면 봇에게 종목과 가격이 전해지고, 손절가나 팔 가격에 닿으면 내 톡방으로만 알립니다.
+
+저장소와 실행 기록이 공개라서 보유 종목은 텔레그램 토큰으로 잠근 파일에만 두고, 기록에는 개수도 남기지 않습니다.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import html
+import json
+import os
+import re
+from datetime import datetime
+
+from . import telegram
+from .data import CACHE
+from .export import KST
+
+FILE = CACHE / "hold" / "hold.bin"
+ADD = re.compile(r"/start h_([0-9A-Z]{6})_(\d+)_(\d+)_(\d+)_(\d{6})")
+HELP = "일지에서 종목을 열고 <b>텔레그램 알림 받기</b>를 누르면 등록됩니다.\n<b>목록</b> : 지켜보는 종목 보기\n<b>끄기 종목명</b> : 그 종목 알림 끄기"
+won = lambda x: f"{int(x):,}원"
+
+
+def _box():
+    from cryptography.fernet import Fernet
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(("koscan-hold|" + os.environ["TELEGRAM_TOKEN"]).encode()).digest()))
+
+
+def load() -> dict:
+    try:
+        return json.loads(_box().decrypt(FILE.read_bytes()))
+    except Exception:                                       # 파일이 없거나 봇 토큰이 바뀐 경우
+        return dict(off=0, items={})
+
+
+def save(b: dict) -> None:
+    FILE.parent.mkdir(parents=True, exist_ok=True)
+    FILE.write_bytes(_box().encrypt(json.dumps(b, ensure_ascii=False).encode()))
+
+
+def listen(b: dict, say) -> None:
+    """내 톡방에서 온 말만 처리합니다. 다른 사람이 봇에게 보낸 말은 읽지 않고 넘깁니다."""
+    me = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
+    r = telegram.updates(b["off"])
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    for u in r:
+        b["off"] = max(b["off"], u["update_id"] + 1)
+        m = u.get("message") or {}
+        text = (m.get("text") or "").strip()
+        if str(m.get("chat", {}).get("id")) != me or not text:
+            continue
+        if g := ADD.fullmatch(text):
+            code, buy, stop, target = g[1], *map(int, g.groups()[1:4])
+            if not (0 < stop < target and buy > 0):
+                say("가격이 맞지 않아 등록하지 못했습니다. 일지의 손절가와 목표가를 확인해 주세요.")
+                continue
+            b["items"][code] = dict(n="", e=buy, s=stop, t=target, out=f"20{g[5][:2]}-{g[5][2:4]}-{g[5][4:]}", on=today, new=1)
+        elif text.startswith("/start x_") or text.startswith(("끄기", "/끄기")):
+            k = text.split("_")[-1] if text.startswith("/start") else re.sub(r"^/?끄기", "", text).strip()
+            hit = [c for c, x in b["items"].items() if k and k in (c, x["n"])]
+            for c in hit:
+                n = b["items"].pop(c)["n"] or c
+                say(f"🔕 {html.escape(n)} 알림을 껐습니다.")
+            if not hit:
+                say("지켜보는 종목 가운데 그 이름이 없습니다. <b>목록</b>이라고 보내면 볼 수 있습니다.")
+        elif text.lstrip("/") == "목록":
+            say("👀 <b>지켜보는 종목</b>\n" + "\n".join(f"▫️ <b>{html.escape(x['n'] or c)}</b> 손절 {won(x['s'])}, 팔 가격 {won(x['t'])}" for c, x in b["items"].items())
+                if b["items"] else "지켜보는 종목이 없습니다.\n" + HELP)
+        else:
+            say(HELP)
+
+
+def check(b: dict, quotes, today: str, say, live: bool = True) -> None:
+    """quotes(codes) → Name, High, Low, Close 표. 등록한 날에는 등록 전에 찍힌 고가·저가에 속지 않게 그 뒤에 새로 찍힌 것만 봅니다."""
+    q = quotes(list(b["items"]))
+    for c in list(b["items"]):
+        if c not in q.index or not q.Close[c] > 0:
+            continue
+        x, p, hi, lo = b["items"][c], q.Close[c], q.High[c], q.Low[c]
+        x["n"] = str(q.Name[c] or x["n"] or c) if "Name" in q else x["n"] or c
+        n = html.escape(x["n"])
+        if x.pop("new", 0):
+            x.update(hi=float(hi), lo=float(lo))
+            say(f"🔔 <b>【 {n} 】</b> 알림을 켰습니다.\n<blockquote>지금 {won(p)}\n🛑 손절 {won(x['s'])}\n🎯 팔 가격 {won(x['t'])}</blockquote>\n장중에 10~40분마다 확인합니다. 늦을 수 있으니 증권사 앱의 자동 주문도 함께 걸어 두세요.")
+        if not live:                                        # 장이 열리지 않은 때에는 등록됐다는 답장만
+            continue
+        first = x["on"] == today
+        low = p if first and not lo < x.get("lo", 0) else lo
+        high = p if first and not hi > x.get("hi", 9e15) else hi
+        if low <= x["s"] or high >= x["t"]:
+            cut = low <= x["s"]
+            both = cut and high >= x["t"]
+            at = f"오늘 {'저가 ' + won(low) if cut else '고가 ' + won(high)}, 지금 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})"
+            say(f"{'🛑 <b>손절가에 닿았습니다</b>' if cut else '🎯 <b>팔 가격에 닿았습니다</b>'}\n\n<b>【 {n} 】</b>\n<blockquote>{at}\n{'손절가 ' + won(x['s']) if cut else '팔 가격 ' + won(x['t'])}</blockquote>"
+                + ("\n팔 가격에도 닿았습니다. 어느 쪽이 먼저였는지는 차트에서 확인하세요." if both else "") + "\n이 종목 알림은 여기서 끝납니다.")
+            del b["items"][c]
+        elif x["out"] <= today and x.get("told") != today:
+            x["told"] = today
+            say(f"📅 <b>정리하는 날입니다</b>\n\n<b>【 {n} 】</b>\n<blockquote>지금 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})</blockquote>\n손절가와 팔 가격에 닿지 않은 채 보유 기간이 끝났습니다. 팔았으면 <b>끄기 {n}</b>이라고 보내 주세요.")

@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scan
-from scanner import backtest, config, data, export, kis, kiwoom, model, pace, risk, strategies, telegram
+from scanner import backtest, config, data, export, hold, kis, kiwoom, model, pace, risk, strategies, telegram
 
 
 def raw(days=140, codes=60, seed=1):
@@ -421,7 +421,7 @@ def test_kis_is_read_only_and_parses(monkeypatch):
     monkeypatch.setattr(kis.time, "sleep", lambda s: None)
     h = FakeKis(over=2); k = kis.Kis("a", "b", False, h)
     q = k.quotes([f"{i:06d}" for i in range(65)])
-    assert len(q) == 65 and q.iloc[0].to_dict() == dict(Open=100, High=110, Low=95, Close=105, Volume=10, Amount=1050, base=100)
+    assert len(q) == 65 and q.iloc[0].to_dict() == dict(Open=100, High=110, Low=95, Close=105, Volume=10, Amount=1050, base=100, Name="")
     assert k.warning("005930") == "투자경고" and k.flow("005930") == dict(foreign=10.0, inst=-3.0, streak=1, days=[["", 12.0, -3.0], ["", -2.0, 0.0]])
     with pytest.raises(kis.KisError): k.get("/uapi/domestic-stock/v1/trading/order-cash", {})
     assert [u for m, u in h.calls if m == "POST"] == [k.host + "/oauth2/tokenP"]      # POST는 로그인뿐
@@ -455,8 +455,53 @@ def test_intraday_flow(market, monkeypatch, tmp_path):
     naps = []; monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s)); monkeypatch.setattr(scan, "config", type("C", (), dict(HOLIDAYS=set())))
     At.t = "14:02"; assert scan.overnight() and naps == [45 * 60] and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" not in sent[0]
     assert scan.overnight() is False and len(sent) == 1        # 하루 한 번
-    At.t = "15:30"; (tmp_path / "overnight_sent.txt").unlink(); assert scan.overnight() is False
+    At.t = "15:30"; (tmp_path / "marks" / "overnight.json").unlink(); assert scan.overnight() is False
     At.t = "16:00"; assert scan.intraday() is False
+    # 장 마감 뒤 확정 추천
+    monkeypatch.setattr(scan, "run", lambda live=False, final=False: export.scan(market)); sent.clear(); naps.clear()
+    At.t = "13:00"; assert scan.closing() is False
+    At.t = "15:12"; assert scan.closing() and naps == [30 * 60] and len(sent) == 1 and "<b>스윙</b>" in sent[0] and "<b>오버나잇</b>" not in sent[0]
+    assert scan.closing() is False and scan.mark("close")["swing"] == export.scan(market)["gate"]["swing"][:config.PICK_N]
+
+
+def test_evening_keeps_the_picks_already_sent(market):
+    r = export.scan(market)
+    a = r["picks"]["swing"][3]
+    scan.pin(r, dict(day="2000-01-01", lead=[], swing=[a])); assert r["picks"]["swing"][3] == a
+    scan.pin(r, dict(day=r["asof"], lead=[], swing=[a, "999999"]))
+    assert r["gate"]["swing"] == [a] and r["picks"]["swing"][0] == a and len(r["picks"]["swing"]) == config.RESERVE_N == len(set(r["picks"]["swing"]))
+    pins = dict(lead=[], swing=[a], cut=[])
+    r["news"] = dict(stocks=[dict(c=a, d=-1, s=2, a=-1, t="<유상증자>", u="u")])
+    text, gone = telegram.late_news(r, pins); assert gone == [a] and "&lt;유상증자&gt;" in text
+    assert telegram.late_news(r, pins | dict(cut=gone)) == ("", [])
+
+
+def test_record_scores_the_overnight_list_people_got(market):
+    r = export.scan(market); rec = dict(days=[], rows=[]); c = r["picks"]["overnight"][2]
+    late = dict(day=r["asof"], at="2026-12-17 14:53", rows=[[c, 55.0, 1, 2]])
+    day = datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16)
+    assert record.add(rec, r, day, late) and [x["c"] for x in rec["rows"] if x["k"] == "overnight"] == [c]
+    assert rec["late"][r["asof"]]["close"] == r["gate"]["overnight"] and any(x["k"] == "swing" for x in rec["rows"])
+    assert record.add(rec, r, day, late | dict(day="2000-01-01")) and [x["c"] for x in rec["rows"] if x["k"] == "overnight"] == r["gate"]["overnight"]
+
+
+def test_holding_alerts(monkeypatch, tmp_path):
+    monkeypatch.setattr(hold, "FILE", tmp_path / "h" / "hold.bin"); monkeypatch.setenv("TELEGRAM_TOKEN", "T"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "7")
+    msg = lambda i, t, who=7: dict(update_id=i, message=dict(chat=dict(id=who), text=t)); box = []
+    monkeypatch.setattr(telegram, "updates", lambda off: [m for m in box if m["update_id"] >= off])
+    out = []; say = lambda t: out.append(t) or True
+    box += [msg(1, "/start h_005930_100_90_110_261224", who=8), msg(2, "/start h_005930_100_90_110_261224"), msg(3, "/start h_000660_100_110_90_261224"), msg(4, "안녕")]
+    b = hold.load(); hold.listen(b, say)
+    assert list(b["items"]) == ["005930"] and b["off"] == 5 and "가격이 맞지" in out[0] and "목록" in out[1]
+    hold.save(b); assert hold.load() == b and b"005930" not in hold.FILE.read_bytes()
+    on = b["items"]["005930"]["on"]; Q = lambda hi, lo, p: lambda codes: pd.DataFrame(dict(Name=["삼성전자"], High=[hi], Low=[lo], Close=[p]), index=["005930"])
+    out.clear(); hold.check(b, Q(120, 80, 100), on, say); assert len(out) == 1 and "켰습니다" in out[0]         # 등록 전에 찍힌 고가·저가로는 알리지 않음
+    hold.check(b, Q(120, 80, 100), on, say); assert len(out) == 1
+    b2 = json.loads(json.dumps(b)); hold.check(b2, Q(121, 80, 105), on, say); assert "팔 가격에 닿았습니다" in out[-1] and not b2["items"]
+    b2 = json.loads(json.dumps(b)); hold.check(b2, Q(105, 89, 95), "2099-01-02", say); assert "손절가에 닿았습니다" in out[-1] and "-5.0%" in out[-1] and not b2["items"]
+    hold.check(b, Q(105, 95, 99), "2099-01-02", say); assert "정리하는 날" in out[-1]; n = len(out)
+    hold.check(b, Q(105, 95, 99), "2099-01-02", say); assert len(out) == n
+    box.append(msg(9, "목록")); box.append(msg(10, "끄기 삼성전자")); hold.listen(b, say); assert "삼성전자" in out[-2] and not b["items"] and "껐습니다" in out[-1]
 
 
 def test_live_holiday_is_detected(market, monkeypatch):

@@ -148,7 +148,7 @@ class Kis:
                 if x.get("inter_shrn_iscd"):
                     rows[x["inter_shrn_iscd"]] = dict(
                         Open=num(x["inter2_oprc"]), High=num(x["inter2_hgpr"]), Low=num(x["inter2_lwpr"]), Close=num(x["inter2_prpr"]),
-                        Volume=num(x["acml_vol"]), Amount=num(x["acml_tr_pbmn"]), base=num(x["inter2_sdpr"]))
+                        Volume=num(x["acml_vol"]), Amount=num(x["acml_tr_pbmn"]), base=num(x["inter2_sdpr"]), Name=str(x.get("inter_kor_isnm") or "").strip())
         log(f"  {len(rows)} / {len(codes)} 종목 현재가 수신, 조회 간격 {self.delay:.2f}초")
         return pd.DataFrame.from_dict(rows, orient="index")
 

@@ -31,6 +31,22 @@ def _theme(r: dict, code: str, S: dict) -> str:
     return best[0]
 
 
+def bad(news: list, c: str, k: str) -> dict | None:
+    """추천에서 빼야 할 악재(앱과 같은 기준). 없으면 None."""
+    return next((x for x in news if x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True))), None)
+
+
+def late_news(r: dict, pins: dict) -> tuple[str, list]:
+    """오후 4시쯤 보낸 추천에 그 뒤 나온 악재. (보낼 글, 새로 빠진 종목)"""
+    S, out, gone = {s[0]: s for s in r["stocks"]}, [], []
+    for c in dict.fromkeys([*pins["lead"], *pins["swing"]]):
+        x = next((y for k in LIMIT if c in pins[k] and (y := bad((r.get("news") or {}).get("stocks", []), c, k))), None)
+        if x and c in S and c not in pins.get("cut", []):
+            gone.append(c)
+            out += ["", f"🚫 <b>【 {html.escape(S[c][1])} 】</b>", f"<blockquote>{html.escape((x.get('f') or {}).get('e', [x['t']])[0])}</blockquote>"]
+    return "\n".join(["⚠️ <b>오늘 추천에서 뺀 종목</b>", "추천을 보낸 뒤에 악재가 나왔습니다. 내일 아침에 사지 마세요.", *out]) if gone else "", gone
+
+
 def message(r: dict, site: str = "", kinds=KINDS) -> str:
     esc, S, m = html.escape, {s[0]: s for s in r["stocks"]}, r["market"]
     live, b = r["mode"] == "live", m["breadth"][-1] or 0
@@ -45,7 +61,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         if x["d"] and (x["c"] not in worst or (x["d"] < 0 and x["s"] > worst[x["c"]]["s"])):      # 종목마다 가장 무거운 소식 하나
             worst[x["c"]] = x
     told = lambda x: esc((x.get("f") or {}).get("e", [x["t"]])[0])
-    cut = lambda c, k: any(x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True)) for x in news)    # 앱과 같은 기준
+    cut = lambda c, k: bad(news, c, k)
     for k in kinds:
         if k == "day":                                      # 추천하지 않는 방식은 싣지 않음
             continue
@@ -154,6 +170,17 @@ def _updates(api: str, hold: int, kinds: str) -> dict:
         except (requests.RequestException, ValueError):
             time.sleep(2 * attempt)
     raise RuntimeError("텔레그램 서버에 연결하지 못했습니다.") from None
+
+
+def updates(offset: int) -> list[dict]:
+    """봇에게 온 새 말. offset을 넘기면 그 앞의 것은 텔레그램에서 지워집니다."""
+    for attempt in range(3):
+        try:
+            r = requests.get(f"https://api.telegram.org/bot{os.getenv('TELEGRAM_TOKEN')}/getUpdates", timeout=20, params=dict(offset=offset, allowed_updates='["message"]')).json()
+            return r.get("result", []) if r.get("ok") else []
+        except (requests.RequestException, ValueError):
+            time.sleep(2)
+    return []
 
 
 def find_channel(wait: float = 0) -> bool:

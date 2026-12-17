@@ -1,0 +1,25 @@
+name: 보유 종목 알림
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 0-6 * * 1-5"   # 한국 09:04 ~ 15:54, 10분 간격(실제로는 GitHub 사정에 따라 늦음)
+    - cron: "21 8-14,22,23 * * *"            # 장이 닫힌 때에는 새로 등록한 종목만 확인
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: hold, cancel-in-progress: false}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/cache@v6           # 보유 종목과 로그인은 잠근 파일로만 보관
+        with: {path: "cache/hold\ncache/kis_token.bin", key: "hold-${{ github.run_id }}", restore-keys: hold-}
+      - run: pip install -q -r requirements.txt
+      - run: python scan.py --holdings
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

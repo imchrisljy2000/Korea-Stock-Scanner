@@ -17,8 +17,8 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/cache@v6
         with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
-      - uses: actions/cache@v6           # 오늘 이미 보냈는지 표시
-        with: {path: cache/overnight_sent.txt, key: "overnight-${{ github.run_id }}", restore-keys: overnight-}
+      - uses: actions/cache@v6           # 오늘 무엇을 이미 보냈는지 표시
+        with: {path: cache/marks, key: "marks-${{ github.run_id }}", restore-keys: marks-}
       - run: pip install -q -r requirements.txt
       - name: 지금까지 쌓인 실전 채점 기록 가져오기
         env:

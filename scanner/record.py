@@ -65,8 +65,10 @@ def adjust(rec: dict, r: dict) -> dict:
     return out
 
 
-def add(rec: dict, r: dict, now: datetime) -> bool:
-    """오늘 목록을 적습니다. now: 한국 시간. 다음 거래일 8시 30분 전까지는 다시 계산한 목록으로 바꾸고, 그 뒤에는 고치지 않습니다."""
+def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
+    """오늘 목록을 적습니다. now: 한국 시간. 다음 거래일 8시 30분 전까지는 다시 계산한 목록으로 바꾸고, 그 뒤에는 고치지 않습니다.
+
+    late: 오후 3시 전에 실제로 알림을 보낸 오버나잇 목록. 사람들이 보고 산 것은 이 목록이므로, 있으면 종가로 다시 고른 것 대신 이것을 채점합니다."""
     now = now.replace(tzinfo=None)
     if r["mode"] != "close" or now >= deadline(r["asof"]):
         return False
@@ -75,7 +77,15 @@ def add(rec: dict, r: dict, now: datetime) -> bool:
         rec["rows"] = [x for x in rec["rows"] if x["d"] != r["asof"]]
     else:
         rec["days"].append(r["asof"])
+    sent = [x for x in (late or {}).get("rows", []) if x[0] in names] if late and late["day"] == r["asof"] else []
+    if sent:
+        rec.setdefault("late", {})[r["asof"]] = dict(sent=[x[0] for x in sent], close=r["gate"]["overnight"][:r["cfg"]["pick"]])
+        for rank, (c, pr, s, t) in enumerate(sent, 1):
+            px = names[c][3]
+            rec["rows"].append(dict(d=r["asof"], at=late["at"], k="overnight", r=rank, c=c, n=names[c][1], px=px, e=px, s=s, t=t, pr=pr, st="대기"))
     for k in KINDS:
+        if k == "overnight" and sent:
+            continue
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기"))

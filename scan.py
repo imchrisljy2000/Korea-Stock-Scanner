@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import config, data, export, finance, news, pace, record, telegram, themes, us, years
+from scanner import config, data, export, finance, hold, news, pace, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -66,8 +66,30 @@ def broker():
     return None
 
 
-def run(live=False):
-    """live=True면 장중 현재가로 계산. 15분마다 도니 하루에 한 번이면 되는 자료(재무, 임원 보유)는 밤에 받아 둔 것을 씁니다."""
+def mark(name, value=None):
+    """하루에 한 번만 할 일의 표시. GitHub에서는 cache/marks 폴더만 따로 보관합니다."""
+    f = data.CACHE / "marks" / f"{name}.json"
+    if value is None:
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+
+
+def pin(result, pins):
+    """오후 4시쯤 이미 보낸 추천은 밤에 다시 계산해도 그대로 둡니다. 종목이 바뀌면 어느 쪽을 사야 할지 알 수 없기 때문입니다."""
+    if pins.get("day") != result["asof"]:
+        return
+    for k in ("lead", "swing"):
+        want = [c for c in pins[k] if k in result["detail"].get(c, {})]
+        if want:
+            result["picks"][k] = (want + [c for c in result["picks"][k] if c not in want])[:config.RESERVE_N]
+            result["gate"][k] = want
+
+
+def run(live=False, final=False):
+    """live=True면 장중 현재가로 계산. 15분마다 도니 하루에 한 번이면 되는 자료(재무, 임원 보유)는 밤에 받아 둔 것을 씁니다.
+    final=True면 장이 끝난 뒤 증권사의 종가로 확정 추천을 만듭니다."""
+    live = live or final
     t0, step = time.time(), lambda s: print(f"[{time.time() - t0:.0f}초] {s}", flush=True)
     data.update()
     m = data.load()
@@ -91,12 +113,11 @@ def run(live=False):
         last = m.px["Volume"].iloc[-1].reindex(q.index)
         if today not in m.dates and (q.Volume == last).mean() > 0.6:
             raise Closed("오늘은 휴장일입니다.")
-        part, hm = 1., datetime.now(export.KST).strftime("%H:%M")
-        if hm < "15:30":
-            part = pace.share(hm)
-            print(f"하루 거래량의 {part:.0%}가 거래된 것으로 보고 늘려 계산합니다.")
-            pace.keep(today, hm, q.Amount)
-        m, mode = data.overlay_live(m, q, today, part), "live"
+        hm = datetime.now(export.KST).strftime("%H:%M")
+        part = pace.share(hm)
+        print(f"하루 거래량의 {part:.0%}가 거래된 것으로 보고 늘려 계산합니다.")
+        pace.keep(today, hm, q.Amount)
+        m, mode = data.overlay_live(m, q, today, part), "close" if final else "live"
     print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
     fin = finance.load(m.info.index, **(dict(fresh_hours=24 * 30, limit=5) if live else {}))
     step("재무 자료")
@@ -112,12 +133,13 @@ def run(live=False):
         if found:
             print(f"  투자경고 등 {len(found)}개 제외")
             result = export.scan(m, mode, found, fin=fin)
+    pin(result, mark("close"))
     if kw:
         add_flows(result, kw, m.dates[-1])
     step("투자경고와 수급")
     rec = record.load()
     if mode == "close":                                       # 장중 시세로는 채점하지 않음
-        new = record.add(rec, result, datetime.now(export.KST))
+        new = record.add(rec, result, datetime.now(export.KST), mark("overnight"))
         record.score(rec, m)
         record.save(rec)
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
@@ -128,7 +150,7 @@ def run(live=False):
             result["detail"][c]["ins"] = v
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     codes = list(result["detail"])
-    export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live)))
+    export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live or bool(os.getenv("GITHUB_ACTIONS")))))
     step("차트와 5분봉")
     print("소식 모으는 중...")
     result["news"] = save_news(result, 45 if live else None)
@@ -218,11 +240,11 @@ def intraday():
 def overnight():
     """오버나잇 알림. GitHub 예약은 몇십 분씩 늦기도 해서, 일찍 켜 두고 14:47까지 기다렸다가 계산해 15시 전에 보냅니다."""
     now = datetime.now(export.KST)
-    today, mark = now.strftime("%Y-%m-%d"), data.CACHE / "overnight_sent.txt"
+    today = now.strftime("%Y-%m-%d")
     if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")) or now.weekday() > 4 or today in config.HOLIDAYS or now.strftime("%H:%M") > "15:12":
         print("오늘은 오버나잇 알림을 보낼 때가 아닙니다.")
         return False
-    if mark.exists() and mark.read_text() == today:
+    if mark("overnight").get("day") == today:
         print("오늘 오버나잇 알림은 이미 보냈습니다.")
         return False
     wait = (now.replace(hour=14, minute=47, second=0) - now).total_seconds()
@@ -240,9 +262,66 @@ def overnight():
         print(e)
         return False
     if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["overnight"])):
-        mark.write_text(today)
+        S, N = {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
+        told = [c for c in r["gate"]["overnight"][:r["cfg"]["pick"]] if not telegram.bad(N, c, "overnight")]
+        mark("overnight", dict(day=today, at=now_().strftime("%Y-%m-%d %H:%M"), rows=[[c, record.chance(r, S[c], "overnight"), *r["detail"][c]["overnight"]["p"][1:]] for c in told]))
         print("오버나잇 알림을 보냈습니다.")
     return True
+
+
+def now_():
+    return datetime.now(export.KST)
+
+
+def closing():
+    """장이 끝나면 증권사의 종가로 주도 테마와 스윙 추천을 확정해 보냅니다. 예약이 늦을 수 있어 일찍 켜 두고 15:42까지 기다립니다."""
+    now = now_()
+    today = now.strftime("%Y-%m-%d")
+    if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")) or now.weekday() > 4 or today in config.HOLIDAYS or not "14:30" <= now.strftime("%H:%M") <= "19:00":
+        print("오늘은 확정 추천을 보낼 때가 아닙니다.")
+        return False
+    if mark("daily").get("day") == today:
+        print("오늘 확정 추천은 이미 보냈습니다.")
+        return False
+    wait = (now.replace(hour=15, minute=42, second=0) - now).total_seconds()
+    if wait > 0:
+        print(f"15:42까지 {wait / 60:.0f}분 기다립니다.", flush=True)
+        time.sleep(wait)
+    try:
+        try:
+            r = run(final=True)
+        except KisError as e:
+            print(f"조회가 끊겨 다시 합니다: {e}", flush=True)
+            time.sleep(60)
+            r = run(final=True)
+    except Closed as e:
+        print(e)
+        return False
+    if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["lead", "swing"])):
+        pins = {k: r["gate"][k][:r["cfg"]["pick"]] for k in ("lead", "swing")}
+        N = (r.get("news") or {}).get("stocks", [])
+        mark("close", dict(day=today, **pins, cut=[c for k in pins for c in pins[k] if telegram.bad(N, c, k)]))
+        mark("daily", dict(day=today))
+        print("확정 추천을 보냈습니다.")
+    return True
+
+
+def holdings():
+    """보유 종목 알림. 등록한 종목이 없으면 증권사에 묻지 않고 바로 끝납니다."""
+    if not (os.getenv("TELEGRAM_TOKEN") and os.getenv("TELEGRAM_CHAT_ID") and os.getenv("KIS_APP_KEY")):
+        return print("텔레그램이나 한국투자증권 값이 없어 건너뜁니다.")
+    me, b = os.environ["TELEGRAM_CHAT_ID"].strip(), hold.load()
+    say = lambda t: telegram.send(t, chat=me)
+    hold.listen(b, say)
+    hold.save(b)
+    now = now_()
+    today = now.strftime("%Y-%m-%d")
+    new = any(x.get("new") for x in b["items"].values())
+    live = now.weekday() < 5 and today not in config.HOLIDAYS and "09:01" <= now.strftime("%H:%M") <= "15:50"
+    if b["items"] and (new or live):
+        hold.check(b, Kis().quotes, today, say, live)
+        hold.save(b)
+    print("확인했습니다.")
 
 
 def save_news(result, limit=None):
@@ -352,15 +431,19 @@ def send_daily():
     if telegram.welcome():
         return
     r = json.loads((export.SITE / "data.json").read_text(encoding="utf-8"))
-    due, mark = telegram.due_day(datetime.now(export.KST)), data.CACHE / "last_sent.txt"
+    due = telegram.due_day(datetime.now(export.KST))
     if (export.SITE / "news.json").exists():
         r["news"] = json.loads((export.SITE / "news.json").read_text(encoding="utf-8"))
     if r["asof"] < due:
         print(f"최신 데이터가 {r['asof']} 이라 보내지 않습니다(휴장일이거나 아직 올라오지 않음).")
-    elif mark.exists() and mark.read_text() == r["asof"]:
-        print("이 목록은 이미 보냈습니다.")
+    elif mark("daily").get("day") == r["asof"]:
+        pins = mark("close")
+        text, gone = telegram.late_news(r, pins) if pins.get("day") == r["asof"] else ("", [])
+        if text and telegram.send(text):
+            mark("close", pins | dict(cut=pins.get("cut", []) + gone))
+        print("이 목록은 이미 보냈습니다." + (" 새 악재만 알렸습니다." if text else ""))
     elif telegram.send(telegram.message(r, os.getenv("SITE_URL", ""))):
-        mark.write_text(r["asof"])
+        mark("daily", dict(day=r["asof"]))
         print("텔레그램 전송 완료")
     else:
         print("텔레그램 설정이 없어 전송을 건너뜁니다.")
@@ -395,7 +478,7 @@ def serve(result, port=8080):
 def main():
     load_env()
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "overnight", "telegram-setup", "telegram-channel"):
+    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "overnight", "closing", "holdings", "telegram-setup", "telegram-channel"):
         a.add_argument("--" + x, action="store_true")
     a = a.parse_args()
     try:
@@ -410,8 +493,10 @@ def main():
             return watch()
         if a.check:
             return check()
-        if a.intraday or a.overnight:
-            ok = intraday() if a.intraday else overnight()
+        if a.holdings:
+            return holdings()
+        if a.intraday or a.overnight or a.closing:
+            ok = intraday() if a.intraday else overnight() if a.overnight else closing()
             if os.getenv("GITHUB_OUTPUT"):
                 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                     f.write(f"updated={'true' if ok else 'false'}\n")

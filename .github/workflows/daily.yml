@@ -11,7 +11,7 @@ concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 28
     environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v7
@@ -19,6 +19,8 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/cache@v6
         with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - uses: actions/cache@v6           # 오늘 무엇을 이미 보냈는지 표시
+        with: {path: cache/marks, key: "marks-${{ github.run_id }}", restore-keys: marks-}
       - run: pip install -q -r requirements.txt
       - name: 지금까지 쌓인 실전 채점 기록 가져오기
         env:
@@ -35,9 +37,11 @@ jobs:
             echo "기록을 확인하지 못해 멈춥니다"; exit 1
           fi
       - run: python -u scan.py
-        timeout-minutes: 12
+        timeout-minutes: 18
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
       - name: 실전 채점 기록 쌓기(지난 기록을 덮어쓰지 않음)
         run: |
           cp cache/record.json "$RUNNER_TEMP/rec/record.json" && cd "$RUNNER_TEMP/rec" && git add record.json

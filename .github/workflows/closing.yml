@@ -1,0 +1,77 @@
+name: 장 마감 확정 추천
+on:
+  schedule:                          # 예약이 늦어지는 일이 많아 일찍 켜 두고 15:42까지 기다림. 둘째 예약은 첫째가 빠졌을 때를 위한 것
+    - cron: "9 6 * * 1-5"            # 한국 15:09
+    - cron: "29 6 * * 1-5"           # 한국 15:29
+  workflow_dispatch:
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: closing, cancel-in-progress: false}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v6
+        with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - uses: actions/cache@v6           # 오늘 무엇을 이미 보냈는지 표시
+        with: {path: cache/marks, key: "marks-${{ github.run_id }}", restore-keys: marks-}
+      - run: pip install -q -r requirements.txt
+      - name: 지금까지 쌓인 실전 채점 기록 가져오기
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p cache && rm -f cache/record.json
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          code=0; git ls-remote --exit-code "$URL" refs/heads/record > /dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git clone -q --depth 1 -b record "$URL" "$RUNNER_TEMP/rec" && cp "$RUNNER_TEMP/rec/record.json" cache/record.json
+          elif [ "$code" = 2 ]; then
+            mkdir -p "$RUNNER_TEMP/rec" && git init -q -b record "$RUNNER_TEMP/rec" && git -C "$RUNNER_TEMP/rec" remote add origin "$URL"
+          else
+            echo "기록을 확인하지 못해 멈춥니다"; exit 1
+          fi
+      - id: scan
+        run: python -u scan.py --closing
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
+      - name: 실전 채점 기록 쌓기(지난 기록을 덮어쓰지 않음)
+        if: steps.scan.outputs.updated == 'true'
+        run: |
+          cp cache/record.json "$RUNNER_TEMP/rec/record.json" && cd "$RUNNER_TEMP/rec" && git add record.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "채점 $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git push -q origin record
+      - name: Claude 앱이 가져갈 시세를 data 브랜치에 저장
+        if: steps.scan.outputs.updated == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" && cp site/data.json site/charts.json site/version.json "$RUNNER_TEMP/out/"
+          if [ -f site/news.json ]; then cp site/news.json "$RUNNER_TEMP/out/"; fi
+          cd "$RUNNER_TEMP/out" && git init -q -b data && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "시세 $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+      - if: steps.scan.outputs.updated == 'true'
+        uses: actions/configure-pages@v6
+      - if: steps.scan.outputs.updated == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with: {path: site}
+      - if: steps.scan.outputs.updated == 'true'
+        id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
