@@ -33,7 +33,7 @@
 1. 텔레그램에서 `@BotFather`에게 `/newbot`을 보내 봇을 만들고 토큰을 받습니다.
 2. 만든 봇에게 아무 말이나 보냅니다.
 3. GitHub `Settings → Secrets and variables → Actions → New repository secret`에 `TELEGRAM_TOKEN`을 넣습니다.
-4. `Actions → 매일 전 종목 스캔 → Run workflow`를 누르면 봇이 채팅 ID를 알려 줍니다. 그 숫자를 `TELEGRAM_CHAT_ID`로 넣습니다.
+4. `Actions → 텔레그램 연결 확인 → Run workflow`를 누르면 봇이 채팅 ID를 알려 줍니다. 그 숫자를 `TELEGRAM_CHAT_ID`로 넣습니다.
 5. 다시 한 번 실행하면 추천 목록이 옵니다. 그 뒤로는 새 종가가 나온 날마다 한 번 옵니다.
 
 토큰과 키는 코드 파일에 적지 마세요. 이 저장소는 공개되어 있습니다.

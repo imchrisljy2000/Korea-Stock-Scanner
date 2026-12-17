@@ -1,0 +1,21 @@
+name: 텔레그램 연결 확인
+on: {workflow_dispatch: }
+permissions: {contents: read}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - name: 마지막으로 계산한 목록 가져오기
+        run: |
+          git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/data"
+          cp "$RUNNER_TEMP"/data/*.json site/ && mkdir -p cache
+      - run: python scan.py --send
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
