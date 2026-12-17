@@ -622,7 +622,7 @@ def test_telegram_setup_and_timing(monkeypatch, capsys):
     t = telegram.clip("\n".join("<b>줄</b>" for _ in range(900))); assert len(t) <= 4000 and t.count("<b>") == t.count("</b>")
     sent = []
     monkeypatch.setattr(telegram, "send", lambda x, token=None, chat=None: sent.append((chat, x)) or True)
-    monkeypatch.setattr(telegram, "find_chat", lambda token=None: [("123456", "Chris")])
+    monkeypatch.setattr(telegram, "find_chat", lambda token=None, wait=0: [("123456", "Chris")])
     monkeypatch.delenv("TELEGRAM_TOKEN", raising=False); monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
     assert telegram.welcome() is False
     monkeypatch.setenv("TELEGRAM_TOKEN", "t"); assert telegram.welcome() is True
@@ -634,3 +634,9 @@ def test_telegram_setup_and_timing(monkeypatch, capsys):
     monkeypatch.setattr(telegram.requests, "get", lambda *a, **k: Bad())
     with pytest.raises(RuntimeError, match="토큰"):
         telegram.find_chat("비밀")
+    class Reply:
+        def __init__(self, x): self.x = x
+        def json(self): return dict(ok=True, result=self.x)
+    late = [[], [dict(update_id=1, message=dict(chat=dict(id=77, type="private", first_name="C"))), dict(update_id=2, message=dict(chat=dict(id=-5, type="group")))]]
+    monkeypatch.setattr(telegram.requests, "get", lambda url, **k: Reply(dict(url="", pending_update_count=0) if "Webhook" in url else late.pop(0)))
+    assert telegram.find_chat("t", wait=30) == [("77", "C")]

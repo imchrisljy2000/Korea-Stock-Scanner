@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import os
+import time
 from datetime import datetime, timedelta
 
 import requests
@@ -74,7 +75,7 @@ def welcome() -> bool:
     if not os.getenv("TELEGRAM_TOKEN") or os.getenv("TELEGRAM_CHAT_ID"):
         return False
     try:
-        people = find_chat()
+        people = find_chat(wait=float(os.getenv("TELEGRAM_WAIT") or 0))
     except (requests.RequestException, ValueError):
         raise RuntimeError("텔레그램 서버에 연결하지 못했습니다.") from None
     for who, _ in people:
@@ -97,13 +98,26 @@ def send(text: str, token=None, chat=None) -> bool:
     return True
 
 
-def find_chat(token=None) -> list[tuple[str, str]]:
-    token = token or os.getenv("TELEGRAM_TOKEN")
-    r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=15).json()
-    if not r.get("ok"):                                     # 토큰이 틀리면 401이나 404
-        raise RuntimeError(f"텔레그램이 토큰을 받아들이지 않았습니다({r.get('error_code')}). BotFather가 준 토큰을 다시 복사해 TELEGRAM_TOKEN에 넣어 주세요.")
-    me = requests.get(f"https://api.telegram.org/bot{token}/getMe", timeout=15).json().get("result") or {}
-    name = me.get("username", "")                            # 공개 기록이라 아이디는 일부만
-    print(f"토큰이 맞습니다. 봇 이름 '{me.get('first_name', '')}', 아이디 {name[:4]}{'*' * max(0, len(name) - 8)}{name[-4:]} ({len(name)}자). 봇에게 온 소식 {len(r['result'])}건: {sorted({k for u in r['result'] for k in u if k != 'update_id'})}")
-    seen = {str(u["message"]["chat"]["id"]): u["message"]["chat"].get("first_name", "") for u in r.get("result", []) if "message" in u and u["message"]["chat"].get("type", "private") == "private"}
-    return list(seen.items())
+def find_chat(token=None, wait: float = 0) -> list[tuple[str, str]]:
+    """봇에게 말을 건 사람들. wait초 동안은 새 메시지가 올 때까지 기다립니다."""
+    token, end, seen = token or os.getenv("TELEGRAM_TOKEN"), time.time() + wait, {}
+    api = f"https://api.telegram.org/bot{token}/"
+    info = requests.get(api + "getWebhookInfo", timeout=15).json()
+    if not info.get("ok"):                                  # 토큰이 틀리면 401이나 404
+        raise RuntimeError(f"텔레그램이 토큰을 받아들이지 않았습니다({info.get('error_code')}). BotFather가 준 토큰을 다시 복사해 TELEGRAM_TOKEN에 넣어 주세요.")
+    hook = info["result"]
+    if hook.get("url"):                                     # 다른 서비스로 보내게 되어 있으면 여기서는 메시지를 받을 수 없음
+        requests.get(api + "deleteWebhook", timeout=15)
+    print(f"토큰이 맞습니다. 다른 곳으로 보내는 설정 {'있어서 껐음' if hook.get('url') else '없음'}, 기다리는 메시지 {hook.get('pending_update_count', 0)}건", flush=True)
+    while True:
+        left = end - time.time()
+        hold = int(max(0, min(40, left)))
+        r = requests.get(api + "getUpdates", timeout=hold + 20, params=dict(timeout=hold, allowed_updates='["message"]')).json()
+        if not r.get("ok"):
+            raise RuntimeError(f"텔레그램에서 메시지를 받지 못했습니다({r.get('error_code')}).")
+        for u in r["result"]:
+            chat = u.get("message", {}).get("chat", {})
+            if chat.get("type") == "private":
+                seen[str(chat["id"])] = chat.get("first_name", "")
+        if seen or left <= 0:
+            return list(seen.items())
