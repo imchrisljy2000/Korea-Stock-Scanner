@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scan
-from scanner import backtest, config, data, export, hold, kis, kiwoom, model, pace, risk, strategies, telegram
+from scanner import backtest, config, data, events, export, hold, kis, kiwoom, model, pace, risk, strategies, telegram
 
 
 def raw(days=140, codes=60, seed=1):
@@ -760,3 +760,12 @@ def test_kis_token_kept_locked(monkeypatch, tmp_path):
     H.replies = [dict(error_code="EGW00133")]; kis.Kis("k", "s3", False, H())._login(); assert H.n == 4            # 1분 제한이면 기다렸다 다시
     H.gets = [dict(rt_cd="1", msg_cd="EGW00123"), dict(rt_cd="0", output={})]; k.get(kis.QUOTE + "inquire-price", {}); assert H.n == 5
 
+
+
+def test_events_before_the_next_open(tmp_path):
+    f = tmp_path / "e.json"; f.write_text(json.dumps(dict(events=[dict(at="2026-12-18 06:00", n="마이크론 실적", g="semi", w=2), dict(at="2026-12-18 12:00", n="나중", g="all", w=1), dict(at="2026-12-17 09:00", n="지남", g="all", w=1)])))
+    r = dict(gate=dict(overnight=["111111", "222222"], swing=["111111"]), themes=[["HBM", ["111111"]], ["화장품", ["222222"]]])
+    e = events.upcoming(r, datetime(2026, 12, 17, 14, 50), f)
+    assert [(x["n"], x["c"]) for x in e] == [("마이크론 실적", ["111111"])]
+    assert events.next_open(datetime(2026, 12, 18, 16)) == datetime(2026, 12, 21, 9)
+    assert events.upcoming(r, datetime(2026, 12, 17, 14, 50), tmp_path / "x") == []

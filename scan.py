@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import config, data, export, finance, hold, news, pace, record, telegram, themes, us, years
+from scanner import config, data, events, export, finance, hold, news, pace, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -149,6 +149,7 @@ def run(live=False, final=False):
         if c in result["detail"]:
             result["detail"][c]["ins"] = v
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
+    result["events"] = events.upcoming(result, now_())
     codes = list(result["detail"])
     export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live or bool(os.getenv("GITHUB_ACTIONS")))))
     step("차트와 5분봉")

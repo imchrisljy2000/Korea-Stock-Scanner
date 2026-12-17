@@ -55,6 +55,11 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     mood = "⛈ 크게 빠진 날, 조심하세요" if m.get("drop") else "🌧 약한 시장, 수량을 줄이세요" if b < .4 else "⛅ 보통 시장, 특별히 조심할 신호 없음"
     out = [f"✨ <b>KOSCAN {'오버나잇 추천' if list(kinds) == ['overnight'] else '장 마감 전 추천' if live else '오늘의 추천'}</b> ✨", f"📅 {day} {'장중 ' + r['generated'][-5:] if live else '종가'} 기준", "",
            mood, f"🔺 오른 종목 {m['up']:,}  🔻 내린 종목 {m['down']:,}"]
+    soon = r.get("events") or []
+    if soon:
+        out += ["", "📌 <b>다음 장이 열리기 전에 나오는 일정</b>", *[f"{'⚡' if e['w'] > 1 else '▫️'} {int(e['at'][5:7])}/{int(e['at'][8:10])} {e['at'][11:]} {esc(e['n'])}" for e in soon]]
+        if any(e["w"] > 1 for e in soon):
+            out.append("결과에 따라 내일 시가가 크게 흔들릴 수 있습니다. ⚡ 붙은 종목은 수량을 줄이거나 결과를 보고 사세요.")
     news = (r.get("news") or {}).get("stocks", [])
     worst = {}
     for x in news:
@@ -83,6 +88,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
                 tags.append(f"{'🚀' if s[4] > 0 else '💧'} {day.split('(')[0]} {s[4]:+.1%}")
             box = [*(["  ".join(tags)] if tags else []),
                     f"🟢 {'지금 가격' if live else '살 가격'}  <b>{p[0]:,}</b>원", f"🎯 {'팔 가격' if k in LIMIT else '목표'}  <b>{p[2]:,}</b>원 ({p[2] / p[0] - 1:+.0%})", f"🛑 손절  <b>{p[1]:,}</b>원 ({p[1] / p[0] - 1:+.0%})"]
+            box += [f"⚡ {esc(e['n'])}에 흔들릴 수 있음" for e in soon if e["w"] > 1 and code in e["c"]]
             if code in worst:
                 box.append(f"{'📣' if worst[code]['d'] > 0 else '⚠️'} {told(worst[code])}")
             # 텔레그램은 글자 크기를 바꿀 수 없어, 이름만 상자 밖에 두어 도드라지게 함
