@@ -408,6 +408,12 @@ def test_kis_errors_never_show_keys(monkeypatch):
     assert "SECRETKEY" not in str(e.value) and e.value.__cause__ is None
 
 
+@pytest.fixture(autouse=True)
+def _no_real_token(monkeypatch, tmp_path):
+    """시험이 실제 보관 폴더를 건드리지 않게."""
+    monkeypatch.setattr(kis, "TOKEN", tmp_path / "kis_token.bin")
+
+
 def test_intraday_flow(market, monkeypatch, tmp_path):
     monkeypatch.setattr(data, "CACHE", tmp_path); monkeypatch.setattr(scan, "run", lambda live: export.scan(market))
     sent = []; monkeypatch.setattr(telegram, "send", lambda t: sent.append(t) or True)
@@ -418,8 +424,8 @@ def test_intraday_flow(market, monkeypatch, tmp_path):
     monkeypatch.setattr(scan, "datetime", At)
     monkeypatch.delenv("KIS_APP_KEY", raising=False); assert scan.intraday() is False
     monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
-    assert scan.intraday() and scan.intraday() and len(sent) == 1 and "<b>스윙</b>" in sent[0]
-    At.t = "15:05"; scan.intraday(); assert len(sent) == 2 and "<b>오버나잇</b>" in sent[1]
+    assert scan.intraday() and not sent                       # 종가로 정하는 목록은 장중에 알리지 않음
+    At.t = "15:05"; assert scan.intraday() and scan.intraday() and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" not in sent[0]
     At.t = "16:00"; assert scan.intraday() is False
 
 
@@ -661,3 +667,21 @@ def test_telegram_channel(monkeypatch, capsys):
     assert telegram.find_channel() and posts[0][0] == "77" and "-100999" in posts[0][1] and "&lt;방&gt;" in posts[0][1] and len(posts) == 1
     out = capsys.readouterr().out; assert "-100999" not in out and "방>" not in out
     assert telegram.channel_id("–1001234567890") == telegram.channel_id("1234567890") == "-1001234567890" and telegram.channel_id("@abc") == "@abc" and telegram.channel_id(None) == ""
+
+
+def test_kis_token_kept_locked(monkeypatch, tmp_path):
+    monkeypatch.setattr(kis, "TOKEN", tmp_path / "t.bin"); monkeypatch.setattr(kis.time, "sleep", lambda s: None)
+    class H:
+        n, replies = 0, []
+        def post(self, *a, **k):
+            H.n += 1
+            r = H.replies.pop(0) if H.replies else dict(access_token="TOKEN-SECRET", expires_in=86400)
+            return type("R", (), dict(json=lambda s: r, status_code=200))()
+        def get(self, *a, **k):
+            return type("R", (), dict(json=lambda s: H.gets.pop(0)))()
+    kis.Kis("k", "s", False, H())._login(); k = kis.Kis("k", "s", False, H()); k._login()
+    assert H.n == 1 and k.token == "TOKEN-SECRET" and b"TOKEN-SECRET" not in (tmp_path / "t.bin").read_bytes()      # 다시 쓰고, 잠겨 있음
+    kis.Kis("k", "other", False, H())._login(); assert H.n == 2                                                  # 키가 다르면 못 엶
+    H.replies = [dict(error_code="EGW00133")]; kis.Kis("k", "s3", False, H())._login(); assert H.n == 4            # 1분 제한이면 기다렸다 다시
+    H.gets = [dict(rt_cd="1", msg_cd="EGW00123"), dict(rt_cd="0", output={})]; k.get(kis.QUOTE + "inquire-price", {}); assert H.n == 5
+

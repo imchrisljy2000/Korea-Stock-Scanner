@@ -151,20 +151,39 @@ def minute_bars(kw, result, dates, days=3):
 
 
 def check():
-    """키가 없으면 서버에 닿는지만, 있으면 로그인과 시세 조회까지 확인. 키는 출력하지 않습니다."""
+    """키가 없으면 서버에 닿는지만, 있으면 앱이 쓰는 조회 네 가지를 모두 확인. 키와 로그인 정보는 출력하지 않습니다."""
     has = os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")
     k = Kis(None if has else "connection-test", None if has else "connection-test")
+    if has:
+        print(f"앱키 {len(k.key)}자, 앱시크릿 {len(k.secret)}자", "(앞뒤 빈칸 있음)" if k.key != k.key.strip() or k.secret != k.secret.strip() else "")
     try:
         k._login()
-        q = k.quotes(["005930", "000660"])
-        print("한국투자증권 연결 정상. 삼성전자", f"{int(q.Close['005930']):,}원")
     except KisError as e:
-        reached = "로그인 실패" in str(e)
-        print("서버 접속은 됩니다. 앱키만 넣으면 됩니다." if reached and not has else f"연결 확인 실패: {e}")
+        print("서버 접속은 됩니다. 앱키만 넣으면 됩니다." if "로그인 실패" in str(e) and not has else f"연결 확인 실패: {e}")
+        if has:
+            try:
+                Kis(mock=True)._ask().get("access_token") and print("모의투자용 키입니다. 실전 계좌로 다시 신청해 주세요.")
+            except KisError:
+                pass
+            raise SystemExit(1)
+        return
+    print("로그인 됨")
+    day, bad = datetime.now(export.KST).strftime("%Y%m%d"), 0
+    def price():
+        q = k.quotes(["005930", "000660"]); return f"삼성전자 {int(q.Close['005930']):,}원, SK하이닉스 {int(q.Close['000660']):,}원, 거래량 {int(q.Volume['005930']):,}주"
+    for name, f in (("현재가", price), ("종목 상태", lambda: k.warning("005930") or "정상"), ("외국인·기관", lambda: k.flow("005930")),
+                    ("5분봉", lambda: (lambda m: f"{len(m)}개, 처음 {m[:1]}, 마지막 {m[-1:]}")(k.minutes("005930", day)))):
+        try:
+            print(f"{name}: {f()}")
+        except Exception as e:
+            bad += 1
+            print(f"{name}: 실패 {type(e).__name__} {e if isinstance(e, KisError) else ''}")
+    if bad:
+        raise SystemExit(1)
 
 
 # 장중 알림 시각과 내용
-SLOTS = [("11:30", "swing"), ("14:50", "overnight")]
+SLOTS = [("14:50", "overnight")]               # 스윙·주도 테마는 종가가 나온 뒤에 정해지므로 장중에는 알리지 않음
 
 
 def intraday():

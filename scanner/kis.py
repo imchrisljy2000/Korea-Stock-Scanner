@@ -5,8 +5,12 @@
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import json
 import os
 import time
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -16,6 +20,7 @@ ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 �
            QUOTE + "inquire-price": "FHKST01010100",          # 종목 상태(투자경고 등)
            QUOTE + "inquire-investor": "FHKST01010900",       # 투자자별 매매동향
            QUOTE + "inquire-time-dailychartprice": "FHKST03010230"}   # 하루치 1분봉(한 번에 최대 120개)
+TOKEN = Path(__file__).resolve().parent.parent / "cache" / "kis_token.bin"
 WARN = {"02": "투자경고", "03": "투자위험"}
 
 
@@ -43,16 +48,46 @@ class Kis:
         if not (self.key and self.secret):
             raise KisError("KIS_APP_KEY 와 KIS_APP_SECRET 이 없습니다.")
 
-    def _login(self):
+    def _box(self):
+        """토큰을 앱시크릿으로 잠그는 자물쇠. 앱시크릿 없이는 보관 파일을 열 수 없습니다."""
+        from cryptography.fernet import Fernet
+        return Fernet(base64.urlsafe_b64encode(hashlib.sha256(f"koscan|{self.host}|{self.key}|{self.secret}".encode()).digest()))
+
+    def _saved(self) -> str | None:
+        try:
+            d = json.loads(self._box().decrypt(TOKEN.read_bytes()))
+            return d["t"] if d["until"] > time.time() + 600 else None
+        except Exception:                                   # 파일이 없거나 키가 바뀌었으면 새로 로그인
+            return None
+
+    def _save(self, hours: float):
+        try:
+            TOKEN.parent.mkdir(exist_ok=True)
+            TOKEN.write_bytes(self._box().encrypt(json.dumps(dict(t=self.token, until=time.time() + hours * 3600)).encode()))
+        except Exception as e:
+            print("  로그인 보관 안 됨:", type(e).__name__)
+
+    def _login(self, fresh: bool = False):
+        """하루 한 번만 새로 로그인하고 그 뒤로는 보관한 것을 씁니다. 로그인할 때마다 알림톡이 오고, 1분에 한 번만 되기 때문입니다."""
+        self.token = None if fresh else self._saved()
+        if self.token:
+            return
+        body = self._ask()
+        if body.get("error_code") == "EGW00133":            # 1분에 한 번 제한
+            time.sleep(62)
+            body = self._ask()
+        if not body.get("access_token"):
+            raise KisError(f"한국투자증권 로그인 실패({body.get('error_code') or '응답 없음'}): 앱키와 앱시크릿을 확인해 주세요.")
+        self.token = body["access_token"]
+        self._save(min(20.0, num(body.get("expires_in") or 0) / 3600 - .5))
+
+    def _ask(self) -> dict:
         try:
             r = self.http.post(self.host + "/oauth2/tokenP", timeout=20,
                                json=dict(grant_type="client_credentials", appkey=self.key, appsecret=self.secret))
-            body = r.json()
+            return r.json()
         except (requests.RequestException, ValueError):
             raise KisError("한국투자증권 서버에 연결하지 못했습니다.") from None      # 오류 문구에 키가 섞이지 않게
-        if not body.get("access_token"):
-            raise KisError(f"한국투자증권 로그인 실패({body.get('error_code') or r.status_code}): 앱키와 앱시크릿을 확인해 주세요.")
-        self.token = body["access_token"]
 
     def get(self, path: str, params: dict) -> dict:
         if path not in ALLOWED:
@@ -70,6 +105,9 @@ class Kis:
                 continue
             if str(body.get("rt_cd")) == "0":
                 return body
+            if body.get("msg_cd") in ("EGW00121", "EGW00123") and attempt < 2:    # 보관한 로그인이 만료됨
+                self._login(fresh=True)
+                continue
             if body.get("msg_cd") != "EGW00201":              # 호출 한도 초과만 다시 시도
                 raise KisError(f"조회 실패({body.get('msg_cd')}): {str(body.get('msg1', '')).strip()}")
         raise KisError("한국투자증권 응답이 없거나 호출 한도를 넘었습니다.")
