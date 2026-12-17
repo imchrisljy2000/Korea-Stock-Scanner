@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import data, export, finance, news, record, telegram, themes, us, years
+from scanner import config, data, export, finance, news, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -46,12 +46,15 @@ def load_env():
 
 
 def add_flows(result, kw, day):
-    codes = {c for k in result["picks"] for c in result["picks"][k]}
-    for c in sorted(codes):
+    codes = sorted({c for k in result["picks"] for c in result["picks"][k]})
+
+    def one(c):
         try:
-            result["flows"][c] = kw.flow(c, day)
+            return kw.flow(c, day)
         except (KiwoomError, KisError) as e:
             print("  수급 조회 건너뜀:", c, e)
+    got = kw.each(one, codes) if isinstance(kw, Kis) else map(one, codes)
+    result["flows"].update({c: f for c, f in zip(codes, got) if f})
 
 
 def broker():
@@ -95,7 +98,8 @@ def run(live=False):
     step("확률 계산")
     if isinstance(kw, Kis):                                   # 후보만 투자경고를 확인하고, 해당되면 빼고 다시 채움
         try:
-            found = {c: w for c in sorted(top_codes(result)) if (w := kw.warning(c))}
+            ask = sorted(top_codes(result))
+            found = {c: w for c, w in zip(ask, kw.each(kw.warning, ask)) if w}
         except KisError as e:
             found = {}
             print("  투자경고 확인 건너뜀:", e)
@@ -146,11 +150,10 @@ def minute_bars(kw, result, dates, days=3, live=False):
     old = {c: {d: b for d, b in v.items() if d in keep} for c, v in old.items()}
     if isinstance(kw, Kis):
         try:
-            for c in sorted({c for k in result["picks"] for c in result["gate"][k] + result["picks"][k][:3]} if live else top_codes(result)):
-                have = old.setdefault(c, {})
-                for d in keep:
-                    if d not in have or (d == keep[-1] and (not have[d] or have[d][-1][0] < "1520")):
-                        have[d] = kw.minutes(c, d.replace("-", ""))
+            want = sorted({c for k in result["picks"] for c in result["gate"][k] + result["picks"][k][:3]} if live else top_codes(result))
+            todo = [(c, d) for c in want for d in keep if not old.get(c, {}).get(d) or (d == keep[-1] and old[c][d][-1][0] < "1520")]
+            for (c, d), b in zip(todo, kw.each(lambda x: kw.minutes(x[0], x[1].replace("-", "")), todo)):
+                old.setdefault(c, {})[d] = b
         except KisError as e:
             print("  5분봉 일부를 받지 못했습니다:", e)
         path.write_text(json.dumps(old, separators=(",", ":")))
@@ -189,12 +192,8 @@ def check():
         raise SystemExit(1)
 
 
-# 장중 알림 시각과 내용
-SLOTS = [("14:50", "overnight")]               # 스윙·주도 테마는 종가가 나온 뒤에 정해지므로 장중에는 알리지 않음
-
-
 def intraday():
-    """GitHub에서 장중에 15분마다 실행. 정한 시각이 지나면 그 목록을 하루 한 번 알립니다."""
+    """GitHub에서 장중에 15분마다 실행해 앱의 시세를 새로 만듭니다. 알림은 overnight()이 따로 보냅니다."""
     now = datetime.now(export.KST)
     if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")):
         print("한국투자증권 키가 없어 장중 스캔을 건너뜁니다.")
@@ -207,15 +206,31 @@ def intraday():
     except Closed as e:
         print(e)
         return False
-    mark = data.CACHE / "intraday_sent.json"
-    sent = json.loads(mark.read_text()) if mark.exists() else {}
-    sent = sent if sent.get("day") == r["asof"] else {"day": r["asof"], "done": []}
-    due = [k for t, k in SLOTS if t <= now.strftime("%H:%M") and k not in sent["done"]]
-    if due:                                                   # 늦게 시작했으면 가장 최근 것만
-        if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), due[-1:])):
-            print("텔레그램 전송:", export.KINDS[due[-1]])
-        sent["done"] += due
-        mark.write_text(json.dumps(sent))
+    return True
+
+
+def overnight():
+    """오버나잇 알림. GitHub 예약은 몇십 분씩 늦기도 해서, 일찍 켜 두고 14:47까지 기다렸다가 계산해 15시 전에 보냅니다."""
+    now = datetime.now(export.KST)
+    today, mark = now.strftime("%Y-%m-%d"), data.CACHE / "overnight_sent.txt"
+    if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")) or now.weekday() > 4 or today in config.HOLIDAYS or now.strftime("%H:%M") > "15:12":
+        print("오늘은 오버나잇 알림을 보낼 때가 아닙니다.")
+        return False
+    if mark.exists() and mark.read_text() == today:
+        print("오늘 오버나잇 알림은 이미 보냈습니다.")
+        return False
+    wait = (now.replace(hour=14, minute=47, second=0) - now).total_seconds()
+    if wait > 0:
+        print(f"14:47까지 {wait / 60:.0f}분 기다립니다.", flush=True)
+        time.sleep(wait)
+    try:
+        r = run(live=True)
+    except Closed as e:
+        print(e)
+        return False
+    if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["overnight"])):
+        mark.write_text(today)
+        print("오버나잇 알림을 보냈습니다.")
     return True
 
 
@@ -369,7 +384,7 @@ def serve(result, port=8080):
 def main():
     load_env()
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "telegram-setup", "telegram-channel"):
+    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "overnight", "telegram-setup", "telegram-channel"):
         a.add_argument("--" + x, action="store_true")
     a = a.parse_args()
     try:
@@ -384,8 +399,8 @@ def main():
             return watch()
         if a.check:
             return check()
-        if a.intraday:
-            ok = intraday()
+        if a.intraday or a.overnight:
+            ok = intraday() if a.intraday else overnight()
             if os.getenv("GITHUB_OUTPUT"):
                 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                     f.write(f"updated={'true' if ok else 'false'}\n")

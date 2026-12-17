@@ -9,7 +9,9 @@ import base64
 import hashlib
 import json
 import os
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -45,6 +47,7 @@ class Kis:
         self.host = "https://openapivts.koreainvestment.com:29443" if mock else "https://openapi.koreainvestment.com:9443"
         self.delay = 0.6 if mock else self.DELAY
         self.http, self.token = session or requests.Session(), None
+        self.lock, self.next = threading.Lock(), 0.0
         if not (self.key and self.secret):
             raise KisError("KIS_APP_KEY 와 KIS_APP_SECRET 이 없습니다.")
 
@@ -89,13 +92,28 @@ class Kis:
         except (requests.RequestException, ValueError):
             raise KisError("한국투자증권 서버에 연결하지 못했습니다.") from None      # 오류 문구에 키가 섞이지 않게
 
+    def _turn(self):
+        """여러 개를 동시에 물어도 초당 횟수를 넘지 않게 차례를 나눠 줌."""
+        with self.lock:
+            at = self.next = max(time.monotonic(), self.next + self.delay)
+        time.sleep(max(0.0, at - time.monotonic()))
+
+    def each(self, f, items) -> list:
+        """GitHub 서버는 해외에 있어 한 번 묻고 답을 받는 데 2초쯤 걸립니다. 12개씩 동시에 물어 시간을 줄입니다."""
+        items = list(items)
+        if items and not self.token:
+            self._login()
+        with ThreadPoolExecutor(12) as ex:
+            return list(ex.map(f, items))
+
     def get(self, path: str, params: dict) -> dict:
         if path not in ALLOWED:
             raise KisError("허용되지 않은 주소입니다.")
         if not self.token:
             self._login()
         for attempt in range(5):
-            time.sleep(self.delay * (1 + 4 * attempt))
+            time.sleep(self.delay * 4 * attempt)
+            self._turn()
             try:
                 r = self.http.get(self.host + path, params=params, timeout=20, headers={
                     "content-type": "application/json; charset=utf-8", "authorization": f"Bearer {self.token}",
@@ -114,11 +132,13 @@ class Kis:
 
     def quotes(self, codes, log=lambda s: None) -> pd.DataFrame:
         rows, codes = {}, list(codes)
-        for i in range(0, len(codes), self.BATCH):
+
+        def ask(i):
             q = {}
             for j, c in enumerate(codes[i:i + self.BATCH], 1):
                 q[f"FID_COND_MRKT_DIV_CODE_{j}"], q[f"FID_INPUT_ISCD_{j}"] = "J", c
-            out = self.get(QUOTE + "intstock-multprice", q).get("output") or []
+            return self.get(QUOTE + "intstock-multprice", q).get("output") or []
+        for out in self.each(ask, range(0, len(codes), self.BATCH)):
             for x in out if isinstance(out, list) else [out]:
                 if x.get("inter_shrn_iscd"):
                     rows[x["inter_shrn_iscd"]] = dict(

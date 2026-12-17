@@ -424,8 +424,11 @@ def test_intraday_flow(market, monkeypatch, tmp_path):
     monkeypatch.setattr(scan, "datetime", At)
     monkeypatch.delenv("KIS_APP_KEY", raising=False); assert scan.intraday() is False
     monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
-    assert scan.intraday() and not sent                       # 종가로 정하는 목록은 장중에 알리지 않음
-    At.t = "15:05"; assert scan.intraday() and scan.intraday() and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" not in sent[0]
+    assert scan.intraday() and not sent                       # 장중 실행은 시세만 새로 만듦
+    naps = []; monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s)); monkeypatch.setattr(scan, "config", type("C", (), dict(HOLIDAYS=set())))
+    At.t = "14:02"; assert scan.overnight() and naps == [45 * 60] and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" not in sent[0]
+    assert scan.overnight() is False and len(sent) == 1        # 하루 한 번
+    At.t = "15:30"; (tmp_path / "overnight_sent.txt").unlink(); assert scan.overnight() is False
     At.t = "16:00"; assert scan.intraday() is False
 
 

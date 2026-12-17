@@ -37,7 +37,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     d = datetime.strptime(r["asof"], "%Y-%m-%d")
     day = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]})"
     mood = "⛈ 크게 빠진 날, 조심하세요" if m.get("drop") else "🌧 약한 시장, 수량을 줄이세요" if b < .4 else "⛅ 보통 시장, 특별히 조심할 신호 없음"
-    out = [f"✨ <b>KOSCAN 오늘의 추천</b> ✨", f"📅 {day} {'장중 ' + r['generated'][-5:] if live else '종가'} 기준", "",
+    out = [f"✨ <b>KOSCAN {'오버나잇 추천' if list(kinds) == ['overnight'] else '오늘의 추천'}</b> ✨", f"📅 {day} {'장중 ' + r['generated'][-5:] if live else '종가'} 기준", "",
            mood, f"🔺 오른 종목 {m['up']:,}  🔻 내린 종목 {m['down']:,}"]
     news = (r.get("news") or {}).get("stocks", [])
     worst = {}
@@ -54,7 +54,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         if k in LIMIT:
             out.append("⏰ 다음 거래일 아침 8:30~9:00 주문")
         else:
-            out.append("🛒 지금 종가에 사서 다음 날 시가에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
+            out.append("🛒 오늘 장 마감 때(15:20~15:30) 사서 다음 거래일 9시에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
         for q, code in enumerate(good[:r["cfg"]["pick"]]):
             s, x = S[code], r["detail"][code]
             p = x[k]["p"]
