@@ -138,7 +138,9 @@ def insiders(codes, today: date | None = None, days: int = 60, limit: float = 15
     return {c: v for c, v in old["rows"].items() if v}
 
 
-def load(codes, today: date | None = None, fresh_hours: int = 20) -> dict[str, list]:
+def load(codes, today: date | None = None, fresh_hours: int = 20, limit: float = 240) -> dict[str, list]:
+    """limit초 안에 다 받지 못하면(낮에는 DART가 느림) 지난번 자료를 씁니다. 재무 자료는 분기마다만 바뀌어 하루 늦어도 괜찮습니다."""
+    t0 = time.time()
     old = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else None
     key = os.getenv("DART_API_KEY")
     if old and (not key or time.time() - old["at"] < fresh_hours * 3600):
@@ -153,6 +155,8 @@ def load(codes, today: date | None = None, fresh_hours: int = 20) -> dict[str, l
         def one(job):
             (y, code, _), part = job
             for attempt in range(3):
+                if time.time() - t0 > limit:
+                    raise ValueError("DART가 느려 지난 자료를 씁니다")
                 try:
                     r = requests.get(API + "fnlttMultiAcnt.json", timeout=40, params=dict(crtfc_key=key, corp_code=",".join(part), bsns_year=y, reprt_code=code)).json()
                 except (requests.RequestException, ValueError):
