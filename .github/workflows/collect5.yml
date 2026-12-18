@@ -1,0 +1,16 @@
+name: 수급 세부 모으기(연구용)
+on:
+  push: {branches: [research], paths: [collect5.py]}
+  workflow_dispatch:
+permissions: {contents: write, actions: write}
+concurrency: {group: collect5, cancel-in-progress: false}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q requests && python -u collect5.py
+        env: {KIS_APP_KEY: "${{ secrets.KIS_APP_KEY }}", KIS_APP_SECRET: "${{ secrets.KIS_APP_SECRET }}", GH_TOKEN: "${{ github.token }}"}
