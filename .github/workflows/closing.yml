@@ -43,6 +43,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          TELEGRAM_LONG_ID: ${{ secrets.TELEGRAM_LONG_ID }}
           SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
       - name: 실전 채점 기록 쌓기(지난 기록을 덮어쓰지 않음)
         if: steps.scan.outputs.updated == 'true'

@@ -22,5 +22,6 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          TELEGRAM_LONG_ID: ${{ secrets.TELEGRAM_LONG_ID }}
           TELEGRAM_WAIT: 360                              # 채팅 ID를 모를 때 새 메시지를 기다리는 시간(초)
           SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/

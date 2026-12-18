@@ -252,8 +252,12 @@ def find_channel(wait: float = 0) -> bool:
         if not seen and time.time() >= end:
             print("채널에 올라온 글이 없습니다. 봇이 채널 관리자인지 확인하고, 채널에 아무 글이나 올린 뒤 다시 실행해 주세요.")
             return False
+    known = {channel_id(os.getenv(k)): n for k, n in (("TELEGRAM_CHANNEL_ID", "스윙·오버나잇 채널"), ("TELEGRAM_LONG_ID", "장기 추천방"))}
     for who, name in seen.items():
-        send(f"📢 <b>{html.escape(name)}</b> 채널을 찾았습니다.\n채널 ID: <code>{html.escape(who)}</code>\n\n내 채널이 맞으면 GitHub에 <b>TELEGRAM_CHANNEL_ID</b> 이름으로 이 값을 넣어 주세요. 맨 앞의 - 도 함께 넣어야 합니다.", chat=os.getenv("TELEGRAM_CHAT_ID"))
+        if who in known:
+            send(f"📢 <b>{html.escape(name)}</b>은(는) 이미 {known[who]}으로 연결되어 있습니다.", chat=os.getenv("TELEGRAM_CHAT_ID"))
+            continue
+        send(f"📢 <b>{html.escape(name)}</b> 방을 찾았습니다.\nID: <code>{html.escape(who)}</code>\n\nGitHub의 Settings → Secrets and variables → Actions에 넣어 주세요. 맨 앞의 - 도 함께 넣어야 합니다.\n• 장기 추천방이면 이름: <b>TELEGRAM_LONG_ID</b>\n• 스윙·오버나잇 채널이면 이름: <b>TELEGRAM_CHANNEL_ID</b>", chat=os.getenv("TELEGRAM_CHAT_ID"))
     print("채널 ID를 내 톡방으로 보냈습니다.")
     return True
 

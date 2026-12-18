@@ -473,11 +473,41 @@ def watch(seconds=30):
 
 
 def send_long(r):
-    """장기 칸에서 그날 사고판 것이 있으면 한 번만 알립니다."""
-    p = r.get("long")
-    if p and p.get("v") == 2 and p.get("new") and mark("long2_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", ""))):
-        mark("long2_sent", dict(day=p["day"]))
+    """장기 칸에서 그날 사고판 것이 있으면 한 번만 알립니다. 장기 추천방(TELEGRAM_LONG_ID)이 있으면 그곳으로만."""
+    p, room = r.get("long"), telegram.channel_id(os.getenv("TELEGRAM_LONG_ID")) or None
+    if p and p.get("v") == 2 and p.get("new") and mark("long3_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", "")), chat=room):
+        mark("long3_sent", dict(day=p["day"]))
         print("장기 칸 알림 전송")
+
+
+BRIEF = data.CACHE / "brief" / "sent.json"            # 다른 표시와 따로 보관(장중 실행끼리만 주고받음)
+
+
+def long_brief(now=None) -> bool:
+    """장기 추천방에 장중 시황을 장 시작·10시 반·12시·1시 반·3시에 한 번씩 보냅니다."""
+    room = telegram.channel_id(os.getenv("TELEGRAM_LONG_ID"))
+    if not (room and os.getenv("TELEGRAM_TOKEN")):
+        print("장기 추천방이 없어 시황을 건너뜁니다.")
+        return False
+    now = now or now_()
+    when = longterm.slot(now)
+    key = f"{now:%Y-%m-%d} {when[0]}" if when else ""
+    if not when or now.weekday() > 4 or now.strftime("%Y-%m-%d") in config.HOLIDAYS:
+        print("시황 보낼 때가 아닙니다.")
+        return False
+    if (json.loads(BRIEF.read_text(encoding="utf-8")) if BRIEF.exists() else {}).get("last") == key:
+        print("이 시각 시황은 이미 보냈습니다.")
+        return False
+    r = json.loads((export.SITE / "data.json").read_text(encoding="utf-8"))
+    if r.get("mode") != "live" or r["asof"] != now.strftime("%Y-%m-%d"):
+        print("오늘 장중 시세가 아니라 건너뜁니다.")
+        return False
+    if telegram.send(longterm.brief(r, when, now), chat=room):
+        BRIEF.parent.mkdir(parents=True, exist_ok=True)
+        BRIEF.write_text(json.dumps(dict(last=key)), encoding="utf-8")
+        print(f"장기 시황({when[1]}) 전송")
+        return True
+    return False
 
 
 def send_daily():
@@ -533,10 +563,13 @@ def serve(result, port=8080):
 def main():
     load_env()
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "overnight", "closing", "morning", "holdings", "telegram-setup", "telegram-channel"):
+    for x in ("serve", "live", "watch", "telegram", "send", "check", "intraday", "overnight", "closing", "morning", "holdings", "telegram-setup", "telegram-channel", "long-brief"):
         a.add_argument("--" + x, action="store_true")
     a = a.parse_args()
     try:
+        if a.long_brief:
+            long_brief()
+            return
         if a.telegram_channel:
             telegram.find_channel(float(os.getenv("TELEGRAM_WAIT") or 0))
             return

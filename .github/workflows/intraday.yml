@@ -17,6 +17,11 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/cache@v6
         with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - uses: actions/cache/restore@v6     # 장기 칸 상태는 밤 스캔이 보관한 최신 것으로
+        continue-on-error: true
+        with: {path: cache/marks, key: "marks-${{ github.run_id }}", restore-keys: marks-}
+      - uses: actions/cache@v6           # 장기 시황을 어느 시각까지 보냈는지
+        with: {path: cache/brief, key: "brief-${{ github.run_id }}", restore-keys: brief-}
       - run: pip install -q -r requirements.txt
       - name: 지금까지 쌓인 실전 채점 기록 가져오기
         env:
@@ -50,6 +55,13 @@ jobs:
           cd "$RUNNER_TEMP/out" && git init -q -b data && git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "시세 $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+      - name: 장기 추천방에 장중 시황 보내기(장 시작·10시 반·12시·1시 반·3시)
+        if: steps.scan.outputs.updated == 'true'
+        continue-on-error: true
+        run: python -u scan.py --long-brief
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_LONG_ID: ${{ secrets.TELEGRAM_LONG_ID }}
       - if: steps.scan.outputs.updated == 'true'
         uses: actions/configure-pages@v6
       - if: steps.scan.outputs.updated == 'true'

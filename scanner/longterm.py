@@ -4,8 +4,8 @@
 - 시가총액 1조 원 이상, 주가 2천 원 이상인 회사 중 시가총액 상위 150개, 최근 1년 영업흑자
 - 점수: 최근 60거래일 동안 강한 무리(주도 테마)에 든 날의 비율, 6개월 상승률(최근 한 달 제외), 회사 크기 세 순위의 평균
 - 시장이 오름세(KODEX 200이 200일 평균 위)일 때: 200일선 위, 200일선이 한 달 전보다 높음, 1년 고점에서 25% 안쪽인 종목만.
-  매주 마지막 거래일에 빈 자리(8칸, 한 칸 12.5%)를 채움
-- 시장이 내림세일 때: 주도 테마에 들었던 대표주를 반 칸(6.25%)씩 최대 3종목까지만. 나머지는 단기채권
+  매주 마지막 거래일에 빈 자리(8칸, 한 칸 10%)를 채움. 한 종목이 20%를 넘으면 20%로 덜어냄
+- 시장이 내림세일 때: 주도 테마에 들었던 대표주를 반 칸(5%)씩 최대 3종목까지만. 나머지는 단기채권
 - 파는 때(매일 확인): 200일선 아래, 최고점에서 25% 하락, 산 값에서 20% 하락, 영업적자 전환, 20일 넘는 거래정지.
   내림세에 반 칸으로 산 종목은 최고점에서 20%, 산 값에서 15% 하락이면 정리하고, 시장이 오름세로 돌아서면 보통 규칙을 따름
 - 빈 자리는 오름세면 KODEX 200, 내림세면 KODEX 단기채권
@@ -25,12 +25,12 @@ from . import config
 from .data import CACHE
 
 FILE = CACHE / "marks" / "long2.json"
-N, BIG, CAPMIN, ENTRY_GAP = 8, 150, 1e12, 10
+N, SLOT, CAP, BIG, CAPMIN, ENTRY_GAP = 8, .10, .20, 150, 1e12, 10
 DIP = dict(n=3, size=.5, trail=.2, loss=.15)
 RULE = dict(trail=.25, loss=.2)
 ETFS = {"069500": "KODEX 200", "153130": "KODEX 단기채권"}
-RESULT = dict(dev=dict(cagr=1.3, mdd=-50, k200=3.7, k200mdd=-38, n=153, win=35, avg=2.5, hold=52),
-              seal=dict(cagr=48.4, mdd=-40, k200=36.0, k200mdd=-51, n=53, win=49, avg=21.2, hold=62))  # 해마다 %, 최대 낙폭 %. 비용 포함, 배당 제외
+RESULT = dict(dev=dict(cagr=1.1, mdd=-47, k200=3.7, k200mdd=-38, n=153, win=35, avg=2.5, hold=52),
+              seal=dict(cagr=47.1, mdd=-40, k200=36.0, k200mdd=-51, n=55, win=47, avg=19.9, hold=62))  # 해마다 %, 최대 낙폭 %. 비용 포함, 배당 제외
 
 
 def etf_close(code: str) -> pd.Series | None:
@@ -168,6 +168,14 @@ def market_up(m, c: pd.DataFrame, old: dict | None) -> tuple[bool, float | None]
     return gap > 0, gap
 
 
+def shares(b: Board, pos: dict) -> dict[str, float]:
+    """지금 비중: 기준일(산 날 또는 마지막으로 비중을 맞춘 날) 비중에 그 뒤 가격 변화를 반영. 빈 자리(ETF)는 그대로로 봅니다."""
+    cur = {c: p["w"] * float(b.a.get(c, np.nan) / b.at(c, p.get("bd", p["in"]))) for c, p in pos.items()}
+    cur = {c: v if np.isfinite(v) else pos[c]["w"] for c, v in cur.items()}
+    tot = sum(cur.values()) + max(0., 1 - sum(p["w"] for p in pos.values()))
+    return {c: v / tot for c, v in cur.items()}
+
+
 def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series) -> dict:
     """하루치 판단. state를 고치고 그날 바뀐 것(산 것, 판 것)을 돌려줍니다."""
     pos, day, bought, sold = state.setdefault("pos", {}), b.day, [], []
@@ -200,22 +208,30 @@ def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series) -> dict
         ret = b.a.get(c, np.nan) / b.at(c, p["in"]) - 1 if "거래정지" not in why else -.5
         state.setdefault("trades", []).append([c, str(names.get(c, c)), p["in"], day, round(float(ret), 4), why])
     state["trades"] = state.get("trades", [])[-40:]
+    now, trim = shares(b, pos), []
+    if any(v > CAP for v in now.values()):                   # 한 종목이 20%를 넘으면 20%로 덜어내고 모두 오늘 비중으로 다시 맞춤
+        for c, v in now.items():
+            if v > CAP:
+                trim.append((c, round(v, 4)))
+            pos[c].update(w=round(min(v, CAP), 4), bd=day)
     if check:
         recent = {c for c, d in state.get("left", {}).items() if day_gap(d, day) < ENTRY_GAP}
         if up:
-            order, room, w = b.leaders(), N - len(pos), 1 / N
+            order, room, w = b.leaders(), N - len(pos), SLOT
         else:
-            order, room, w = b.dips(), min(N - len(pos), DIP["n"] - sum(p["dip"] for p in pos.values())), DIP["size"] / N
+            order, room, w = b.dips(), min(N - len(pos), DIP["n"] - sum(p["dip"] for p in pos.values())), DIP["size"] * SLOT
         for c in order.index:
             if room <= 0:
                 break
             if c in pos or c in recent:
                 continue
+            if sum(p["w"] for p in pos.values()) + w > 1 + 1e-9:
+                break
             pos[c] = dict(**{"in": day}, pkd=day, e=float(b.close[c]), dip=not up, dip0=not up, w=w)
             bought.append(c)
             room -= 1
     state["left"] = {c: d for c, d in state.get("left", {}).items() if day_gap(d, day) < ENTRY_GAP}
-    return dict(bought=bought, sold=sold)
+    return dict(bought=bought, sold=sold, trim=trim)
 
 
 def day_gap(a: str, b: str) -> int:
@@ -239,6 +255,7 @@ def lines(b: Board, c: str, p: dict) -> list:
 def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list, change: dict) -> dict:
     """화면과 알림에 쓰는 내용."""
     pos = state["pos"]
+    now = shares(b, pos)
     th = theme_of(list(b.mc.index), themes, b.r20)
     rk = lambda s: s.where(b.base).rank(pct=True)
     lead, m6, size, trd = rk(b.st60), rk(b.m6), rk(b.mc), rk(b.a / b.ma200 - 1)
@@ -257,7 +274,7 @@ def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list,
         else:
             one = f"{t} 대표, 6개월 {b.m6[c]:+.0%}" + (", 1년 고점 근처" if b.a[c] >= .95 * b.hi[c] else "")
         g = b.gop.get(c)
-        rows.append(dict(c=c, n=name, th=t, w=p["w"], e=int(round(p["e"])), d=p["in"], r=round(r, 4), dip=p["dip"], st=status, one=one, ln=ln, room=round(room, 4),
+        rows.append(dict(c=c, n=name, th=t, w=round(now.get(c, p["w"]), 4), w0=p["w"], e=int(round(p["e"])), px=int(round(b.close[c])), d=p["in"], r=round(r, 4), dip=p["dip"], st=status, one=one, ln=ln, room=round(room, 4),
                          f=[["주도 테마", pct(lead.get(c))], ["6개월 강도", pct(m6.get(c))], ["회사 크기", pct(size.get(c))], ["추세", pct(trd.get(c))]],
                          op=None if g is None or not np.isfinite(g) else round(float(g), 3),
                          note=note(b, c, p, room, t)))
@@ -282,7 +299,8 @@ def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list,
     names = {c: str(info.Name.get(c, c)) for c in list(pos) + [x[0] for x in change["sold"]]}
     return dict(v=2, day=b.day, up=up, gap=None if gap is None else round(gap, 4), next=next_check(b.day), pos=rows, etf=etf, wait=wait,
                 tops=[[n, round(s, 4)] for n, s in tops], sold=state.get("trades", [])[-6:][::-1],
-                bought=[names.get(c, c) for c in change["bought"]], out=[[names.get(c, c), w] for c, w in change["sold"]], res=RESULT, n=N)
+                bought=[names.get(c, c) for c in change["bought"]], out=[[names.get(c, c), w] for c, w in change["sold"]],
+                trim=[[str(info.Name.get(c, c)), v] for c, v in change.get("trim", [])], res=RESULT, n=N, slot=SLOT, cap=CAP)
 
 
 def pct(x) -> int | None:
@@ -312,6 +330,8 @@ def read(path=None) -> dict | None:
 def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | None = None, log=print) -> dict | None:
     """그날 종가로 한 번만 판단하고(같은 날 다시 돌면 화면만 다시 만듦) 화면 내용을 돌려줍니다."""
     state = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
+    for p in state.get("pos", {}).values():                  # 칸 크기를 12.5%·6.25%에서 10%·5%로 바꾼 때의 기록
+        p["w"] = {.125: SLOT, .0625: DIP["size"] * SLOT}.get(p["w"], p["w"])
     c = hist if hist is not None else history(m)
     if len(c) < 240:
         log(f"  장기 칸: 시세가 {len(c)}일뿐이라 건너뜁니다(240일 필요).")
@@ -325,9 +345,10 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
         first = not state.get("pos") and not state.get("day")
         change = step(b, state, up, week_end(day) or first, m.info.Name)
         change["sold"] = [list(x) for x in change["sold"]]
+        change["trim"] = [list(x) for x in change["trim"]]
         state.update(day=day, up=up, change=change)
-    state["view"] = view(b, state, up, gap, m.info, themes, dict(bought=change["bought"], sold=[tuple(x) for x in change["sold"]]))
-    state["view"]["new"] = bool(change["bought"] or change["sold"])
+    state["view"] = view(b, state, up, gap, m.info, themes, dict(bought=change["bought"], sold=[tuple(x) for x in change["sold"]], trim=[tuple(x) for x in change.get("trim", [])]))
+    state["view"]["new"] = bool(change["bought"] or change["sold"] or change.get("trim"))
     FILE.parent.mkdir(parents=True, exist_ok=True)
     FILE.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     log(f"  장기 칸: {'오름세' if up else '내림세'}, {len(state['pos'])}종목" + (f", 산 것 {len(change['bought'])}, 판 것 {len(change['sold'])}" if state["view"]["new"] else ""))
@@ -335,15 +356,116 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
 
 
 def message(v: dict, site: str = "") -> str:
-    """그날 사고판 것을 텔레그램으로."""
+    """그날 사고판 것을 텔레그램으로. 사기·팔기·덜어내기를 한눈에 보이게."""
     import html
-    esc = html.escape
-    out = ["🏛️ <b>KOSCAN 장기 칸</b>", f"📅 {v['day']} 종가 기준 · 시장 {'오름세 🟢' if v['up'] else '내림세 🔵'}"]
-    if v["bought"]:
-        out += ["", "🆕 <b>사기</b>"] + [f"▫️ <b>{esc(x['n'])}</b>  {x['w'] * 100:.1f}%  {esc(x['th'])}" for x in v["pos"] if x["n"] in v["bought"]]
+    esc, num = html.escape, "①②③④⑤⑥⑦⑧⑨⑩"
+    tag = lambda n: "#" + re.sub(r"[^0-9A-Za-z가-힣_]", "", n)
+    bar = "🏛️🏛️🏛️🏛️🏛️🏛️"
+    out = [bar, "", f"✅ <b>KOSCAN 장기 추천</b>  {v['day'][5:].replace('-', '/')} 종가 기준", f"시장 {'오름세 🟢' if v['up'] else '내림세 🔵'}"]
+    buy = [x for x in v["pos"] if x["n"] in v["bought"]]
+    if buy:
+        out += ["", "➡️➡️ <b>매수</b> 👈👈", ""]
+        for q, x in enumerate(buy):
+            near = max(x["ln"], key=lambda z: z[1])
+            out += [num[q % 10], f"🎯 종목명 : <b>{esc(tag(x['n']))}</b>", f"💵 매수가 : {x['px']:,}원 근처 (오늘 종가)",
+                    f"😨 정리선 : {near[1]:,}원 ({esc(near[0].replace(' 빠지면', '').replace('아래로 내려가면', '아래'))})",
+                    f"📊 비중 : {x['w'] * 100:.0f}%{' (반 칸)' if x['dip'] else ''}", f"💡 {esc(x['th'])} 대표주" + (" · 시장 내림세라 반 칸만" if x["dip"] else ""), ""]
     if v["out"]:
-        out += ["", "👋 <b>팔기</b>"] + [f"▫️ <b>{esc(n)}</b>  {esc(w)}" for n, w in v["out"]]
-    out += ["", f"🧺 <b>{esc(v['etf'][1])}</b>  {v['etf'][2] * 100:.1f}% (빈 자리)"]
+        out += ["", "⬅️⬅️ <b>매도</b> 👉👉", ""]
+        sold = {t[1]: t for t in v.get("sold", [])}
+        for q, (n, why) in enumerate(v["out"]):
+            t = sold.get(n)
+            out += [num[q % 10], f"🎯 종목명 : <b>{esc(tag(n))}</b>", "💵 매도 : 다음 거래일에 정리", f"📉 이유 : {esc(why)}"] + ([f"📊 결과 : 산 뒤 {t[4] * 100:+.1f}%"] if t else []) + [""]
+    if v.get("trim"):
+        out += ["", "✂️ <b>덜어내기</b> (한 종목 최대 20%)", ""] + [f"🎯 <b>{esc(tag(n))}</b> : 지금 약 {s_ * 100:.0f}% → 20%로" for n, s_ in v["trim"]] + [""]
+    out += [f"🧺 빈 자리 : {esc(v['etf'][1])} {v['etf'][2] * 100:.0f}%", "", bar, "———————",
+            "※ 장기 칸은 종목마다 정리선을 지키는 방식입니다. 정리선 아래로 내려가면 미루지 말고 정리하세요."]
     if site:
         out += ["", f'📱 <a href="{esc(site)}">앱에서 이유와 정리선 보기</a>']
+    return "\n".join(out)
+
+
+SLOTS = [("09:00", "장 시작"), ("10:30", "10시 반"), ("12:00", "12시"), ("13:30", "1시 반"), ("15:00", "3시")]
+
+
+def slot(now) -> tuple[str, str] | None:
+    """지금 보낼 시황 시각. 정한 시각부터 50분 안에만 보냅니다(GitHub 실행이 늦어지는 것을 감안)."""
+    hm = now.hour * 60 + now.minute
+    for t, n in reversed(SLOTS):
+        m = int(t[:2]) * 60 + int(t[3:])
+        if m <= hm < m + 50:
+            return t, n
+    return None
+
+
+def quote(sym: str) -> tuple[float, float] | None:
+    """야후 시세(지금 값, 어제 종가 대비). 받지 못하면 None."""
+    try:
+        x = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params=dict(range="1d", interval="5m"),
+                         headers={"User-Agent": "Mozilla/5.0"}, timeout=15).json()["chart"]["result"][0]["meta"]
+        p, prev = float(x["regularMarketPrice"]), float(x["chartPreviousClose"])
+        return p, p / prev - 1
+    except (requests.RequestException, ValueError, KeyError, TypeError, IndexError, ZeroDivisionError):
+        return None
+
+
+def brief(r: dict, when: tuple[str, str], now, quotes=None) -> str:
+    """장기 추천방에 보내는 장중 시황(규칙으로 만든 글)."""
+    import html
+    quotes = quotes or quote
+    esc, num = html.escape, "①②③④⑤⑥⑦⑧⑨⑩"
+    rows, L, mk = {s[0]: s for s in r["stocks"]}, r.get("long") or {}, r.get("market", {})
+    out = [f"📈 <b>KOSCAN 장기 시황</b> · {when[1]} ({now:%m/%d %H:%M})", "🟦🟦🟦🟦🟦🟦", "", "📊 <b>시장</b>"]
+    ix = [(n, quotes(s)) for n, s in (("코스피", "^KS11"), ("코스닥", "^KQ11"))]
+    if any(q for _, q in ix):
+        out.append(" · ".join(f"{n} {q[0]:,.2f} ({q[1] * 100:+.2f}%)" for n, q in ix if q))
+    if mk.get("up") is not None:
+        out.append(f"오른 종목 {mk['up']:,} · 내린 종목 {mk['down']:,}")
+    gap, k2 = L.get("gap"), quotes("069500.KS")
+    if gap is not None:
+        g = (1 + gap) * (1 + k2[1]) - 1 if k2 else gap
+        out.append(f"시장 신호: {'오름세 🟢' if L.get('up') else '내림세 🔵'} (KODEX 200이 200일선보다 {abs(g) * 100:.0f}% {'위' if g > 0 else '아래'})")
+    if when[0] == "09:00" and len(r.get("us") or []) >= 2:
+        a, b = r["us"][-2][1], r["us"][-1][1]
+        out.append(f"어젯밤 나스닥 {b / a * 100 - 100:+.2f}%")
+    th = []
+    for n, cs in r.get("themes") or []:
+        v = [rows[c][4] for c in cs if c in rows and rows[c][4] is not None]
+        if len(v) >= 5:
+            th.append((short(n), float(np.median(v))))
+    th.sort(key=lambda x: -x[1])
+    if th:
+        out += ["", "🔥 <b>강한 테마 (오늘)</b>", "  ".join(f"{num[q]} {esc(n)} {v * 100:+.1f}%" for q, (n, v) in enumerate(th[:3]))]
+    warn = []
+    if L.get("pos"):
+        out += ["", "🏛️ <b>장기 보유 종목</b>"]
+        for x in L["pos"]:
+            s = rows.get(x["c"])
+            if not s:
+                continue
+            px, r1 = s[3], s[4] or 0
+            line = max((z[1] for z in x["ln"]), default=0)
+            room = px / line - 1 if line else None
+            bad = room is not None and room < 0
+            warn += [x["n"]] if bad else []
+            out.append(f"{'⚠️' if bad else '▫️'} <b>{esc(x['n'])}</b> {px:,}원 ({r1 * 100:+.1f}%) · 산 뒤 {(px / x['e'] - 1) * 100:+.1f}% · "
+                       + (f"정리선({line:,}원) 아래" if bad else f"정리선까지 {room * 100:.0f}%" if room is not None else ""))
+    if L.get("wait"):
+        out += ["", "👀 <b>대표주 대기 명단</b>"]
+        for x in L["wait"][:3]:
+            s = rows.get(x["c"])
+            out.append(f"▫️ {esc(x['n'])}" + (f" ({(s[4] or 0) * 100:+.1f}%)" if s else "") + f" — {esc(x['cond'])}")
+    out += ["", "💡 <b>한 줄 판단</b>"]
+    if warn:
+        out.append(f"⚠️ {', '.join(map(esc, warn))}이(가) 정리선 아래에서 거래 중입니다. 오늘 종가가 이대로면 오늘 밤 정리 알림이 갑니다.")
+    if L.get("up"):
+        out.append("시장 오름세입니다. 빈 자리가 있으면 이번 주 마지막 거래일 밤에 주도 대표주를 담습니다.")
+    elif gap is not None and gap > -.03:
+        out.append("시장이 200일선 바로 아래입니다. 다시 올라서면 대표주 매수가 시작됩니다.")
+    else:
+        out.append("시장 내림세입니다. 새 종목은 대표주 반 칸 3종목까지만 담고, 들고 있는 종목은 정리선만 지키면 됩니다.")
+    if when[0] == "15:00":
+        out += ["", "🌙 <b>오늘 밤 예상</b>", (f"종가가 지금과 같으면 정리: {', '.join(map(esc, warn))}" if warn else "지금 가격이면 정리할 종목은 없습니다.")
+                + (" 오늘은 이번 주 마지막 거래일이라 빈 자리에 새 종목을 고릅니다." if week_end(now.strftime("%Y-%m-%d")) else "")]
+    out += ["", "※ 사고파는 판단은 장 마감 뒤 종가로 합니다. 매수·매도 알림은 따로 보냅니다."]
     return "\n".join(out)
