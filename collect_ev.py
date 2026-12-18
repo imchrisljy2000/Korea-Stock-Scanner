@@ -1,13 +1,14 @@
-"""공매도·신용잔고·프로그램 매매 일별 이력이 얼마나 과거까지 나오는지 확인(조회만)."""
-import os, time, requests
-K,X=os.environ["KIS_APP_KEY"],os.environ["KIS_APP_SECRET"]; H="https://openapi.koreainvestment.com:9443"
-T=requests.post(H+"/oauth2/tokenP",json=dict(grant_type="client_credentials",appkey=K,appsecret=X),timeout=20).json().get("access_token"); print("로그인",bool(T))
-Q="/uapi/domestic-stock/v1/quotations/"
-def ask(n,path,tr,p):
-    time.sleep(1.1); r=requests.get(H+Q+path,timeout=20,params=p,headers={"authorization":"Bearer "+T,"appkey":K,"appsecret":X,"tr_id":tr,"custtype":"P"}); b=r.json()
-    o=b.get("output2") or b.get("output") or []; o=o if isinstance(o,list) else [o]
-    ds=[str(x.get("stck_bsop_date") or x.get("deal_date") or "") for x in o]; print(n,p.get("FID_INPUT_ISCD"),p.get("FID_INPUT_DATE_1"),b.get("rt_cd"),b.get("msg1"),"줄",len(o),ds[:1],ds[-1:],"다음",r.headers.get("tr_cont")); print("   ",sorted(o[0])[:40] if o else "", flush=True)
-for c,d in(("005930","20261217"),("067920","20200302"),("253590","20180305")):
-    ask("공매도","daily-short-sale","FHPST04830000",dict(FID_COND_MRKT_DIV_CODE="J",FID_INPUT_ISCD=c,FID_INPUT_DATE_1=str(int(d)-10000),FID_INPUT_DATE_2=d))
-    ask("신용","daily-credit-balance","FHPST04760000",dict(FID_COND_MRKT_DIV_CODE="J",FID_COND_SCR_DIV_CODE="20476",FID_INPUT_ISCD=c,FID_INPUT_DATE_1=d))
-    ask("프로그램","program-trade-by-stock-daily","FHPPG04650201",dict(FID_COND_MRKT_DIV_CODE="J",FID_INPUT_ISCD=c,FID_INPUT_DATE_1=d))
+"""패시브 ETF와 지수의 일봉 이력(연구용, 조회만)."""
+import json, subprocess, time, requests
+T={"069500":"KODEX 200","229200":"KODEX 코스닥150","102110":"TIGER 200","114260":"KODEX 국고채3년","148070":"KOSEF 국고채10년","153130":"KODEX 단기채권","360750":"TIGER 미국S&P500","133690":"TIGER 미국나스닥100","132030":"KODEX 골드선물(H)","^KS11":"코스피","^KQ11":"코스닥"}
+OUT={}
+for c,n in T.items():
+    y=c if c.startswith("^") else c+".KS"
+    for k in range(3):
+        try:
+            x=requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{y}",params=dict(period1=1356998400,period2=int(time.time()),interval="1d",events="div,split"),headers={"User-Agent":"Mozilla/5.0"},timeout=30).json()["chart"]["result"][0]
+            q=x["indicators"]; ad=(q.get("adjclose") or [{}])[0].get("adjclose") or q["quote"][0]["close"]
+            OUT[c]=dict(n=n,t=x["timestamp"],c=q["quote"][0]["close"],a=ad,v=q["quote"][0]["volume"]); print(c,n,len(x["timestamp"]),time.strftime("%Y-%m-%d",time.gmtime(x["timestamp"][0])),flush=True); break
+        except Exception as e: print(c,"실패",type(e).__name__); time.sleep(3)
+json.dump(OUT,open("etf.json","w"))
+subprocess.run("git add -A && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'ETF 이력' && git pull -q --rebase origin research && git push -q origin HEAD:research",shell=True)
