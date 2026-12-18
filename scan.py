@@ -475,8 +475,8 @@ def watch(seconds=30):
 def send_long(r):
     """장기 칸에서 그날 사고판 것이 있으면 한 번만 알립니다."""
     p = r.get("long")
-    if p and p.get("v") == 2 and p.get("new") and mark("long_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", ""))):
-        mark("long_sent", dict(day=p["day"]))
+    if p and p.get("v") == 2 and p.get("new") and mark("long2_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", ""))):
+        mark("long2_sent", dict(day=p["day"]))
         print("장기 칸 알림 전송")
 
 
