@@ -254,7 +254,7 @@ def settle(state: dict, change: dict, up: bool, day: str, k2: float | None) -> N
         if x > 0:
             bk["hold"][c] -= x
             bk["cash"] += x * (1 - COST)
-    for c in change["bought"]:
+    for c in [c for c in state["pos"] if c not in bk["hold"]]:      # 새로 산 종목(기준이 바뀌어 장부를 새로 시작한 때는 들고 가는 종목도)
         amt = min(nav * state["pos"][c]["w"], bk["cash"])
         bk["hold"][c], bk["cash"] = amt * (1 - COST), bk["cash"] - amt
     bk["etf"] = "069500" if up else "153130"
@@ -435,7 +435,7 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
     b = Board(c, m.info, fin, st60, day, st250)
     etfs = etfs if etfs is not None else {k: etf_close(k) for k in ETFS}
     up, gap = market_up(m, c, state, etfs.get("069500"))
-    if state.get("day") == day:
+    if state.get("day") == day and state.get("ver") == VER:
         change = state.get("change", dict(bought=[], sold=[], trim=[]))
     else:
         reset = []
@@ -445,7 +445,9 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
         roll(state, b, state.get("day"), etfs)
         first = not state.get("pos") and (not state.get("day") or bool(reset))
         change = step(b, state, up, week_end(day) or first, m.info.Name)
-        change["sold"] = reset + [list(x) for x in change["sold"]]
+        again = {x[0] for x in reset} & set(change["bought"])       # 새 기준으로도 다시 뽑힌 종목은 그대로 들고 감(사고팔 일 없음)
+        change["bought"] = [x for x in change["bought"] if x not in again]
+        change["sold"] = [x for x in reset if x[0] not in again] + [list(x) for x in change["sold"]]
         change["trim"] = [list(x) for x in change["trim"]]
         k2 = etfs.get("069500")
         settle(state, change, up, day, float(k2.iloc[-1]) if k2 is not None and len(k2) else None)

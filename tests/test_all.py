@@ -842,6 +842,8 @@ def test_long_term_holds_leaders_and_sells_on_rules(monkeypatch, tmp_path):
     b = longterm.message(d); assert "매수" in b and "📊 비중 : 10%" in b and "지난 1년 주도주" in b
     assert v["live"]["start"] == c.index[299] and len(w["live"]["pts"]) >= 2 and w["live"]["k2"] is not None
     assert abs(sum(p["w"] for p in d["pos"]) + d["etf"][2] - 1) < 1e-3 and len(d["wait"]) <= 5
+    st_ = json.loads(longterm.FILE.read_text(encoding="utf-8")); st_["ver"] = 2; longterm.FILE.write_text(json.dumps(st_))   # 기준이 바뀌면 같은 날이라도 다시 고름
+    e = run(300, down); assert not e["out"] and len(e["pos"]) == 3 and abs(sum(p["w"] for p in e["pos"]) - .3) < .002     # 다시 뽑힌 종목은 사고팔지 않음
     assert longterm.week_end("2026-12-18") and not longterm.week_end("2026-12-17") and longterm.week_end("2026-12-30")
     assert longterm.next_check("2026-12-15") == "2026-12-18" and longterm.short("2차전지(LEP,리튬인산철)") == "2차전지"
     monkeypatch.setattr(data, "CACHE", tmp_path / "c"); sent = []; monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append(t) or True)
