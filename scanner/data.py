@@ -109,7 +109,7 @@ def update(today: date | None = None, log=print) -> None:
 
 def _official(today: date, log) -> None:
     # 연봉을 그리려면 미리 계산해 둔 해(config.YEARS_TO) 다음부터 모두 필요합니다
-    for y in sorted({today.year, (today - timedelta(config.HISTORY_DAYS)).year, *range(config.YEARS_TO + 1, today.year + 1)}):
+    for y in sorted({today.year, (today - timedelta(config.HISTORY_DAYS)).year, (today - timedelta(480)).year, *range(config.YEARS_TO + 1, today.year + 1)}):     # 장기 칸은 1년 넘는 일봉이 필요
         path = CACHE / f"official-{y}.parquet"
         if path.exists() and time.time() - path.stat().st_mtime < (2 if y == today.year else 60) * 86400:
             continue

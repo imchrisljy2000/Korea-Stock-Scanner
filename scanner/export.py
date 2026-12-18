@@ -24,6 +24,21 @@ def _n(x, d=4):
     return None if x is None or not np.isfinite(x) else round(float(x), d)
 
 
+ST60 = pd.Series(dtype=float)
+
+
+def strong60(m: Market, near, days: int = 60) -> pd.Series:
+    """최근 60거래일 중 강한 무리(주도 테마와 같은 기준)에 든 날의 비율. 장기 칸이 씁니다."""
+    global ST60
+    c, n = CAL["lead"], len(m.dates)
+    st = pd.Series(0.0, index=m.info.index)
+    for d in range(max(0, n - days), n):
+        g = near.at(d)[0]
+        st[st.index.isin(g.index[(g.p_rank20 > c["rank20"]) & (g.p_rank5 > c["rank5"])])] += 1
+    ST60 = st / days
+    return ST60
+
+
 def improved(earn: dict, fin: dict, dates) -> set[str]:
     """최근 5거래일 안에 잠정실적을 냈고, 가장 최근 분기 영업이익이 1년 전 같은 분기보다 늘어난 종목.
     1년 합계가 바로 앞 분기보다 늘었으면 이번 분기가 1년 전 같은 분기보다 많다는 뜻입니다."""
@@ -44,6 +59,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     tech = model.features(m)
     near = model.Peers(m, tech, universe(m, f))
     group, mates = near.at(-1)
+    if mode != "live":
+        strong60(m, near)
     up = improved(earn or {}, fin or {}, m.dates)
     table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group, up if k == "swing" else ()) for k in PARTS}
     table["lead"] = model.leaders(table["swing"], group, finance.losses(fin or {}, m.dates[-1]))

@@ -135,12 +135,6 @@ def run(live=False, final=False):
             print(f"  투자경고 등 {len(found)}개 제외")
             result = export.scan(m, mode, found, fin=fin, earn=earn)
     pin(result, mark("close"))
-    if mode == "live":
-        result["long"] = longterm.read()
-    else:
-        result["long"] = longterm.update(m, fin)
-        if os.getenv("TELEGRAM_TOKEN"):                       # 장 마감 뒤 확정 스캔은 바로 알림. 밤 스캔은 --send 단계에서
-            send_long(result)
     if kw:
         add_flows(result, kw, m.dates[-1])
     step("투자경고와 수급")
@@ -156,6 +150,16 @@ def run(live=False, final=False):
         if c in result["detail"]:
             result["detail"][c]["ins"] = v
     result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
+    if mode == "live":
+        result["long"] = longterm.read()
+    else:
+        try:
+            result["long"] = longterm.update(m, fin, export.ST60, result["themes"])
+        except (KeyError, ValueError, IndexError) as e:                 # 장기 칸이 실패해도 나머지 추천은 그대로 게시
+            print("  장기 칸을 계산하지 못했습니다:", type(e).__name__, e)
+            result["long"] = longterm.read()
+        if os.getenv("TELEGRAM_TOKEN"):                       # 장 마감 뒤 확정 스캔은 바로 알림. 밤 스캔은 --send 단계에서
+            send_long(result)
     events.refresh()
     result["events"], result["ahead"] = events.upcoming(result, now_()), events.upcoming(result, now_(), days=5)
     codes = list(result["detail"])
@@ -469,11 +473,11 @@ def watch(seconds=30):
 
 
 def send_long(r):
-    """장기 보유 칸을 새로 골랐으면 한 번만 알립니다."""
+    """장기 칸에서 그날 사고판 것이 있으면 한 번만 알립니다."""
     p = r.get("long")
-    if p and mark("long_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", ""))):
+    if p and p.get("v") == 2 and p.get("new") and mark("long_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", ""))):
         mark("long_sent", dict(day=p["day"]))
-        print("장기 보유 칸 알림 전송")
+        print("장기 칸 알림 전송")
 
 
 def send_daily():
