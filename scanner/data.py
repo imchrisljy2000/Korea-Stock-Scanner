@@ -109,7 +109,7 @@ def update(today: date | None = None, log=print) -> None:
 
 def _official(today: date, log) -> None:
     # 연봉을 그리려면 미리 계산해 둔 해(config.YEARS_TO) 다음부터 모두 필요합니다
-    for y in sorted({today.year, (today - timedelta(config.HISTORY_DAYS)).year, (today - timedelta(480)).year, *range(config.YEARS_TO + 1, today.year + 1)}):     # 장기 칸은 1년 넘는 일봉이 필요
+    for y in sorted({today.year, (today - timedelta(config.HISTORY_DAYS)).year, (today - timedelta(620)).year, *range(config.YEARS_TO + 1, today.year + 1)}):     # 장기 칸은 1년 넘는 일봉이 필요
         path = CACHE / f"official-{y}.parquet"
         if path.exists() and time.time() - path.stat().st_mtime < (2 if y == today.year else 60) * 86400:
             continue
@@ -255,8 +255,9 @@ def _raw(start: str) -> tuple[pd.DataFrame, str]:
     return (pd.concat([f for f in frames if len(f)], ignore_index=True) if any(len(f) for f in frames) else pd.DataFrame(columns=["Date"])), known
 
 
-def load() -> Market:
-    raw, known = _raw(str(date.today() - timedelta(config.HISTORY_DAYS)))
+def load(days: int | None = None) -> Market:
+    """days: 달력 기준 며칠 전부터. 장기 칸은 1년 반 넘게 필요해 더 길게 읽습니다."""
+    raw, known = _raw(str(date.today() - timedelta(days or config.HISTORY_DAYS)))
     if raw.Date.nunique() < config.MIN_HISTORY:
         raise DataError("시세 파일이 부족합니다. 먼저 데이터를 받아야 합니다.")
     have = set(raw.Date.unique())

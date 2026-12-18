@@ -154,7 +154,12 @@ def run(live=False, final=False):
         result["long"] = longterm.read()
     else:
         try:
-            result["long"] = longterm.update(m, fin, export.ST60, result["themes"])
+            try:
+                st60, st250 = longterm.strong()                 # 1년 넘는 시세로 주도 테마 이력을 다시 계산
+            except Exception as e:                              # 실패하면 화면용 시세로 계산한 최근 60일만
+                print("  장기 칸: 1년 주도 테마 이력을 만들지 못했습니다:", type(e).__name__)
+                st60, st250 = export.ST60, None
+            result["long"] = longterm.update(m, fin, st60, result["themes"], st250=st250)
         except (KeyError, ValueError, IndexError) as e:                 # 장기 칸이 실패해도 나머지 추천은 그대로 게시
             print("  장기 칸을 계산하지 못했습니다:", type(e).__name__, e)
             result["long"] = longterm.read()

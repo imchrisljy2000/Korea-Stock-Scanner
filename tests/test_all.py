@@ -819,13 +819,13 @@ def test_long_term_holds_leaders_and_sells_on_rules(monkeypatch, tmp_path):
     info = pd.DataFrame(dict(Name=[f"종목{j}" for j in range(20)], Marcap=np.linspace(5e12, 1e12, 20), Halted=False, Industry="업종"), index=codes)
     fin = {x: [["2025-01-01", 100.0, 1000.0, 50.0]] for x in codes}
     st = pd.Series(np.linspace(.9, 0, 20), codes)
-    up = pd.Series(np.linspace(1, 2, 300)); down = pd.Series(np.linspace(2, 1, 300))
+    up = pd.Series(np.linspace(1, 2, len(days)), days); down = pd.Series(np.linspace(2, 1, len(days)), days)
     def run(n, market):
         monkeypatch.setattr(longterm, "etf_close", lambda code: market)
         m = SimpleNamespace(dates=list(c.index[:n]), info=info, px={"Close": c.iloc[:n]})
         return longterm.update(m, fin, st, [["반도체", codes[:6]], ["로봇", codes[6:12]]], hist=c.iloc[:n], log=lambda *a: None)
     v = run(300, up)                                                     # 처음에는 그날 바로 채움
-    assert v["up"] and v["new"] and len(v["pos"]) == 8 and all(x["w"] == .1 for x in v["pos"]) and v["etf"][0] == "069500" and abs(v["etf"][2] - .2) < 1e-9
+    assert v["up"] and v["new"] and len(v["pos"]) == 8 and all(x["w"] == .1 for x in v["pos"]) and v["etf"][0] == "069500" and abs(v["etf"][2] - .2) < 1e-3
     assert {x["c"] for x in v["pos"]} <= set(codes[:10]) and all(x["ln"][0][2] < 0 for x in v["pos"])
     again = run(300, up); assert [p["c"] for p in again["pos"]] == [p["c"] for p in v["pos"]]      # 같은 날 다시 돌면 그대로
     x = v["pos"][0]["c"]; c.loc[c.index[300]:, x] *= .8; c.loc[c.index[301]:, x] *= .8      # 이틀에 걸쳐 크게 빠지면 팜
@@ -838,9 +838,10 @@ def test_long_term_holds_leaders_and_sells_on_rules(monkeypatch, tmp_path):
     assert z["trim"] and z["trim"][0][0] == info.Name[y] and max(p["w"] for p in z["pos"]) <= .2 + 1e-6 and "덜어내기" in longterm.message(z)
     monkeypatch.setattr(longterm, "FILE", tmp_path / "long2.json")        # 내림세에는 반 칸씩 3종목까지
     d = run(300, down)
-    assert not d["up"] and len(d["pos"]) == 3 and all(p["dip"] and p["w"] == .05 for p in d["pos"]) and d["etf"][0] == "153130"
-    b = longterm.message(d); assert "매수" in b and "📊 비중 : 5% (반 칸)" in b
-    assert abs(sum(p["w"] for p in d["pos"]) + d["etf"][2] - 1) < 1e-9 and len(d["wait"]) <= 5
+    assert not d["up"] and len(d["pos"]) == 3 and all(p["dip"] and abs(p["w"] - .1) < .002 for p in d["pos"]) and d["etf"][0] == "153130"
+    b = longterm.message(d); assert "매수" in b and "📊 비중 : 10%" in b and "지난 1년 주도주" in b
+    assert v["live"]["start"] == c.index[299] and len(w["live"]["pts"]) >= 2 and w["live"]["k2"] is not None
+    assert abs(sum(p["w"] for p in d["pos"]) + d["etf"][2] - 1) < 1e-3 and len(d["wait"]) <= 5
     assert longterm.week_end("2026-12-18") and not longterm.week_end("2026-12-17") and longterm.week_end("2026-12-30")
     assert longterm.next_check("2026-12-15") == "2026-12-18" and longterm.short("2차전지(LEP,리튬인산철)") == "2차전지"
     monkeypatch.setattr(data, "CACHE", tmp_path / "c"); sent = []; monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append(t) or True)

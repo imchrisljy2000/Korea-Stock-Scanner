@@ -31,6 +31,7 @@ jobs:
           code=0; git ls-remote --exit-code "$URL" refs/heads/record > /dev/null || code=$?
           if [ "$code" = 0 ]; then
             git clone -q --depth 1 -b record "$URL" "$RUNNER_TEMP/rec" && cp "$RUNNER_TEMP/rec/record.json" cache/record.json
+            if [ -f "$RUNNER_TEMP/rec/long.json" ]; then mkdir -p cache/marks && cp "$RUNNER_TEMP/rec/long.json" cache/marks/long2.json; fi    # 장기 칸 상태와 실전 기록
           elif [ "$code" = 2 ]; then
             mkdir -p "$RUNNER_TEMP/rec" && git init -q -b record "$RUNNER_TEMP/rec" && git -C "$RUNNER_TEMP/rec" remote add origin "$URL"
           else
@@ -44,7 +45,9 @@ jobs:
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
       - name: 실전 채점 기록 쌓기(지난 기록을 덮어쓰지 않음)
         run: |
-          cp cache/record.json "$RUNNER_TEMP/rec/record.json" && cd "$RUNNER_TEMP/rec" && git add record.json
+          cp cache/record.json "$RUNNER_TEMP/rec/record.json"
+          if [ -f cache/marks/long2.json ]; then cp cache/marks/long2.json "$RUNNER_TEMP/rec/long.json"; fi
+          cd "$RUNNER_TEMP/rec" && git add -A
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "채점 $(TZ=Asia/Seoul date '+%F %H:%M')"
           git push -q origin record

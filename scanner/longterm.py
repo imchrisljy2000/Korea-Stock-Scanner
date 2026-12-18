@@ -2,12 +2,14 @@
 
 고르는 방법(2018~2023년으로 찾고 2024~2026년으로 확인, 비용 포함):
 - 시가총액 1조 원 이상, 주가 2천 원 이상인 회사 중 시가총액 상위 150개, 최근 1년 영업흑자
-- 점수: 최근 60거래일 동안 강한 무리(주도 테마)에 든 날의 비율, 6개월 상승률(최근 한 달 제외), 회사 크기 세 순위의 평균
-- 시장이 오름세(KODEX 200이 200일 평균 위)일 때: 200일선 위, 200일선이 한 달 전보다 높음, 1년 고점에서 25% 안쪽인 종목만.
-  매주 마지막 거래일에 빈 자리(8칸, 한 칸 10%)를 채움. 한 종목이 20%를 넘으면 20%로 덜어냄
-- 시장이 내림세일 때: 주도 테마에 들었던 대표주를 반 칸(5%)씩 최대 3종목까지만. 나머지는 단기채권
+- 시장이 오름세(KODEX 200이 200일 평균 위)일 때: 200일선 위, 200일선이 한 달 전보다 높음, 1년 고점에서 25% 안쪽인 종목 중
+  최근 60거래일 강한 무리(주도 테마)에 든 날의 비율, 6개월 상승률, 회사 크기, 이익 대비 싼 정도(영업이익÷시가총액) 순위 평균이 높은 순.
+  매주 마지막 거래일에 빈 자리(8칸, 한 칸 10%)를 채움
+- 시장이 내림세일 때: 지난 1년 동안 주도 테마에 들었던 큰 회사 중 1년 주도 비율, 12개월 상승률, 회사 크기, 최근 분기 이익 증가 순위가
+  높은 종목을 10%씩 최대 3종목까지. 나머지는 단기채권
+- 한 종목이 20%를 넘으면 20%로 덜어냄
 - 파는 때(매일 확인): 200일선 아래, 최고점에서 25% 하락, 산 값에서 20% 하락, 영업적자 전환, 20일 넘는 거래정지.
-  내림세에 반 칸으로 산 종목은 최고점에서 20%, 산 값에서 15% 하락이면 정리하고, 시장이 오름세로 돌아서면 보통 규칙을 따름
+  내림세에 산 종목은 최고점에서 20%, 산 값에서 15% 하락이면 정리하고, 시장이 오름세로 돌아서면 보통 규칙을 따름
 - 빈 자리는 오름세면 KODEX 200, 내림세면 KODEX 단기채권
 """
 from __future__ import annotations
@@ -25,21 +27,43 @@ from . import config
 from .data import CACHE
 
 FILE = CACHE / "marks" / "long2.json"
-N, SLOT, CAP, BIG, CAPMIN, ENTRY_GAP = 8, .10, .20, 150, 1e12, 10
-DIP = dict(n=3, size=.5, trail=.2, loss=.15)
-RULE = dict(trail=.25, loss=.2)
+VER = 3                                                     # 고르는 기준이 바뀌면 올림(바뀐 첫날 다시 고름)
+# 투자 성향을 나중에 넣을 때: 성향마다 아래 값을 하나씩 더하고(검증한 값만), 성향마다 상태 파일과 알림 방을 따로 두면 됩니다.
+PROFILES = {"기본": dict(n=8, slot=.10, cap=.20, dip=dict(n=3, size=1., trail=.2, loss=.15), rule=dict(trail=.25, loss=.2))}
+PROFILE = "기본"
+_P = PROFILES[PROFILE]
+N, SLOT, CAP, DIP, RULE = _P["n"], _P["slot"], _P["cap"], _P["dip"], _P["rule"]
+BIG, CAPMIN, ENTRY_GAP, COST = 150, 1e12, 10, .00215
 ETFS = {"069500": "KODEX 200", "153130": "KODEX 단기채권"}
-RESULT = dict(dev=dict(cagr=1.1, mdd=-47, k200=3.7, k200mdd=-38, n=153, win=35, avg=2.5, hold=52),
-              seal=dict(cagr=47.1, mdd=-40, k200=36.0, k200mdd=-51, n=55, win=47, avg=19.9, hold=62))  # 해마다 %, 최대 낙폭 %. 비용 포함, 배당 제외
+RESULT = dict(dev=dict(cagr=4.0, mdd=-37, k200=3.7, k200mdd=-38, n=172, win=37, avg=4.0, hold=38),
+              seal=dict(cagr=54.5, mdd=-37, k200=36.0, k200mdd=-51, n=55, win=53, avg=21.2, hold=63))  # 해마다 %, 최대 낙폭 %. 비용 포함, 배당 제외
+
+
+def strong(days: int = 560) -> tuple[pd.Series, pd.Series]:
+    """최근 60거래일과 250거래일 중 강한 무리(주도 테마와 같은 기준)에 든 날의 비율. 1년 넘는 시세로 무리를 다시 계산합니다."""
+    from . import data, model
+    from .strategies import features, universe
+    mx = data.load(days)
+    f, tech = features(mx), model.features(mx)
+    near, n, c = model.Peers(mx, tech, universe(mx, f)), len(mx.dates), model.CAL["lead"]
+    s250, s60 = pd.Series(0.0, index=mx.info.index), pd.Series(0.0, index=mx.info.index)
+    for d in range(max(0, n - 250), n):
+        g = near.at(d)[0]
+        hit = s250.index.isin(g.index[(g.p_rank20 > c["rank20"]) & (g.p_rank5 > c["rank5"])])
+        s250[hit] += 1
+        if d >= n - 60:
+            s60[hit] += 1
+    return s60 / 60, s250 / 250
 
 
 def etf_close(code: str) -> pd.Series | None:
-    """ETF 일봉 종가. 받지 못하면 None."""
+    """ETF 일봉 종가(한국 날짜). 받지 못하면 None."""
     for _ in range(3):
         try:
             x = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{code}.KS", params=dict(range="2y", interval="1d"),
                              headers={"User-Agent": "Mozilla/5.0"}, timeout=20).json()["chart"]["result"][0]
-            s = pd.Series(x["indicators"]["quote"][0]["close"], index=pd.to_datetime(x["timestamp"], unit="s")).dropna()
+            s = pd.Series(x["indicators"]["quote"][0]["close"], index=(pd.to_datetime(x["timestamp"], unit="s") + pd.Timedelta(hours=9)).strftime("%Y-%m-%d")).dropna()
+            s = s[~s.index.duplicated(keep="last")]
             return s if len(s) > 220 else None
         except (requests.RequestException, ValueError, KeyError, TypeError, IndexError):
             time.sleep(3)
@@ -93,21 +117,28 @@ def short(name: str) -> str:
     return re.sub(r"\s+", " ", name).strip()[:12]
 
 
+SECTORS = ["반도체", "전력", "원자력", "방산", "조선", "우주", "로봇", "2차전지", "바이오", "제약", "자동차", "MLCC", "화장품", "게임", "인터넷",
+           "은행", "보험", "증권", "지주", "항공", "해운", "건설", "철강", "화학", "정유", "통신", "음식료", "유통", "엔터", "보안", "카지노", "AI"]
+
+
 def theme_of(codes, themes: list, r20: pd.Series) -> dict[str, str]:
-    """종목마다 속한 테마 중 최근 한 달 가장 강한 테마 이름."""
+    """종목의 대표 업종 이름: 속한 테마 이름에 큰 업종 낱말이 있으면 그 낱말(앞에 있을수록 먼저), 없으면 최근 한 달 가장 강한 테마."""
     strength = [(short(n), float(r20.reindex(c).median())) for n, c in themes]
-    best = {}
-    for (n, s), (_, c) in zip(strength, themes):
+    best, sect = {}, {}
+    for (n, s), (raw, c) in zip(strength, themes):
+        k = next((q for q, w in enumerate(SECTORS) if w in raw), None)
         for x in c:
+            if k is not None and (x not in sect or k < sect[x]):
+                sect[x] = k
             if np.isfinite(s) and (x not in best or s > best[x][1]):
                 best[x] = (n, s)
-    return {c: best[c][0] for c in codes if c in best}
+    return {c: SECTORS[sect[c]] if c in sect else best[c][0] for c in codes if c in sect or c in best}
 
 
 class Board:
     """그날의 지표판: 수익 지수, 이동평균, 고점, 점수 재료."""
 
-    def __init__(self, c: pd.DataFrame, info: pd.DataFrame, fin: dict, st60: pd.Series, day: str):
+    def __init__(self, c: pd.DataFrame, info: pd.DataFrame, fin: dict, st60: pd.Series, day: str, st250: pd.Series | None = None):
         ap = index_of(c)
         self.ap, self.day, self.close = ap, day, c.ffill().iloc[-1]
         a = ap.iloc[-1]
@@ -116,12 +147,18 @@ class Board:
         self.ma200_ago = ap.iloc[-220:-20].mean()
         self.hi = ap.iloc[-252:].max()
         self.m6 = ap.iloc[-22] / ap.iloc[-127] - 1
+        self.m12 = ap.iloc[-22] / ap.iloc[-min(253, len(ap))] - 1
         self.r20 = ap.iloc[-1] / ap.iloc[-21] - 1
         rows = {k: [x for x in v if x[0] <= day] for k, v in fin.items()}
         self.op = pd.Series({k: v[-1][1] for k, v in rows.items() if v and v[-1][1] is not None}, dtype=float)
         self.gop = pd.Series({k: v[-1][1] / v[-5][1] - 1 for k, v in rows.items() if len(v) >= 5 and v[-1][1] is not None and v[-5][1] and v[-5][1] > 0}, dtype=float)
+        # 최근 분기 영업이익이 1년 전 같은 분기보다 늘어난 폭(매출 대비). 1년 합계의 차이가 곧 이 분기와 1년 전 분기의 차이
+        self.gq = pd.Series({k: (v[-1][1] - v[-2][1]) / (v[-1][2] / 4) for k, v in rows.items()
+                             if len(v) >= 2 and None not in (v[-1][1], v[-2][1]) and v[-1][2] and v[-1][2] > 0}, dtype=float)
         self.st60 = st60.reindex(c.columns).fillna(0)
+        self.st250 = (st250 if st250 is not None else st60).reindex(c.columns).fillna(0)
         mc = info.Marcap.reindex(c.columns)
+        self.ey = self.op.reindex(c.columns) * 1e8 / mc
         base = (mc >= CAPMIN) & (self.close >= 2000) & ~info.Halted.reindex(c.columns).fillna(True).astype(bool) & a.notna()
         base &= mc.where(base, -1).rank(ascending=False) <= BIG
         self.mc, self.base = mc, base.fillna(False)
@@ -142,20 +179,29 @@ class Board:
     def rank(self, s: pd.Series, ok: pd.Series) -> pd.Series:
         return s.where(ok).rank(pct=True)
 
-    def score(self, ok: pd.Series) -> pd.Series:
-        s = pd.concat([self.rank(self.st60, ok), self.rank(self.m6, ok), self.rank(self.mc, ok)], axis=1).mean(axis=1)
+    def score(self, ok: pd.Series, parts) -> pd.Series:
+        s = pd.concat([self.rank(x, ok) for x in parts], axis=1).mean(axis=1)
         return s.where(ok).dropna().sort_values(ascending=False)
 
     def leaders(self) -> pd.Series:
-        return self.score(self.ok & self.trend)
+        """오름세: 최근 주도 테마, 6개월 강도, 크기, 이익 대비 싼 정도."""
+        return self.score(self.ok & self.trend, (self.st60, self.m6, self.mc, self.ey))
 
     def dips(self) -> pd.Series:
-        return self.score(self.ok & (self.st60 > 0))
+        """내림세: 지난 1년 주도주, 12개월 강도, 크기, 최근 분기 이익 증가."""
+        return self.score(self.ok & (self.st250 > 0), (self.st250, self.m12, self.mc, self.gq))
 
 
-def market_up(m, c: pd.DataFrame, old: dict | None) -> tuple[bool, float | None]:
+def etf_ret(s: pd.Series | None, a: str, b: str) -> float:
+    """ETF a 날짜 종가 → b 날짜 종가 수익. 자료가 없으면 0."""
+    if s is None:
+        return 0.
+    pa, pb = s[s.index <= a], s[s.index <= b]
+    return float(pb.iloc[-1] / pa.iloc[-1] - 1) if len(pa) and len(pb) else 0.
+
+
+def market_up(m, c: pd.DataFrame, old: dict | None, s: pd.Series | None = None) -> tuple[bool, float | None]:
     """KODEX 200이 200일 평균 위인지와 그 거리. 받지 못하면 큰 종목 시가총액 가중으로 대신 계산."""
-    s = etf_close("069500")
     if s is None:
         ap = index_of(c)
         w = m.info.Marcap.reindex(c.columns).fillna(0)
@@ -174,6 +220,46 @@ def shares(b: Board, pos: dict) -> dict[str, float]:
     cur = {c: v if np.isfinite(v) else pos[c]["w"] for c, v in cur.items()}
     tot = sum(cur.values()) + max(0., 1 - sum(p["w"] for p in pos.values()))
     return {c: v / tot for c, v in cur.items()}
+
+
+def book_shares(state: dict) -> dict[str, float] | None:
+    bk = state.get("book")
+    if not bk:
+        return None
+    nav = bk["cash"] + sum(bk["hold"].values())
+    return {c: v / nav for c, v in bk["hold"].items()} if nav > 0 else None
+
+
+def roll(state: dict, b: Board, prev: str | None, etfs: dict) -> None:
+    """장부를 지난 판단일 종가에서 오늘 종가로 굴림(종목은 정리된 수익 지수, 빈 자리는 들고 있던 ETF)."""
+    bk = state.get("book")
+    if not bk or not prev or prev >= b.day:
+        return
+    for c in bk["hold"]:
+        if c in b.ap.columns:
+            g = b.a.get(c, np.nan) / b.at(c, prev)
+            if np.isfinite(g):
+                bk["hold"][c] *= g
+    bk["cash"] *= 1 + etf_ret(etfs.get(bk.get("etf")), prev, b.day)
+
+
+def settle(state: dict, change: dict, up: bool, day: str, k2: float | None) -> None:
+    """그날 사고판 것을 장부에 반영하고 실전 기록(장기 칸 가치, KODEX 200 종가)을 남김."""
+    bk = state.setdefault("book", dict(cash=1.0, hold={}, etf=None))
+    nav = bk["cash"] + sum(bk["hold"].values())
+    for c, _ in change["sold"]:
+        bk["cash"] += bk["hold"].pop(c, 0.) * (1 - COST)
+    for c, _ in change.get("trim", []):
+        x = bk["hold"].get(c, 0.) - CAP * nav
+        if x > 0:
+            bk["hold"][c] -= x
+            bk["cash"] += x * (1 - COST)
+    for c in change["bought"]:
+        amt = min(nav * state["pos"][c]["w"], bk["cash"])
+        bk["hold"][c], bk["cash"] = amt * (1 - COST), bk["cash"] - amt
+    bk["etf"] = "069500" if up else "153130"
+    nav = bk["cash"] + sum(bk["hold"].values())
+    state.setdefault("nav", []).append([day, round(nav, 6), k2])
 
 
 def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series) -> dict:
@@ -208,7 +294,7 @@ def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series) -> dict
         ret = b.a.get(c, np.nan) / b.at(c, p["in"]) - 1 if "거래정지" not in why else -.5
         state.setdefault("trades", []).append([c, str(names.get(c, c)), p["in"], day, round(float(ret), 4), why])
     state["trades"] = state.get("trades", [])[-40:]
-    now, trim = shares(b, pos), []
+    now, trim = book_shares(state) or shares(b, pos), []
     if any(v > CAP for v in now.values()):                   # 한 종목이 20%를 넘으면 20%로 덜어내고 모두 오늘 비중으로 다시 맞춤
         for c, v in now.items():
             if v > CAP:
@@ -255,34 +341,36 @@ def lines(b: Board, c: str, p: dict) -> list:
 def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list, change: dict) -> dict:
     """화면과 알림에 쓰는 내용."""
     pos = state["pos"]
-    now = shares(b, pos)
+    now = book_shares(state) or shares(b, pos)
     th = theme_of(list(b.mc.index), themes, b.r20)
     rk = lambda s: s.where(b.base).rank(pct=True)
-    lead, m6, size, trd = rk(b.st60), rk(b.m6), rk(b.mc), rk(b.a / b.ma200 - 1)
+    lead, m6, size, ey, l250, m12, gq = rk(b.st60), rk(b.m6), rk(b.mc), rk(b.ey), rk(b.st250), rk(b.m12), rk(b.gq)
     rows = []
     for c, p in sorted(pos.items(), key=lambda x: (x[1]["dip"], x[1]["in"])):
         ln = lines(b, c, p)
         room = min(-x[2] for x in ln)
         r = float(b.a[c] / b.at(c, p["in"]) - 1)
         dd = float(b.a[c] / b.peak(c, p["pkd"]) - 1)
-        name, t = str(info.Name.get(c, c)), th.get(c, str(info.Industry.get(c, ""))[:8] if "Industry" in info else "")
+        ind = str(info.Industry.get(c, "")) if "Industry" in info else ""
+        name, t = str(info.Name.get(c, c)), th.get(c, "지주사" if "기타 금융" in ind else ind[:8])
         status = 2 if room < .03 else 1 if room < .08 else 0
         if p["dip"]:
-            one = f"내림세 속 {t} 대표주를 반 칸만. 고점에서 {DIP['trail']:.0%} 빠지면 정리"
+            one = f"지난 1년 {t} 주도주. 내림세 기준이라 고점에서 {DIP['trail']:.0%} 빠지면 정리"
         elif status:
             one = f"고점에서 {-dd:.0%} 내려옴. 정리선까지 {room:.0%}"
         else:
             one = f"{t} 대표, 6개월 {b.m6[c]:+.0%}" + (", 1년 고점 근처" if b.a[c] >= .95 * b.hi[c] else "")
         g = b.gop.get(c)
         rows.append(dict(c=c, n=name, th=t, w=round(now.get(c, p["w"]), 4), w0=p["w"], e=int(round(p["e"])), px=int(round(b.close[c])), d=p["in"], r=round(r, 4), dip=p["dip"], st=status, one=one, ln=ln, room=round(room, 4),
-                         f=[["주도 테마", pct(lead.get(c))], ["6개월 강도", pct(m6.get(c))], ["회사 크기", pct(size.get(c))], ["추세", pct(trd.get(c))]],
+                         f=[["1년 주도 테마", pct(l250.get(c))], ["12개월 강도", pct(m12.get(c))], ["회사 크기", pct(size.get(c))], ["분기 이익 증가", pct(gq.get(c))]] if p.get("dip0")
+                         else [["주도 테마", pct(lead.get(c))], ["6개월 강도", pct(m6.get(c))], ["회사 크기", pct(size.get(c))], ["이익 대비 싼 정도", pct(ey.get(c))]],
                          op=None if g is None or not np.isfinite(g) else round(float(g), 3),
                          note=note(b, c, p, room, t)))
-    used = sum(x["w"] for x in rows)
+    used = sum(now.get(x["c"], x["w"]) for x in rows)
     etf = ["069500", ETFS["069500"], round(1 - used, 4), "시장 오름세: 빈 자리는 코스피200"] if up else ["153130", ETFS["153130"], round(1 - used, 4), "시장 내림세: 빈 자리는 단기채권"]
     held = set(pos)
     wait = []
-    for c in (b.score(b.ok & (b.st60 > 0))).index:
+    for c in b.dips().index:
         if c in held or len(wait) >= 5:
             continue
         a = b.a[c]
@@ -297,10 +385,17 @@ def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list,
         wait.append(dict(c=c, n=str(info.Name.get(c, c)), th=th.get(c, ""), cond=cond, m6=round(float(b.m6[c]), 3)))
     tops = sorted(((short(n), float(b.r20.reindex(cs).median())) for n, cs in themes if len(cs) >= 5), key=lambda x: -x[1] if np.isfinite(x[1]) else 9)[:3]
     names = {c: str(info.Name.get(c, c)) for c in list(pos) + [x[0] for x in change["sold"]]}
+    nav = state.get("nav", [])
+    live = None
+    if nav:
+        k0 = next((x[2] for x in nav if x[2]), None)
+        pts = [[d, round(v / nav[0][1] - 1, 4), round(k / k0 - 1, 4) if k and k0 else None] for d, v, k in nav]
+        live = dict(start=nav[0][0], pts=pts[-260:], ret=pts[-1][1], k2=pts[-1][2])
     return dict(v=2, day=b.day, up=up, gap=None if gap is None else round(gap, 4), next=next_check(b.day), pos=rows, etf=etf, wait=wait,
                 tops=[[n, round(s, 4)] for n, s in tops], sold=state.get("trades", [])[-6:][::-1],
                 bought=[names.get(c, c) for c in change["bought"]], out=[[names.get(c, c), w] for c, w in change["sold"]],
-                trim=[[str(info.Name.get(c, c)), v] for c, v in change.get("trim", [])], res=RESULT, n=N, slot=SLOT, cap=CAP)
+                trim=[[str(info.Name.get(c, c)), v] for c, v in change.get("trim", [])], res=RESULT, n=N, slot=SLOT, cap=CAP, dipn=DIP["n"],
+                live=live, profile=PROFILE)
 
 
 def pct(x) -> int | None:
@@ -327,26 +422,34 @@ def read(path=None) -> dict | None:
     return json.loads(f.read_text(encoding="utf-8")).get("view") if f.exists() else None
 
 
-def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | None = None, log=print) -> dict | None:
+def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | None = None, log=print, st250: pd.Series | None = None, etfs: dict | None = None) -> dict | None:
     """그날 종가로 한 번만 판단하고(같은 날 다시 돌면 화면만 다시 만듦) 화면 내용을 돌려줍니다."""
     state = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
     for p in state.get("pos", {}).values():                  # 칸 크기를 12.5%·6.25%에서 10%·5%로 바꾼 때의 기록
-        p["w"] = {.125: SLOT, .0625: DIP["size"] * SLOT}.get(p["w"], p["w"])
+        p["w"] = {.125: SLOT, .0625: .05}.get(p["w"], p["w"])
     c = hist if hist is not None else history(m)
     if len(c) < 240:
         log(f"  장기 칸: 시세가 {len(c)}일뿐이라 건너뜁니다(240일 필요).")
         return state.get("view")
     day = m.dates[-1]
-    b = Board(c, m.info, fin, st60, day)
-    up, gap = market_up(m, c, state)
+    b = Board(c, m.info, fin, st60, day, st250)
+    etfs = etfs if etfs is not None else {k: etf_close(k) for k in ETFS}
+    up, gap = market_up(m, c, state, etfs.get("069500"))
     if state.get("day") == day:
-        change = state.get("change", dict(bought=[], sold=[]))
+        change = state.get("change", dict(bought=[], sold=[], trim=[]))
     else:
-        first = not state.get("pos") and not state.get("day")
+        reset = []
+        if state.get("ver") != VER and state.get("pos"):        # 고르는 기준이 바뀌면 예전 종목을 정리하고 새 기준으로 다시 고름
+            reset = [[c_, "새 기준으로 다시 고름"] for c_ in state["pos"]]
+            state = dict(trades=state.get("trades", []))
+        roll(state, b, state.get("day"), etfs)
+        first = not state.get("pos") and (not state.get("day") or bool(reset))
         change = step(b, state, up, week_end(day) or first, m.info.Name)
-        change["sold"] = [list(x) for x in change["sold"]]
+        change["sold"] = reset + [list(x) for x in change["sold"]]
         change["trim"] = [list(x) for x in change["trim"]]
-        state.update(day=day, up=up, change=change)
+        k2 = etfs.get("069500")
+        settle(state, change, up, day, float(k2.iloc[-1]) if k2 is not None and len(k2) else None)
+        state.update(day=day, up=up, change=change, ver=VER)
     state["view"] = view(b, state, up, gap, m.info, themes, dict(bought=change["bought"], sold=[tuple(x) for x in change["sold"]], trim=[tuple(x) for x in change.get("trim", [])]))
     state["view"]["new"] = bool(change["bought"] or change["sold"] or change.get("trim"))
     FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -369,7 +472,7 @@ def message(v: dict, site: str = "") -> str:
             near = max(x["ln"], key=lambda z: z[1])
             out += [num[q % 10], f"🎯 종목명 : <b>{esc(tag(x['n']))}</b>", f"💵 매수가 : {x['px']:,}원 근처 (오늘 종가)",
                     f"😨 정리선 : {near[1]:,}원 ({esc(near[0].replace(' 빠지면', '').replace('아래로 내려가면', '아래'))})",
-                    f"📊 비중 : {x['w'] * 100:.0f}%{' (반 칸)' if x['dip'] else ''}", f"💡 {esc(x['th'])} 대표주" + (" · 시장 내림세라 반 칸만" if x["dip"] else ""), ""]
+                    f"📊 비중 : {x['w'] * 100:.0f}%", f"💡 {esc(x['th'])} " + ("지난 1년 주도주 · 시장 내림세 기준" if x["dip"] else "주도 대표주"), ""]
     if v["out"]:
         out += ["", "⬅️⬅️ <b>매도</b> 👉👉", ""]
         sold = {t[1]: t for t in v.get("sold", [])}
@@ -463,7 +566,7 @@ def brief(r: dict, when: tuple[str, str], now, quotes=None) -> str:
     elif gap is not None and gap > -.03:
         out.append("시장이 200일선 바로 아래입니다. 다시 올라서면 대표주 매수가 시작됩니다.")
     else:
-        out.append("시장 내림세입니다. 새 종목은 대표주 반 칸 3종목까지만 담고, 들고 있는 종목은 정리선만 지키면 됩니다.")
+        out.append("시장 내림세입니다. 새 종목은 지난 1년 주도주 중 3종목까지만 10%씩 담고, 들고 있는 종목은 정리선만 지키면 됩니다.")
     if when[0] == "15:00":
         out += ["", "🌙 <b>오늘 밤 예상</b>", (f"종가가 지금과 같으면 정리: {', '.join(map(esc, warn))}" if warn else "지금 가격이면 정리할 종목은 없습니다.")
                 + (" 오늘은 이번 주 마지막 거래일이라 빈 자리에 새 종목을 고릅니다." if week_end(now.strftime("%Y-%m-%d")) else "")]
