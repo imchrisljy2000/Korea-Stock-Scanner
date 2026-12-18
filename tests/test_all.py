@@ -826,6 +826,8 @@ def test_long_term_basket(market, monkeypatch, tmp_path):
     assert "바뀌었습니다" in t and "국고채" in t and "이번에 뺀 종목" in t
     assert longterm.month_end("2026-12-30") and not longterm.month_end("2026-12-29")
     assert longterm.next_end("2026-12-15") == "2026-12-30" and longterm.next_end("2026-12-30") == "2027-01-29"
+    monkeypatch.setattr(data, "CACHE", tmp_path / "c"); sent = []; monkeypatch.setattr(telegram, "send", lambda t: sent.append(t) or True)
+    scan.send_long(dict(long=dict(q, next="2026-12-30"))); scan.send_long(dict(long=dict(q, next="2026-12-30"))); assert len(sent) == 1
 
 
 def test_earnings_beat_moves_up_a_little(market):

@@ -139,8 +139,8 @@ def run(live=False, final=False):
         result["long"] = longterm.read()
     else:
         result["long"] = longterm.update(m, fin)
-        if (result["long"] or {}).get("new") and os.getenv("TELEGRAM_TOKEN"):
-            telegram.send(longterm.message(result["long"], os.getenv("SITE_URL", "")))
+        if os.getenv("TELEGRAM_TOKEN"):                       # 장 마감 뒤 확정 스캔은 바로 알림. 밤 스캔은 --send 단계에서
+            send_long(result)
     if kw:
         add_flows(result, kw, m.dates[-1])
     step("투자경고와 수급")
@@ -468,6 +468,14 @@ def watch(seconds=30):
         time.sleep(seconds)
 
 
+def send_long(r):
+    """장기 보유 칸을 새로 골랐으면 한 번만 알립니다."""
+    p = r.get("long")
+    if p and mark("long_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", ""))):
+        mark("long_sent", dict(day=p["day"]))
+        print("장기 보유 칸 알림 전송")
+
+
 def send_daily():
     """가장 최근 거래일의 목록을 한 번만 보냅니다. 시세가 자정 무렵 올라와도 빠지지 않게 다음 날 오후 4시 전까지는 전날 목록을 보냅니다."""
     if telegram.welcome():
@@ -489,6 +497,7 @@ def send_daily():
         print("텔레그램 전송 완료")
     else:
         print("텔레그램 설정이 없어 전송을 건너뜁니다.")
+    send_long(r)
 
 
 def serve(result, port=8080):
