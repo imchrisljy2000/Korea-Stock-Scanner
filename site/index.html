@@ -576,10 +576,16 @@ function perTheme(){const u=new Set();return HOT.m.slice(0,10).map(t=>{const x=t
 const thOf=c=>Object.values(THM).filter(t=>t.c.includes(c)).sort((a,b)=>b.r20-a.r20);
 const names5=()=>D?Object.fromEntries(KS.map(k=>[k,chosen(k,()=>true).map(x=>x.s.code)])):{};
 function diff(b){const a=names5(),out=KS.flatMap(k=>(b[k]||[]).filter(c=>!a[k].includes(c))).map(c=>S[c]?.name).filter(Boolean);if(out.length)toast(`추천이 바뀌었습니다. 빠진 종목: ${[...new Set(out)].slice(0,4).join(', ')}`)}
+// 설치한 앱도 새 화면을 받도록: 배포할 때 index.html 지문이 APPV와 version.json에 함께 적힘. 둘이 다르면 새 화면을 받아 다시 엶
+const APPV='';
+function appNew(a){if(!APPV||!a||a==APPV||!/github\.io$/.test(location.hostname))return;const t=store.get('appTry',{}),n=t.a==a?t.n||0:0;
+ if(n>=3&&Date.now()-(t.t||0)<36e5)return;                                       // 세 번 해도 옛 화면이면 GitHub 쪽이 늦은 것이라 한 시간 쉼
+ if(document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;   // 보던 창이나 쓰던 글이 있으면 다음 기회에
+ store.set('appTry',{a,n:n>=3?1:n+1,t:Date.now()});store.set('appDone',a);fetch(location.href.split('#')[0],{cache:'reload'}).catch(()=>{}).finally(()=>location.reload())}
 let polling=false;
 async function poll(){if(polling||document.hidden||!D)return;polling=true;try{let ch=false;const b=names5();
   if(mode=='pc'){const r=await(await fetch('api/live',{cache:'no-store'})).json();if(r.v!=ver){ver=r.v;await loadData();await filings();settle();ch=true}if(JSON.stringify(r.quotes)!=JSON.stringify(LQ)){LQ=r.quotes||{};ch=true}if(r.news&&r.news.at!=N?.at){N=r.news;FD=(N.stocks||[]).filter(x=>x.a!=null);ch=true}liveMsg=r.error||''}
-  else{const r=await fetch('version.json',{cache:'no-cache'});if(r.ok){const v=(await r.json()).v;if(ver&&v!=ver){await loadData();await filings();settle();ch=true}ver=v}}
+  else{const r=await fetch('version.json',{cache:'no-cache'});if(r.ok){const j=await r.json(),v=j.v;appNew(j.a);if(ver&&v!=ver){await loadData();await filings();settle();ch=true}ver=v}}
   checked=kst({second:'2-digit'}).slice(-8);head();if(liveMsg&&nerr!=liveMsg){nerr=liveMsg;ch=true}if(ch){paint();diff(b)}}catch{$('#asof').textContent=$('#asof').textContent.replace(/( · .*)?$/,' · 연결 안 됨')}polling=false}
 // Claude 앱: 새 시세가 있을 때만 GitHub에서 옮겨 오는 예약 작업을 실행(sync.json은 Claude 앱에만 있음)
 const CR='Claude Code Remote';let SY=null,wait=0,BOT='';
@@ -647,7 +653,7 @@ async function initNews(){const sa=store.get('ai',null);if(sa?.m)AI=sa;const l=s
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!D)return;poll();if(set.auto)usFind();if(ask&&set.auto&&N&&Date.now()-tms(N.at)>18e5)seekNews()});
 
 (async()=>{try{await loadData()}catch{$('#asof').textContent='';$('#view').innerHTML='<h2>데이터를 불러오지 못했습니다</h2><p>인터넷 연결을 확인하고 다시 열어 주세요. PC에서 처음 쓰는 경우 먼저 scan.py를 실행해야 합니다.</p>';return}
- checked=kst({second:'2-digit'}).slice(-8);head();go();settle();ro.observe($('#mapbox'));document.fonts?.ready.then(()=>tab=='picks'&&drawMap());setInterval(()=>mode=='pc'&&poll(),10000);link();initNews()})();
+ checked=kst({second:'2-digit'}).slice(-8);head();go();settle();ro.observe($('#mapbox'));document.fonts?.ready.then(()=>tab=='picks'&&drawMap());setInterval(()=>mode=='pc'&&poll(),10000);setInterval(()=>mode=='file'&&poll(),3e5);if(mode=='file')poll();if(APPV&&store.get('appDone')==APPV){store.set('appDone','');toast('새 버전으로 바뀌었습니다.')}link();initNews()})();
 }
 </script>
 </body>

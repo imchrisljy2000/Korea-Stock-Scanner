@@ -841,3 +841,12 @@ def test_earnings_beat_moves_up_a_little(market):
     a, z = model.score(tech, ok, "swing", -1, group), model.score(tech, ok, "swing", -1, group, {codes[0]})
     assert abs(z.s[codes[0]] - a.s[codes[0]] - model.EARN_BOOST) < 1e-9 and (z.s.drop(codes[0]) == a.s.drop(codes[0])).all()
     r = export.scan(market, fin=fin, earn=earn); assert r["picks"]["swing"]
+
+
+def test_installed_app_learns_new_page(tmp_path, monkeypatch):
+    f = tmp_path / "index.html"; f.write_text("<script>const APPV='';let x=1</script>", encoding="utf-8")
+    assert export.stamp(tmp_path) == "" and "APPV=''" in f.read_text(encoding="utf-8")       # 내 PC에서는 손대지 않음
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    a = export.stamp(tmp_path); assert len(a) == 12 and f"APPV='{a}'" in f.read_text(encoding="utf-8") and export.stamp(tmp_path) == a
+    f.write_text(f.read_text(encoding="utf-8").replace("x=1", "x=2"), encoding="utf-8"); assert export.stamp(tmp_path) not in ("", a)
+    src = (Path(__file__).parents[1] / "site" / "index.html").read_text(encoding="utf-8"); assert src.count("const APPV='';") == 1

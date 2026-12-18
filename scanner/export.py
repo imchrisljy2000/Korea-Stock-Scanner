@@ -1,7 +1,10 @@
 """스캔 결과를 휴대폰 화면(site/)이 읽는 파일로 저장."""
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -158,9 +161,24 @@ def charts(m: Market, codes, yearly: dict | None = None, minute: dict | None = N
     return dict(v=2, dates=list(m.dates[-n:]), d=d, y=yearly or {}, m=minute or {})
 
 
+def stamp(site: Path) -> str:
+    """GitHub에서 게시할 때 index.html의 지문을 페이지 안(APPV)에 적고 돌려줍니다. 폰에 설치한 앱이 이 값을 version.json과 비교해 새 화면을 받습니다.
+    내 PC에서 돌릴 때는 저장소 파일을 바꾸지 않도록 건너뜁니다."""
+    f = site / "index.html"
+    if not (os.getenv("GITHUB_ACTIONS") and f.exists()):
+        return ""
+    s = f.read_text(encoding="utf-8")
+    base = re.sub(r"const APPV='[^']*'", "const APPV=''", s, count=1)
+    if "const APPV=''" not in base:
+        return ""
+    h = hashlib.sha256(base.encode()).hexdigest()[:12]
+    f.write_text(base.replace("const APPV=''", f"const APPV='{h}'", 1), encoding="utf-8")
+    return h
+
+
 def save(result: dict, chart: dict, site: Path = SITE) -> None:
     site.mkdir(exist_ok=True)
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     (site / "data.json").write_text(dump(result), encoding="utf-8")
     (site / "charts.json").write_text(dump(chart), encoding="utf-8")
-    (site / "version.json").write_text(dump(dict(v=result["asof"] + " " + result["generated"])), encoding="utf-8")
+    (site / "version.json").write_text(dump(dict(v=result["asof"] + " " + result["generated"], a=stamp(site))), encoding="utf-8")
