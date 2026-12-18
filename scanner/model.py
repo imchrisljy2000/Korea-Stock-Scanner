@@ -107,8 +107,9 @@ def matrix(tech, codes, day: int, names, group: pd.DataFrame | None = None) -> n
     return np.stack([col(k) for k in names], axis=1) if len(codes) else np.zeros((0, len(names)))
 
 
-def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | None = None) -> pd.DataFrame:
-    """하루치 순위표: prob(과거 같은 순위대의 실제 승률), gate(확신 기준 통과), rank 점수."""
+def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | None = None, boost=()) -> pd.DataFrame:
+    """하루치 순위표: prob(과거 같은 순위대의 실제 승률), gate(확신 기준 통과), rank 점수.
+    boost: 순서를 조금 앞으로 당길 종목(최근 실적 개선 발표). 두 기간 모두 성적이 나아진 폭(+0.1)만큼만 당깁니다."""
     codes = ok.index[ok.fillna(False)]
     x = matrix(tech, codes, day, USES[kind], group)
     cal = CAL[kind]
@@ -116,7 +117,7 @@ def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | N
         return pd.DataFrame(columns=["s", "prob", "conf", "gate"])
     preds = [MODELS[p].run(x)[0] for p in PARTS[kind]]
     d = pd.DataFrame(index=codes)
-    d["s"] = sum(pd.Series(p, codes).rank(pct=True) for p in preds)
+    d["s"] = sum(pd.Series(p, codes).rank(pct=True) for p in preds) + EARN_BOOST * d.index.isin(list(boost))
     d["prob"] = np.interp(d.s.rank(pct=True), cal["pct"], cal["win"])
     q = np.linspace(0, 1, 101)
     d["conf"] = np.mean([np.interp(p, np.maximum.accumulate(r), q) for p, r in zip(preds, cal["ref"])], axis=0)
@@ -125,6 +126,9 @@ def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | N
     best = d.gate & (np.arange(len(d)) < config.PICK_N)          # 기준을 넘은 상위 5종목은 그 조건의 실제 승률(두 기간 중 낮은 쪽)을 보여 줌
     d.loc[best, "prob"] = np.maximum(d.prob[best], cal["gate_win"])
     return d
+
+
+EARN_BOOST = .1
 
 
 def daily(t: pd.DataFrame, kind: str, loss=frozenset()) -> pd.DataFrame:

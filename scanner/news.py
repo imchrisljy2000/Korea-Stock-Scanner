@@ -156,6 +156,36 @@ def dart(now: datetime, days: int = 3) -> dict[str, list[dict]]:
     return out
 
 
+EARN = re.compile(r"영업\(?잠정\)?실적|잠정.*실적")
+
+
+def earnings(now: datetime, days: int = 9) -> dict[str, str]:
+    """최근 잠정실적(공정공시)을 낸 종목 {코드: 날짜}. 정정 공시는 뺍니다. 스윙 순서를 정할 때 씁니다."""
+    key, out = os.getenv("DART_API_KEY"), {}
+    if not key:
+        return out
+    for cls in "YK":
+        page, last = 1, 1
+        while page <= min(last, 20):
+            try:
+                r = requests.get("https://opendart.fss.or.kr/api/list.json", timeout=15, params=dict(
+                    crtfc_key=key, bgn_de=(now - timedelta(days)).strftime("%Y%m%d"), end_de=now.strftime("%Y%m%d"),
+                    corp_cls=cls, pblntf_detail_ty="I002", page_no=page, page_count=100)).json()
+            except (requests.RequestException, ValueError) as e:
+                print(f"  잠정실적 공시를 받지 못했습니다: {type(e).__name__}")       # 주소에 키가 있어 내용은 적지 않음
+                break
+            if r.get("status") != "000":
+                break
+            last = int(r.get("total_page", 1))
+            for x in r["list"]:
+                name = x.get("report_nm", "")
+                if x.get("stock_code") and EARN.search(name) and "정정" not in name:
+                    d = f"{x['rcept_dt'][:4]}-{x['rcept_dt'][4:6]}-{x['rcept_dt'][6:]}"
+                    out[x["stock_code"]] = max(out.get(x["stock_code"], ""), d)
+            page += 1
+    return out
+
+
 def _mentions(name: str, title: str) -> bool:
     """제목에 종목명이 온전한 낱말로 나오는지. 'LG'가 'LG전자'에 걸리지 않게 합니다."""
     josa = r"(?:은|는|이|가|을|를|의|와|과|도|에|로|까지|부터|만)?"

@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import config, data, events, export, finance, hold, news, pace, record, telegram, themes, us, years
+from scanner import config, data, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -121,7 +121,8 @@ def run(live=False, final=False):
     print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
     fin = finance.load(m.info.index, **(dict(fresh_hours=24 * 30, limit=5) if live else {}))
     step("재무 자료")
-    result = export.scan(m, mode, warn, fin=fin)
+    earn = news.earnings(datetime.now(export.KST)) if os.getenv("DART_API_KEY") else {}
+    result = export.scan(m, mode, warn, fin=fin, earn=earn)
     step("확률 계산")
     if isinstance(kw, Kis):                                   # 후보만 투자경고를 확인하고, 해당되면 빼고 다시 채움
         try:
@@ -132,8 +133,14 @@ def run(live=False, final=False):
             print("  투자경고 확인 건너뜀:", e)
         if found:
             print(f"  투자경고 등 {len(found)}개 제외")
-            result = export.scan(m, mode, found, fin=fin)
+            result = export.scan(m, mode, found, fin=fin, earn=earn)
     pin(result, mark("close"))
+    if mode == "live":
+        result["long"] = longterm.read()
+    else:
+        result["long"] = longterm.update(m, fin)
+        if (result["long"] or {}).get("new") and os.getenv("TELEGRAM_TOKEN"):
+            telegram.send(longterm.message(result["long"], os.getenv("SITE_URL", "")))
     if kw:
         add_flows(result, kw, m.dates[-1])
     step("투자경고와 수급")

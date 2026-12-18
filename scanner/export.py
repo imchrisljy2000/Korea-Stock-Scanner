@@ -21,7 +21,18 @@ def _n(x, d=4):
     return None if x is None or not np.isfinite(x) else round(float(x), d)
 
 
-def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None) -> dict:
+def improved(earn: dict, fin: dict, dates) -> set[str]:
+    """최근 5거래일 안에 잠정실적을 냈고, 가장 최근 분기 영업이익이 1년 전 같은 분기보다 늘어난 종목.
+    1년 합계가 바로 앞 분기보다 늘었으면 이번 분기가 1년 전 같은 분기보다 많다는 뜻입니다."""
+    since, out = dates[-5] if len(dates) >= 5 else dates[0], set()
+    for c, d in earn.items():
+        rows = [x for x in fin.get(c) or [] if x[0] <= dates[-1]]
+        if d >= since and len(rows) >= 2 and rows[-1][1] is not None and rows[-2][1] is not None and rows[-1][1] > rows[-2][1]:
+            out.add(c)
+    return out
+
+
+def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None, earn: dict | None = None) -> dict:
     """마지막 날 기준으로 전 종목 확률과 추천을 계산하고, 같은 방식으로 과거를 검증."""
     warnings = warnings or {}
     f = features(m)
@@ -30,7 +41,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     tech = model.features(m)
     near = model.Peers(m, tech, universe(m, f))
     group, mates = near.at(-1)
-    table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group) for k in PARTS}
+    up = improved(earn or {}, fin or {}, m.dates)
+    table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group, up if k == "swing" else ()) for k in PARTS}
     table["lead"] = model.leaders(table["swing"], group, finance.losses(fin or {}, m.dates[-1]))
     loss = finance.losses(fin or {}, m.dates[-1])
     for k in ("swing", "overnight"):                          # 투자경고 등은 먼저 빼고 그날의 추천을 정함

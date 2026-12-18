@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scan
-from scanner import backtest, config, data, events, export, hold, kis, kiwoom, model, pace, risk, strategies, telegram
+from scanner import backtest, config, data, events, export, hold, kis, kiwoom, longterm, model, pace, risk, strategies, telegram
 
 
 def raw(days=140, codes=60, seed=1):
@@ -806,3 +806,36 @@ def test_event_calendar_parsing():
     p = "<h4>2027 FOMC Meetings</h4><b>January</b> <i>26-27</i> <b>March</b> 16-17* <b>April</b> 27-28 released May 5, 2027 <h4>2026 FOMC Meetings</h4> January 27-28 Statement: (Released February 18, 2026) April/May 30-1"
     assert [x["at"] for x in events.fomc(p)] == ["2027-01-28 04:00", "2027-03-18 03:00", "2027-04-29 03:00", "2026-01-29 04:00", "2026-05-02 03:00"]
     assert all(x["g"] == "all" or x["g"] in events.GROUPS for x in events.known()) and {f[1] for f in events.FIRMS.values()} <= set(events.GROUPS)
+
+
+def test_long_term_basket(market, monkeypatch, tmp_path):
+    monkeypatch.setattr(longterm, "FILE", tmp_path / "long.json")
+    up, down = pd.Series(np.linspace(1, 2, 300)), pd.Series(np.linspace(2, 1, 300))
+    monkeypatch.setattr(longterm, "etf_close", lambda c: {"069500": up, "114260": up, "133690": down}[c])
+    fin = {c: [["2026-01-01", 100.0 + i, 1000.0, 50.0]] for i, c in enumerate(market.info.index)}
+    p = longterm.update(market, fin)
+    assert p["new"] and len(p["stocks"]) == 8 and [e[0] for e in p["etfs"]] == ["069500"]
+    assert abs(sum(x[2] for x in p["stocks"]) + sum(e[2] for e in p["etfs"]) - 1) < 1e-3 and p["etfs"][0][2] == .2
+    assert all(market.info.Marcap[x[0]] >= 1e12 for x in p["stocks"]) and not longterm.update(market, fin)["new"]
+    fin[p["stocks"][0][0]][0][3] = 250.0                       # 빚이 늘면 다음 교체에서 빠짐
+    monkeypatch.setattr(longterm, "etf_close", lambda c: {"069500": down, "114260": up, "133690": up}[c])
+    q = longterm.build(market, fin, p)
+    assert p["stocks"][0][0] in [x[0] for x in q["out"]] and [e[0] for e in q["etfs"]] == ["114260", "133690"] and q["etfs"][1][2] == .1
+    assert sum(x[4] for x in q["stocks"]) >= 5                  # 20위 안이면 그대로 둠
+    t = longterm.message(dict(q, next="2026-12-30"))
+    assert "바뀌었습니다" in t and "국고채" in t and "이번에 뺀 종목" in t
+    assert longterm.month_end("2026-12-30") and not longterm.month_end("2026-12-29")
+    assert longterm.next_end("2026-12-15") == "2026-12-30" and longterm.next_end("2026-12-30") == "2027-01-29"
+
+
+def test_earnings_beat_moves_up_a_little(market):
+    d, codes = market.dates, list(market.info.index)
+    fin = {codes[0]: [["2026-01-01", 10.0, 100, 50], [d[-3], 12.0, 110, 50]], codes[1]: [["2026-01-01", 10.0, 100, 50], [d[-3], 8.0, 90, 50]],
+           codes[2]: [["2026-01-01", 10.0, 100, 50], [d[-3], 12.0, 110, 50]]}
+    earn = {codes[0]: d[-2], codes[1]: d[-2], codes[2]: d[-30]}
+    assert export.improved(earn, fin, d) == {codes[0]}
+    f = export.features(market); tech, ok = model.features(market), export.allowed(market, f)["swing"].iloc[-1]
+    group = model.Peers(market, tech, export.universe(market, f)).at(-1)[0]
+    a, z = model.score(tech, ok, "swing", -1, group), model.score(tech, ok, "swing", -1, group, {codes[0]})
+    assert abs(z.s[codes[0]] - a.s[codes[0]] - model.EARN_BOOST) < 1e-9 and (z.s.drop(codes[0]) == a.s.drop(codes[0])).all()
+    r = export.scan(market, fin=fin, earn=earn); assert r["picks"]["swing"]
