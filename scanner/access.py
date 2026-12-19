@@ -20,6 +20,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+ENABLED = False      # 잠금 스위치. 지금은 지인들에게 자유롭게 써 보게 하려고 꺼 둠. True로 바꾸면 다음 스캔부터 잠기고, 예전 링크·사람 목록(members.bin)이 그대로 다시 쓰임
 ROOT = Path(__file__).resolve().parent.parent
 MEMBERS = ROOT / "access" / "members.bin"
 LOCKED = ("data.json", "charts.json", "news.json")         # 잠그는 자료. 회사 정보(firm)는 저장소에 공개로 있어 그대로 둠
@@ -110,9 +111,12 @@ def content_key(keys: dict, token: str | None = None, code: str | None = None) -
 def pack(src: Path, dst: Path, token: str | None = None) -> bool:
     """site(평문) → dst(공개용). 사람 목록이 있으면 자료를 잠그고 평문은 빼며, 아직 없으면 그대로 복사합니다(설정 전)."""
     src, dst = Path(src), Path(dst)
-    m = load(token)
+    m = load(token) if ENABLED else None
     shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(src, dst)
+    if not ENABLED:
+        print("자료 잠금이 꺼져 있어 그대로 올립니다.")
+        return False
     if m is None:
         print("사람 목록이 아직 없어 자료를 잠그지 않고 올립니다. 텔레그램 봇에게 /내링크 를 보내면 잠금이 켜집니다.")
         return False
@@ -157,6 +161,9 @@ def unpack(src: Path, dst: Path, token: str | None = None, code: str | None = No
 def rekey(data: Path, site: Path, pub: Path, token: str | None = None) -> bool:
     """지금 올라가 있는 자료는 그대로 두고 열쇠(keys.json)만 지금 사람 목록으로 다시 만들어 공개용 폴더를 꾸립니다."""
     data, site, pub = Path(data), Path(site), Path(pub)
+    if not ENABLED:
+        print("자료 잠금이 꺼져 있습니다.")
+        return False
     m = load(token)
     if m is None or not (data / "keys.json").exists():
         print("잠근 자료가 아직 없어 열쇠를 다시 만들지 않습니다.")

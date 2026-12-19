@@ -364,7 +364,7 @@ def holdings():
     me, b = os.environ["TELEGRAM_CHAT_ID"].strip(), hold.load()
     say = lambda t: telegram.send(t, chat=me)
     changed = []
-    if access.load() is None:                                   # 처음 한 번: 관리자 링크를 보내고 자료 잠금을 켬
+    if access.ENABLED and access.load() is None:                                   # 처음 한 번: 관리자 링크를 보내고 자료 잠금을 켬
         say(access.welcome(access.start()))
         changed.append(1)
 
@@ -373,7 +373,7 @@ def holdings():
         if r:
             changed.append(1)
         return r
-    hold.listen(b, say, admin)
+    hold.listen(b, say, admin if access.ENABLED else None)      # 잠금을 끈 동안에는 관리 명령도 쉼
     hold.save(b)
     if changed:
         access._out("members", "changed")

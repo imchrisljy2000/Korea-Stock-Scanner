@@ -915,6 +915,7 @@ def test_access_locks_data_and_blocks_people(monkeypatch, tmp_path):
     import gzip as gz
     from scanner import access
     monkeypatch.setattr(access, "MEMBERS", tmp_path / "access" / "members.bin")
+    monkeypatch.setattr(access, "ENABLED", True)
     tok = "123:abc"
     site = tmp_path / "site"; site.mkdir()
     (site / "data.json").write_text(json.dumps(dict(stocks=[[1]], asof="2026-12-18")))
@@ -950,9 +951,18 @@ def test_access_locks_data_and_blocks_people(monkeypatch, tmp_path):
         access.load("다른 토큰")                                                  # 토큰이 바뀌면 열지 않음
 
 
+def test_access_switch_off_keeps_site_open(monkeypatch, tmp_path):
+    from scanner import access
+    monkeypatch.setattr(access, "ENABLED", False); monkeypatch.setattr(access, "MEMBERS", tmp_path / "m.bin")
+    site = tmp_path / "s"; site.mkdir(); (site / "data.json").write_text("{}")
+    access.start("1:x")                                                          # 사람 목록이 있어도 꺼져 있으면 잠그지 않음
+    assert not access.pack(site, tmp_path / "p", "1:x") and (tmp_path / "p" / "data.json").exists() and not (tmp_path / "p" / "keys.json").exists()
+
+
 def test_holdings_bot_handles_admin_commands(monkeypatch, tmp_path):
     from scanner import access
     monkeypatch.setattr(access, "MEMBERS", tmp_path / "access" / "members.bin")
+    monkeypatch.setattr(access, "ENABLED", True)
     monkeypatch.setattr(hold, "FILE", tmp_path / "hold.bin")
     monkeypatch.setenv("TELEGRAM_TOKEN", "1:x"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "77"); monkeypatch.delenv("KIS_APP_KEY", raising=False)
     out = tmp_path / "gh"; monkeypatch.setenv("GITHUB_OUTPUT", str(out))
