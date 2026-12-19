@@ -44,13 +44,17 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
-      - name: Claude 앱이 가져갈 시세를 data 브랜치에 저장
+      - name: 공개용 파일 만들기(허용한 사람만 열 수 있게 자료 잠그기)
+        if: steps.scan.outputs.updated == 'true'
+        run: python -m scanner.access pack site public
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      - name: 사본·아침 알림이 가져갈 시세를 data 브랜치에 저장(잠근 채로)
         if: steps.scan.outputs.updated == 'true'
         env:
           TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$RUNNER_TEMP/out" && cp site/data.json site/charts.json site/version.json "$RUNNER_TEMP/out/"
-          if [ -f site/news.json ]; then cp site/news.json "$RUNNER_TEMP/out/"; fi
+          python -m scanner.access branch public "$RUNNER_TEMP/out"
           cd "$RUNNER_TEMP/out" && git init -q -b data && git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "시세 $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
@@ -58,7 +62,7 @@ jobs:
         uses: actions/configure-pages@v6
       - if: steps.scan.outputs.updated == 'true'
         uses: actions/upload-pages-artifact@v5
-        with: {path: site}
+        with: {path: public}
       - if: steps.scan.outputs.updated == 'true'
         id: deploy
         continue-on-error: true

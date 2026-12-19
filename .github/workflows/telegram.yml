@@ -17,6 +17,10 @@ jobs:
         run: |
           git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/data"
           cp "$RUNNER_TEMP"/data/*.json site/ && mkdir -p cache
+      - name: 잠근 자료 풀기
+        run: pip install -q cryptography && python -m scanner.access unpack "$RUNNER_TEMP/data" site
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       - run: python -u scan.py ${{ inputs.channel && '--telegram-channel' || '--send' }}
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}

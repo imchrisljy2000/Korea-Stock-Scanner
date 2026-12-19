@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import config, data, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, years
+from scanner import access, config, data, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -358,13 +358,28 @@ def morning():
 
 
 def holdings():
-    """보유 종목 알림. 등록한 종목이 없으면 증권사에 묻지 않고 바로 끝납니다."""
-    if not (os.getenv("TELEGRAM_TOKEN") and os.getenv("TELEGRAM_CHAT_ID") and os.getenv("KIS_APP_KEY")):
-        return print("텔레그램이나 한국투자증권 값이 없어 건너뜁니다.")
+    """보유 종목 알림과 무료 사용자 관리 명령. 등록한 종목이 없으면 증권사에 묻지 않고 바로 끝납니다."""
+    if not (os.getenv("TELEGRAM_TOKEN") and os.getenv("TELEGRAM_CHAT_ID")):
+        return print("텔레그램 값이 없어 건너뜁니다.")
     me, b = os.environ["TELEGRAM_CHAT_ID"].strip(), hold.load()
     say = lambda t: telegram.send(t, chat=me)
-    hold.listen(b, say)
+    changed = []
+    if access.load() is None:                                   # 처음 한 번: 관리자 링크를 보내고 자료 잠금을 켬
+        say(access.welcome(access.start()))
+        changed.append(1)
+
+    def admin(text):
+        r = access.command(text, say)
+        if r:
+            changed.append(1)
+        return r
+    hold.listen(b, say, admin)
     hold.save(b)
+    if changed:
+        access._out("members", "changed")
+        print("사람 목록이 바뀌었습니다.")                       # 이름·코드는 기록에 남기지 않음
+    if not os.getenv("KIS_APP_KEY"):
+        return print("한국투자증권 값이 없어 보유 종목 확인은 건너뜁니다.")
     now = now_()
     today = now.strftime("%Y-%m-%d")
     new = any(x.get("new") for x in b["items"].values())

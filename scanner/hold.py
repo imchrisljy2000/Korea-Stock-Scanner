@@ -19,6 +19,7 @@ from .export import KST
 FILE = CACHE / "hold" / "hold.bin"
 ADD = re.compile(r"/start h_([0-9A-Z]{6})_(\d+)_(\d+)_(\d+)_(\d{6})")
 HELP = "일지에서 종목을 열고 <b>텔레그램 알림 받기</b>를 누르면 등록됩니다.\n<b>목록</b> : 지켜보는 종목 보기\n<b>끄기 종목명</b> : 그 종목 알림 끄기"
+ADMIN_HELP = "👥 무료 사용자 관리: <b>/사용자</b> 를 보내면 명령이 나옵니다."
 won = lambda x: f"{int(x):,}원"
 
 
@@ -39,8 +40,9 @@ def save(b: dict) -> None:
     FILE.write_bytes(_box().encrypt(json.dumps(b, ensure_ascii=False).encode()))
 
 
-def listen(b: dict, say) -> None:
-    """내 톡방에서 온 말만 처리합니다. 다른 사람이 봇에게 보낸 말은 읽지 않고 넘깁니다."""
+def listen(b: dict, say, admin=None) -> None:
+    """내 톡방에서 온 말만 처리합니다. 다른 사람이 봇에게 보낸 말은 읽지 않고 넘깁니다.
+    admin(text)은 무료 사용자 관리 명령을 처리하고, 관리 명령이 아니면 None을 돌려줍니다."""
     me = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
     r = telegram.updates(b["off"])
     today = datetime.now(KST).strftime("%Y-%m-%d")
@@ -67,8 +69,10 @@ def listen(b: dict, say) -> None:
         elif text.lstrip("/") == "목록":
             say("👀 <b>지켜보는 종목</b>\n" + "\n".join(f"▫️ <b>{html.escape(x['n'] or c)}</b> 손절 {won(x['s'])}, 팔 가격 {won(x['t'])}" for c, x in b["items"].items())
                 if b["items"] else "지켜보는 종목이 없습니다.\n" + HELP)
+        elif admin is not None and admin(text) is not None:
+            continue
         else:
-            say(HELP)
+            say(HELP + ("\n\n" + ADMIN_HELP if admin is not None else ""))
 
 
 def check(b: dict, quotes, today: str, say, live: bool = True) -> None:

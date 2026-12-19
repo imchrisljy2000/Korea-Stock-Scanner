@@ -22,6 +22,7 @@ main,.in{max-width:760px;margin:0 auto;padding-inline:16px}
 </head>
 <body>
 <style>
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px 20px}#gate .gin{width:100%;max-width:420px}#gate .gbr{margin:0 0 28px;font-weight:700;letter-spacing:.04em;color:var(--sub)}#gate h2{margin:0 0 10px;font-size:1.5rem;line-height:1.3}#gate p{margin:0 0 20px}#gate .f{display:block;margin-bottom:12px}#gate .b{width:100%}#gate #g-msg{margin-top:12px}
 .bk{background:#0d2a23;color:#f1f7f4}#board{padding:14px 0 6px}#mapbox{padding:0 0 10px}.sm{display:flex;align-items:center;justify-content:space-between;gap:10px}#mapb{flex:none;height:44px;font-size:0.9375rem;color:#c9dad3;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 nav{position:sticky;top:0;z-index:5;border-bottom:1px solid #24483e}nav .in{display:flex;padding:0 8px}nav button{flex:1 1 auto;height:50px;font-size:min(1rem,5vw);white-space:nowrap;color:#a9c0b7}nav button[aria-current=page]{color:#fff;font-weight:700;box-shadow:inset 0 -3px #5fdcb0}
 #kinds{padding-block:12px 10px}#kinds .seg{background:#1a3c33}#kinds .seg button{color:#c9dad3}#kinds .seg button[aria-pressed=true]{background:#f1f7f4;color:#0d2a23}
@@ -163,7 +164,7 @@ const kst=(o={})=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'n
 const tms=w=>Date.parse(String(w).slice(0,16).replace(' ','T')+(String(w).length>10?':00':'T00:00:00')+'+09:00');
 const fresh=(x,h)=>{const t=tms(x.w);return isFinite(t)&&Date.now()-t<h*36e5};
 // 공시(x.a가 있는 것)는 news.json에서만 오고, Claude가 소식을 새로 찾아도 지워지지 않게 따로 둠
-let FD=[];const filings=async()=>{try{const r=await fetch('news.json',{cache:'no-cache'});if(!r.ok)return null;const f=await r.json();FD=(f.stocks||[]).filter(x=>x.a!=null);return f}catch{return null}};
+let FD=[];const filings=async()=>{try{const f=await getJ('news.json',{cache:'no-cache'});FD=(f.stocks||[]).filter(x=>x.a!=null);return f}catch{return null}};
 const told=()=>[...FD.filter(x=>x.d),...(N?.stocks||[]).filter(x=>x.a==null),...FD.filter(x=>!x.d)],newsOf=c=>told().filter(x=>x.c==c);
 const price=s=>LQ[s.code]?.[0]??newsOf(s.code).find(x=>x.v&&x.p>0&&fresh(x,20)&&x.w.length>10&&tms(x.w)>tms(D.asof+' 15:30')&&Math.abs(x.p/s.px-1)<.31)?.p??null;
 // 소식 반영: 출처가 확인된 3일 이내 소식만. 큰 악재나 계획 손절가 이탈은 제외, 공시는 과거로 확인한 폭(x.a, 스윙·주도 테마만), 기사 악재는 -5%p. 호재는 효과가 없어 가산하지 않음
@@ -604,7 +605,25 @@ const ro=new ResizeObserver(()=>{hsFit();if(tab=='picks'&&kind!='long')drawMap()
 // ── 새로고침 ──
 function head(){$('#asof').textContent=`시세 ${D.asof.slice(5).replace('-','.')} ${D.mode=='live'?D.generated.slice(-5)+' 장중':'종가'}${late()&&!wait?' · 종가 추천은 '+(kst().slice(11,16)<'17:00'?'오후 4시쯤':'밤 9시~자정'):''}${mode=='pc'?` · 10초마다 갱신 ${checked}`:wait?' · 새 시세 가져오는 중':''}`}
 function paint(){const a=document.activeElement;if($('#dlg').open||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#view').contains(a))){stale=true;return}stale=false;const y=scrollY,x=$('.hs .chips')?.scrollLeft||0;go();scrollTo(0,y);const c=$('.hs .chips');if(c&&x){c.scrollLeft=x;hsFit()}}
-async function loadData(){const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json();S={};D.stocks.forEach(a=>S[a[0]]=row(a));C=null;themes();const m=D.market;
+// 접근 잠금: 공개 사이트의 자료는 잠겨 있고, 받은 전용 링크(#k=코드)로만 열립니다. keys.json이 없으면(PC·사본) 그대로 읽습니다.
+let LK=null;
+(()=>{const m=location.hash.match(/[#&]k=([\w-]{8,64})/);if(m){store.set('acc',m[1]);history.replaceState(null,'',location.pathname+location.search)}})();
+const sha=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+async function unlock(){let r=null;try{r=await fetch('keys.json',{cache:'no-cache'})}catch{}
+ if(!r?.ok||!/json/.test(r.headers.get('content-type')||'')){LK=null;return}
+ const K=await r.json(),code=store.get('acc','');if(!code)throw'gate';
+ const id=[...(await sha('koscan-id|'+code)).slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join(''),w=K.k?.[id];if(!w)throw'stop';
+ const kek=await crypto.subtle.importKey('raw',await sha('koscan|'+code),'AES-GCM',false,['decrypt']),b=Uint8Array.from(atob(w),c=>c.charCodeAt(0));
+ LK=await crypto.subtle.importKey('raw',await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},kek,b.slice(12)),'AES-GCM',false,['decrypt'])}
+async function getJ(n,o){if(!LK){const r=await fetch(n,o);if(!r.ok)throw 0;return r.json()}
+ const r=await fetch('x/'+n.replace('.json','.bin'),o);if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},LK,b.slice(12));
+ return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+function gate(why){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.append(g)}
+ g.innerHTML=`<div class="gin"><p class="gbr">KOSCAN</p>${why=='stop'?'<h2>사용이 중지되었습니다</h2><p>다시 쓰시려면 링크를 주신 분께 문의해 주세요. 새 링크를 받으셨다면 아래에 붙여 넣어 주세요.</p>':'<h2>전용 링크로 열어 주세요</h2><p>받으신 링크를 눌러 열면 됩니다. 홈 화면 앱이나 다른 브라우저에서 열려 이 화면이 보이면, 받은 링크를 아래에 붙여 넣어 주세요.</p>'}
+ <label class="f">받은 링크<input id="g-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#k=…"></label><button class="b" id="g-go">열기</button><p class="sub" id="g-msg" role="status"></p></div>`;
+ const go=()=>{const v=$('#g-in').value.trim(),m=v.match(/[#&]k=([\w-]{8,64})/)||v.match(/^([\w-]{8,64})$/);if(!m){$('#g-msg').textContent='링크를 다시 확인해 주세요. 받은 링크 전체를 붙여 넣으면 됩니다.';return}store.set('acc',m[1]);location.reload()};
+ $('#g-go').onclick=go;$('#g-in').onkeydown=e=>e.key=='Enter'&&go()}
+async function loadData(){try{await unlock()}catch(e){if(e=='gate'||e=='stop')gate(e);throw e}D=await getJ('data.json',{cache:'no-cache'});S={};D.stocks.forEach(a=>S[a[0]]=row(a));C=null;themes();const m=D.market;
  $('#sum').innerHTML=`<span>상승 <b class="up">${won(m.up)}</b></span><span>하락 <b class="dn">${won(m.down)}</b></span><span>20일선 위 <b>${Math.round(m.breadth.at(-1)*100)}%</b></span>`}
 // 테마 강도: 종목의 70% 이상이 오르고 70% 이상이 시장(제외 종목을 뺀 가운데 값)보다 강하며, 가운데 값도 시장보다 뚜렷이 높은 것만.
 // HOT은 종목이 30% 넘게 겹치는 테마를 하나로 줄인 목록, TOP은 한 달 기준을 통과한 전부
@@ -673,7 +692,7 @@ ${RULE}
 추가 항목: "c" 위 목록의 종목코드, "p" 기사에서 확인한 가장 최근 주가(원, 없으면 0). "s"는 유상증자, 대규모 전환사채, 횡령·배임, 감사의견 거절, 거래정지, 상장폐지 사유, 불성실공시, 큰 계약 해지, 임상 실패, 실적 충격처럼 매매 계획을 다시 세워야 하는 일만 2로 한다. JSON만 답한다: {"items":[{"c":"","t":"","d":0,"s":1,"w":"","u":"","n":"","p":0}]}`,g,a=>{N.stocks=[...a,...N.stocks.filter(x=>!g.includes(x.c))];if(!only)N.at=now}))}
  await Promise.all(jobs);seek='';nerr=fail?(ERR[fail]||'일부 소식을 가져오지 못했습니다. 새로고침으로 다시 시도하세요.'):'';show();diff(before)}
 // ── Claude 차트 분석 ──
-async function bars(){if(!C)try{C=await(await fetch('charts.json')).json()}catch{C={dates:[],bars:{}}}return C}
+async function bars(){if(!C)try{C=await getJ('charts.json')}catch{C={dates:[],bars:{}}}return C}
 function table(c,n){const B=daily(c);if(!B)return'';const[o,h,l,x,v]=B,m=x.length;let t='';for(let i=Math.max(0,m-n);i<m;i++)if(x[i]!=null)t+=`${C.dates[i].slice(5).replace('-','')} ${o[i]} ${h[i]} ${l[i]} ${x[i]} ${Math.round(v[i]/1000)}\n`;return t}
 const CHART=`너는 한국 주식 차트를 읽는 분석가다. 주어진 일봉만 근거로 쓴다. 추세, 지지와 저항, 거래량 변화, 캔들 모양, 최근 급등락을 본다. 주어지지 않은 뉴스나 실적은 말하지 않는다. 확신을 부풀리지 않고, 좋다는 근거가 뚜렷하지 않으면 보통으로 둔다. 급등 직후 추격, 긴 윗꼬리와 큰 거래량, 지지선 이탈은 불리하게 본다.`;
 async function readCharts(force){if(!sam?.json||reading||!D)return;const v=D.asof+D.mode;if(!force&&AI.v==v&&Object.keys(AI.m).length)return;
@@ -701,7 +720,7 @@ async function initNews(){const sa=store.get('ai',null);if(sa?.m)AI=sa;const l=s
  else{try{const r=await fetch('api/live',{cache:'no-store'});if(r.ok&&/json/.test(r.headers.get('content-type')||'')){mode='pc';await poll()}}catch{}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!D)return;poll();if(set.auto)usFind();if(ask&&set.auto&&N&&Date.now()-tms(N.at)>18e5)seekNews()});
 
-(async()=>{try{await loadData()}catch{$('#asof').textContent='';$('#view').innerHTML='<h2>데이터를 불러오지 못했습니다</h2><p>인터넷 연결을 확인하고 다시 열어 주세요. PC에서 처음 쓰는 경우 먼저 scan.py를 실행해야 합니다.</p>';return}
+(async()=>{try{await loadData()}catch(e){if(e=='gate'||e=='stop')return;$('#asof').textContent='';$('#view').innerHTML='<h2>데이터를 불러오지 못했습니다</h2><p>인터넷 연결을 확인하고 다시 열어 주세요. PC에서 처음 쓰는 경우 먼저 scan.py를 실행해야 합니다.</p>';return}
  checked=kst({second:'2-digit'}).slice(-8);head();go();settle();ro.observe($('#mapbox'));document.fonts?.ready.then(()=>tab=='picks'&&drawMap());setInterval(()=>mode=='pc'&&poll(),10000);setInterval(()=>mode=='file'&&poll(),3e5);if(mode=='file')poll();if(APPV&&store.get('appDone')==APPV){store.set('appDone','');toast('새 버전으로 바뀌었습니다.')}link();initNews()})();
 }
 </script>

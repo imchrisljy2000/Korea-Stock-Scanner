@@ -1,0 +1,43 @@
+name: 무료 사용자 열쇠 다시 만들기
+on:
+  workflow_dispatch:                # 사람을 추가·차단하면 보유 종목 알림 작업이 자동으로 실행합니다
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: false}
+jobs:
+  rekey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q cryptography
+      - id: k
+        name: 지금 올라간 자료는 그대로 두고 열쇠만 지금 사람 목록으로 다시 만들기
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
+          python -m scanner.access rekey "$RUNNER_TEMP/d" site public
+          if [ -f public/keys.json ]; then
+            mkdir -p "$RUNNER_TEMP/out" && python -m scanner.access branch public "$RUNNER_TEMP/out"
+            cd "$RUNNER_TEMP/out" && git init -q -b data && git add .
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "열쇠 $(date -u +%FT%TZ)"
+            git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          fi
+      - if: steps.k.outputs.ok == '1'
+        uses: actions/configure-pages@v6
+      - if: steps.k.outputs.ok == '1'
+        uses: actions/upload-pages-artifact@v5
+        with: {path: public}
+      - id: deploy
+        if: steps.k.outputs.ok == '1'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5

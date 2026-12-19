@@ -909,3 +909,55 @@ def test_installed_app_learns_new_page(tmp_path, monkeypatch):
     a = export.stamp(tmp_path); assert len(a) == 12 and f"APPV='{a}'" in f.read_text(encoding="utf-8") and export.stamp(tmp_path) == a
     f.write_text(f.read_text(encoding="utf-8").replace("x=1", "x=2"), encoding="utf-8"); assert export.stamp(tmp_path) not in ("", a)
     src = (Path(__file__).parents[1] / "site" / "index.html").read_text(encoding="utf-8"); assert src.count("const APPV='';") == 1
+
+
+def test_access_locks_data_and_blocks_people(monkeypatch, tmp_path):
+    import gzip as gz
+    from scanner import access
+    monkeypatch.setattr(access, "MEMBERS", tmp_path / "access" / "members.bin")
+    tok = "123:abc"
+    site = tmp_path / "site"; site.mkdir()
+    (site / "data.json").write_text(json.dumps(dict(stocks=[[1]], asof="2026-12-18")))
+    (site / "charts.json").write_text("{}"); (site / "version.json").write_text(json.dumps(dict(v="v1", a="x")))
+    (site / "index.html").write_text("<html>")
+    assert not access.pack(site, tmp_path / "pub", tok) and (tmp_path / "pub" / "data.json").exists()   # 설정 전에는 그대로
+    said = []
+    assert access.command("/추가 철수", said.append, tok) is True and "관리자 링크" in said[0] and "#k=" in said[1]
+    m = access.load(tok); code = m["people"][0]["code"]
+    assert access.command("/추가 철수", said.append, tok) is False and "이미" in said[-1]
+    assert access.command("안녕", said.append, tok) is None and access.command("/추가", said.append, tok) is False
+    assert access.pack(site, tmp_path / "pub", tok)
+    pub = tmp_path / "pub"
+    assert not (pub / "data.json").exists() and (pub / "x" / "data.bin").exists() and (pub / "index.html").exists()
+    keys = json.loads((pub / "keys.json").read_text())
+    assert keys["v"] == "v1" and access.slot(code) in keys["k"] and access.slot(m["owner"]) in keys["k"] and code not in json.dumps(keys)
+    k = access.content_key(keys, code=code)
+    assert json.loads(gz.decompress(access.unseal(k, (pub / "x" / "data.bin").read_bytes())))["asof"] == "2026-12-18"
+    out = tmp_path / "out"; access.branch(pub, out); assert (out / "keys.json").exists() and (out / "x" / "charts.bin").exists() and not (out / "data.json").exists()
+    plain = tmp_path / "plain"; assert access.unpack(out, plain, tok) and json.loads((plain / "data.json").read_text())["stocks"] == [[1]]
+    assert access.command("/차단 철수", said.append, tok) is True and "차단했습니다" in said[-1]
+    assert access.rekey(out, site, tmp_path / "pub2", tok)
+    k2 = json.loads((tmp_path / "pub2" / "keys.json").read_text())["k"]
+    assert access.slot(code) not in k2 and access.slot(m["owner"]) in k2 and not (tmp_path / "pub2" / "data.json").exists() and (tmp_path / "pub2" / "x" / "data.bin").exists()
+    assert access.content_key(dict(k=k2), code=m["owner"]) == k                    # 자료는 그대로, 열쇠만 다시
+    assert access.command("/해제 철수", said.append, tok) and access.command("/새링크 철수", said.append, tok)
+    assert access.load(tok)["people"][0]["code"] != code and access.command("/사람들", said.append, tok) is False and "철수" in said[-1]
+    assert access.command("/차단 영희", said.append, tok) is False and "없습니다" in said[-1]
+    with pytest.raises(Exception):
+        access.load("다른 토큰")                                                  # 토큰이 바뀌면 열지 않음
+
+
+def test_holdings_bot_handles_admin_commands(monkeypatch, tmp_path):
+    from scanner import access
+    monkeypatch.setattr(access, "MEMBERS", tmp_path / "access" / "members.bin")
+    monkeypatch.setattr(hold, "FILE", tmp_path / "hold.bin")
+    monkeypatch.setenv("TELEGRAM_TOKEN", "1:x"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "77"); monkeypatch.delenv("KIS_APP_KEY", raising=False)
+    out = tmp_path / "gh"; monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    msgs = [dict(update_id=1, message=dict(chat=dict(id=77), text="/추가 민수")), dict(update_id=2, message=dict(chat=dict(id=99), text="/추가 해커")),
+            dict(update_id=3, message=dict(chat=dict(id=77), text="목록"))]
+    monkeypatch.setattr(telegram, "updates", lambda off: [u for u in msgs if u["update_id"] >= off])
+    sent = []; monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append(t) or True)
+    scan.holdings()
+    m = access.load()
+    assert [p["name"] for p in m["people"]] == ["민수"] and "members=changed" in out.read_text()
+    assert any("관리자 링크" in t for t in sent) and any("민수" in t and "#k=" in t for t in sent) and any("지켜보는 종목" in t for t in sent)
