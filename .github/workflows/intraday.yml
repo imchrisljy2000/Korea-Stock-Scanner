@@ -55,12 +55,13 @@ jobs:
           cd "$RUNNER_TEMP/out" && git init -q -b data && git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "시세 $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
-      - name: 장기 추천방에 장중 시황 보내기(장 시작·10시 반·12시·1시 반·3시)
+      - name: 장기 칸 정리선 알림과 장중 시황(장 시작·10시 반·12시·1시 반·3시)
         if: steps.scan.outputs.updated == 'true'
         continue-on-error: true
         run: python -u scan.py --long-brief
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_LONG_ID: ${{ secrets.TELEGRAM_LONG_ID }}
       - if: steps.scan.outputs.updated == 'true'
         uses: actions/configure-pages@v6

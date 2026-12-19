@@ -851,9 +851,17 @@ def test_long_term_holds_leaders_and_sells_on_rules(monkeypatch, tmp_path):
     iss = longterm.issues("2026-12-18", dict(market=[dict(t=f"대형 해킹 사고 {i}", w="2026-12-17 09:00") for i in range(3)], stocks=[]))
     assert iss["로봇"].startswith("CES(1/6)") and iss["보안"].startswith("최근 5일") and "방산" not in iss
     hot = longterm.issue_map(th, iss); assert hot[codes[36]].startswith("최근 5일") and codes[0] not in hot
+    assert longterm.black_friday(2027) == date(2027, 11, 26) and longterm.issues("2027-02-01", None)["반도체"] == "세미콘코리아(2/17) 앞두고"
+    assert "서울 ADEX" not in [e[2] for e in longterm.events(2028)] and longterm.issues("2028-05-20", None)["반도체"].endswith("쯤) 앞두고")
+    assert longterm.issue_map([("방위산업", ["x"]), ("반도체/반도체장비", ["y"])], {"방산": "뉴스", "반도체": "행사"}) == {"x": "뉴스 방위산업", "y": "행사 반도체/반도체장비"}
     assert longterm.short("2차전지(LEP,리튬인산철)") == "2차전지" and longterm.month_end("2026-12-30")
     monkeypatch.setattr(data, "CACHE", tmp_path / "c"); sent = []; monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append(t) or True)
     scan.send_long(dict(long=w)); scan.send_long(dict(long=w)); assert len(sent) == 1
+    assert longterm.guess_earn(["2025-10-29", "2026-01-28", "2026-10-28"], "2026-12-19") == ("2027-01-27", True)
+    assert longterm.guess_earn([], "2026-12-19") == ("2027-03-31", False) and longterm.earn_next(["005380"], "2026-12-19") == {}   # 키 없으면 비움
+    e2 = dict(w, pos=[dict(w["pos"][0], ed=["2026-12-21", True]), dict(w["pos"][1], ed=["2026-12-21", False])], day="2026-12-18")
+    assert [x["c"] for x in longterm.earn_soon(e2, "2026-12-18")] == [w["pos"][0]["c"]] and "내일 실적 발표" in longterm.earn_alert(longterm.earn_soon(e2, "2026-12-18"))
+    scan.send_long(dict(long=e2)); scan.send_long(dict(long=e2)); assert sum("내일 실적" in x for x in sent) == 1
     monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append((chat, t)) or True); monkeypatch.setenv("TELEGRAM_LONG_ID", "-1001234567890")
     monkeypatch.setenv("TELEGRAM_TOKEN", "x"); sent.clear(); scan.send_long(dict(long=z)); assert sent[0][0] == "-1001234567890"      # 장기 추천방이 있으면 그곳으로
 
@@ -874,8 +882,11 @@ def test_long_room_brief(monkeypatch, tmp_path):
     monkeypatch.setattr(longterm, "quote", q); monkeypatch.setenv("TELEGRAM_TOKEN", "x"); monkeypatch.setenv("TELEGRAM_LONG_ID", "-1001234567890")
     sent = []; monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append(chat) or True)
     now = dt(2026, 12, 18, 13, 40)
-    assert scan.long_brief(now) and not scan.long_brief(now) and sent == ["-1001234567890"]          # 같은 시각은 한 번만
-    monkeypatch.delenv("TELEGRAM_LONG_ID"); assert not scan.long_brief(dt(2026, 12, 18, 15, 5))         # 장기 추천방이 없으면 보내지 않음
+    assert scan.long_brief(now) and not scan.long_brief(now) and sent == ["-1001234567890"] * 2      # 정리선 알림 1번(나) + 시황 1번, 같은 시각은 한 번만
+    assert not scan.long_brief(dt(2026, 12, 18, 14, 0)) and len(sent) == 2                           # 정리선 알림도 그날 한 번만
+    b_ = longterm.breaks(r); assert [x[0]["n"] for x in b_] == ["나"] and "정리선 아래" in longterm.break_alert(*b_[0], -.01)
+    monkeypatch.delenv("TELEGRAM_LONG_ID"); assert not scan.long_brief(dt(2026, 12, 18, 15, 5)) and len(sent) == 2   # 장기 추천방이 없으면 시황은 보내지 않음
+    (tmp_path / "b" / "s.json").unlink(); assert not scan.long_brief(dt(2026, 12, 18, 15, 5)) and sent[-1] is None     # 정리선 알림은 내 톡방으로
 
 
 def test_earnings_beat_moves_up_a_little(market):

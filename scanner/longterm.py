@@ -41,29 +41,68 @@ RESULT = dict(dev=dict(cagr=-4.2, mdd=-64, k200=3.7, k200mdd=-38, n=135, win=31,
               seal=dict(cagr=50.4, mdd=-51, k200=36.0, k200mdd=-51, n=63, win=30, avg=15.1, hold=51))  # 해마다 %, 최대 낙폭 %. 비용·배당 포함(DART 주당 배당금)
 
 
-THEME_EVENTS = [   # (시작 월-일, 끝 월-일, 행사, 테마 낱말). 해마다 날짜가 조금씩 달라 대략으로 둠
-    ("01-06", "01-09", "CES", "로봇|온디바이스|자율주행|가전"), ("01-12", "01-15", "JP모건 헬스케어", "바이오|제약"),
-    ("02-11", "02-13", "세미콘코리아", "반도체"), ("03-02", "03-05", "MWC", "통신|5G|6G|스마트폰"),
-    ("03-16", "03-19", "엔비디아 GTC", "반도체|HBM|로봇"), ("04-17", "04-22", "AACR", "바이오|제약"),
-    ("05-29", "06-02", "ASCO", "바이오|제약|항암"), ("06-02", "06-05", "컴퓨텍스", "반도체|PC"),
-    ("06-08", "06-12", "애플 WWDC", "애플|스마트폰"), ("09-04", "09-08", "IFA", "가전|로봇"),
-    ("09-08", "09-12", "애플 신제품 발표", "애플|스마트폰|카메라"), ("11-12", "11-16", "지스타", "게임"),
-    ("11-26", "11-30", "블랙프라이데이", "유통|화장품|의류")]
-ISSUE_WORDS = {"보안": "해킹|사이버|랜섬|유출|보안", "방산": "전쟁|미사일|국방|방산|무기", "원자력": "원전|SMR|원자력", "전력": "전력망|변압기|송전|전력기기",
-               "로봇": "로봇|휴머노이드", "양자": "양자", "조선": "조선|LNG선|선박 수주", "바이오": "임상|FDA|기술수출|신약", "2차전지": "배터리|2차전지|리튬|양극재",
-               "반도체": "HBM|반도체|파운드리|D램", "엔터": "컴백|콘서트|엔터", "화장품": "화장품|K뷰티", "게임": "신작|게임", "우주": "우주|위성|발사체",
-               "자동차": "자동차|전기차", "데이터센터": "데이터센터"}
+# 이슈 묶음 → 그 묶음에 드는 테마 이름(정규식). 테마 이름은 data.json의 테마 목록과 같은 표기
+GROUPS = {"로봇": "로봇", "온디바이스AI": "온디바이스|인공지능", "자율주행": "자율주행|스마트카|전장", "스마트폰": "스마트폰|아이폰|폴더블|카메라모듈|갤럭시",
+          "통신": "5G|통신장비|광통신", "반도체": "반도체|HBM|CXL|유리기판|3D낸드|SSD", "2차전지": "2차전지|배터리|전고체|ESS",
+          "바이오": "바이오|신약|면역항암|유전자치료|위탁생산|제약", "비만": "비만치료제", "방산": "방위산업|T-50|드론", "우주": "우주",
+          "원자력": "원자력|핵융합", "전력": "전력기기|전선|스마트그리드", "조선": "조선|LNG", "보안": "보안", "게임": "게임|P2E",
+          "엔터": "엔터|콘텐츠|음원|영화", "화장품": "화장품|선크림|피부미용", "유통": "백화점|면세점|전자상거래", "의류": "섬유/의류",
+          "가상화폐": "가상화폐|블록체인|전자결제|핀테크", "희토류": "희귀금속|자원개발", "데이터센터": "클라우드|전력기기|전선",
+          "음식료": "음식료|라면|가정간편식", "건설": "건설|시멘트|건자재", "여행": "여행|항공|호텔|카지노", "수소": "수소",
+          "태양광": "태양광|태양전지|풍력", "초전도체": "초전도체", "양자": "양자"}
+# 뉴스 제목에서 찾는 낱말(최근 5일에 3번 넘게 나오면 이슈)
+ISSUE_WORDS = {"보안": "해킹|사이버|랜섬|유출|보안", "방산": "전쟁|미사일|국방|방산|무기|휴전", "원자력": "원전|SMR|원자력|핵융합", "전력": "전력망|변압기|송전|전력기기|전력난",
+               "로봇": "로봇|휴머노이드|피지컬 AI", "양자": "양자", "조선": "조선|LNG선|선박 수주|함정|마스가", "바이오": "임상|FDA|기술수출|신약", "비만": "비만|GLP",
+               "2차전지": "배터리|2차전지|리튬|양극재|전고체", "반도체": "HBM|반도체|파운드리|D램|낸드", "엔터": "컴백|콘서트|엔터|K팝", "화장품": "화장품|K뷰티",
+               "게임": "신작|게임", "우주": "우주|위성|발사체|누리호", "자율주행": "자율주행|로보택시", "데이터센터": "데이터센터|AI 인프라",
+               "가상화폐": "스테이블코인|비트코인|가상자산|토큰증권", "희토류": "희토류|핵심광물", "온디바이스AI": "온디바이스|AI폰|AI PC",
+               "음식료": "K푸드|라면|불닭", "건설": "재건|재건축|SOC|부동산 대책", "여행": "무비자|관광객|단체관광", "초전도체": "초전도", "수소": "수소"}
+# (행사, 이슈 묶음, 대략 날짜(해마다 비슷), {해: 확인한 날짜}, 2년마다 여는 행사면 여는 해의 나머지)
+EVENTS = [("CES", "로봇 온디바이스AI 자율주행 스마트폰", ("01-06", "01-09"), {2027: ("01-06", "01-09"), 2028: ("01-11", "01-14")}, None),
+          ("JP모건 헬스케어", "바이오 비만", ("01-12", "01-15"), {2027: ("01-11", "01-14")}, None),
+          ("세미콘코리아", "반도체", ("02-11", "02-13"), {2027: ("02-17", "02-19")}, None),
+          ("MWC", "통신 스마트폰 온디바이스AI", ("03-02", "03-05"), {2027: ("03-01", "03-04")}, None),
+          ("GDC", "게임", ("03-09", "03-13"), {2027: ("03-01", "03-04")}, None),
+          ("인터배터리", "2차전지", ("03-11", "03-13"), {2027: ("03-10", "03-12")}, None),
+          ("엔비디아 GTC", "반도체 로봇 온디바이스AI 데이터센터", ("03-16", "03-19"), {2027: ("03-15", "03-18")}, None),
+          ("AACR", "바이오", ("04-17", "04-22"), {2027: ("04-02", "04-07")}, None),
+          ("컴퓨텍스", "반도체 로봇 온디바이스AI", ("06-02", "06-05"), {2027: ("06-01", "06-04")}, None),
+          ("ASCO", "바이오", ("05-29", "06-02"), {2027: ("06-04", "06-08")}, None),
+          ("BIO USA", "바이오 비만", ("06-16", "06-19"), {2027: ("06-07", "06-10")}, None),
+          ("애플 WWDC", "스마트폰 온디바이스AI", ("06-08", "06-12"), {}, None),
+          ("IFA", "로봇 스마트폰", ("09-04", "09-08"), {2027: ("09-03", "09-07")}, None),
+          ("애플 신제품 발표", "스마트폰", ("09-08", "09-12"), {}, None),
+          ("도쿄게임쇼", "게임", ("09-24", "09-28"), {2027: ("09-16", "09-20")}, None),
+          ("서울 ADEX", "방산 우주", ("10-19", "10-24"), {2027: ("10-19", "10-24")}, 1),
+          ("지스타", "게임", ("11-13", "11-16"), {}, None)]
+
+
+def black_friday(y: int) -> date:
+    """11월 넷째 목요일(추수감사절) 다음 날."""
+    d = date(y, 11, 1)
+    return d + timedelta((3 - d.weekday()) % 7 + 21 + 1)
+
+
+def events(y: int) -> list[tuple[date, date, str, list[str], bool]]:
+    """그해 행사: (시작, 끝, 이름, 이슈 묶음, 날짜를 확인했는지)."""
+    out = []
+    for name, keys, rough, real, odd in EVENTS:
+        if odd is not None and y % 2 != odd:
+            continue
+        a, b = real.get(y, rough)
+        out.append((date.fromisoformat(f"{y}-{a}"), date.fromisoformat(f"{y}-{b}"), name, keys.split(), y in real))
+    bf = black_friday(y)
+    out.append((bf, bf + timedelta(3), "블랙프라이데이", ["유통", "화장품", "의류"], True))
+    return out
 
 
 def issues(day: str, news: dict | None) -> dict[str, str]:
-    """이슈 테마 낱말 → 이유: 30일 안에 시작하거나 진행 중인 큰 행사, 최근 5일 뉴스 제목에 3번 넘게 나온 낱말."""
+    """이슈 묶음 → 이유: 30일 안에 시작하거나 진행 중인 큰 행사, 최근 5일 뉴스 제목에 3번 넘게 나온 낱말."""
     out, d0 = {}, date.fromisoformat(day)
-    for a, b, name, words in THEME_EVENTS:
-        for y in (d0.year, d0.year + 1):
-            s_, e_ = date.fromisoformat(f"{y}-{a}"), date.fromisoformat(f"{y}-{b}")
-            if 0 <= (s_ - d0).days <= 30 or s_ <= d0 <= e_:
-                for w in words.split("|"):
-                    out.setdefault(w, f"{name}({s_.month}/{s_.day}) 앞두고" if d0 < s_ else f"{name} 진행 중")
+    for s_, e_, name, keys, sure in sorted(events(d0.year) + events(d0.year + 1)):
+        if 0 <= (s_ - d0).days <= 30 or s_ <= d0 <= e_:
+            for k in keys:
+                out.setdefault(k, f"{name}({s_.month}/{s_.day}{'' if sure else '쯤'}) 앞두고" if d0 < s_ else f"{name} 진행 중")
     since = (d0 - timedelta(5)).isoformat()
     titles = [x.get("t", "") for k in ("market", "stocks") for x in (news or {}).get(k, []) if str(x.get("w", ""))[:10] >= since]
     for key, pat in ISSUE_WORDS.items():
@@ -74,10 +113,10 @@ def issues(day: str, news: dict | None) -> dict[str, str]:
 
 
 def issue_map(themes: list, iss: dict) -> dict[str, str]:
-    """종목 → 이슈 이유. 테마 이름에 이슈 낱말이 들어 있으면 그 테마의 종목."""
+    """종목 → 이슈 이유. 테마 이름이 이슈 묶음에 들면 그 테마의 종목."""
     out = {}
     for name, cs in themes:
-        hit = next((w for w in iss if w in name), None)
+        hit = next((k for k in iss if re.search(GROUPS.get(k, re.escape(k)), name)), None)
         if hit:
             for c in cs:
                 out.setdefault(c, f"{iss[hit]} {short(name)}")
@@ -189,7 +228,8 @@ class Board:
     def __init__(self, c: pd.DataFrame, info: pd.DataFrame, fin: dict, st60: pd.Series, day: str, st250: pd.Series | None = None,
                  st20: pd.Series | None = None, hot: dict | None = None):
         ap = index_of(c)
-        self.ap, self.day, self.close = ap, day, c.ffill().iloc[-1]
+        self.ap, self.day, self.cf = ap, day, c.ffill()
+        self.close = self.cf.iloc[-1]
         a = ap.iloc[-1]
         self.a = a
         self.ma50, self.ma200 = ap.iloc[-50:].mean(), ap.iloc[-200:].mean()
@@ -449,7 +489,7 @@ def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list,
                          k=k, g=p.get("g", "mid"), iss=hot.get(c), f=[["1년 주도 테마", pct(l250.get(c))], ["12개월 강도", pct(m12.get(c))], ["회사 크기", pct(size.get(c))], ["분기 이익 증가", pct(gq.get(c))]] if k != "lead"
                          else [["주도 테마", pct(lead.get(c))], ["6개월 강도", pct(m6.get(c))], ["회사 크기", pct(size.get(c))], ["이익 대비 싼 정도", pct(ey.get(c))]],
                          op=None if g is None or not np.isfinite(g) else round(float(g), 3),
-                         note=note(b, c, p, room, t)))
+                         note=note(b, c, p, room, t), sp=[int(round(v)) for v in b.cf[c].iloc[-63:].tolist() if np.isfinite(v)]))
         if room is None:
             rows[-1]["room"] = None
     used = sum(now.get(x["c"], x["w"]) for x in rows)
@@ -510,6 +550,60 @@ def read(path=None) -> dict | None:
     return json.loads(f.read_text(encoding="utf-8")).get("view") if f.exists() else None
 
 
+EARN_FILE = CACHE / "marks" / "earn_next.json"
+DEADLINES = ("03-31", "05-15", "08-14", "11-14")       # 사업·분기보고서 마감(이 날이 휴일이면 다음 영업일)
+
+
+def guess_earn(past: list[str], day: str) -> tuple[str, bool] | None:
+    """지난 잠정실적 공시일들로 다음 발표일 짐작: 지난해 같은 분기 날짜 + 52주(같은 요일). 이미 지난 분기는 건너뜀.
+    잠정실적을 내지 않는 회사는 보고서 마감일(늦어도 이날까지)."""
+    d0 = date.fromisoformat(day)
+    done = [date.fromisoformat(p) for p in past]
+    cand = sorted(p + timedelta(364) for p in done if p + timedelta(364) >= d0 and not any(0 <= (d0 - q).days <= 45 and abs((p + timedelta(364) - q).days) < 50 for q in done))
+    if cand and (cand[0] - d0).days <= 120:
+        return cand[0].isoformat(), True
+    if done:
+        return None
+    nxt = min(date.fromisoformat(f"{y}-{md}") for y in (d0.year, d0.year + 1) for md in DEADLINES if date.fromisoformat(f"{y}-{md}") >= d0)
+    return nxt.isoformat(), False
+
+
+def earn_next(codes: list[str], day: str) -> dict[str, tuple[str, bool]]:
+    """들고 있는 종목의 다음 실적 발표 짐작 {코드: (날짜, 잠정실적 기준인지)}. DART 키가 없으면 비움. 하루 한 번만 조회."""
+    import os
+    from . import finance, news
+    key = os.getenv("DART_API_KEY")
+    old = json.loads(EARN_FILE.read_text(encoding="utf-8")) if EARN_FILE.exists() else {}
+    if old.get("day") == day and set(codes) <= set(old.get("past", {})):
+        past = old["past"]
+    elif not key:
+        return {}
+    else:
+        past, corp = dict(old.get("past", {}) if old.get("day") == day else {}), {}
+        try:
+            corp = finance.corps(key)
+        except Exception as e:          # noqa: BLE001  DART가 안 되면 실적 날짜만 빠짐
+            print(f"  실적 날짜: 회사 코드를 받지 못했습니다({type(e).__name__})")
+        d0 = date.fromisoformat(day)
+        for c in codes:
+            if c in past or c not in corp:
+                continue
+            try:
+                j = requests.get("https://opendart.fss.or.kr/api/list.json", timeout=15, params=dict(
+                    crtfc_key=key, corp_code=corp[c], bgn_de=(d0 - timedelta(420)).strftime("%Y%m%d"), end_de=d0.strftime("%Y%m%d"),
+                    pblntf_detail_ty="I002", page_count=100)).json()
+            except (requests.RequestException, ValueError) as e:
+                print(f"  실적 날짜를 받지 못했습니다: {type(e).__name__}")      # 주소에 키가 있어 내용은 적지 않음
+                continue
+            if j.get("status") not in ("000", "013"):
+                continue
+            past[c] = sorted({f"{x['rcept_dt'][:4]}-{x['rcept_dt'][4:6]}-{x['rcept_dt'][6:]}" for x in j.get("list", [])
+                              if news.EARN.search(x.get("report_nm", "")) and "정정" not in x.get("report_nm", "")})
+        EARN_FILE.parent.mkdir(parents=True, exist_ok=True)
+        EARN_FILE.write_text(json.dumps(dict(day=day, past=past)), encoding="utf-8")
+    return {c: g for c in codes if c in past and (g := guess_earn(past[c], day))}
+
+
 def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | None = None, log=print, st250: pd.Series | None = None, etfs: dict | None = None,
            st20: pd.Series | None = None) -> dict | None:
     """그날 종가로 한 번만 판단하고(같은 날 다시 돌면 화면만 다시 만듦) 화면 내용을 돌려줍니다."""
@@ -547,6 +641,10 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
         state.update(day=day, up=up, change=change, ver=VER)
     state["view"] = view(b, state, up, gap, m.info, themes, dict(bought=change["bought"], sold=[tuple(x) for x in change["sold"]], trim=[tuple(x) for x in change.get("trim", [])]), hot, iss)
     state["view"]["new"] = bool(change["bought"] or change["sold"] or change.get("trim"))
+    ed = earn_next([x["c"] for x in state["view"]["pos"]], day)
+    for x in state["view"]["pos"]:
+        if x["c"] in ed:
+            x["ed"] = list(ed[x["c"]])
     FILE.parent.mkdir(parents=True, exist_ok=True)
     FILE.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     log(f"  장기 칸: {'오름세' if up else '내림세'}, {len(state['pos'])}종목" + (f", 산 것 {len(change['bought'])}, 판 것 {len(change['sold'])}" if state["view"]["new"] else ""))
@@ -670,3 +768,46 @@ def brief(r: dict, when: tuple[str, str], now, quotes=None) -> str:
                 + (" 정리하면 빈 자리는 오늘 밤 바로 채웁니다." if warn else "")]
     out += ["", "※ 사고파는 판단은 장 마감 뒤 종가로 합니다. 매수·매도 알림은 따로 보냅니다."]
     return "\n".join(out)
+
+
+def breaks(r: dict) -> list[tuple[dict, int, int, str]]:
+    """장중 시세가 정리선(가장 가까운 파는 가격) 아래인 장기 종목: (종목, 지금 값, 정리선, 이유)."""
+    rows, out = {s[0]: s for s in r.get("stocks", [])}, []
+    for x in (r.get("long") or {}).get("pos", []):
+        s, ln = rows.get(x["c"]), x.get("ln") or []
+        if s and ln and s[3]:
+            name, line, _ = max(ln, key=lambda z: z[1])
+            if s[3] < line:
+                out.append((x, int(s[3]), int(line), name))
+    return out
+
+
+def break_alert(x: dict, px: int, line: int, why: str, r1: float | None) -> str:
+    import html
+    esc = html.escape
+    return "\n".join(["🚨 <b>정리선 아래</b> · 장기 칸", "", f"🎯 종목명 : <b>#{esc(re.sub(r'[^0-9A-Za-z가-힣_]', '', x['n']))}</b>",
+                      f"💵 지금 : {px:,}원" + (f" ({r1 * 100:+.1f}%)" if r1 is not None else ""), f"😨 정리선 : {line:,}원 ({esc(why.replace(' 빠지면', '').replace('아래로 내려가면', '아래'))})",
+                      f"📊 비중 : {round(x.get('w', 0) * 200) / 2:g}% · 산 뒤 {(px / x['e'] - 1) * 100:+.1f}%", "",
+                      "※ 매도 판단은 종가로 합니다. 종가가 이대로면 오늘 밤 매도 알림이 갑니다. 미리 줄이고 싶으면 지금 정리하셔도 됩니다."])
+
+
+def earn_soon(v: dict, day: str) -> list[dict]:
+    """다음 거래일에 실적 발표가 예상되는 보유 종목(잠정실적 기준 짐작만)."""
+    from . import config
+    d, nxt = date.fromisoformat(day), None
+    for k in range(1, 8):
+        z = d + timedelta(k)
+        if z.weekday() < 5 and z.isoformat() not in config.HOLIDAYS:
+            nxt = z.isoformat()
+            break
+    return [x for x in (v or {}).get("pos", []) if x.get("ed") and x["ed"][1] and day < x["ed"][0] <= nxt]
+
+
+def earn_alert(xs: list[dict]) -> str:
+    import html
+    esc = html.escape
+    out = ["📅 <b>내일 실적 발표 예상</b> · 장기 칸", ""]
+    for x in xs:
+        d = x["ed"][0]
+        out += [f"🎯 <b>#{esc(re.sub(r'[^0-9A-Za-z가-힣_]', '', x['n']))}</b> · {int(d[5:7])}/{int(d[8:])}쯤 · 산 뒤 {x['r'] * 100:+.1f}%"]
+    return "\n".join(out + ["", "※ 지난해 같은 분기 발표일로 짐작한 날짜라 하루이틀 다를 수 있습니다. 발표 뒤 크게 흔들릴 수 있으니 비중을 한 번 확인하세요."])

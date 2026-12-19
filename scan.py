@@ -484,36 +484,53 @@ def send_long(r):
     if p and p.get("v") == 2 and p.get("new") and mark("long3_sent").get("key") != key and telegram.send(longterm.message(p, os.getenv("SITE_URL", "")), chat=room):
         mark("long3_sent", dict(day=p["day"], key=key))          # 같은 날이라도 사고팔 내용이 바뀌면 다시 알림
         print("장기 칸 알림 전송")
+    soon = longterm.earn_soon(p, p["day"]) if p else []
+    if soon and mark("long_earn").get("day") != p["day"] and telegram.send(longterm.earn_alert(soon), chat=room):
+        mark("long_earn", dict(day=p["day"]))                    # 실적 발표 전날 밤 한 번
+        print("장기 칸 실적 알림 전송")
 
 
 BRIEF = data.CACHE / "brief" / "sent.json"            # 다른 표시와 따로 보관(장중 실행끼리만 주고받음)
 
 
 def long_brief(now=None) -> bool:
-    """장기 추천방에 장중 시황을 장 시작·10시 반·12시·1시 반·3시에 한 번씩 보냅니다."""
-    room = telegram.channel_id(os.getenv("TELEGRAM_LONG_ID"))
-    if not (room and os.getenv("TELEGRAM_TOKEN")):
-        print("장기 추천방이 없어 시황을 건너뜁니다.")
+    """장기 칸 종목이 정리선 아래로 내려가면 그날 한 번 바로 알리고, 장기 추천방에 장중 시황을 장 시작·10시 반·12시·1시 반·3시에 한 번씩 보냅니다."""
+    room = telegram.channel_id(os.getenv("TELEGRAM_LONG_ID")) or None     # 장기 추천방이 없으면 정리선 알림만 내 톡방으로, 시황은 건너뜀
+    if not os.getenv("TELEGRAM_TOKEN"):
+        print("텔레그램 토큰이 없어 건너뜁니다.")
         return False
     now = now or now_()
-    when = longterm.slot(now)
-    key = f"{now:%Y-%m-%d} {when[0]}" if when else ""
-    if not when or now.weekday() > 4 or now.strftime("%Y-%m-%d") in config.HOLIDAYS:
-        print("시황 보낼 때가 아닙니다.")
-        return False
-    if (json.loads(BRIEF.read_text(encoding="utf-8")) if BRIEF.exists() else {}).get("last") == key:
-        print("이 시각 시황은 이미 보냈습니다.")
+    day = now.strftime("%Y-%m-%d")
+    if now.weekday() > 4 or day in config.HOLIDAYS:
+        print("장이 열리지 않는 날입니다.")
         return False
     r = json.loads((export.SITE / "data.json").read_text(encoding="utf-8"))
-    if r.get("mode") != "live" or r["asof"] != now.strftime("%Y-%m-%d"):
+    if r.get("mode") != "live" or r["asof"] != day:
         print("오늘 장중 시세가 아니라 건너뜁니다.")
         return False
-    if telegram.send(longterm.brief(r, when, now), chat=room):
-        BRIEF.parent.mkdir(parents=True, exist_ok=True)
-        BRIEF.write_text(json.dumps(dict(last=key)), encoding="utf-8")
+    sent = json.loads(BRIEF.read_text(encoding="utf-8")) if BRIEF.exists() else {}
+    done = set(sent.get("alert", {}).get(day, []))
+    r1 = {s_[0]: s_[4] for s_ in r.get("stocks", [])}
+    for x, px, line, why in longterm.breaks(r):                       # 정리선 아래로 내려간 종목은 그날 한 번 바로 알림
+        if x["c"] not in done and telegram.send(longterm.break_alert(x, px, line, why, r1.get(x["c"])), chat=room):
+            done.add(x["c"])
+            print("장기 칸 정리선 알림:", x["c"])
+    sent["alert"] = {day: sorted(done)}
+    ok = False
+    when = longterm.slot(now)
+    key = f"{day} {when[0]}" if when else ""
+    if not room:
+        print("장기 추천방이 없어 시황은 건너뜁니다.")
+    elif not when:
+        print("시황 보낼 때가 아닙니다.")
+    elif sent.get("last") == key:
+        print("이 시각 시황은 이미 보냈습니다.")
+    elif telegram.send(longterm.brief(r, when, now), chat=room):
+        sent["last"], ok = key, True
         print(f"장기 시황({when[1]}) 전송")
-        return True
-    return False
+    BRIEF.parent.mkdir(parents=True, exist_ok=True)
+    BRIEF.write_text(json.dumps(sent), encoding="utf-8")
+    return ok
 
 
 def send_daily():
