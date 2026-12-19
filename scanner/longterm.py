@@ -554,7 +554,7 @@ EARN_FILE = CACHE / "marks" / "earn_next.json"
 DEADLINES = ("03-31", "05-15", "08-14", "11-14")       # 사업·분기보고서 마감(이 날이 휴일이면 다음 영업일)
 
 
-def guess_earn(past: list[str], day: str) -> tuple[str, bool] | None:
+def guess_earn(past: list[str], day: str) -> tuple[str, bool]:
     """지난 잠정실적 공시일들로 다음 발표일 짐작: 지난해 같은 분기 날짜 + 52주(같은 요일). 이미 지난 분기는 건너뜀.
     잠정실적을 내지 않는 회사는 보고서 마감일(늦어도 이날까지)."""
     d0 = date.fromisoformat(day)
@@ -562,8 +562,6 @@ def guess_earn(past: list[str], day: str) -> tuple[str, bool] | None:
     cand = sorted(p + timedelta(364) for p in done if p + timedelta(364) >= d0 and not any(0 <= (d0 - q).days <= 45 and abs((p + timedelta(364) - q).days) < 50 for q in done))
     if cand and (cand[0] - d0).days <= 120:
         return cand[0].isoformat(), True
-    if done:
-        return None
     nxt = min(date.fromisoformat(f"{y}-{md}") for y in (d0.year, d0.year + 1) for md in DEADLINES if date.fromisoformat(f"{y}-{md}") >= d0)
     return nxt.isoformat(), False
 
@@ -601,7 +599,7 @@ def earn_next(codes: list[str], day: str) -> dict[str, tuple[str, bool]]:
                               if news.EARN.search(x.get("report_nm", "")) and "정정" not in x.get("report_nm", "")})
         EARN_FILE.parent.mkdir(parents=True, exist_ok=True)
         EARN_FILE.write_text(json.dumps(dict(day=day, past=past)), encoding="utf-8")
-    return {c: g for c in codes if c in past and (g := guess_earn(past[c], day))}
+    return {c: guess_earn(past[c], day) for c in codes if c in past}
 
 
 def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | None = None, log=print, st250: pd.Series | None = None, etfs: dict | None = None,
