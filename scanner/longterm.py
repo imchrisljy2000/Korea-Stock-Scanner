@@ -2,7 +2,8 @@
 
 고르는 방법(과거 자료로 2018~2023년, 2024~2026년을 따로 확인, 비용·배당 포함):
 - 대형 주도주 30%: 보통주 시가총액 2~31위(삼성전자·SK하이닉스 제외, 영업흑자) 중 15%씩 2종목
-- 테마 대표주 70%: 시가총액 32위 아래, 3천억 원 이상(영업흑자) 중 17.5%씩 4종목. 같은 테마·업종은 1종목만
+- 테마 대표주 70%: 시가총액 32위 아래, 3천억 원 이상(영업흑자) 중 17.5%씩 4종목. 같은 테마·업종은 1종목만.
+  2천억 원대도 최근 한 달 중 절반 넘게 강한 무리에 들었거나 이슈 테마에 속하면 후보에 넣고, 같은 점수(크기도 한 부분)로 겨룸
 - 두 칸 모두: 시장 오름세(KODEX 200이 200일 평균 위)면 200일선 위·200일선 상승·1년 고점 25% 안쪽 종목 중 최근 60일 주도 테마 비율,
   6개월 상승률, 회사 크기, 이익 대비 싼 정도 순위가 높은 순서. 모자라거나 내림세면 지난 250일 주도 테마 비율, 12개월 상승률, 크기,
   최근 분기 이익 증가 순위가 높은 1년 주도주
@@ -27,7 +28,7 @@ from .data import CACHE
 FILE = CACHE / "marks" / "long2.json"
 VER = 5                                                     # 고르는 기준이 바뀌면 올림(바뀐 첫날 다시 고름)
 # 투자 성향을 나중에 넣을 때: 성향마다 아래 값을 하나씩 더하고(검증한 값만), 성향마다 상태 파일과 알림 방을 따로 두면 됩니다.
-PROFILES = {"기본": dict(core=dict(n=2, w=.15, top=31), act=dict(n=4, w=.175, min_cap=3e11), cap=.20, boost=.15,
+PROFILES = {"기본": dict(core=dict(n=2, w=.15, top=31), act=dict(n=4, w=.175, min_cap=3e11, small_cap=2e11, small_st=.5), cap=.20, boost=.15,
                        dip=dict(trail=.2, loss=.15), rule=dict(trail=.25, loss=.2))}
 EXCLUDE = {"005930", "000660"}                              # 삼성전자·SK하이닉스는 장기 칸에서 뺌
 PROFILE = "기본"
@@ -36,8 +37,8 @@ CORE, ACT, CAP, DIP, RULE = _P["core"], _P["act"], _P["cap"], _P["dip"], _P["rul
 N, SLOT = CORE["n"] + ACT["n"], ACT["w"]
 BIG, CAPMIN, ENTRY_GAP, COST = 150, 1e12, 10, .00215
 ETFS = {"069500": "KODEX 200", "153130": "KODEX 단기채권"}
-RESULT = dict(dev=dict(cagr=-5.9, mdd=-65, k200=3.7, k200mdd=-38, n=133, win=30, avg=2.0, hold=51),
-              seal=dict(cagr=52.6, mdd=-51, k200=36.0, k200mdd=-51, n=63, win=30, avg=15.1, hold=51))  # 해마다 %, 최대 낙폭 %. 비용·배당 포함(DART 주당 배당금)
+RESULT = dict(dev=dict(cagr=-4.2, mdd=-64, k200=3.7, k200mdd=-38, n=135, win=31, avg=2.2, hold=49),
+              seal=dict(cagr=50.4, mdd=-51, k200=36.0, k200mdd=-51, n=63, win=30, avg=15.1, hold=51))  # 해마다 %, 최대 낙폭 %. 비용·배당 포함(DART 주당 배당금)
 
 
 THEME_EVENTS = [   # (시작 월-일, 끝 월-일, 행사, 테마 낱말). 해마다 날짜가 조금씩 달라 대략으로 둠
@@ -83,21 +84,23 @@ def issue_map(themes: list, iss: dict) -> dict[str, str]:
     return out
 
 
-def strong(days: int = 560) -> tuple[pd.Series, pd.Series]:
-    """최근 60거래일과 250거래일 중 강한 무리(주도 테마와 같은 기준)에 든 날의 비율. 1년 넘는 시세로 무리를 다시 계산합니다."""
+def strong(days: int = 560) -> tuple[pd.Series, pd.Series, pd.Series]:
+    """최근 60·250·20거래일 중 강한 무리(주도 테마와 같은 기준)에 든 날의 비율. 1년 넘는 시세로 무리를 다시 계산합니다."""
     from . import data, model
     from .strategies import features, universe
     mx = data.load(days)
     f, tech = features(mx), model.features(mx)
     near, n, c = model.Peers(mx, tech, universe(mx, f)), len(mx.dates), model.CAL["lead"]
-    s250, s60 = pd.Series(0.0, index=mx.info.index), pd.Series(0.0, index=mx.info.index)
+    s250, s60, s20 = (pd.Series(0.0, index=mx.info.index) for _ in range(3))
     for d in range(max(0, n - 250), n):
         g = near.at(d)[0]
         hit = s250.index.isin(g.index[(g.p_rank20 > c["rank20"]) & (g.p_rank5 > c["rank5"])])
         s250[hit] += 1
         if d >= n - 60:
             s60[hit] += 1
-    return s60 / 60, s250 / 250
+        if d >= n - 20:
+            s20[hit] += 1
+    return s60 / 60, s250 / 250, s20 / 20
 
 
 def etf_close(code: str) -> pd.Series | None:
@@ -183,7 +186,8 @@ def theme_of(codes, themes: list, r20: pd.Series, ind: pd.Series | None = None) 
 class Board:
     """그날의 지표판: 수익 지수, 이동평균, 고점, 점수 재료."""
 
-    def __init__(self, c: pd.DataFrame, info: pd.DataFrame, fin: dict, st60: pd.Series, day: str, st250: pd.Series | None = None):
+    def __init__(self, c: pd.DataFrame, info: pd.DataFrame, fin: dict, st60: pd.Series, day: str, st250: pd.Series | None = None,
+                 st20: pd.Series | None = None, hot: dict | None = None):
         ap = index_of(c)
         self.ap, self.day, self.close = ap, day, c.ffill().iloc[-1]
         a = ap.iloc[-1]
@@ -214,7 +218,10 @@ class Board:
         self.core_rank = mc.where(live_).rank(ascending=False)
         prof = (self.op.reindex(c.columns) > 0) & ~pd.Series(c.columns.isin(list(EXCLUDE)), c.columns)
         self.big = (live_ & prof & (self.core_rank <= CORE["top"])).fillna(False)           # 대형 주도주 후보
-        self.mid = (live_ & prof & (self.core_rank > CORE["top"]) & (mc >= ACT["min_cap"])).fillna(False)   # 테마 대표주 후보
+        # 테마 대표주 후보: 3천억 원 이상. 2천억 원대는 최근 한 달 강한 무리에 자주 들었거나(검증) 이슈 테마에 속할 때만(검증 못함)
+        st20 = (st20 if st20 is not None else self.st60).reindex(c.columns).fillna(0)
+        small = (mc >= ACT["small_cap"]) & ((st20 >= ACT["small_st"]) | pd.Series(c.columns.isin(list(hot or {})), c.columns))
+        self.mid = (live_ & prof & (self.core_rank > CORE["top"]) & ((mc >= ACT["min_cap"]) | small)).fillna(False)
         self.trend = (a > self.ma200) & (self.ma200 > self.ma200_ago) & (a >= .75 * self.hi)
 
     def at(self, c: str, d: str) -> float:
@@ -503,7 +510,8 @@ def read(path=None) -> dict | None:
     return json.loads(f.read_text(encoding="utf-8")).get("view") if f.exists() else None
 
 
-def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | None = None, log=print, st250: pd.Series | None = None, etfs: dict | None = None) -> dict | None:
+def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | None = None, log=print, st250: pd.Series | None = None, etfs: dict | None = None,
+           st20: pd.Series | None = None) -> dict | None:
     """그날 종가로 한 번만 판단하고(같은 날 다시 돌면 화면만 다시 만듦) 화면 내용을 돌려줍니다."""
     state = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
     for p in state.get("pos", {}).values():                  # 칸 크기를 12.5%·6.25%에서 10%·5%로 바꾼 때의 기록
@@ -513,10 +521,11 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
         log(f"  장기 칸: 시세가 {len(c)}일뿐이라 건너뜁니다(240일 필요).")
         return state.get("view")
     day = m.dates[-1]
-    b = Board(c, m.info, fin, st60, day, st250)
     news_f = CACHE.parent / "site" / "news.json"
     iss = issues(day, json.loads(news_f.read_text(encoding="utf-8")) if news_f.exists() else None)
-    hot, label = issue_map(themes, iss), theme_of(list(c.columns), themes, b.r20, m.info.Industry if "Industry" in m.info else None)
+    hot = issue_map(themes, iss)
+    b = Board(c, m.info, fin, st60, day, st250, st20, hot)
+    label = theme_of(list(c.columns), themes, b.r20, m.info.Industry if "Industry" in m.info else None)
     etfs = etfs if etfs is not None else {k: etf_close(k) for k in ETFS}
     up, gap = market_up(m, c, state, etfs.get("069500"))
     if state.get("day") == day and state.get("ver") == VER:
