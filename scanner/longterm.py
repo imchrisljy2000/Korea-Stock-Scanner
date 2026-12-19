@@ -35,8 +35,8 @@ _P = PROFILES[PROFILE]
 N, SLOT, CAP, DIP, RULE = _P["n"], _P["slot"], _P["cap"], _P["dip"], _P["rule"]
 BIG, CAPMIN, ENTRY_GAP, COST = 150, 1e12, 10, .00215
 ETFS = {"069500": "KODEX 200", "153130": "KODEX 단기채권"}
-RESULT = dict(dev=dict(cagr=4.0, mdd=-37, k200=3.7, k200mdd=-38, n=172, win=37, avg=4.0, hold=38),
-              seal=dict(cagr=54.5, mdd=-37, k200=36.0, k200mdd=-51, n=55, win=53, avg=21.2, hold=63))  # 해마다 %, 최대 낙폭 %. 비용 포함, 배당 제외
+RESULT = dict(dev=dict(cagr=4.5, mdd=-36, k200=3.7, k200mdd=-38, n=172, win=37, avg=4.0, hold=38),
+              seal=dict(cagr=56.0, mdd=-37, k200=36.0, k200mdd=-51, n=55, win=53, avg=21.2, hold=63))  # 해마다 %, 최대 낙폭 %. 비용·배당 포함(DART 주당 배당금)
 
 
 def strong(days: int = 560) -> tuple[pd.Series, pd.Series]:
