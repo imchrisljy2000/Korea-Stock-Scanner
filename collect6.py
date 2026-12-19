@@ -34,7 +34,7 @@ def ask(q):
 f=lambda x:float(x) if str(x or "").strip() not in("","-") else float("nan")
 def rows(q,o):
     kind=q[0]; R=[]
-    if kind=="f": D=sorted((x["stck_bsop_date"],f(x.get("frgn_ntby_tr_pbmn")),f(x.get("orgn_ntby_tr_pbmn")),f(x.get("acml_tr_pbmn"))) for x in o if x.get("stck_bsop_date"))
+    if kind=="f": D=sorted((x["stck_bsop_date"],f(x.get("frgn_ntby_tr_pbmn"))*1e6,f(x.get("orgn_ntby_tr_pbmn"))*1e6,f(x.get("acml_tr_pbmn"))) for x in o if x.get("stck_bsop_date"))   # 순매수는 백만 원, 거래대금은 원
     elif kind=="s": D=sorted((x["stck_bsop_date"],f(x.get("ssts_tr_pbmn")),f(x.get("acml_tr_pbmn"))) for x in o if x.get("stck_bsop_date"))
     elif kind=="p": D=sorted((x["stck_bsop_date"],f(x.get("whol_smtn_ntby_tr_pbmn")),f(x.get("acml_tr_pbmn"))) for x in o if x.get("stck_bsop_date"))
     else: D=sorted((x.get("deal_date") or "",f(x.get("whol_loan_rmnd_rate")),f(x.get("whol_stln_rmnd_rate"))) for x in o if x.get("deal_date"))
