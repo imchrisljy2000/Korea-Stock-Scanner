@@ -223,6 +223,15 @@ def _updates(api: str, hold: int, kinds: str) -> dict:
     raise RuntimeError("텔레그램 서버에 연결하지 못했습니다.") from None
 
 
+def forward(to, frm, mid) -> bool:
+    """받은 메시지를 그대로 다른 방으로 넘깁니다(의견함)."""
+    try:
+        return requests.post(f"https://api.telegram.org/bot{os.getenv('TELEGRAM_TOKEN')}/forwardMessage", timeout=15,
+                             json=dict(chat_id=to, from_chat_id=frm, message_id=mid)).ok
+    except requests.RequestException:
+        return False
+
+
 def updates(offset: int) -> list[dict]:
     """봇에게 온 새 말. offset을 넘기면 그 앞의 것은 텔레그램에서 지워집니다."""
     for attempt in range(3):

@@ -974,3 +974,18 @@ def test_holdings_bot_handles_admin_commands(monkeypatch, tmp_path):
     m = access.load()
     assert [p["name"] for p in m["people"]] == ["민수"] and "members=changed" in out.read_text()
     assert any("관리자 링크" in t for t in sent) and any("민수" in t and "#k=" in t for t in sent) and any("지켜보는 종목" in t for t in sent)
+
+
+def test_feedback_from_friends_reaches_me(monkeypatch, tmp_path):
+    monkeypatch.setattr(hold, "FILE", tmp_path / "hold.bin")
+    monkeypatch.setenv("TELEGRAM_TOKEN", "1:x"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "77"); monkeypatch.delenv("KIS_APP_KEY", raising=False)
+    msgs = [dict(update_id=1, message=dict(message_id=5, chat=dict(id=99, type="private"), **{"from": dict(first_name="철수", username="cs")}, text="/start fb_v1_1")),
+            dict(update_id=2, message=dict(message_id=6, chat=dict(id=99, type="private"), **{"from": dict(first_name="철수")}, text="차트가 작아요")),
+            dict(update_id=3, message=dict(message_id=7, chat=dict(id=-100, type="group"), text="스팸"))]
+    monkeypatch.setattr(telegram, "updates", lambda off: [u for u in msgs if u["update_id"] >= off])
+    sent, fw = [], []
+    monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append((chat, t)) or True)
+    monkeypatch.setattr(telegram, "forward", lambda to, frm, mid: fw.append((to, frm, mid)) or True)
+    scan.holdings()
+    assert any(c == "77" and "의견함을 열었습니다 · v1.1" in t for c, t in sent) and fw == [("77", 99, 6)]
+    assert any(c == 99 and "의견함" in t for c, t in sent) and any(c == 99 and "고맙습니다" in t for c, t in sent) and not any("스팸" in t for _, t in sent)

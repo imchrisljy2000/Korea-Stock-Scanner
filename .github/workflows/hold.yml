@@ -2,7 +2,7 @@ name: 보유 종목 알림·무료 사용자 관리
 on:
   schedule:
     - cron: "4,14,24,34,44,54 0-6 * * 1-5"   # 한국 09:04 ~ 15:54, 10분 간격(실제로는 GitHub 사정에 따라 늦음)
-    - cron: "21 8-14,22,23 * * *"            # 장이 닫힌 때에는 새로 등록한 종목만 확인
+    - cron: "21,51 * * * *"                  # 그 밖에는 30분마다(새로 등록한 종목, 의견함)
   workflow_dispatch:
 permissions: {contents: write, actions: write}
 concurrency: {group: hold, cancel-in-progress: false}

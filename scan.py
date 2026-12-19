@@ -373,7 +373,8 @@ def holdings():
         if r:
             changed.append(1)
         return r
-    hold.listen(b, say, admin if access.ENABLED else None)      # 잠금을 끈 동안에는 관리 명령도 쉼
+    hold.listen(b, say, admin if access.ENABLED else None,       # 잠금을 끈 동안에는 관리 명령도 쉼
+                lambda m: hold.feedback(m, me, say))
     hold.save(b)
     if changed:
         access._out("members", "changed")

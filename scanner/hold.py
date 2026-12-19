@@ -40,9 +40,10 @@ def save(b: dict) -> None:
     FILE.write_bytes(_box().encrypt(json.dumps(b, ensure_ascii=False).encode()))
 
 
-def listen(b: dict, say, admin=None) -> None:
+def listen(b: dict, say, admin=None, guest=None) -> None:
     """내 톡방에서 온 말만 처리합니다. 다른 사람이 봇에게 보낸 말은 읽지 않고 넘깁니다.
-    admin(text)은 무료 사용자 관리 명령을 처리하고, 관리 명령이 아니면 None을 돌려줍니다."""
+    admin(text)은 무료 사용자 관리 명령을 처리하고, 관리 명령이 아니면 None을 돌려줍니다.
+    guest(message)는 다른 사람이 봇에게 보낸 말(앱의 의견 보내기)을 처리합니다."""
     me = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
     r = telegram.updates(b["off"])
     today = datetime.now(KST).strftime("%Y-%m-%d")
@@ -50,7 +51,11 @@ def listen(b: dict, say, admin=None) -> None:
         b["off"] = max(b["off"], u["update_id"] + 1)
         m = u.get("message") or {}
         text = (m.get("text") or "").strip()
-        if str(m.get("chat", {}).get("id")) != me or not text:
+        if str(m.get("chat", {}).get("id")) != me:
+            if guest is not None and m.get("chat", {}).get("type") == "private":
+                guest(m)                                    # 다른 사람이 보낸 말은 의견함으로만
+            continue
+        if not text:
             continue
         if g := ADD.fullmatch(text):
             code, buy, stop, target = g[1], *map(int, g.groups()[1:4])
@@ -102,3 +107,20 @@ def check(b: dict, quotes, today: str, say, live: bool = True) -> None:
         elif x["out"] <= today and x.get("told") != today:
             x["told"] = today
             say(f"📅 <b>정리하는 날입니다</b>\n\n<b>【 {n} 】</b>\n<blockquote>지금 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})</blockquote>\n손절가와 팔 가격에 닿지 않은 채 보유 기간이 끝났습니다. 팔았으면 <b>끄기 {n}</b>이라고 보내 주세요.")
+
+
+def feedback(m: dict, me: str, say) -> None:
+    """앱의 '의견 보내기'로 들어온 말을 내 톡방으로 넘기고 보낸 사람에게 고맙다고 답합니다. 실행 기록에는 이름·내용을 남기지 않습니다."""
+    who, cid = m.get("from") or {}, m["chat"]["id"]
+    name = html.escape(" ".join(x for x in (who.get("first_name"), who.get("last_name")) if x) or "이름 없음")
+    user = f" (@{html.escape(who['username'])})" if who.get("username") else ""
+    text = (m.get("text") or "").strip()
+    if text.startswith("/start"):
+        v = re.search(r"fb_v([0-9_]+)", text)
+        telegram.send("💬 <b>KOSCAN 의견함</b>\n불편한 점, 바라는 기능, 틀린 내용 무엇이든 편하게 적어 보내 주세요. 만든 사람에게 그대로 전해집니다.", chat=cid)
+        say(f"💬 <b>{name}</b>{user} 님이 의견함을 열었습니다" + (f" · v{v[1].replace('_', '.')}" if v else ""))
+        return
+    say(f"💬 <b>{name}</b>{user} 님의 의견")
+    if not telegram.forward(me, cid, m["message_id"]):
+        say(html.escape(text) or "(글이 아닌 메시지)")
+    telegram.send("고맙습니다! 의견을 전달했습니다 🙏", chat=cid)
