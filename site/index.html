@@ -722,7 +722,7 @@ async function initNews(){const sa=store.get('ai',null);if(sa?.m)AI=sa;const l=s
  else{try{const r=await fetch('api/live',{cache:'no-store'});if(r.ok&&/json/.test(r.headers.get('content-type')||'')){mode='pc';await poll()}}catch{}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!D)return;poll();if(set.auto)usFind();if(ask&&set.auto&&N&&Date.now()-tms(N.at)>18e5)seekNews()});
 
-(async()=>{try{await loadData()}catch(e){if(e=='gate'||e=='stop')return;$('#asof').textContent='';$('#view').innerHTML='<h2>데이터를 불러오지 못했습니다</h2><p>인터넷 연결을 확인하고 다시 열어 주세요. PC에서 처음 쓰는 경우 먼저 scan.py를 실행해야 합니다.</p>';return}
+(async()=>{try{await loadData()}catch(e){if(e=='gate'||e=='stop')return;fetch('version.json',{cache:'no-cache'}).then(r=>r.ok&&r.json()).then(j=>j&&appNew(j.a)).catch(()=>{});$('#asof').textContent='';$('#view').innerHTML='<h2>데이터를 불러오지 못했습니다</h2><p>인터넷 연결을 확인하고 다시 열어 주세요. PC에서 처음 쓰는 경우 먼저 scan.py를 실행해야 합니다.</p>';return}
  checked=kst({second:'2-digit'}).slice(-8);head();go();settle();ro.observe($('#mapbox'));document.fonts?.ready.then(()=>tab=='picks'&&drawMap());setInterval(()=>mode=='pc'&&poll(),10000);setInterval(()=>mode=='file'&&poll(),3e5);if(mode=='file')poll();if(APPV&&store.get('appDone')==APPV){store.set('appDone','');toast('새 버전으로 바뀌었습니다.')}link();initNews()})();
 }
 </script>
