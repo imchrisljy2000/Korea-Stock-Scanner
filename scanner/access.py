@@ -169,8 +169,27 @@ def rekey(data: Path, site: Path, pub: Path, token: str | None = None) -> bool:
     branch(data, pub)
     for n in LOCKED:                                    # 혹시 평문이 섞이지 않게
         (pub / n).unlink(missing_ok=True)
+    h = stamp(pub)                                      # 폰에 설치한 앱이 새 화면을 알아보도록 스캔 때와 같은 지문
+    if h and (pub / "version.json").exists():
+        ver = json.loads((pub / "version.json").read_text(encoding="utf-8"))
+        ver["a"] = h
+        for f in (pub / "version.json", data / "version.json"):
+            f.write_text(json.dumps(ver), encoding="utf-8")
     print(f"열쇠를 다시 만들었습니다(열 수 있는 사람 {len(codes(m))}명).")
     return True
+
+
+def stamp(site: Path) -> str:
+    """export.stamp와 같은 방식으로 index.html의 지문(APPV)을 적습니다(무거운 모듈 없이 쓰려고 따로 둠)."""
+    f = Path(site) / "index.html"
+    if not f.exists():
+        return ""
+    base = re.sub(r"const APPV='[^']*'", "const APPV=''", f.read_text(encoding="utf-8"), count=1)
+    if "const APPV=''" not in base:
+        return ""
+    h = hashlib.sha256(base.encode()).hexdigest()[:12]
+    f.write_text(base.replace("const APPV=''", f"const APPV='{h}'", 1), encoding="utf-8")
+    return h
 
 
 # ---------- 텔레그램 명령 ----------

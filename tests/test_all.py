@@ -940,6 +940,9 @@ def test_access_locks_data_and_blocks_people(monkeypatch, tmp_path):
     k2 = json.loads((tmp_path / "pub2" / "keys.json").read_text())["k"]
     assert access.slot(code) not in k2 and access.slot(m["owner"]) in k2 and not (tmp_path / "pub2" / "data.json").exists() and (tmp_path / "pub2" / "x" / "data.bin").exists()
     assert access.content_key(dict(k=k2), code=m["owner"]) == k                    # 자료는 그대로, 열쇠만 다시
+    (site / "index.html").write_text("<script>const APPV='';</script>"); access.rekey(out, site, tmp_path / "pub3", tok)
+    monkeypatch.setenv("GITHUB_ACTIONS", "1"); s3 = tmp_path / "s3"; s3.mkdir(); (s3 / "index.html").write_text("<script>const APPV='';</script>")
+    h = json.loads((tmp_path / "pub3" / "version.json").read_text())["a"]; assert h == export.stamp(s3) and f"APPV='{h}'" in (tmp_path / "pub3" / "index.html").read_text()
     assert access.command("/해제 철수", said.append, tok) and access.command("/새링크 철수", said.append, tok)
     assert access.load(tok)["people"][0]["code"] != code and access.command("/사람들", said.append, tok) is False and "철수" in said[-1]
     assert access.command("/차단 영희", said.append, tok) is False and "없습니다" in said[-1]
