@@ -480,8 +480,9 @@ def watch(seconds=30):
 def send_long(r):
     """장기 칸에서 그날 사고판 것이 있으면 한 번만 알립니다. 장기 추천방(TELEGRAM_LONG_ID)이 있으면 그곳으로만."""
     p, room = r.get("long"), telegram.channel_id(os.getenv("TELEGRAM_LONG_ID")) or None
-    if p and p.get("v") == 2 and p.get("new") and mark("long3_sent").get("day") != p["day"] and telegram.send(longterm.message(p, os.getenv("SITE_URL", "")), chat=room):
-        mark("long3_sent", dict(day=p["day"]))
+    key = p and f"{p['day']} {sorted(p.get('bought', []))} {sorted(n for n, _ in p.get('out', []))} {sorted(n for n, _ in p.get('trim', []))}"
+    if p and p.get("v") == 2 and p.get("new") and mark("long3_sent").get("key") != key and telegram.send(longterm.message(p, os.getenv("SITE_URL", "")), chat=room):
+        mark("long3_sent", dict(day=p["day"], key=key))          # 같은 날이라도 사고팔 내용이 바뀌면 다시 알림
         print("장기 칸 알림 전송")
 
 
