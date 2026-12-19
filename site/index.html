@@ -616,7 +616,9 @@ async function unlock(){let r=null;try{r=await fetch('keys.json',{cache:'no-cach
  const kek=await crypto.subtle.importKey('raw',await sha('koscan|'+code),'AES-GCM',false,['decrypt']),b=Uint8Array.from(atob(w),c=>c.charCodeAt(0));
  LK=await crypto.subtle.importKey('raw',await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},kek,b.slice(12)),'AES-GCM',false,['decrypt'])}
 async function getJ(n,o){if(!LK){const r=await fetch(n,o);if(!r.ok)throw 0;return r.json()}
- const r=await fetch('x/'+n.replace('.json','.bin'),o);if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer()),p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},LK,b.slice(12));
+ let r=await fetch('x/'+n.replace('.json','.bin'),o),b;          // 사본(아티팩트)에는 같은 내용을 글자(base64)로 둠
+ if(r.ok)b=new Uint8Array(await r.arrayBuffer());else{r=await fetch('x/'+n.replace('.json','.txt'),o);if(!r.ok)throw 0;b=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0))}
+ const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},LK,b.slice(12));
  return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 function gate(why){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.append(g)}
  g.innerHTML=`<div class="gin"><p class="gbr">KOSCAN</p>${why=='stop'?'<h2>사용이 중지되었습니다</h2><p>다시 쓰시려면 링크를 주신 분께 문의해 주세요. 새 링크를 받으셨다면 아래에 붙여 넣어 주세요.</p>':'<h2>전용 링크로 열어 주세요</h2><p>받으신 링크를 눌러 열면 됩니다. 홈 화면 앱이나 다른 브라우저에서 열려 이 화면이 보이면, 받은 링크를 아래에 붙여 넣어 주세요.</p>'}
