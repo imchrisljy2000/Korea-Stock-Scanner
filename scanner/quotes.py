@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-DATA = ("data.json", "charts.json", "news.json", "version.json", "bot.json", "keys.json", "us.json")
+DATA = ("data.json", "charts.json", "news.json", "version.json", "bot.json", "keys.json", "us.json", "digest.json")
 OPEN, CLOSE = "09:00", "15:36"                     # 15:30 종가가 나올 때까지
 
 

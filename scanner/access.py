@@ -24,7 +24,7 @@ ENABLED = False      # 잠금 스위치. 지금은 지인들에게 자유롭게 
 ROOT = Path(__file__).resolve().parent.parent
 MEMBERS = ROOT / "access" / "members.bin"
 LOCKED = ("data.json", "charts.json", "news.json")         # 잠그는 자료. 회사 정보(firm)는 저장소에 공개로 있어 그대로 둠
-PLAIN = ("version.json", "bot.json", "us.json")                       # 잠그지 않는 작은 파일(새 버전 확인용)
+PLAIN = ("version.json", "bot.json", "us.json", "digest.json")                       # 잠그지 않는 작은 파일(새 버전 확인용)
 SITE_URL = "https://imchrisljy2000.github.io/Korea-Stock-Scanner/"
 KST = timezone(timedelta(hours=9))
 NAME = re.compile(r"^[0-9A-Za-z가-힣_. -]{1,20}$")

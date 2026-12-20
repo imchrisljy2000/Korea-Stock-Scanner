@@ -1019,3 +1019,22 @@ def test_quotes_build(tmp_path, monkeypatch):
     k = quotes.KST
     assert quotes.market_open(datetime(2026, 12, 21, 10, 0, tzinfo=k)) and not quotes.market_open(datetime(2026, 12, 20, 10, 0, tzinfo=k))
     assert not quotes.market_open(datetime(2026, 12, 21, 15, 40, tzinfo=k)) and not quotes.market_open(datetime(2026, 12, 25, 10, 0, tzinfo=k))
+
+
+def test_digest(tmp_path, monkeypatch):
+    from scanner import digest
+    from datetime import datetime
+    monkeypatch.setattr(digest, "STORE", tmp_path / "dg.json")
+    assert digest.body('<div id="articletxt">로봇 <b>계약</b> 체결<script>x()</script></div><!-- end -->') == "로봇 계약 체결"
+    news_ = dict(market=[dict(t="CES 앞두고 로봇", u="https://a/1", w="2026-12-20 10:00", d=0)],
+                 stocks=[dict(t="두산로보틱스 계약", u="https://a/2", w="2026-12-20 11:00", d=1, c="454910"), dict(t="공시: 유상증자", u="https://dart/3", a=0, c="000001", d=-1)])
+    stocks = [["454910", "두산로보틱스"], ["277810", "레인보우로보틱스"]]
+    asked = []
+    def call(p, k):
+        asked.append(p); return dict(one="계약을 맺었습니다", sum=["요약 하나"], mean="기대", rel=[dict(n="레인보우 로보틱스", w="같은 시장", d=1), dict(n="없는회사", w="x", d=1), dict(n="두산로보틱스", w="자기", d=1)], th=["로봇", "없는테마"])
+    out = digest.run(news_, stocks, ["로봇", "반도체"], datetime(2026, 12, 20, 12), key="k", fetch=lambda u: "본문", call=call)
+    assert set(out) == {"https://a/1", "https://a/2"} and len(asked) == 2 and "공시" not in "".join(asked)       # 공시는 원문 표로 따로 요약
+    assert out["https://a/2"]["rel"] == [dict(c="277810", w="같은 시장", d=1)] and out["https://a/2"]["th"] == ["로봇"]
+    again = digest.run(news_, stocks, ["로봇"], datetime(2026, 12, 20, 13), key="k", fetch=lambda u: "", call=call)
+    assert len(asked) == 2 and again == out                                                   # 한 번 만든 기사는 다시 묻지 않음
+    assert digest.run(news_, stocks, ["로봇"], datetime(2026, 12, 21), key="") == out        # 키가 없으면 쌓인 것만

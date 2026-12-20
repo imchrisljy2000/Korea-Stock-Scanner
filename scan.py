@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, config, data, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, years
+from scanner import access, config, data, digest, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, years
 from scanner.kis import Kis, KisError
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -168,6 +168,7 @@ def run(live=False, final=False):
     events.refresh()
     result["events"], result["ahead"] = events.upcoming(result, now_()), events.upcoming(result, now_(), days=5)
     codes = list(result["detail"])
+    result["grp"] = {k: [v, longterm.ISSUE_WORDS.get(k, "")] for k, v in longterm.GROUPS.items()}     # 소식 탭 테마 고르기용
     export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live or bool(os.getenv("GITHUB_ACTIONS")))))
     step("차트와 5분봉")
     print("소식 모으는 중...")
@@ -397,6 +398,11 @@ def holdings():
 def save_news(result, limit=None):
     n = news.gather({s[0]: s[1] for s in result["stocks"]}, limit=limit)
     (export.SITE / "news.json").write_text(json.dumps(n, ensure_ascii=False), encoding="utf-8")
+    try:                                                  # 기사 요약·수혜주(API 키가 있을 때). 실패해도 소식과 추천에는 영향 없음
+        dg = digest.run(n, result["stocks"], list(longterm.GROUPS))
+        (export.SITE / "digest.json").write_text(json.dumps(dg, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    except Exception as e:
+        print("  기사 요약을 건너뜁니다:", type(e).__name__)
     print(f"  시장 {len(n['market'])}건, 종목 {len(n['stocks'])}건" if n["ok"] else "  소식을 가져오지 못했습니다(후보 계산에는 영향 없음).")
     return n
 
