@@ -139,9 +139,12 @@ def daily(t: pd.DataFrame, kind: str, loss=frozenset()) -> pd.DataFrame:
     t = t.copy()
     r = CAL[kind].get("rest")
     t["gate"] = t.gate.astype(bool) & (np.arange(len(t)) < config.PICK_N)
+    if t.gate.sum() > config.SHOW_N:                         # 하루 최대 2종목: 확신이 높은 순(두 기간 모두 점수 순보다 조금 나음)
+        keep = t[t.gate].sort_values("conf", ascending=False, kind="stable").head(config.SHOW_N).index
+        t["gate"] = t.index.isin(keep)
     if r and len(t) and not t.gate.any():
         top = t.head(config.RESERVE_N)
-        top = (top[~top.index.isin(list(loss))] if r["loss"] else top).head(r["n"]).index
+        top = (top[~top.index.isin(list(loss))] if r["loss"] else top).head(min(r["n"], config.SHOW_N)).index
         t.loc[top, "gate"] = True
         t.loc[top, "prob"] = np.maximum(t.prob[top], r["win"])
     return t

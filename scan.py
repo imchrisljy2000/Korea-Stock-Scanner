@@ -349,6 +349,9 @@ def morning():
     moved = [dict(n=e["n"], c=e["c"], v=us.after_hours(e["s"], kw)) for e in events.upcoming(r, datetime.strptime(r["asof"] + " 15:30", "%Y-%m-%d %H:%M"))
              if e["w"] > 1 and e.get("s") and e["at"] <= now_().strftime("%Y-%m-%d %H:%M")]
     print("  미국:", us_, "실적 뒤:", [(e["n"], e["v"]) for e in moved], flush=True)
+    nq = us_.get("나스닥")
+    if nq and nq[0] >= r["asof"]:                      # 앱이 아침 주문 방식을 정하도록(나스닥이 크게 빠진 아침엔 스윙을 시가에)
+        (export.SITE / "us.json").write_text(json.dumps(dict(d=r["asof"], us=nq[0], v=nq[1], at=now_().strftime("%Y-%m-%d %H:%M"))), encoding="utf-8")
     r["news"] = news.gather({s[0]: s[1] for s in r["stocks"]}, limit=60)
     S, late = {s[0]: s[1] for s in r["stocks"]}, mark("overnight")
     sold = [[x[0], S.get(x[0], x[0])] for x in late.get("rows", [])] if late.get("day") == r["asof"] else []

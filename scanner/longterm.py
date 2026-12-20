@@ -26,7 +26,7 @@ from . import config
 from .data import CACHE
 
 FILE = CACHE / "marks" / "long2.json"
-VER = 5                                                     # 고르는 기준이 바뀌면 올림(바뀐 첫날 다시 고름)
+VER = 6                                                     # 고르는 기준이 바뀌면 올림(바뀐 첫날 다시 고름). 6: 테마 칸 하나를 2~6주짜리 이슈 칸으로
 # 투자 성향을 나중에 넣을 때: 성향마다 아래 값을 하나씩 더하고(검증한 값만), 성향마다 상태 파일과 알림 방을 따로 두면 됩니다.
 PROFILES = {"기본": dict(core=dict(n=2, w=.15, top=31), act=dict(n=4, w=.175, min_cap=3e11, small_cap=2e11, small_st=.5), cap=.20, boost=.15,
                        dip=dict(trail=.2, loss=.15), rule=dict(trail=.25, loss=.2))}
@@ -34,6 +34,13 @@ EXCLUDE = {"005930", "000660"}                              # 삼성전자·SK�
 PROFILE = "기본"
 _P = PROFILES[PROFILE]
 CORE, ACT, CAP, DIP, RULE = _P["core"], _P["act"], _P["cap"], _P["dip"], _P["rule"]
+# 이슈 칸: 테마 칸 4개 중 하나. 행사·뉴스로 기대가 몰리는 테마의 대표주를 2~6주만 들고 감
+ISSUE = dict(w=ACT["w"], loss=.10, trail=.12, maxd=30, gone=5)
+# 두 기간(2018~2023, 2024~2026) 모두 행사 15거래일 전부터 그 테마 큰 종목이 같은 해 다른 때보다 더 올랐던 행사만. 값: 파는 때
+# CES 로봇·AI·자율주행 큰 종목 5개(3천억 이상): 행사 끝까지 시장보다 +5.3%(6년 중 5년), +6.4%(3년 중 2년)
+# JP모건 헬스케어 바이오 큰 종목: 시작 전날까지 +0.8%(6년 중 4년), +10.0%(3년 모두). 해마다 한 번이라 표본이 적음
+PLAYS = {"CES": "end", "JP모건 헬스케어": "before"}
+PLAY_LEAD = 21                                              # 달력 21일 ≈ 15거래일 전부터
 N, SLOT = CORE["n"] + ACT["n"], ACT["w"]
 BIG, CAPMIN, ENTRY_GAP, COST = 150, 1e12, 10, .00215
 ETFS = {"069500": "KODEX 200", "153130": "KODEX 단기채권"}
@@ -110,6 +117,25 @@ def issues(day: str, news: dict | None) -> dict[str, str]:
         if n >= 3:
             out.setdefault(key, f"최근 5일 관련 뉴스 {n}건")
     return out
+
+
+def play(day: str) -> dict | None:
+    """지금 들어갈 수 있는(또는 들고 있어야 하는) 확인된 행사: 이름, 이슈 묶음, 파는 날, 이유."""
+    d0 = date.fromisoformat(day)
+    for s_, e_, name, keys, sure in sorted(events(d0.year) + events(d0.year + 1)):
+        if name not in PLAYS:
+            continue
+        out = e_ if PLAYS[name] == "end" else s_ - timedelta(1)
+        while out.weekday() > 4:
+            out -= timedelta(1)
+        if s_ - timedelta(PLAY_LEAD) <= d0 < out:
+            return dict(name=name, keys=keys, out=out.isoformat(), why=f"{name}({s_.month}/{s_.day}{'' if sure else '쯤'}) 앞두고",
+                        how="행사 끝나는 날 정리" if PLAYS[name] == "end" else "행사 시작 전 정리")
+    return None
+
+
+def members(themes: list, keys: list[str]) -> set[str]:
+    return {c for name, cs in themes for k in keys if re.search(GROUPS.get(k, re.escape(k)), name) for c in cs}
 
 
 def issue_map(themes: list, iss: dict) -> dict[str, str]:
@@ -363,9 +389,12 @@ def settle(state: dict, change: dict, up: bool, day: str, k2: float | None) -> N
     state.setdefault("nav", []).append([day, round(nav, 6), k2])
 
 
-def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series, hot: dict | None = None, label: dict | None = None) -> dict:
-    """하루치 판단. state를 고치고 그날 바뀐 것(산 것, 판 것, 덜어낼 것)을 돌려줍니다. check는 쓰지 않음(빈 칸은 그날 채움)."""
+def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series, hot: dict | None = None, label: dict | None = None,
+         ev: dict | None = None, mem: set | None = None) -> dict:
+    """하루치 판단. state를 고치고 그날 바뀐 것(산 것, 판 것, 덜어낼 것)을 돌려줍니다. check는 쓰지 않음(빈 칸은 그날 채움).
+    ev, mem: 지금 들어갈 수 있는 확인된 행사(play)와 그 테마 종목."""
     pos, day, bought, sold = state.setdefault("pos", {}), b.day, [], []
+    hot = hot or {}
     for c, p in list(pos.items()):
         a = b.a.get(c, np.nan)
         if not np.isfinite(a):
@@ -377,6 +406,21 @@ def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series, hot: di
         k, why = p.get("k", "flead" if p.get("dip") else "lead"), None
         if k == "core" or c in EXCLUDE:                       # 예전 방식(바탕) 종목은 새 기준으로 바뀔 때 정리됨
             why = "새 기준으로 다시 고름"
+        elif k == "issue":
+            ea, pk = b.at(c, p["in"]), b.peak(c, p["pkd"])
+            p["gone"] = 0 if (p.get("ev") or p.get("fill") or c in hot) else p.get("gone", 0) + 1
+            if p.get("ev") and day >= p["out"]:
+                why = f"{p['ev']} {'끝나' if PLAYS.get(p['ev']) == 'end' else '시작 전에'} 정리"
+            elif a < ea * (1 - ISSUE["loss"]):
+                why = f"산 값에서 {ISSUE['loss']:.0%} 넘게 빠짐"
+            elif not p.get("ev") and a < pk * (1 - ISSUE["trail"]):
+                why = f"최고점에서 {ISSUE['trail']:.0%} 넘게 빠짐"
+            elif not p.get("ev") and day_gap(p["in"], day) >= ISSUE["maxd"]:
+                why = f"{ISSUE['maxd']}거래일을 채움"
+            elif p["gone"] >= ISSUE["gone"]:
+                why = f"이슈가 {ISSUE['gone']}거래일 넘게 사라짐"
+            elif b.op.get(c, 1) < 0:
+                why = "영업적자로 돌아섬"
         else:
             ea, pk = b.at(c, p["in"]), b.peak(c, p["pkd"])
             rule = DIP if k == "flead" else RULE
@@ -406,9 +450,30 @@ def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series, hot: di
     def add(c, k, w, g):
         pos[c] = dict(**{"in": day}, pkd=day, e=float(b.close[c]), k=k, g=g, dip=k == "flead", dip0=k == "flead", w=w)
         bought.append(c)
-    hot, label = hot or {}, label or {}
+    label = label or {}
+    if not any(p.get("k") == "issue" for p in pos.values()):    # 이슈 칸: 확인된 행사 앞이면 그 테마의 가장 큰 종목, 아니면 이슈 테마의 대표
+        free = (b.big | b.mid) & ~pd.Series(b.mc.index.isin(list(pos) + list(recent)), b.mc.index)
+        pick, extra = None, {}
+        if ev and mem:
+            cand = b.mc[free & b.mc.index.isin(list(mem))].sort_values(ascending=False)
+            if len(cand):
+                pick, extra = cand.index[0], dict(ev=ev["name"], out=ev["out"], why=ev["why"])
+        if pick is None and hot:
+            hm = free & b.mc.index.isin(list(hot))
+            cand = b.leaders(hm) if up else pd.Series(dtype=float)
+            cand = cand if len(cand) else b.dips(hm)
+            if len(cand):
+                pick, extra = cand.index[0], dict(why=hot[cand.index[0]])
+        if pick is None:                                        # 이슈가 없으면 주도주로 채우고 30거래일 뒤 다시 고름(ETF는 10%까지만)
+            cand = b.leaders(free & b.mid) if up else pd.Series(dtype=float)
+            cand = cand if len(cand) else b.dips(free & b.mid)
+            if len(cand):
+                pick, extra = cand.index[0], dict(why="이슈가 없어 주도주로 채움", fill=1)
+        if pick is not None:
+            add(pick, "issue", ISSUE["w"], "mid")
+            pos[pick].update(extra)
     for g, conf, pool in (("big", CORE, b.big), ("mid", ACT, b.mid)):
-        room = conf["n"] - sum(p.get("g", "mid") == g for p in pos.values())
+        room = conf["n"] - sum(p.get("g", "mid") == g for p in pos.values()) - (g == "mid" and not any(p.get("k") == "issue" for p in pos.values()))     # 이슈 칸 자리는 비워 둠
         if room <= 0:
             continue
         lead, flead = b.leaders(pool), b.dips(pool)
@@ -453,6 +518,9 @@ def lines(b: Board, c: str, p: dict) -> list:
     if p.get("k") == "core":
         return []
     a, px, ea, pk = b.a[c], b.close[c], b.at(c, p["in"]), b.peak(c, p["pkd"])
+    if p.get("k") == "issue":
+        out = [[f"산 값에서 {ISSUE['loss']:.0%} 빠지면", ea * (1 - ISSUE["loss"]) / a * px]] + ([] if p.get("ev") else [[f"최고점에서 {ISSUE['trail']:.0%} 빠지면", pk * (1 - ISSUE["trail"]) / a * px]])
+        return [[n, int(round(v)), round(float(v / px - 1), 4)] for n, v in out]
     rule = DIP if p["dip"] else RULE
     out = [] if p["dip"] else [["200일선 아래로 내려가면", b.ma200[c] / a * px]]
     out += [[f"최고점에서 {rule['trail']:.0%} 빠지면", pk * (1 - rule["trail"]) / a * px], [f"산 값에서 {rule['loss']:.0%} 빠지면", ea * (1 - rule["loss"]) / a * px]]
@@ -476,7 +544,10 @@ def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list,
         ind = str(info.Industry.get(c, "")) if "Industry" in info else ""
         name, t = str(info.Name.get(c, c)), th.get(c, "지주사" if "기타 금융" in ind else ind[:8])
         status = 0 if room is None else 2 if room < .03 else 1 if room < .08 else 0
-        if c in hot and p.get("g") == "mid":
+        if k == "issue":
+            one = (f"{p.get('why', '')} · {p['out'][5:].replace('-', '/')} {'행사 끝나는 날' if PLAYS.get(p.get('ev')) == 'end' else '행사 시작 전'} 정리" if p.get("ev")
+                   else f"{p.get('why') or hot.get(c, '')} · 2~6주, 이슈가 사라지면 정리")
+        elif c in hot and p.get("g") == "mid":
             one = f"{hot[c]} 테마 대표"
         elif p["dip"]:
             one = f"지난 1년 {t} 주도주. 내림세 기준이라 고점에서 {DIP['trail']:.0%} 빠지면 정리"
@@ -486,7 +557,7 @@ def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list,
             one = f"{t} 대표, 6개월 {b.m6[c]:+.0%}" + (", 1년 고점 근처" if b.a[c] >= .95 * b.hi[c] else "")
         g = b.gop.get(c)
         rows.append(dict(c=c, n=name, th=t, w=round(now.get(c, p["w"]), 4), w0=p["w"], e=int(round(p["e"])), px=int(round(b.close[c])), d=p["in"], r=round(r, 4), dip=p["dip"], st=status, one=one, ln=ln, room=None if room is None else round(room, 4),
-                         k=k, g=p.get("g", "mid"), iss=hot.get(c), f=[["1년 주도 테마", pct(l250.get(c))], ["12개월 강도", pct(m12.get(c))], ["회사 크기", pct(size.get(c))], ["분기 이익 증가", pct(gq.get(c))]] if k != "lead"
+                         k=k, g=p.get("g", "mid"), iss=hot.get(c), ev=p.get("ev"), out=p.get("out"), why=p.get("why"), f=[["1년 주도 테마", pct(l250.get(c))], ["12개월 강도", pct(m12.get(c))], ["회사 크기", pct(size.get(c))], ["분기 이익 증가", pct(gq.get(c))]] if k != "lead"
                          else [["주도 테마", pct(lead.get(c))], ["6개월 강도", pct(m6.get(c))], ["회사 크기", pct(size.get(c))], ["이익 대비 싼 정도", pct(ey.get(c))]],
                          op=None if g is None or not np.isfinite(g) else round(float(g), 3),
                          note=note(b, c, p, room, t), sp=[int(round(v)) for v in b.cf[c].iloc[-63:].tolist() if np.isfinite(v)]))
@@ -520,7 +591,7 @@ def view(b: Board, state: dict, up: bool, gap, info: pd.DataFrame, themes: list,
     return dict(v=2, day=b.day, up=up, gap=None if gap is None else round(gap, 4), next=next_check(b.day), pos=rows, etf=etf, wait=wait,
                 tops=[[n, round(s, 4)] for n, s in tops], sold=state.get("trades", [])[-6:][::-1],
                 bought=[names.get(c, c) for c in change["bought"]], out=[[names.get(c, c), w] for c, w in change["sold"]],
-                trim=[[str(info.Name.get(c, c)), v] for c, v in change.get("trim", [])], res=RESULT, n=N, slot=SLOT, cap=CAP, core=CORE, act=ACT,
+                trim=[[str(info.Name.get(c, c)), v] for c, v in change.get("trim", [])], res=RESULT, n=N, slot=SLOT, cap=CAP, core=CORE, act=ACT, issue=ISSUE,
                 issues=sorted(set((iss or {}).values()))[:6],
                 live=live, profile=PROFILE)
 
@@ -616,6 +687,8 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
     news_f = CACHE.parent / "site" / "news.json"
     iss = issues(day, json.loads(news_f.read_text(encoding="utf-8")) if news_f.exists() else None)
     hot = issue_map(themes, iss)
+    ev = play(day)
+    mem = members(themes, ev["keys"]) if ev else set()
     b = Board(c, m.info, fin, st60, day, st250, st20, hot)
     label = theme_of(list(c.columns), themes, b.r20, m.info.Industry if "Industry" in m.info else None)
     etfs = etfs if etfs is not None else {k: etf_close(k) for k in ETFS}
@@ -623,14 +696,17 @@ def update(m, fin: dict, st60: pd.Series, themes: list, hist: pd.DataFrame | Non
     if state.get("day") == day and state.get("ver") == VER:
         change = state.get("change", dict(bought=[], sold=[], trim=[]))
     else:
-        reset = []
+        reset, old = [], {}
         if state.get("ver") != VER and state.get("pos"):        # 고르는 기준이 바뀌면 예전 종목을 정리하고 새 기준으로 다시 고름
             reset = [[c_, "새 기준으로 다시 고름"] for c_ in state["pos"]]
-            state = dict(trades=state.get("trades", []))
+            old = state["pos"]
+            state = {k: state[k] for k in ("trades", "book", "nav", "day") if k in state}     # 실전 기록은 이어 감
         roll(state, b, state.get("day"), etfs)
         first = not state.get("pos") and (not state.get("day") or bool(reset))
-        change = step(b, state, up, week_end(day) or first, m.info.Name, hot, label)
+        change = step(b, state, up, week_end(day) or first, m.info.Name, hot, label, ev, mem)
         again = {x[0] for x in reset} & set(change["bought"])       # 새 기준으로도 다시 뽑힌 종목은 그대로 들고 감(사고팔 일 없음)
+        for c_ in again:                                            # 산 날과 산 값은 처음 그대로
+            state["pos"][c_].update({k: old[c_][k] for k in ("in", "pkd", "e", "bd") if k in old[c_]})
         change["bought"] = [x for x in change["bought"] if x not in again]
         change["sold"] = [x for x in reset if x[0] not in again] + [list(x) for x in change["sold"]]
         change["trim"] = [list(x) for x in change["trim"]]
@@ -661,7 +737,8 @@ def message(v: dict, site: str = "") -> str:
         out += ["", "➡️➡️ <b>매수</b> 👈👈", ""]
         for q, x in enumerate(buy):
             near = max(x["ln"], key=lambda z: z[1]) if x["ln"] else None
-            kind = ("대형 주도주" if x.get("g") == "big" else "테마 대표주") + (" · " + x["iss"] if x.get("iss") else " · 지난 1년 주도주" if x.get("k") == "flead" else " · 추세 위 주도주")
+            kind = (f"이슈 칸 · {x.get('why') or ''} · " + (f"{x['out'][5:].replace('-', '/')} 정리 예정" if x.get("ev") else "2~6주") if x.get("k") == "issue" else
+                    ("대형 주도주" if x.get("g") == "big" else "테마 대표주") + (" · " + x["iss"] if x.get("iss") else " · 지난 1년 주도주" if x.get("k") == "flead" else " · 추세 위 주도주"))
             out += [num[q % 10], f"🎯 종목명 : <b>{esc(tag(x['n']))}</b>", f"💵 매수가 : {x['px']:,}원 근처 (오늘 종가)",
                     f"😨 정리선 : {near[1]:,}원 ({esc(near[0].replace(' 빠지면', '').replace('아래로 내려가면', '아래'))})" if near else "😨 정리선 : 앱에서 확인",
                     f"📊 비중 : {round(x['w'] * 200) / 2:g}%", f"💡 {esc(x['th'])} {kind}", ""]

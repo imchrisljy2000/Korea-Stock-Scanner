@@ -5,12 +5,13 @@ on:
     - cron: "32 21 * * 0-4"          # 한국 06:32
     - cron: "24 22 * * 0-4"          # 한국 07:24
   workflow_dispatch:
-permissions: {contents: read}
+permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: morning, cancel-in-progress: false}
 jobs:
   send:
     runs-on: ubuntu-latest
     timeout-minutes: 170
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -27,7 +28,8 @@ jobs:
         run: pip install -q cryptography && python -m scanner.access unpack "$RUNNER_TEMP/d" site
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-      - run: python -u scan.py --morning
+      - id: m
+        run: python -u scan.py --morning
         env:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
@@ -36,3 +38,23 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
+      - name: 간밤 나스닥을 앱에 올리기(크게 빠진 아침엔 스윙을 시가에 사도록 앱이 안내)
+        id: us
+        if: hashFiles('site/us.json') != ''
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          rm -rf "$RUNNER_TEMP/d" && git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
+          cp site/us.json "$RUNNER_TEMP/d/" && git checkout -- site 2>/dev/null; git clean -fdq site
+          python -c "import sys;from pathlib import Path;from scanner.quotes import build;build(Path('site'),Path(sys.argv[1]),Path('public'),None)" "$RUNNER_TEMP/d"
+          cd "$RUNNER_TEMP/d" && git add us.json && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "간밤 나스닥 $(date -u +%F)" && git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:data || true
+          echo ok=1 >> "$GITHUB_OUTPUT"
+      - if: steps.us.outputs.ok == '1'
+        uses: actions/configure-pages@v6
+      - if: steps.us.outputs.ok == '1'
+        uses: actions/upload-pages-artifact@v5
+        with: {path: public}
+      - id: deploy
+        if: steps.us.outputs.ok == '1'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5

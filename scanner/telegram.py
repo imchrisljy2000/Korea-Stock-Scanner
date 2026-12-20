@@ -121,7 +121,8 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
         out.append(f"⚡ {esc(e['n'])}: " + (f"시간외 <b>{e['v']:+.1f}%</b>" if e["v"] is not None else "시간외 시세를 받지 못했습니다. 뉴스를 확인하세요."))
     if sold:
         out += ["", "➖➖➖➖➖➖➖➖➖", "🌙 <b>어제 오버나잇을 샀다면</b>", "⏰ 오늘 아침 동시호가(8:30~9:00)에 시장가로 팔기", "🔹 " + ", ".join(f"<b>{esc(n)}</b>" for _, n in sold)]
-    count = 0
+    count, v = 0, (fresh.get("나스닥") or (0, None))[1]
+    drop = v is not None and v <= config.US_DROP
     for k in ("lead", "swing"):
         L = r["gate"][k][:r["cfg"]["pick"]]
         if not L:
@@ -133,16 +134,16 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
                 out += ["", f"🚫 <b>【 {esc(S[c][1])} 】</b> 사지 마세요", f"<blockquote>{esc((x.get('f') or {}).get('e', [x['t']])[0])}</blockquote>"]
                 continue
             count += 1
-            box = [f"🟢 살 가격 <b>{p[0]:,}</b>원 이하", f"🎯 <b>{p[2]:,}</b>원  🛑 <b>{p[1]:,}</b>원"] + [f"⚠️ {esc(e['n'])} 뒤 시간외 {e['v']:+.1f}%. 수량을 줄이거나 쉬세요" for e in hit]
+            box = ([f"🟢 <b>장 시작 동시호가에 시장가</b>로 사기", f"🎯 산 값 +{(p[2] / p[0] - 1) * 100:.0f}%  🛑 산 값 {(p[1] / p[0] - 1) * 100:.0f}%"] if drop and k == "swing" else
+                   [f"🟢 살 가격 <b>{p[0]:,}</b>원 이하", f"🎯 <b>{p[2]:,}</b>원  🛑 <b>{p[1]:,}</b>원"]) + [f"⚠️ {esc(e['n'])} 뒤 시간외 {e['v']:+.1f}%. 수량을 줄이거나 쉬세요" for e in hit]
             out += ["", f"{'⚠️' if hit else '✅'} <b>【 {esc(S[c][1])} 】</b>", "<blockquote>" + "\n".join(box) + "</blockquote>"]
-    v = (fresh.get("나스닥") or (0, None))[1]
     if count:
         out += ["", "➖➖➖➖➖➖➖➖➖", "💡 <b>오늘 아침 참고</b>"]
-        if v is not None and v <= -1.5:
-            out.append("미국이 크게 빠져 함께 싸게 시작하는 아침입니다. 과거에는 이런 날 지정가로 산 종목이 잘 회복했습니다.")
+        if drop:
+            out.append("미국이 크게 빠져 함께 싸게 시작하는 아침입니다. 과거 이런 날 스윙 추천을 장 시작 시장가로 산 종목은 승률 74~80%로 평소보다 좋았습니다. 오늘 스윙은 지정가 대신 시장가로 사세요.")
         elif v is not None and v > -.3:
             out.append("미국은 버텼습니다. 이런 날 혼자 싸게 시작하는 종목은 과거 성적이 좋지 않았습니다. 소식을 확인하고 수량을 줄이세요.")
-        out.append("8:30~9:00에 살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소")
+        out.append("주도 테마: 8:30~9:00에 살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소" if drop else "8:30~9:00에 살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소")
     lines = (r.get("news") or {}).get("market") or []
     if lines:
         out += ["", "📰 <b>밤사이 시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:4]]]
