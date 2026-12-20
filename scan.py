@@ -80,7 +80,7 @@ def pin(result, pins):
     if pins.get("day") != result["asof"]:
         return
     for k in ("lead", "swing"):
-        want = [c for c in pins[k] if k in result["detail"].get(c, {})]
+        want = [c for c in pins[k] if k in result["detail"].get(c, {})][:config.SHOW_N if k == "swing" else None]     # 스윙은 하루 최대 2종목
         if want:
             result["picks"][k] = (want + [c for c in result["picks"][k] if c not in want])[:config.RESERVE_N]
             result["gate"][k] = want
