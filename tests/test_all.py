@@ -989,3 +989,27 @@ def test_feedback_from_friends_reaches_me(monkeypatch, tmp_path):
     scan.holdings()
     assert any(c == "77" and "의견함을 열었습니다 · v1.1" in t for c, t in sent) and fw == [("77", 99, 6)]
     assert any(c == 99 and "의견함" in t for c, t in sent) and any(c == 99 and "고맙습니다" in t for c, t in sent) and not any("스팸" in t for _, t in sent)
+
+
+def test_quotes_build(tmp_path, monkeypatch):
+    import pandas as pd
+    from datetime import datetime
+    from scanner import quotes
+    monkeypatch.setenv("GITHUB_ACTIONS", "1")
+    site, data, pub = tmp_path / "site", tmp_path / "d", tmp_path / "pub"
+    site.mkdir(); data.mkdir()
+    (site / "index.html").write_text("<script>const APPV='';</script>", encoding="utf-8")
+    (data / "data.json").write_text(json.dumps({"stocks": [["005930"], ["000660"]]}), encoding="utf-8")
+    (data / "version.json").write_text(json.dumps({"v": "x", "a": "old"}), encoding="utf-8")
+    assert quotes.codes_of(data) == ["005930", "000660"]
+    q = pd.DataFrame({"Close": [71000.0, 0.0], "base": [70000.0, 1.0]}, index=["005930", "000660"])
+    t = quotes.table(q, datetime(2026, 12, 21, 10, 2, 3, tzinfo=quotes.KST))
+    assert t["t"] == "2026-12-21 10:02:03" and t["q"] == {"005930": [71000, round(71000 / 70000 - 1, 5)]}
+    h = quotes.build(site, data, pub, t)
+    v = json.loads((pub / "version.json").read_text())
+    assert v["v"] == "x" and v["a"] == h and f"APPV='{h}'" in (pub / "index.html").read_text()
+    assert json.loads((pub / "quotes.json").read_text())["q"]["005930"][0] == 71000 and (pub / "data.json").exists()
+    assert "APPV=''" in (site / "index.html").read_text()          # 저장소 화면은 그대로
+    k = quotes.KST
+    assert quotes.market_open(datetime(2026, 12, 21, 10, 0, tzinfo=k)) and not quotes.market_open(datetime(2026, 12, 20, 10, 0, tzinfo=k))
+    assert not quotes.market_open(datetime(2026, 12, 21, 15, 40, tzinfo=k)) and not quotes.market_open(datetime(2026, 12, 25, 10, 0, tzinfo=k))

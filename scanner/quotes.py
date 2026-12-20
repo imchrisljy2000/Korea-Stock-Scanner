@@ -1,0 +1,108 @@
+"""장중 실시간 가격: 증권사 현재가를 2분쯤마다 받아 앱에 quotes.json으로 올립니다.
+
+장중 스캔(확률 계산)은 7분쯤 걸리고 GitHub 예약이 자주 밀려 가격이 40~50분씩 늦었습니다.
+그래서 가격만 따로, 짧게 끝나는 실행을 장 마감까지 이어서 돌립니다(한 번 끝나면 다음 실행을 스스로 켬).
+
+    python -m scanner.quotes build <사이트 폴더> <data 브랜치 폴더> <공개용 폴더>
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+KST = timezone(timedelta(hours=9))
+DATA = ("data.json", "charts.json", "news.json", "version.json", "bot.json", "keys.json")
+OPEN, CLOSE = "09:00", "15:36"                     # 15:30 종가가 나올 때까지
+
+
+def market_open(now: datetime | None = None) -> bool:
+    from . import config
+    now = now or datetime.now(KST)
+    return now.weekday() < 5 and now.strftime("%Y-%m-%d") not in config.HOLIDAYS and OPEN <= now.strftime("%H:%M") < CLOSE
+
+
+def codes_of(data: Path) -> list[str]:
+    try:
+        return [a[0] for a in json.loads((Path(data) / "data.json").read_text(encoding="utf-8"))["stocks"]]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+def table(q, now: datetime) -> dict:
+    """현재가 표 → 앱이 읽는 모양. q: 종목코드 → Close(현재가), base(전날 종가)."""
+    out = {}
+    for c, r in q.iterrows():
+        p, b = float(r.get("Close") or 0), float(r.get("base") or 0)
+        if p > 0:
+            out[str(c)] = [int(p) if p == int(p) else p, round(p / b - 1, 5) if b > 0 else None]
+    return dict(t=now.strftime("%Y-%m-%d %H:%M:%S"), q=out)
+
+
+def build(site: Path, data: Path, pub: Path, quotes: dict | None) -> str:
+    """저장소 화면(site) + 지금 올라가 있는 자료(data 브랜치) + 새 가격 → 공개용 폴더. 화면 지문(APPV)도 스캔 때와 같게 적습니다."""
+    from .access import stamp
+    site, data, pub = Path(site), Path(data), Path(pub)
+    shutil.rmtree(pub, ignore_errors=True)
+    shutil.copytree(site, pub, ignore=shutil.ignore_patterns(*DATA, "x", "quotes.json"))
+    for n in DATA:
+        if (data / n).exists():
+            shutil.copy(data / n, pub / n)
+    if (data / "x").is_dir():
+        shutil.copytree(data / "x", pub / "x")
+    if quotes:
+        (pub / "quotes.json").write_text(json.dumps(quotes, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    h = stamp(pub)
+    if h and (pub / "version.json").exists():
+        v = json.loads((pub / "version.json").read_text(encoding="utf-8"))
+        v["a"] = h
+        (pub / "version.json").write_text(json.dumps(v), encoding="utf-8")
+    return h
+
+
+def output(**kw):
+    f = os.getenv("GITHUB_OUTPUT")
+    if f:
+        with open(f, "a", encoding="utf-8") as o:
+            for k, v in kw.items():
+                o.write(f"{k}={v}\n")
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 4 or argv[0] != "build":
+        print(__doc__)
+        return 2
+    site, data, pub = map(Path, argv[1:])
+    now = datetime.now(KST)
+    if not market_open(now):
+        print("장중이 아니라 가격을 받지 않습니다.")
+        output(ok=0, more=0)
+        return 0
+    codes = codes_of(data)
+    if not codes:
+        print("종목 목록이 없어 멈춥니다.")
+        output(ok=0, more=1)
+        return 0
+    from .kis import Kis, KisError
+    try:
+        q = Kis().quotes(codes, print)
+    except KisError as e:
+        print("가격을 받지 못했습니다:", e)
+        output(ok=0, more=1)
+        return 0
+    if len(q) < 0.8 * len(codes):
+        print(f"가격을 {len(q)}종목밖에 받지 못해 이번에는 올리지 않습니다.")
+        output(ok=0, more=1)
+        return 0
+    t = datetime.now(KST)
+    build(site, data, pub, table(q, t))
+    print(f"{len(q):,}종목 가격을 {t:%H:%M:%S} 기준으로 만들었습니다.")
+    output(ok=1, more=int(market_open(t + timedelta(minutes=1))))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
