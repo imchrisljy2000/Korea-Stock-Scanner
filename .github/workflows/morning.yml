@@ -5,7 +5,7 @@ on:
     - cron: "32 21 * * 0-4"          # 한국 06:32
     - cron: "24 22 * * 0-4"          # 한국 07:24
   workflow_dispatch:
-permissions: {contents: write, pages: write, id-token: write}
+permissions: {contents: write, pages: write, id-token: write, actions: write}
 concurrency: {group: morning, cancel-in-progress: false}
 jobs:
   send:
@@ -58,3 +58,11 @@ jobs:
         if: steps.us.outputs.ok == '1'
         continue-on-error: true
         uses: actions/deploy-pages@v5
+      - name: 9시에 실시간 가격과 장중 계산 켜기(GitHub 예약이 늦거나 안 켜지는 날 대비)
+        if: always() && !cancelled()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          now=$(date +%s); open=$(TZ=Asia/Seoul date -d "09:00:20" +%s)
+          [ "$now" -lt "$open" ] && [ $((open - now)) -lt 7200 ] && sleep $((open - now))
+          t=$(TZ=Asia/Seoul date +%H%M)
+          if [ "$t" -ge 0900 ] && [ "$t" -le 1530 ]; then gh workflow run quotes.yml -R "$GITHUB_REPOSITORY"; gh workflow run intraday.yml -R "$GITHUB_REPOSITORY"; fi
