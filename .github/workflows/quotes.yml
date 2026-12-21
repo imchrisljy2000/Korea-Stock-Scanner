@@ -8,7 +8,7 @@ concurrency: {group: quotes, cancel-in-progress: false}   # 하나만 돌고 하
 jobs:
   quotes:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v7
@@ -24,7 +24,7 @@ jobs:
       - id: q
         name: 전 종목 현재가 받기
         run: python -u -m scanner.quotes build site "$RUNNER_TEMP/d" public
-        timeout-minutes: 3
+        timeout-minutes: 4
         env:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
@@ -58,7 +58,7 @@ jobs:
         continue-on-error: true
         uses: actions/deploy-pages@v5
       - name: 다음 가격 받기를 켜고, 장중 스캔이 15분 넘게 밀렸으면 함께 켜기
-        if: always() && !cancelled() && steps.q.outputs.more != '0'
+        if: always() && steps.q.outputs.more != '0'     # 가격 받기가 실패·시간 초과여도 이어 달림
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           gh workflow run quotes.yml -R "$GITHUB_REPOSITORY"

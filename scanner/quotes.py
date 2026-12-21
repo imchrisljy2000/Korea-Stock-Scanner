@@ -86,13 +86,21 @@ def main(argv: list[str]) -> int:
         print("종목 목록이 없어 멈춥니다.")
         output(ok=0, more=1)
         return 0
+    import signal
     from .kis import Kis, KisError
+
+    def late(*_):
+        raise TimeoutError
+    signal.signal(signal.SIGALRM, late)
+    signal.alarm(int(os.getenv("QUOTE_LIMIT", "150")))      # 장중 계산과 겹쳐 증권사가 느릴 때는 이번 차례를 넘기고 다음에 다시
     try:
         q = Kis().quotes(codes, print)
-    except KisError as e:
-        print("가격을 받지 못했습니다:", e)
+    except (KisError, TimeoutError) as e:
+        print("가격을 제때 받지 못해 이번에는 넘어갑니다:", type(e).__name__)
         output(ok=0, more=1)
         return 0
+    finally:
+        signal.alarm(0)
     if len(q) < 0.8 * len(codes):
         print(f"가격을 {len(q)}종목밖에 받지 못해 이번에는 올리지 않습니다.")
         output(ok=0, more=1)
