@@ -10,7 +10,7 @@ concurrency: {group: morning, cancel-in-progress: false}
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 230
     environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v7
