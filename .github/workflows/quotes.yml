@@ -23,8 +23,7 @@ jobs:
         run: git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
       - id: q
         name: 전 종목 현재가 받기
-        run: python -u -m scanner.quotes build site "$RUNNER_TEMP/d" public
-        timeout-minutes: 4
+        run: timeout -k 10 170 python -u -m scanner.quotes build site "$RUNNER_TEMP/d" public || echo "more=1" >> "$GITHUB_OUTPUT"     # 느리면 이번 차례만 넘김(단계 시간 초과는 이어 달리기를 끊어서 쓰지 않음)
         env:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
