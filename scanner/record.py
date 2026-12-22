@@ -78,13 +78,14 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
     else:
         rec["days"].append(r["asof"])
     sent = [x for x in (late or {}).get("rows", []) if x[0] in names] if late and late["day"] == r["asof"] else []
-    if sent:
+    told = bool(late) and late["day"] == r["asof"] and "rows" in late      # 쉬라고 알린 날(빈 목록)도 알린 것
+    if told:
         rec.setdefault("late", {})[r["asof"]] = dict(sent=[x[0] for x in sent], close=r["gate"]["overnight"][:r["cfg"]["pick"]], pre=late.get("pre", {}))
         for rank, (c, pr, s, t) in enumerate(sent, 1):
             px = names[c][3]
             rec["rows"].append(dict(d=r["asof"], at=late["at"], k="overnight", r=rank, c=c, n=names[c][1], px=px, e=px, s=s, t=t, pr=pr, st="대기"))
     for k in KINDS:
-        if k == "overnight" and sent:
+        if k == "overnight" and told:
             continue
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]

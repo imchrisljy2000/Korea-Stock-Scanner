@@ -70,9 +70,11 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     for k in kinds:
         if k == "day":                                      # 추천하지 않는 방식은 싣지 않음
             continue
-        good = [c for c in r["gate"][k] if not cut(c, k)] or [c for c in r["picks"][k] if not cut(c, k)][:2]     # 추천이 모두 악재로 빠지면 다음 순위로 채움
+        good = [c for c in r["gate"][k] if not cut(c, k)] or ([] if k == "overnight" else [c for c in r["picks"][k] if not cut(c, k)][:2])     # 추천이 모두 악재로 빠지면 다음 순위로 채움(오버나잇은 쉼)
         out += ["", "➖➖➖➖➖➖➖➖➖", f"{ICON[k]} <b>{KINDS[k]}</b>"]
-        if k in LIMIT:
+        if k == "overnight" and not good:
+            pass
+        elif k in LIMIT:
             out.append("🛒 오늘 장 마감 때(15:20~15:30) 사려면 아래 가격" if live else "⏰ 다음 거래일 아침 8:30~9:00 주문")
         else:
             out.append("🛒 오늘 장 마감 때(15:20~15:30) 사서 다음 거래일 9시에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
@@ -96,7 +98,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         for code in [c for c in r["gate"][k] if cut(c, k)]:
             out += ["", f"🚫 <b>{esc(S[code][1])}</b> 제외", told(worst[code])]
         if not good:
-            out += ["", "지금 조건에 맞는 종목이 없습니다."]
+            out += ["", "😴 <b>오늘은 쉬기</b>", "모델이 충분히 확신하는 종목이 없습니다. 이런 날 고른 종목은 과거 승률이 51~53%로 동전 던지기에 가까웠습니다."] if k == "overnight" else ["", "지금 조건에 맞는 종목이 없습니다."]
     lines = (r.get("news") or {}).get("market") or []
     if lines:
         out += ["", "➖➖➖➖➖➖➖➖➖", "📰 <b>시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:3]]]

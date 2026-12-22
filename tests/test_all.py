@@ -489,6 +489,7 @@ def test_record_scores_the_overnight_list_people_got(market):
     day = datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16)
     assert record.add(rec, r, day, late) and [x["c"] for x in rec["rows"] if x["k"] == "overnight"] == [c]
     assert rec["late"][r["asof"]]["close"] == r["gate"]["overnight"] and any(x["k"] == "swing" for x in rec["rows"])
+    assert record.add(rec, r, day, late | dict(rows=[])) and not [x for x in rec["rows"] if x["k"] == "overnight"]      # 쉬라고 알린 날은 채점할 것이 없음
     assert record.add(rec, r, day, late | dict(day="2000-01-01")) and [x["c"] for x in rec["rows"] if x["k"] == "overnight"] == r["gate"]["overnight"]
 
 
@@ -660,7 +661,7 @@ def test_there_is_always_a_pick():
     t = pd.DataFrame(dict(s=range(20, 0, -1), prob=.6, conf=.1, gate=False), index=codes)
     g = model.daily(t, "swing", {"000000", "000003"})
     assert list(g.index[g.gate]) == ["000001", "000002"] and g.prob["000001"] == model.CAL["swing"]["rest"]["win"] and g.prob["000000"] == .6
-    assert list(model.daily(t, "overnight").query("gate").index) == codes[:2]
+    assert not model.daily(t, "overnight").gate.any()                          # 오버나잇은 확신 종목이 없으면 쉼
     t.loc["000003", "gate"] = t.loc["000009", "gate"] = True                 # 5위 안에 확신 높은 종목이 있으면 그 종목만
     assert list(model.daily(t, "swing", {"000000"}).query("gate").index) == ["000003"]
     t.loc[["000000", "000001", "000002"], "gate"] = True; t.loc["000002", "conf"] = .9; t.loc["000000", "conf"] = .5   # 넘은 종목이 많으면 확신 높은 2종목만
@@ -669,7 +670,7 @@ def test_there_is_always_a_pick():
 
 def test_scan_never_leaves_a_day_empty(market):
     r = export.scan(market)
-    assert r["gate"]["swing"] and r["gate"]["overnight"] and set(r["gate"]["swing"]) <= set(r["picks"]["swing"])
+    assert r["gate"]["swing"] and set(r["gate"]["overnight"]) <= set(r["picks"]["overnight"]) and set(r["gate"]["swing"]) <= set(r["picks"]["swing"])
 
 
 def test_unfinished_day_is_not_used_as_close(monkeypatch, tmp_path):
@@ -1117,3 +1118,11 @@ def test_flows_time_limit(tmp_path, monkeypatch):
         def _login(self): pass
     flows.auto(K(), tmp_path, chunk=5)
     assert not (tmp_path / "hist" / "empty.txt").exists()
+
+
+def test_overnight_rest_message(market):
+    """오버나잇 추천이 없는 날에는 다른 종목으로 채우지 않고 쉬라고 알림."""
+    r = export.scan(market); r["gate"]["overnight"] = []
+    x = telegram.message(r, "", ["overnight"])
+    assert "오늘은 쉬기" in x and "【" not in x and "사서 다음 거래일" not in x
+    assert model.CAL["overnight"]["gate"] == .65 and "rest" not in model.CAL["overnight"]
