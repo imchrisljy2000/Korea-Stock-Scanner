@@ -1,0 +1,62 @@
+name: 수급 자료 모으기
+on:
+  schedule:
+    - cron: "33 11 * * 1-5"       # 한국 20:33 (그날 투자자별 자료가 다 나온 뒤)
+  workflow_dispatch:
+    inputs:
+      mode: {description: "probe / daily / backfill", default: daily}
+      parts: {description: "backfill 나눌 수", default: "1"}
+permissions: {contents: write}
+concurrency: {group: collect, cancel-in-progress: false}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {idx: "${{ steps.p.outputs.idx }}"}
+    steps:
+      - id: p
+        run: |
+          n="${{ github.event.inputs.parts || '1' }}"
+          echo "idx=$(python3 -c "import json;print(json.dumps(list(range(int('$n')))))")" >> "$GITHUB_OUTPUT"
+  collect:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {max-parallel: 1, fail-fast: false, matrix: {part: "${{ fromJSON(needs.plan.outputs.idx) }}"}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - id: tok
+        uses: actions/cache/restore@v6     # 로그인 보관(로그인할 때마다 알림톡이 와서 하루 한 번만)
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}", restore-keys: kistok-}
+      - run: sha1sum cache/kis_token.bin 2>/dev/null > "$RUNNER_TEMP/tok0" || true
+      - name: 모으기
+        run: python -u -m scanner.flows "${{ github.event.inputs.mode || 'daily' }}" "$RUNNER_TEMP/f" "${{ matrix.part }}" "${{ github.event.inputs.parts || '1' }}"
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - id: tokch
+        if: always()
+        run: if [ -f cache/kis_token.bin ] && ! sha1sum -c "$RUNNER_TEMP/tok0" > /dev/null 2>&1; then echo "new=1" >> "$GITHUB_OUTPUT"; fi
+      - if: always() && steps.tokch.outputs.new == '1'
+        uses: actions/cache/save@v6
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}-${{ matrix.part }}"}
+      - name: flows 브랜치에 쌓기
+        if: github.event.inputs.mode != 'probe'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for k in 1 2 3; do
+            rm -rf "$RUNNER_TEMP/fb"
+            if git ls-remote --exit-code "$URL" refs/heads/flows > /dev/null; then git clone -q --depth 1 -b flows "$URL" "$RUNNER_TEMP/fb"
+            else mkdir -p "$RUNNER_TEMP/fb" && git init -q -b flows "$RUNNER_TEMP/fb" && git -C "$RUNNER_TEMP/fb" remote add origin "$URL"; fi
+            cp -r "$RUNNER_TEMP/f/." "$RUNNER_TEMP/fb/"
+            cd "$RUNNER_TEMP/fb" && git add -A
+            git diff --cached --quiet && exit 0
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "수급 $(TZ=Asia/Seoul date '+%F %H:%M')"
+            git push -q origin flows && exit 0
+            cd - > /dev/null; sleep 10
+          done
+          exit 1

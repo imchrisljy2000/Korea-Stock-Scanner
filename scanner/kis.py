@@ -1,6 +1,6 @@
 """한국투자증권 Open API: 시세 조회 전용.
 
-이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 여섯 개만 호출할 수 있게 막아 두었습니다.
+이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 아홉 개만 호출할 수 있게 막아 두었습니다.
 주소와 필드 이름은 공식 저장소(koreainvestment/open-trading-api)를 따랐습니다.
 """
 from __future__ import annotations
@@ -23,7 +23,10 @@ ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 �
            QUOTE + "inquire-investor": "FHKST01010900",       # 투자자별 매매동향
            "/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice": "FHKST03030200",      # 미국 지수
            "/uapi/overseas-price/v1/quotations/inquire-time-itemchartprice": "HHDFS76950200",       # 미국 주식 분봉(시간외 포함)
-           QUOTE + "inquire-time-dailychartprice": "FHKST03010230"}   # 하루치 1분봉(한 번에 최대 120개)
+           QUOTE + "inquire-time-dailychartprice": "FHKST03010230",   # 하루치 1분봉(한 번에 최대 120개)
+           QUOTE + "investor-trade-by-stock-daily": "FHPTJ04160001",  # 종목별 투자자 매매동향(일별)
+           QUOTE + "program-trade-by-stock-daily": "FHPPG04650201",   # 종목별 프로그램 매매(일별)
+           QUOTE + "daily-short-sale": "FHPST04830000"}                # 공매도 일별
 TOKEN = Path(__file__).resolve().parent.parent / "cache" / "kis_token.bin"
 WARN = {"02": "투자경고", "03": "투자위험"}
 
