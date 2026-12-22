@@ -1038,3 +1038,29 @@ def test_digest(tmp_path, monkeypatch):
     again = digest.run(news_, stocks, ["로봇"], datetime(2026, 12, 20, 13), key="k", fetch=lambda u: "", call=call)
     assert len(asked) == 2 and again == out                                                   # 한 번 만든 기사는 다시 묻지 않음
     assert digest.run(news_, stocks, ["로봇"], datetime(2026, 12, 21), key="") == out        # 키가 없으면 쌓인 것만
+
+
+def test_flows_paging():
+    """수급 자료: 날짜를 당겨 가며 이어 받고, 시작일에서 멈추며, 세 자료를 날짜로 합침."""
+    from datetime import datetime, timedelta
+    from scanner import flows
+    days = [d.strftime("%Y%m%d") for d in pd.bdate_range("2025-01-02", "2025-06-30")]
+
+    class F:
+        calls = 0
+
+        def get(self, path, q):
+            F.calls += 1
+            if path == flows.SHORT:
+                got = [d for d in days if q["FID_INPUT_DATE_1"] <= d <= q["FID_INPUT_DATE_2"]][-100:]
+                return dict(output2=[dict(stck_bsop_date=d, ssts_tr_pbmn="5", ssts_tr_pbmn_rlim="1.5") for d in got[::-1]])
+            got = [d for d in days if d <= q["FID_INPUT_DATE_1"]][-30:]
+            if path == flows.INV:
+                return dict(output2=[{"stck_bsop_date": d, **{f: "1" for f in flows.IFIELDS.values()}} for d in got[::-1]])
+            return dict(output=[dict(stck_bsop_date=d, whol_smtn_ntby_tr_pbmn="7") for d in got[::-1]])
+    rows = flows.one(F(), "005930", "20250630", "20250301")
+    ds = [r["d"] for r in rows]
+    assert ds == [d for d in days if "20250301" <= d <= "20250630"]
+    assert rows[0]["fr"] == 1 and rows[0]["prog"] == 7 and rows[0]["ss"] == 5 and rows[-1]["ssr"] == 1.5
+    assert F.calls < 20
+    assert flows.quiet(datetime(2026, 12, 22, 9, 0)) and not flows.quiet(datetime(2026, 12, 22, 23, 0)) and not flows.quiet(datetime(2026, 12, 26, 12, 0))

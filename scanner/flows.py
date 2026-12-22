@@ -124,37 +124,58 @@ def probe(kis: Kis) -> None:
                 print(f"{code} {day}: 실패 {e}", flush=True)
 
 
+def quiet(t: datetime) -> bool:
+    """아침 알림·장중 시세·장 마감 작업이 한투를 쓰는 때(06:40~17:00, 평일)."""
+    return t.weekday() < 5 and "0640" <= t.strftime("%H%M") < "1700"
+
+
 def run(mode: str, out: str, part: int = 0, parts: int = 1, start: str = "20170101") -> None:
     kis = Kis()
     if mode == "probe":
         return probe(kis)
     now = datetime.now(KST)
     day = now.strftime("%Y%m%d")
-    codes = universe()
+    if mode == "backfill":                               # 지금은 없어진 종목까지(살아남은 종목만 보면 연구가 유리하게 나옴)
+        codes = (Path(__file__).resolve().parent / "assets" / "flow_codes.txt").read_text().split()
+        kis.delay, threads = .07, 32                     # 밤에만 돌리므로 한도(초당 20회) 안에서 빠르게
+        if quiet(now):
+            print("장 시간 앞뒤라 쉽니다(다른 작업이 한투를 씀)."); return
+    else:
+        codes, threads = universe(), 12
     codes = codes[part::parts]
     first = start if mode == "backfill" else (now - timedelta(days=12)).strftime("%Y%m%d")
     t0, rows, bad = time.time(), [], 0
     kis._login()
 
     def job(c):
+        if mode == "backfill" and quiet(datetime.now(KST)):
+            return "skip"
         try:
             return one(kis, c, day, first)
         except KisError:
             return None
-    with ThreadPoolExecutor(12) as ex:
-        for k, r in enumerate(ex.map(job, codes), 1):
-            if r is None:
+    skipped = []
+    with ThreadPoolExecutor(threads) as ex:
+        for k, (c, r) in enumerate(zip(codes, ex.map(job, codes)), 1):
+            if r == "skip":
+                skipped.append(c)
+            elif r is None:
                 bad += 1
+                skipped.append(c)
             else:
                 rows += r
             if k % 200 == 0:
                 print(f"  {k}/{len(codes)} 종목, {len(rows)}줄, {int(time.time() - t0)}초", flush=True)
-    print(f"{mode}: {len(codes)}종목 중 실패 {bad}, {len(rows)}줄, {int(time.time() - t0)}초", flush=True)
+    print(f"{mode}: {len(codes)}종목 중 실패 {bad}, 미룸 {len(skipped) - bad}, {len(rows)}줄, {int(time.time() - t0)}초", flush=True)
     if not rows:
         raise SystemExit(1)
     root = Path(out)
     if mode == "backfill":
-        save(rows, root / "hist" / f"part{part:02d}of{parts:02d}.csv.gz")
+        tag = f"part{part:02d}of{parts:02d}"
+        save(rows, root / "hist" / f"{tag}.csv.gz")
+        miss = root / "hist" / f"{tag}.todo.txt"
+        if skipped:
+            miss.write_text("\n".join(skipped) + "\n")
     else:                                                # 날짜별 파일로 나눠 저장(같은 날 파일은 새 값으로 바꿈)
         df = pd.DataFrame(rows, columns=COLS)
         for d, g in df.groupby("d"):

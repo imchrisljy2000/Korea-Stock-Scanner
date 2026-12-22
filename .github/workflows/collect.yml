@@ -6,6 +6,7 @@ on:
     inputs:
       mode: {description: "probe / daily / backfill", default: daily}
       parts: {description: "backfill 나눌 수", default: "1"}
+      only: {description: "이번에 돌릴 조각 번호(예: 0,1,2). 비우면 전부", default: ""}
 permissions: {contents: write}
 concurrency: {group: collect, cancel-in-progress: false}
 jobs:
@@ -15,8 +16,8 @@ jobs:
     steps:
       - id: p
         run: |
-          n="${{ github.event.inputs.parts || '1' }}"
-          echo "idx=$(python3 -c "import json;print(json.dumps(list(range(int('$n')))))")" >> "$GITHUB_OUTPUT"
+          n="${{ github.event.inputs.parts || '1' }}"; o="${{ github.event.inputs.only }}"
+          echo "idx=$(python3 -c "import json;print(json.dumps([int(x) for x in '$o'.split(',')] if '$o'.strip() else list(range(int('$n')))))")" >> "$GITHUB_OUTPUT"
   collect:
     needs: plan
     runs-on: ubuntu-latest
