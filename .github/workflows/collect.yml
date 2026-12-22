@@ -2,9 +2,11 @@ name: 수급 자료 모으기
 on:
   schedule:
     - cron: "33 11 * * 1-5"       # 한국 20:33 (그날 투자자별 자료가 다 나온 뒤)
+    - cron: "7 12 * * *"          # 한국 21:07 과거치 이어 채우기(다 채우면 바로 끝남)
+    - cron: "7 1 * * 0,6"         # 주말 낮 10:07 과거치 이어 채우기
   workflow_dispatch:
     inputs:
-      mode: {description: "probe / daily / backfill", default: daily}
+      mode: {description: "probe / daily / backfill / auto", default: daily}
       parts: {description: "backfill 나눌 수", default: "1"}
       only: {description: "이번에 돌릴 조각 번호(예: 0,1,2). 비우면 전부", default: ""}
 permissions: {contents: write}
@@ -32,8 +34,18 @@ jobs:
         uses: actions/cache/restore@v6     # 로그인 보관(로그인할 때마다 알림톡이 와서 하루 한 번만)
         with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}", restore-keys: kistok-}
       - run: sha1sum cache/kis_token.bin 2>/dev/null > "$RUNNER_TEMP/tok0" || true
+      - id: m
+        run: |
+          M="${{ github.event.inputs.mode }}"
+          if [ -z "$M" ]; then if [ "${{ github.event.schedule }}" = "33 11 * * 1-5" ]; then M=daily; else M=auto; fi; fi
+          echo "mode=$M" >> "$GITHUB_OUTPUT"
+      - name: 과거치 이어 채우기 준비
+        if: steps.m.outputs.mode == 'auto'
+        env:
+          TOKEN: ${{ github.token }}
+        run: git clone -q --depth 1 -b flows "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/f"
       - name: 모으기
-        run: python -u -m scanner.flows "${{ github.event.inputs.mode || 'daily' }}" "$RUNNER_TEMP/f" "${{ matrix.part }}" "${{ github.event.inputs.parts || '1' }}"
+        run: python -u -m scanner.flows "${{ steps.m.outputs.mode }}" "$RUNNER_TEMP/f" "${{ matrix.part }}" "${{ github.event.inputs.parts || '1' }}"
         env:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
@@ -44,7 +56,7 @@ jobs:
         uses: actions/cache/save@v6
         with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}-${{ matrix.part }}"}
       - name: flows 브랜치에 쌓기
-        if: github.event.inputs.mode != 'probe'
+        if: steps.m.outputs.mode != 'probe' && steps.m.outputs.mode != 'auto'
         env:
           TOKEN: ${{ github.token }}
         run: |

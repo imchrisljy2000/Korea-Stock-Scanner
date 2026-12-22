@@ -129,10 +129,83 @@ def quiet(t: datetime) -> bool:
     return t.weekday() < 5 and "0640" <= t.strftime("%H%M") < "1700"
 
 
+def done_codes(hist: Path) -> set[str]:
+    out = set()
+    for f in hist.glob("*.csv.gz"):
+        try:
+            out |= set(pd.read_csv(f, usecols=["c"], dtype={"c": str}).c.unique())
+        except Exception:
+            pass
+    return out
+
+
+def push(fb: Path, msg: str) -> bool:
+    """flows 브랜치에 올리기(주소에 든 토큰이 출력되지 않게 결과는 숨김)."""
+    import subprocess
+    g = lambda *a: subprocess.run(["git", "-C", str(fb), *a], capture_output=True, text=True)
+    g("add", "-A")
+    if g("diff", "--cached", "--quiet").returncode == 0:
+        return True
+    g("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-qm", msg)
+    for _ in range(3):
+        if g("push", "-q", "origin", "HEAD:flows").returncode == 0:
+            return True
+        g("pull", "-q", "--rebase", "origin", "flows")
+        time.sleep(5)
+    return False
+
+
+def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> None:
+    """과거치 이어 채우기: 아직 없는 종목만 조금씩 받아 바로바로 올림(중간에 멈춰도 다음 밤에 이어서)."""
+    codes = (Path(__file__).resolve().parent / "assets" / "flow_codes.txt").read_text().split()
+    hist = fb / "hist"
+    hist.mkdir(parents=True, exist_ok=True)
+    ef = hist / "empty.txt"
+    empty = set(ef.read_text().split()) if ef.exists() else set()
+    todo = [c for c in codes if c not in done_codes(hist) and c not in empty]
+    print(f"과거치: 남은 종목 {len(todo)} / {len(codes)}", flush=True)
+    if not todo:
+        return
+    kis.delay, t0, day = .07, time.time(), datetime.now(KST).strftime("%Y%m%d")
+    kis._login()
+    while todo and time.time() - t0 < budget and not quiet(datetime.now(KST)):
+        part, todo = todo[:chunk], todo[chunk:]
+        errs: dict[str, int] = {}
+
+        def job(c):
+            try:
+                return c, one(kis, c, day, "20170101")
+            except KisError as e:
+                m = str(e)[:60]
+                errs[m] = errs.get(m, 0) + 1
+                return c, ("api" if m.startswith("조회 실패") else None)
+        with ThreadPoolExecutor(32) as ex:
+            got = list(ex.map(job, part))
+        rows = [r for _, x in got if isinstance(x, list) for r in x]
+        emp = [c for c, x in got if x == [] or x == "api"]
+        fail = [c for c, x in got if x is None]
+        for m, k in sorted(errs.items(), key=lambda x: -x[1])[:3]:
+            print(f"  오류 {k}회: {m}", flush=True)
+        if rows:
+            save(rows, hist / f"b{datetime.now(KST):%Y%m%d%H%M%S}.csv.gz")
+        if emp:
+            empty |= set(emp)
+            ef.write_text("\n".join(sorted(empty)) + "\n")
+        ok = push(fb, f"수급 과거치 {len(part) - len(fail)}종목")
+        print(f"  {len(part)}종목: 받음 {len(part) - len(fail) - len(emp)}, 자료 없음 {len(emp)}, 실패 {len(fail)}, {len(rows)}줄, "
+              f"남은 {len(todo) + len(fail)}, 간격 {kis.delay:.2f}초, {int(time.time() - t0)}초, 올림 {'됨' if ok else '실패'}", flush=True)
+        if len(fail) == len(part):
+            print("  모두 실패해서 오늘은 멈춥니다(로그인·서버 문제). 다음 밤에 이어서 합니다.", flush=True)
+            break
+        todo = todo + fail                               # 실패한 것은 뒤로 돌려 다시
+
+
 def run(mode: str, out: str, part: int = 0, parts: int = 1, start: str = "20170101") -> None:
     kis = Kis()
     if mode == "probe":
         return probe(kis)
+    if mode == "auto":
+        return auto(kis, Path(out))
     now = datetime.now(KST)
     day = now.strftime("%Y%m%d")
     if mode == "backfill":                               # 지금은 없어진 종목까지(살아남은 종목만 보면 연구가 유리하게 나옴)

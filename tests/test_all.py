@@ -1064,3 +1064,29 @@ def test_flows_paging():
     assert rows[0]["fr"] == 1 and rows[0]["prog"] == 7 and rows[0]["ss"] == 5 and rows[-1]["ssr"] == 1.5
     assert F.calls < 20
     assert flows.quiet(datetime(2026, 12, 22, 9, 0)) and not flows.quiet(datetime(2026, 12, 22, 23, 0)) and not flows.quiet(datetime(2026, 12, 26, 12, 0))
+
+
+def test_flows_auto(tmp_path, monkeypatch):
+    """과거치 이어 채우기: 이미 받은 종목·자료 없는 종목은 건너뛰고, 받은 것은 파일로 남김."""
+    from scanner import flows
+    monkeypatch.setattr(flows, "quiet", lambda t: False)
+    monkeypatch.setattr(flows, "push", lambda fb, msg: True)
+    (tmp_path / "hist").mkdir()
+    flows.save([dict(d="20250102", c="000010")], tmp_path / "hist" / "part00of08.csv.gz")
+    (tmp_path / "hist" / "empty.txt").write_text("000020\n")
+    asked = []
+
+    def fake(kis, c, day, start):
+        asked.append(c)
+        return [] if c == "000040" else [dict(d="20250102", c=c, fr=1.0)]
+    monkeypatch.setattr(flows, "one", fake)
+    codes = ["000010", "000020", "000030", "000040"]
+    monkeypatch.setattr(flows.Path, "read_text", lambda self, *a, **k: "\n".join(codes) if self.name == "flow_codes.txt" else open(self).read())
+
+    class K:
+        delay = .1
+        def _login(self): pass
+    flows.auto(K(), tmp_path, chunk=2)
+    assert sorted(asked) == ["000030", "000040"]
+    assert "000030" in flows.done_codes(tmp_path / "hist")
+    assert "000040" in (tmp_path / "hist" / "empty.txt").read_text()

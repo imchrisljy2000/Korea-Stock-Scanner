@@ -98,9 +98,14 @@ class Kis:
             raise KisError("한국투자증권 서버에 연결하지 못했습니다.") from None      # 오류 문구에 키가 섞이지 않게
 
     def _turn(self):
-        """여러 개를 동시에 물어도 초당 횟수를 넘지 않게 차례를 나눠 줌."""
+        """여러 개를 동시에 물어도 초당 횟수를 넘지 않게 차례를 나눠 줌. 한도에 걸린 뒤 20초 조용하면 간격을 조금씩 되돌림."""
         with self.lock:
-            at = self.next = max(time.monotonic(), self.next + self.delay)
+            t = time.monotonic()
+            base = getattr(self, "base", None) or self.delay
+            self.base = base
+            if self.delay > base and t - self.slowed > 20:
+                self.delay, self.slowed = max(base, self.delay * .9), t - 10
+            at = self.next = max(t, self.next + self.delay)
         time.sleep(max(0.0, at - time.monotonic()))
 
     def each(self, f, items) -> list:
