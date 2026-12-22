@@ -147,13 +147,20 @@ def run(mode: str, out: str, part: int = 0, parts: int = 1, start: str = "201701
     t0, rows, bad = time.time(), [], 0
     kis._login()
 
+    errs: dict[str, int] = {}
+
     def job(c):
         if mode == "backfill" and quiet(datetime.now(KST)):
             return "skip"
-        try:
-            return one(kis, c, day, first)
-        except KisError:
-            return None
+        for k in range(2):                               # 잠깐 끊긴 경우 한 번 더
+            try:
+                return one(kis, c, day, first)
+            except KisError as e:
+                m = str(e)[:60]
+                errs[m] = errs.get(m, 0) + 1
+                if k == 0:
+                    time.sleep(5)
+        return None
     skipped = []
     with ThreadPoolExecutor(threads) as ex:
         for k, (c, r) in enumerate(zip(codes, ex.map(job, codes)), 1):
@@ -166,6 +173,8 @@ def run(mode: str, out: str, part: int = 0, parts: int = 1, start: str = "201701
                 rows += r
             if k % 200 == 0:
                 print(f"  {k}/{len(codes)} 종목, {len(rows)}줄, {int(time.time() - t0)}초", flush=True)
+    for m, k in sorted(errs.items(), key=lambda x: -x[1])[:5]:
+        print(f"  오류 {k}회: {m}", flush=True)
     print(f"{mode}: {len(codes)}종목 중 실패 {bad}, 미룸 {len(skipped) - bad}, {len(rows)}줄, {int(time.time() - t0)}초", flush=True)
     if not rows:
         raise SystemExit(1)
