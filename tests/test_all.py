@@ -1078,6 +1078,7 @@ def test_flows_auto(tmp_path, monkeypatch):
 
     def fake(kis, c, day, start):
         asked.append(c)
+        assert start == flows.OLDEST
         return [] if c == "000040" else [dict(d="20250102", c=c, fr=1.0)]
     monkeypatch.setattr(flows, "one", fake)
     codes = ["000010", "000020", "000030", "000040"]
@@ -1090,3 +1091,10 @@ def test_flows_auto(tmp_path, monkeypatch):
     assert sorted(asked) == ["000030", "000040"]
     assert "000030" in flows.done_codes(tmp_path / "hist")
     assert "000040" in (tmp_path / "hist" / "empty.txt").read_text()
+
+
+def test_flows_older():
+    """5년에서 끊긴 종목만 앞 구간을 더 받음(나중에 상장한 종목·이미 받은 종목은 제외)."""
+    from scanner import flows
+    cov = {"000010": ("20220124", 1200), "000020": ("20240105", 700), "000030": ("20170102", 2400), "000040": ("20220124", 1200)}
+    assert flows.older_todo(cov, {"000040"}) == [("000010", "20220123")]

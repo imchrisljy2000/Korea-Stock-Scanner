@@ -58,7 +58,7 @@ def short(kis: Kis, code: str, d1: str, d2: str) -> dict[str, tuple]:
 def one(kis: Kis, code: str, day: str, start: str) -> list[dict]:
     """한 종목: start~day 사이 날짜별 한 줄씩. 투자자 자료가 있는 날만 남깁니다."""
     inv, end = {}, day
-    for _ in range(40):                                  # 날짜를 앞으로 당겨 가며 이어 받기
+    for _ in range(100):                                  # 날짜를 앞으로 당겨 가며 이어 받기
         got = investor(kis, code, end)
         new = {d: v for d, v in got.items() if d not in inv}
         inv.update(new)
@@ -66,7 +66,7 @@ def one(kis: Kis, code: str, day: str, start: str) -> list[dict]:
             break
         end = (datetime.strptime(min(new), "%Y%m%d") - timedelta(days=1)).strftime("%Y%m%d")
     prg, end = {}, day
-    for _ in range(40):
+    for _ in range(100):
         got = program(kis, code, end)
         new = {d: v for d, v in got.items() if d not in prg}
         prg.update(new)
@@ -74,7 +74,7 @@ def one(kis: Kis, code: str, day: str, start: str) -> list[dict]:
             break
         end = (datetime.strptime(min(new), "%Y%m%d") - timedelta(days=1)).strftime("%Y%m%d")
     ss, end = {}, day
-    for _ in range(40):
+    for _ in range(100):
         got = short(kis, code, start, end)
         new = {d: v for d, v in got.items() if d not in ss}
         ss.update(new)
@@ -129,13 +129,33 @@ def quiet(t: datetime) -> bool:
     return t.weekday() < 5 and "0640" <= t.strftime("%H%M") < "1700"
 
 
-def done_codes(hist: Path) -> set[str]:
-    out = set()
+def coverage(hist: Path) -> dict[str, tuple[str, int]]:
+    """종목별 (가장 오래된 날, 줄 수)."""
+    parts = []
     for f in hist.glob("*.csv.gz"):
         try:
-            out |= set(pd.read_csv(f, usecols=["c"], dtype={"c": str}).c.unique())
+            parts.append(pd.read_csv(f, usecols=["c", "d"], dtype={"c": str, "d": str}))
         except Exception:
             pass
+    if not parts:
+        return {}
+    g = pd.concat(parts).drop_duplicates().groupby("c").d.agg(["min", "size"])
+    return {c: (r["min"], int(r["size"])) for c, r in g.iterrows()}
+
+
+def done_codes(hist: Path) -> set[str]:
+    return set(coverage(hist))
+
+
+OLDEST = "20170101"
+
+
+def older_todo(cov: dict, olddone: set) -> list[tuple[str, str]]:
+    """처음 받을 때 5년(1,200일)에서 끊긴 종목: 그 앞 구간을 더 받아야 함."""
+    out = []
+    for c, (mn, k) in cov.items():
+        if k >= 1150 and mn > "20170301" and c not in olddone:
+            out.append((c, (datetime.strptime(mn, "%Y%m%d") - timedelta(days=1)).strftime("%Y%m%d")))
     return out
 
 
@@ -160,10 +180,12 @@ def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> No
     codes = (Path(__file__).resolve().parent / "assets" / "flow_codes.txt").read_text().split()
     hist = fb / "hist"
     hist.mkdir(parents=True, exist_ok=True)
-    ef = hist / "empty.txt"
+    ef, of = hist / "empty.txt", hist / "old_done.txt"
     empty = set(ef.read_text().split()) if ef.exists() else set()
-    todo = [c for c in codes if c not in done_codes(hist) and c not in empty]
-    print(f"과거치: 남은 종목 {len(todo)} / {len(codes)}", flush=True)
+    olddone = set(of.read_text().split()) if of.exists() else set()
+    cov = coverage(hist)
+    todo = [(c, None) for c in codes if c not in cov and c not in empty] + older_todo(cov, olddone)
+    print(f"과거치: 남은 종목 {len(todo)} / {len(codes)} (앞 구간 더 받을 것 {len(todo) - sum(1 for _, e in todo if e is None)})", flush=True)
     if not todo:
         return
     kis.delay, t0, day = .07, time.time(), datetime.now(KST).strftime("%Y%m%d")
@@ -172,9 +194,10 @@ def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> No
         part, todo = todo[:chunk], todo[chunk:]
         errs: dict[str, int] = {}
 
-        def job(c):
+        def job(ce):
+            c, end = ce
             try:
-                return c, one(kis, c, day, "20170101")
+                return ce, one(kis, c, end or day, OLDEST)
             except KisError as e:
                 m = str(e)[:60]
                 errs[m] = errs.get(m, 0) + 1
@@ -182,8 +205,9 @@ def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> No
         with ThreadPoolExecutor(32) as ex:
             got = list(ex.map(job, part))
         rows = [r for _, x in got if isinstance(x, list) for r in x]
-        emp = [c for c, x in got if x == [] or x == "api"]
-        fail = [c for c, x in got if x is None]
+        emp = [ce[0] for ce, x in got if (x == [] or x == "api") and ce[1] is None]
+        olds = [ce[0] for ce, x in got if x is not None and ce[1] is not None]
+        fail = [ce for ce, x in got if x is None]
         for m, k in sorted(errs.items(), key=lambda x: -x[1])[:3]:
             print(f"  오류 {k}회: {m}", flush=True)
         if rows:
@@ -191,6 +215,9 @@ def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> No
         if emp:
             empty |= set(emp)
             ef.write_text("\n".join(sorted(empty)) + "\n")
+        if olds:
+            olddone |= set(olds)
+            of.write_text("\n".join(sorted(olddone)) + "\n")
         ok = push(fb, f"수급 과거치 {len(part) - len(fail)}종목")
         print(f"  {len(part)}종목: 받음 {len(part) - len(fail) - len(emp)}, 자료 없음 {len(emp)}, 실패 {len(fail)}, {len(rows)}줄, "
               f"남은 {len(todo) + len(fail)}, 간격 {kis.delay:.2f}초, {int(time.time() - t0)}초, 올림 {'됨' if ok else '실패'}", flush=True)
