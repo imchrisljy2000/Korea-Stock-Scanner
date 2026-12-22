@@ -110,7 +110,7 @@ def save(rows: list[dict], path: Path) -> None:
 
 def probe(kis: Kis) -> None:
     """주소마다 한 번에 며칠치가 오는지, 몇 년 전까지 되는지 확인(값은 일부만 출력)."""
-    today = datetime.now(KST).strftime("%Y%m%d")
+    today = last_day(datetime.now(KST))
     for code in ("005930", "247540"):
         for day in (today, "20230315", "20180315"):
             try:
@@ -122,6 +122,11 @@ def probe(kis: Kis) -> None:
                     print("  예시", d, {k: a[d][k] for k in ("fr", "org", "ind")}, "프로그램", p.get(d), "공매도", s.get(d), flush=True)
             except KisError as e:
                 print(f"{code} {day}: 실패 {e}", flush=True)
+
+
+def last_day(t: datetime) -> str:
+    """조회할 마지막 날. 한투는 0시~15:40에 오늘 날짜 조회를 막으므로(OPSQ2001) 16시 전에는 어제까지만."""
+    return (t if t.hour >= 16 else t - timedelta(days=1)).strftime("%Y%m%d")
 
 
 def quiet(t: datetime) -> bool:
@@ -188,7 +193,7 @@ def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> No
     print(f"과거치: 남은 종목 {len(todo)} / {len(codes)} (앞 구간 더 받을 것 {len(todo) - sum(1 for _, e in todo if e is None)})", flush=True)
     if not todo:
         return
-    kis.delay, t0, day = .07, time.time(), datetime.now(KST).strftime("%Y%m%d")
+    kis.delay, t0, day = .07, time.time(), last_day(datetime.now(KST))
     kis._login()
     while todo and time.time() - t0 < budget and not quiet(datetime.now(KST)):
         part, todo = todo[:chunk], todo[chunk:]
@@ -201,7 +206,7 @@ def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> No
             except KisError as e:
                 m = str(e)[:60]
                 errs[m] = errs.get(m, 0) + 1
-                return c, ("api" if m.startswith("조회 실패") else None)
+                return c, ("api" if m.startswith("조회 실패") and "OPSQ2001" not in m and "TIME LIMIT" not in m else None)
         with ThreadPoolExecutor(32) as ex:
             got = list(ex.map(job, part))
         rows = [r for _, x in got if isinstance(x, list) for r in x]
@@ -234,7 +239,7 @@ def run(mode: str, out: str, part: int = 0, parts: int = 1, start: str = "201701
     if mode == "auto":
         return auto(kis, Path(out))
     now = datetime.now(KST)
-    day = now.strftime("%Y%m%d")
+    day = last_day(now)
     if mode == "backfill":                               # 지금은 없어진 종목까지(살아남은 종목만 보면 연구가 유리하게 나옴)
         codes = (Path(__file__).resolve().parent / "assets" / "flow_codes.txt").read_text().split()
         kis.delay, threads = .07, 32                     # 밤에만 돌리므로 한도(초당 20회) 안에서 빠르게

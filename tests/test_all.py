@@ -1098,3 +1098,22 @@ def test_flows_older():
     from scanner import flows
     cov = {"000010": ("20220124", 1200), "000020": ("20240105", 700), "000030": ("20170102", 2400), "000040": ("20220124", 1200)}
     assert flows.older_todo(cov, {"000040"}) == [("000010", "20220123")]
+
+
+def test_flows_time_limit(tmp_path, monkeypatch):
+    """0시~15:40에는 어제까지만 묻고, 시간 제한 오류를 '자료 없음'으로 적지 않음."""
+    from datetime import datetime
+    from scanner import flows
+    assert flows.last_day(datetime(2026, 12, 26, 10, 7)) == "20261225" and flows.last_day(datetime(2026, 12, 23, 21, 7)) == "20261223"
+    monkeypatch.setattr(flows, "quiet", lambda t: False)
+    monkeypatch.setattr(flows, "push", lambda fb, msg: True)
+
+    def limited(*a):
+        raise flows.KisError("조회 실패(OPSQ2001): TIME LIMIT 00:00 ~ 15:40")
+    monkeypatch.setattr(flows, "one", limited)
+
+    class K:
+        delay = .1
+        def _login(self): pass
+    flows.auto(K(), tmp_path, chunk=5)
+    assert not (tmp_path / "hist" / "empty.txt").exists()
