@@ -1185,3 +1185,26 @@ def test_shadow_models_match_columns():
     assert set(meta) == {"crash", "surge", "good"}
     for v in meta.values():
         assert set(v["cols"]) <= set(F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
+
+
+def test_shadow_filings_ranges(tmp_path, monkeypatch):
+    """공시 목록: 30일씩 나눠 받고, 다음 날에는 마지막 날 하루 전부터만 이어 받으며 겹치는 것은 한 번만."""
+    from datetime import datetime
+    from scanner import shadow
+    asked = []
+
+    class R:
+        def __init__(self, q): self.q = q
+        def json(self):
+            a, b = self.q["bgn_de"], self.q["end_de"]
+            asked.append((a, b))
+            assert (datetime.strptime(b, "%Y%m%d") - datetime.strptime(a, "%Y%m%d")).days < 31
+            if self.q["corp_cls"] + self.q["pblntf_ty"] != "YI":
+                return dict(status="013")
+            return dict(status="000", total_page=1, list=[dict(rcept_dt=b, stock_code="000010", report_nm="단일판매ㆍ공급계약체결 ", rcept_no=b + "1")])
+    monkeypatch.setattr(shadow.requests, "get", lambda url, params, timeout: R(params))
+    f = shadow.filings(tmp_path / "f.csv", datetime(2026, 12, 23, 22, 0))
+    assert min(a for a, _ in asked) == "20260914" and max(b for _, b in asked) == "20261223" and len(f) == 4
+    asked.clear()
+    f = shadow.filings(tmp_path / "f.csv", datetime(2026, 12, 24, 22, 0))
+    assert {a for a, _ in asked} == {"20261222"} and len(f) == 5 and f.no.is_unique

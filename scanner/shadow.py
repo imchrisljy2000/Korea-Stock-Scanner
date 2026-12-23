@@ -207,27 +207,31 @@ def filings(path: Path, today: datetime) -> pd.DataFrame:
     old = pd.read_csv(path, dtype=str) if path.exists() else pd.DataFrame(columns=["d", "c", "t", "no"])
     key = os.getenv("DART_API_KEY")
     since = (datetime.strptime(old.d.max(), "%Y%m%d") - timedelta(days=1)) if len(old) else today.replace(tzinfo=None) - timedelta(days=100)
-    new, end = [], today.strftime("%Y%m%d")
-    for cls in "YK":
-        for kind in "BI":
-            page, last = 1, 1
-            while page <= last:
-                for k in range(3):
-                    try:
-                        r = requests.get("https://opendart.fss.or.kr/api/list.json", timeout=30, params=dict(
-                            crtfc_key=key, bgn_de=since.strftime("%Y%m%d"), end_de=end, corp_cls=cls, pblntf_ty=kind, page_no=page, page_count=100)).json()
-                        break
-                    except (requests.RequestException, ValueError):
-                        time.sleep(3)
-                else:
-                    raise RuntimeError("공시 목록을 받지 못했습니다")
-                if r.get("status") == "013":
-                    break
-                if r.get("status") != "000":
-                    raise RuntimeError(f"공시 목록 {r.get('status')}")
-                last = int(r.get("total_page", 1))
-                new += [(x["rcept_dt"], x["stock_code"], " ".join(x["report_nm"].split()), x["rcept_no"]) for x in r["list"] if x.get("stock_code")]
-                page += 1
+    new, stop = [], today.replace(tzinfo=None)
+
+    def ask(a, b, cls, kind, page):
+        for _ in range(3):
+            try:
+                r = requests.get("https://opendart.fss.or.kr/api/list.json", timeout=30, params=dict(
+                    crtfc_key=key, bgn_de=a, end_de=b, corp_cls=cls, pblntf_ty=kind, page_no=page, page_count=100)).json()
+            except (requests.RequestException, ValueError):
+                time.sleep(3)
+                continue
+            if r.get("status") not in ("000", "013"):    # 013 = 자료 없음
+                raise RuntimeError(f"공시 목록 {r.get('status')}")
+            return r
+        raise RuntimeError("공시 목록을 받지 못했습니다")
+    while since <= stop:                                 # 한 번에 3개월까지만 되므로 30일씩
+        to = min(since + timedelta(days=29), stop)
+        for cls in "YK":
+            for kind in "BI":
+                page, last = 1, 1
+                while page <= last:
+                    r = ask(since.strftime("%Y%m%d"), to.strftime("%Y%m%d"), cls, kind, page)
+                    last = int(r.get("total_page", 0) or 0)
+                    new += [(x["rcept_dt"], x["stock_code"], " ".join(x["report_nm"].split()), x["rcept_no"]) for x in r.get("list", []) if x.get("stock_code")]
+                    page += 1
+        since = to + timedelta(days=1)
     df = pd.concat([old, pd.DataFrame(new, columns=old.columns)], ignore_index=True).drop_duplicates("no")
     df = df[df.d >= (today - timedelta(days=100)).strftime("%Y%m%d")].sort_values(["d", "no"])
     path.parent.mkdir(parents=True, exist_ok=True)
