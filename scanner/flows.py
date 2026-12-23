@@ -202,7 +202,7 @@ def push(fb: Path, msg: str) -> bool:
     return False
 
 
-def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> None:
+def auto(kis: Kis, fb: Path, budget: float = 4.3 * 3600, chunk: int = 120) -> None:
     """과거치 이어 채우기: 아직 없는 종목만 조금씩 받아 바로바로 올림(중간에 멈춰도 다음 밤에 이어서)."""
     codes = (Path(__file__).resolve().parent / "assets" / "flow_codes.txt").read_text().split()
     hist = fb / "hist"
@@ -217,7 +217,7 @@ def auto(kis: Kis, fb: Path, budget: float = 5.3 * 3600, chunk: int = 120) -> No
         return
     kis.delay, t0, day = .07, time.time(), last_day(datetime.now(KST))
     kis._login()
-    while todo and time.time() - t0 < budget and not quiet(datetime.now(KST)):
+    while todo and time.time() - t0 < budget and not (quiet(datetime.now(KST)) or quiet(datetime.now(KST) + timedelta(minutes=65))):      # 한 묶음에 한 시간쯤: 아침 알림 전에 끝나게
         part, todo = todo[:chunk], todo[chunk:]
         errs: dict[str, int] = {}
 
