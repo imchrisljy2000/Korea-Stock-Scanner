@@ -1,0 +1,27 @@
+name: 연구용 과거 자료
+on:
+  workflow_dispatch:
+    inputs:
+      kind: {description: "min(과거 5분봉) / us(미국 일봉)", default: us}
+permissions: {contents: write}
+concurrency: {group: "research-${{ github.event.inputs.kind }}", cancel-in-progress: false}
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v6     # 보관한 로그인만 빌려 씀(새로 로그인해도 저장하지 않음)
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}", restore-keys: kistok-}
+      - name: 받을 곳 준비
+        env:
+          TOKEN: ${{ github.token }}
+        run: git clone -q --depth 1 -b flows "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/f"
+      - name: 모으기
+        run: python -u -m scanner.research_data "${{ github.event.inputs.kind }}" "$RUNNER_TEMP/f"
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
