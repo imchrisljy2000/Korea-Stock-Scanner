@@ -58,6 +58,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           git clone -q --depth 1 -b data "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/live" || exit 0
+          if [ -f "$RUNNER_TEMP/live/us.json" ]; then cp "$RUNNER_TEMP/live/us.json" site/; fi      # 아침에 올린 간밤 나스닥은 다시 게시해도 남김(날짜가 다르면 앱이 쓰지 않음)
           python -c "import sys; from scanner import quotes; print('kept=1' if quotes.keep_newer('site', sys.argv[1]) else 'kept=0')" "$RUNNER_TEMP/live" | tee /dev/stderr | grep '^kept=' >> "$GITHUB_OUTPUT"
       - name: 공개용 파일 만들기(허용한 사람만 열 수 있게 자료 잠그기)
         run: python -m scanner.access pack site public
