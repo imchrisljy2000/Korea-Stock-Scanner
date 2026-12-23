@@ -1225,3 +1225,11 @@ def test_keep_newer_data(tmp_path):
     assert json.loads((s / "version.json").read_text()) == dict(v="2026-12-23", a="new")
     put(s, "2026-12-23", "new")
     assert not quotes.keep_newer(s, l) and not quotes.keep_newer(s, tmp_path / "none")
+
+
+def test_page_ids_are_unique():
+    """화면 요소 이름표가 겹치지 않음. v3.0에서 아래 메뉴와 큰 차트의 다음 단추가 같은 이름표를 써서 단추가 눌리지 않았음."""
+    import re
+    from collections import Counter
+    s = (Path(__file__).resolve().parents[1] / "site" / "index.html").read_text(encoding="utf-8")
+    assert not {k: v for k, v in Counter(re.findall(r'\bid="([\w-]+)"', s)).items() if v > 1}
