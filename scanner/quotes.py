@@ -63,6 +63,26 @@ def build(site: Path, data: Path, pub: Path, quotes: dict | None) -> str:
     return h
 
 
+def keep_newer(site: Path, live: Path) -> bool:
+    """지금 올라가 있는 자료가 방금 계산한 것보다 새 날짜면 그것을 그대로 씁니다.
+    공식 시세가 올라오기 전(대개 19시 전)에 밤 스캔을 돌리면 어제 기준으로 계산되어, 장 마감 확정 추천을 되돌리게 됩니다(2026-12-23에 한 번 있었음)."""
+    site, live = Path(site), Path(live)
+    try:
+        a, b = (json.loads((d / "data.json").read_text(encoding="utf-8")) for d in (site, live))
+    except (OSError, ValueError):
+        return False
+    if b["asof"] <= a["asof"]:
+        return False
+    v = json.loads((site / "version.json").read_text(encoding="utf-8"))
+    for n in DATA:
+        if (live / n).exists():
+            shutil.copy(live / n, site / n)
+    w = json.loads((site / "version.json").read_text(encoding="utf-8")) | dict(a=v.get("a", ""))
+    (site / "version.json").write_text(json.dumps(w), encoding="utf-8")
+    print(f"올라가 있는 {b['asof']} 자료가 방금 계산한 {a['asof']}보다 새것이라 그대로 둡니다.")
+    return True
+
+
 def output(**kw):
     f = os.getenv("GITHUB_OUTPUT")
     if f:

@@ -52,6 +52,13 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "채점 $(TZ=Asia/Seoul date '+%F %H:%M')"
           git push -q origin record
+      - id: keep
+        name: 올라가 있는 자료가 더 새 날짜면 그대로 두기
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --depth 1 -b data "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/live" || exit 0
+          python -c "import sys; from scanner import quotes; print('kept=1' if quotes.keep_newer('site', sys.argv[1]) else 'kept=0')" "$RUNNER_TEMP/live" | tee /dev/stderr | grep '^kept=' >> "$GITHUB_OUTPUT"
       - name: 공개용 파일 만들기(허용한 사람만 열 수 있게 자료 잠그기)
         run: python -m scanner.access pack site public
         env:
@@ -76,6 +83,7 @@ jobs:
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - run: python scan.py --send
+        if: steps.keep.outputs.kept != '1'
         env:
           TELEGRAM_LONG_ID: ${{ secrets.TELEGRAM_LONG_ID }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}

@@ -1208,3 +1208,20 @@ def test_shadow_filings_ranges(tmp_path, monkeypatch):
     asked.clear()
     f = shadow.filings(tmp_path / "f.csv", datetime(2026, 12, 24, 22, 0))
     assert {a for a, _ in asked} == {"20261222"} and len(f) == 5 and f.no.is_unique
+
+
+def test_keep_newer_data(tmp_path):
+    """어제 기준으로 다시 계산한 자료가 오늘 확정 자료를 덮어쓰지 못함. 같은 날이나 더 새 날이면 새로 계산한 것을 씀."""
+    import json
+    from scanner import quotes
+    s, l = tmp_path / "site", tmp_path / "live"
+
+    def put(d, day, a):
+        d.mkdir(exist_ok=True)
+        (d / "data.json").write_text(json.dumps(dict(asof=day)))
+        (d / "version.json").write_text(json.dumps(dict(v=day, a=a)))
+    put(s, "2026-12-22", "new"); put(l, "2026-12-23", "old")
+    assert quotes.keep_newer(s, l) and json.loads((s / "data.json").read_text())["asof"] == "2026-12-23"
+    assert json.loads((s / "version.json").read_text()) == dict(v="2026-12-23", a="new")
+    put(s, "2026-12-23", "new")
+    assert not quotes.keep_newer(s, l) and not quotes.keep_newer(s, tmp_path / "none")

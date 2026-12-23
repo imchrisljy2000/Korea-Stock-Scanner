@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -133,19 +134,22 @@ def reports(path: Path, codes: list[str], today) -> dict[str, list]:
         ids, tables = [corp[c] for c in codes if c in corp], []
         for y, code, _ in finance.periods(today, 2)[:2]:
             t = {}
-            for i in range(0, len(ids), 100):
-                for k in range(3):
+
+            def get(i, y=y, code=code):
+                for _ in range(3):
                     try:
                         r = requests.get(finance.API + "fnlttMultiAcnt.json", timeout=40, params=dict(
                             crtfc_key=key, corp_code=",".join(ids[i:i + 100]), bsns_year=y, reprt_code=code)).json()
-                        break
                     except (requests.RequestException, ValueError):
                         time.sleep(3)
-                else:
-                    raise RuntimeError("응답 없음")
-                if r.get("status") not in ("000", "013"):
-                    raise RuntimeError(str(r.get("status")))
-                t.update(finance.parse(r.get("list", [])))
+                        continue
+                    if r.get("status") not in ("000", "013"):
+                        raise RuntimeError(str(r.get("status")))
+                    return finance.parse(r.get("list", []))
+                raise RuntimeError("응답 없음")
+            with ThreadPoolExecutor(4) as ex:
+                for x in ex.map(get, range(0, len(ids), 100)):
+                    t.update(x)
             tables.append(t)
         new = quarters(tables)
         if len(new) < .5 * len(ids):
@@ -221,17 +225,16 @@ def filings(path: Path, today: datetime) -> pd.DataFrame:
                 raise RuntimeError(f"공시 목록 {r.get('status')}")
             return r
         raise RuntimeError("공시 목록을 받지 못했습니다")
+    jobs = []
     while since <= stop:                                 # 한 번에 3개월까지만 되므로 30일씩
         to = min(since + timedelta(days=29), stop)
-        for cls in "YK":
-            for kind in "BI":
-                page, last = 1, 1
-                while page <= last:
-                    r = ask(since.strftime("%Y%m%d"), to.strftime("%Y%m%d"), cls, kind, page)
-                    last = int(r.get("total_page", 0) or 0)
-                    new += [(x["rcept_dt"], x["stock_code"], " ".join(x["report_nm"].split()), x["rcept_no"]) for x in r.get("list", []) if x.get("stock_code")]
-                    page += 1
+        jobs += [(since.strftime("%Y%m%d"), to.strftime("%Y%m%d"), cls, kind) for cls in "YK" for kind in "BI"]
         since = to + timedelta(days=1)
+    with ThreadPoolExecutor(6) as ex:
+        first = list(ex.map(lambda q: ask(*q, 1), jobs))
+        rest = [(*q, k) for q, r in zip(jobs, first) for k in range(2, int(r.get("total_page", 0) or 0) + 1)]
+        for r in [*first, *ex.map(lambda q: ask(*q), rest)]:
+            new += [(x["rcept_dt"], x["stock_code"], " ".join(x["report_nm"].split()), x["rcept_no"]) for x in r.get("list", []) if x.get("stock_code")]
     df = pd.concat([old, pd.DataFrame(new, columns=old.columns)], ignore_index=True).drop_duplicates("no")
     df = df[df.d >= (today - timedelta(days=100)).strftime("%Y%m%d")].sort_values(["d", "no"])
     path.parent.mkdir(parents=True, exist_ok=True)
