@@ -313,6 +313,19 @@ def reflected(m: data.Market, D: dict, f: pd.DataFrame, meta: dict, old: dict | 
     return dict(asof=dates[-1], days=days, rows=out)
 
 
+def tries(D: dict, read: dict) -> dict:
+    """실제 추천에는 넣지 않고 채점만 할 두 가지(2026-12-24부터).
+
+    order: 스윙 추천·예비 네 종목 안에서 기대감 상위 30%이면서 최근 분기 이익이 줄어든 종목을 앞에 두면 고를 두 종목.
+      과거 평균 1.14→1.33%(2018~23), 1.20→1.22%(2024~26)이고 최근 40거래일은 1.43→0.85%라 바로 넣지 않음.
+    read: 추천 종목의 호재 반영 단계. 주도 테마에서 '덜 반영'이 두 기간 모두 나았지만(1.87 대 0.39%, 0.87 대 0.55%) 30·73건뿐이라 더 모음."""
+    four = [*(D["gate"].get("swing") or []), *((D.get("spare") or {}).get("swing") or [])]
+    hot = {c for c, x in (D.get("exp") or {}).items() if (x[1] or 0) >= 70 and x[2] is not None and x[2] < -1}
+    rows = (read or {}).get("rows") or {}
+    seen = dict.fromkeys(c for k in ("lead", "swing", "overnight") for c in [*(D["gate"].get(k) or []), *((D["picks"].get(k) or [])[:6] if k == "lead" else [])])
+    return dict(order=dict(now=four[:2], new=sorted(four, key=lambda c: c not in hot)[:2], hot=[c for c in four if c in hot]), read={c: rows[c] for c in seen if c in rows})
+
+
 def run(fb: Path, site: Path) -> None:
     D = json.loads((site / "data.json").read_text(encoding="utf-8"))
     root, now = fb / "shadow", datetime.now(KST)
@@ -335,6 +348,7 @@ def run(fb: Path, site: Path) -> None:
         print(f"확정 시세가 아직 아닙니다: 시세 {str(m.dates[-1])[:10]}, 추천 {D['asof']}. 다음 실행에서 기록합니다.")
         return
     f = filings(root / "filings.csv", now)
+    read = {}
     try:                                                 # 앱에 보여 줄 소식 반영 정도. 실패해도 기록은 남김
         read = reflected(m, D, f, models(), None if check else old)
         (root / ("read_check.json" if check else "read.json")).write_text(json.dumps(read, ensure_ascii=False), encoding="utf-8")
@@ -348,6 +362,7 @@ def run(fb: Path, site: Path) -> None:
     fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
     q = reports(root / "quarter.json", list(m.px["Close"].columns), now.date())
     rec, s = build(m, D, f, fin, models(), q)
+    rec["try"] = tries(D, read)
     if check:
         out = root / "check.json"
     s.round(5).to_csv(out.with_suffix(".csv.gz"), index=False)

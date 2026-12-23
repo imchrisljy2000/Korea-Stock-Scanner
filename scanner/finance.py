@@ -207,10 +207,5 @@ def expect(fin: dict, cap: pd.Series, amt20: pd.Series, day) -> pd.DataFrame:
     return d
 
 
-def rebound(e: pd.DataFrame) -> frozenset:
-    """스윙에서 먼저 볼 종목: 기대감 상위 30%인데 최근 분기 이익이 줄어든 종목. 많이 빠진 뒤의 반등이 두 기간 모두 더 컸습니다."""
-    return frozenset(e.index[(e.rk >= .7) & (e.gq < -.01)])
-
-
 def losses(fin: dict, day: str) -> set[str]:
     return {c for c, v in fin.items() if (x := at(v, day)) and x[1] < 0}

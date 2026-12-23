@@ -1292,20 +1292,16 @@ def test_expectation_from_price():
     assert np.isnan(e.pv["000000"]) and "000010" not in e.index                                # 적자는 비율을 내지 않고, 이익을 모르면 뺌
     assert abs(e.pv["000110"] - (1 - 80e8 * .78 / .09 / 1.2e12)) < 1e-9 and abs(e.gq["000110"] + .08) < 1e-9 and abs(e.gq["000050"] - .08) < 1e-9
     assert e.rk["000110"] == 1 and np.isnan(e.rk["000100"])                                    # 거래가 적은 종목은 순위에서 뺌
-    assert finance.rebound(e) == {"000110"}                                                    # 기대감이 크고 이익은 줄어든 종목만
     assert finance.expect(fin, cap, amt, "2026-09-01").gq.isna().all()                         # 그날까지 접수된 보고서만
-    assert finance.rebound(finance.expect({}, cap, amt, "2026-12-23")) == frozenset()
+    assert not len(finance.expect({}, cap, amt, "2026-12-23"))
 
 
-def test_swing_order_puts_rebound_first():
-    c = [f"{k:05d}0" for k in range(8)]
-    t = lambda gate: pd.DataFrame(dict(prob=.6, conf=np.linspace(.9, .5, 8), gate=gate), index=c)
-    for gate, base in ((True, c[:4]), (False, c[:4])):        # 확신 기준을 넘은 날과 아무도 넘지 못한 날
-        a = model.daily(t(gate), "swing"); assert list(a.index[a.gate]) == base[:2] and list(a.index[a.spare > 0]) == base[2:]
-        b = model.daily(t(gate), "swing", frozenset(), frozenset([base[3], c[6]]))
-        assert set(b.index[b.gate]) == {base[0], base[3]} and [b.index[b.spare == k][0] for k in (1, 2)] == base[1:3]      # 앞의 네 종목 안에서만 순서를 바꿈
-        assert not b.spare[c[6]] and not b.gate[c[6]]
-    x = model.daily(t(True), "overnight", frozenset(), frozenset([c[3]])); assert list(x.index[x.gate]) == c[:2]      # 오버나잇 순서는 그대로
+def test_shadow_tries_are_recorded_apart():
+    from scanner import shadow
+    D = dict(gate=dict(swing=["000010", "000020"], lead=["000050"], overnight=[]), spare=dict(swing=["000030", "000040"]), picks=dict(lead=["000050", "000060"]), exp={"000040": [80, 85, -3.0], "000010": [80, 85, 2.0], "000020": [None, None, -5.0], "000030": [10, 40, None]})
+    x = shadow.tries(D, dict(rows={"000060": ["2026-12-23", 2], "000040": ["2026-12-23", 0], "000020": ["2026-12-22", 1]}))
+    assert x["order"] == dict(now=["000010", "000020"], new=["000040", "000010"], hot=["000040"]) and set(x["read"]) == {"000060", "000020"}
+    assert D["gate"]["swing"] == ["000010", "000020"] and shadow.tries(dict(gate={}, picks={}), {}) == dict(order=dict(now=[], new=[], hot=[]), read={})
 
 
 def test_news_reflection_labels():
