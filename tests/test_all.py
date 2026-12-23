@@ -1257,3 +1257,26 @@ def test_spare_is_recorded_apart():
     v = record.view(rec)
     assert [x[3] for x in v["deals"]] == ["나"] and [x["k"] for x in v["rows"]] == ["swing"]
     assert v["sum"]["swing"]["picks"] == 1 and v["sum"]["spare"]["picks"] == 1
+
+
+def test_flows_push_when_others_pushed_first(tmp_path):
+    """두 작업이 번갈아 올려도 자료가 하나도 빠지지 않음(2026-12-23에 실제로 빠졌던 경우)."""
+    import subprocess
+    from scanner.flows import push
+    sh = lambda c: subprocess.run(c, shell=True, cwd=tmp_path, capture_output=True, text=True, check=True).stdout
+    who = "-c user.name=x -c user.email=x@x"
+    sh(f"git init -q --bare o.git && git init -q -b flows s && cd s && echo 1 > a && git add a && git {who} commit -qm 1 && git push -q ../o.git flows")
+    for n in "AB":
+        sh(f"git clone -q --depth 1 -b flows file://{tmp_path}/o.git {n}")
+
+    def put(n, f, t="x"):
+        p = tmp_path / n / f
+        p.parent.mkdir(exist_ok=True)
+        p.write_text(t)
+        return push(tmp_path / n, f)
+    for k in range(3):
+        assert put("A", f"hist/{k}") and put("B", f"min/{k}")
+    (tmp_path / "A" / "hist/0").unlink()
+    assert put("A", "hist/9") and put("B", "a", "2")
+    got = sh("git clone -q -b flows o.git C && cd C && git ls-files && cat a").split()
+    assert got == ["a", "hist/1", "hist/2", "hist/9", "min/0", "min/1", "min/2", "2"]

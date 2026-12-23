@@ -165,18 +165,39 @@ def older_todo(cov: dict, olddone: set) -> list[tuple[str, str]]:
 
 
 def push(fb: Path, msg: str) -> bool:
-    """flows 브랜치에 올리기(주소에 든 토큰이 출력되지 않게 결과는 숨김)."""
+    """flows 브랜치에 올리기(주소에 든 토큰이 출력되지 않게 결과는 숨김).
+
+    여러 작업이 같은 브랜치에 올립니다. 남이 먼저 올렸으면 그 위에 이번에 바꾼 파일만 다시 얹습니다.
+    (2026-12-23: 합치기(rebase)가 서버에서 실패한 채 멈춰, 받은 자료가 올라가지 않던 문제를 고침)"""
     import subprocess
-    g = lambda *a: subprocess.run(["git", "-C", str(fb), *a], capture_output=True, text=True)
+    g = lambda *a: subprocess.run(["git", "-C", str(fb), "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", *a],
+                                  capture_output=True, text=True)
+    base = "refs/kos/base"                                   # 원격과 마지막으로 같았던 때
+    if g("rev-parse", "-q", "--verify", base).returncode:
+        g("update-ref", base, "HEAD")
     g("add", "-A")
-    if g("diff", "--cached", "--quiet").returncode == 0:
+    if g("diff", "--cached", "--quiet").returncode:
+        g("commit", "-qm", msg)
+    mine = [x for x in g("diff", "--name-only", "-z", "--no-renames", base, "HEAD").stdout.split("\0") if x]
+    if not mine:
         return True
-    g("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-qm", msg)
-    for _ in range(3):
+    for k in range(6):
         if g("push", "-q", "origin", "HEAD:flows").returncode == 0:
+            g("update-ref", base, "HEAD")
             return True
-        g("pull", "-q", "--rebase", "origin", "flows")
-        time.sleep(5)
+        time.sleep(2 * k)
+        if g("fetch", "-q", "origin", "flows").returncode:
+            continue
+        keep = {x: (fb / x).read_bytes() if (fb / x).exists() else None for x in mine}
+        g("reset", "-q", "--hard", "FETCH_HEAD")
+        g("update-ref", base, "HEAD")
+        for x, v in keep.items():
+            (fb / x).parent.mkdir(parents=True, exist_ok=True)
+            (fb / x).write_bytes(v) if v is not None else (fb / x).unlink(missing_ok=True)
+        g("add", "-A")
+        if g("diff", "--cached", "--quiet").returncode == 0:
+            return True
+        g("commit", "-qm", msg)
     return False
 
 
