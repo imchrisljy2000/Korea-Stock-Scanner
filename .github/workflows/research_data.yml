@@ -2,7 +2,7 @@ name: 연구용 과거 자료
 on:
   workflow_dispatch:
     inputs:
-      kind: {description: "min(과거 5분봉) / us(미국 일봉)", default: us}
+      kind: {description: "min(과거 5분봉) / us(미국 일봉) / macro(경제 지표)", default: us}
 permissions: {contents: write}
 concurrency: {group: "research-${{ github.event.inputs.kind }}", cancel-in-progress: false}
 jobs:

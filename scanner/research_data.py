@@ -54,6 +54,44 @@ def us(fb: Path) -> None:
     print("올림", push(fb, "미국 일봉(연구용)"), flush=True)
 
 
+FRED = "CPIAUCNS CPILFENS CPIAUCSL CPILFESL PCEPILFE PAYEMS UNRATE PPIFIS RSAFS DGS2 DGS10 DGS3MO T5YIE T10YIE DFF BAMLH0A0HYM2 DTWEXBGS VIXCLS".split()
+DATES = {"CPI": 10, "JOBS": 50, "PPI": 46, "PCE": 54, "RETAIL": 9, "GDP": 53, "FOMC": 101}      # 세인트루이스 연준의 발표 묶음 번호
+
+
+def macro(fb: Path) -> None:
+    """미국 경제 지표 값과 발표일, 발표 직전 물가 예측치(클리블랜드 연준). 모두 공개 자료."""
+    out = fb / "macro"
+    out.mkdir(exist_ok=True)
+
+    def get(u, **p):
+        for k in range(4):
+            try:
+                r = requests.get(u, params=p, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+                if r.ok:
+                    return r.content
+                print("  ", u.split("/")[2], p, r.status_code, flush=True)
+            except requests.RequestException as e:
+                print("  ", u.split("/")[2], p, type(e).__name__, flush=True)
+            time.sleep(4 * (k + 1))
+        return b""
+    for x in FRED:
+        b = get("https://fred.stlouisfed.org/graph/fredgraph.csv", id=x, cosd="2012-01-01")
+        print(x, len(b), b[-40:].decode(errors="ignore").strip().replace("\n", " "), flush=True)
+        if b[:16].lower().startswith((b"observation_date", b"date")):
+            (out / f"fred_{x}.csv").write_bytes(b)
+    for n, rid in DATES.items():
+        b = get("https://alfred.stlouisfed.org/release/downloaddates", rid=rid, ff="txt")
+        print(n, len(b), b[-60:].decode(errors="ignore").strip().replace("\n", " "), flush=True)
+        if b and b"<html" not in b[:300].lower():
+            (out / f"dates_{n}.txt").write_bytes(b)
+    for f in ("nowcast_month.json", "nowcast_year.json", "nowcast_quarter.json"):
+        b = get(f"https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/{f}")
+        print(f, len(b), b[:80], flush=True)
+        if b[:1] in (b"[", b"{"):
+            (out / f).write_bytes(b)
+    print("올림", push(fb, "경제 지표(연구용)"), flush=True)
+
+
 def minutes(kis: Kis, fb: Path, chunk: int = 400) -> None:
     want = pd.read_csv(Path(__file__).resolve().parent / "assets" / "min_want.csv.gz", dtype=str)
     out = fb / "min"
@@ -92,4 +130,4 @@ def minutes(kis: Kis, fb: Path, chunk: int = 400) -> None:
 
 if __name__ == "__main__":
     kind, fb = sys.argv[1], Path(sys.argv[2])
-    us(fb) if kind == "us" else minutes(Kis(), fb)
+    {"us": us, "macro": macro}[kind](fb) if kind in ("us", "macro") else minutes(Kis(), fb)
