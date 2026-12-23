@@ -1064,7 +1064,7 @@ def test_flows_paging():
     assert ds == [d for d in days if "20250301" <= d <= "20250630"]
     assert rows[0]["fr"] == 1 and rows[0]["prog"] == 7 and rows[0]["ss"] == 5 and rows[-1]["ssr"] == 1.5
     assert F.calls < 20
-    assert flows.quiet(datetime(2026, 12, 22, 9, 0)) and not flows.quiet(datetime(2026, 12, 22, 23, 0)) and not flows.quiet(datetime(2026, 12, 26, 12, 0))
+    assert flows.quiet(datetime(2026, 12, 22, 9, 0)) and not flows.quiet(datetime(2026, 12, 22, 23, 0)) and not flows.quiet(datetime(2026, 12, 26, 12, 0)) and not flows.quiet(datetime(2026, 12, 25, 12, 0))
 
 
 def test_flows_auto(tmp_path, monkeypatch):

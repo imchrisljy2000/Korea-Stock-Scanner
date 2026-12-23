@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from . import config
 from .kis import QUOTE, Kis, KisError, num
 
 KST = ZoneInfo("Asia/Seoul")
@@ -130,8 +131,8 @@ def last_day(t: datetime) -> str:
 
 
 def quiet(t: datetime) -> bool:
-    """아침 알림·장중 시세·장 마감 작업이 한투를 쓰는 때(06:40~17:00, 평일)."""
-    return t.weekday() < 5 and "0640" <= t.strftime("%H%M") < "1700"
+    """아침 알림·장중 시세·장 마감 작업이 한투를 쓰는 때(06:40~17:00, 장이 열리는 날)."""
+    return t.weekday() < 5 and t.strftime("%Y-%m-%d") not in config.HOLIDAYS and "0640" <= t.strftime("%H%M") < "1700"
 
 
 def coverage(hist: Path) -> dict[str, tuple[str, int]]:

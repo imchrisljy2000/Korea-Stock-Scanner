@@ -2,15 +2,17 @@ name: 수급 자료 모으기
 on:
   schedule:
     - cron: "33 11 * * 1-5"       # 한국 20:33 (그날 투자자별 자료가 다 나온 뒤)
-    - cron: "7 12 * * *"          # 한국 21:07 과거치 이어 채우기(다 채우면 바로 끝남)
-    - cron: "7 1 * * 0,6"         # 주말 낮 10:07 과거치 이어 채우기
+    - cron: "7 8 * * *"           # 한국 17:07 과거치 이어 채우기(다 채웠거나 장중이면 바로 끝남)
+    - cron: "37 13 * * *"         # 한국 22:37
+    - cron: "7 19 * * *"          # 한국 4:07
+    - cron: "7 1 * * *"           # 한국 10:07 (쉬는 날만 실제로 받음)
   workflow_dispatch:
     inputs:
       mode: {description: "probe / daily / backfill / auto", default: daily}
       parts: {description: "backfill 나눌 수", default: "1"}
       only: {description: "이번에 돌릴 조각 번호(예: 0,1,2). 비우면 전부", default: ""}
 permissions: {contents: write}
-concurrency: {group: collect, cancel-in-progress: false}
+concurrency: {group: "collect-${{ (github.event.schedule == '33 11 * * 1-5' || github.event.inputs.mode == 'daily') && 'daily' || 'auto' }}", cancel-in-progress: false}      # 그날 자료 받기가 과거치에 밀리지 않게 따로
 jobs:
   plan:
     runs-on: ubuntu-latest
