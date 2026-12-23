@@ -33,6 +33,10 @@ jobs:
               print(k, "새", show(new), "| 게시본", show(old))
           for k in ("lead", "swing", "overnight"):
               a, b = (d["perf"].get(k, {}) for d in (new, old)); print("성적", k, {x: (a.get(x), b.get(x)) for x in ("n", "win", "avg")})
+          for k in ("lead", "swing", "overnight"):                  # 최근 거래 가운데 달라진 것만
+              x, y = ({(r[0], r[1]): r for r in d["perf"].get(k, {}).get("recent", [])} for d in (new, old))
+              for t, only in (("새로 들어옴", set(x) - set(y)), ("빠짐", set(y) - set(x))):
+                  for q in sorted(only): r = (x if q in x else y)[q]; print(" ", k, t, r[0], r[2], f"{r[4]:+.2%}" if r[4] is not None else None, r[5])
           e = new.get("exp") or {}; v = [x for x in e.values() if x[0] is not None]; r = [x[1] for x in v if x[1] is not None]
           print("기대감", len(e), "흑자", len(v), "순위 있음", len(r), "가운데 몫", sorted(x[0] for x in v)[len(v) // 2] if v else None, "기대 크고 이익 감소", sum((x[1] or 0) >= 70 and (x[2] or 0) < -1 for x in v))
           for c in ("005930", "000660", "012330", "035420", "196170"): print(nm.get(c), e.get(c))
