@@ -278,6 +278,41 @@ def build(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, meta: dict, quart
     return dict(d=dates[-1], at=datetime.now(KST).strftime("%Y-%m-%d %H:%M"), n=len(s), picks=pick, surge=top("surge", 10), good=top("good", 5), n_good=int(r.good.notna().sum()), target=wide), s
 
 
+STRONG = "단일판매|공급계약|잠정|손익구조|매출액또는|자기주식취득|무상증자|소각|특허|임상|신규시설투자|수주"
+KEEP = 10                                                # 소식 반영 표시를 남겨 두는 거래일
+
+
+def reflected(m: data.Market, D: dict, f: pd.DataFrame, meta: dict, old: dict | None = None) -> dict:
+    """호재 공시가 나온 종목이 '이미 반영'(0)·'중간'(1)·'덜 반영'(2) 중 어디인지. 앱의 참고 표시용이고 추천에는 쓰지 않습니다.
+
+    기준선은 처음 보는 해의 예측에서 정한 하위·상위 20%. {종목: [날짜, 단계]}로 최근 10거래일 것만."""
+    v = meta.get("read")
+    if not v:
+        return {}
+    codes, dates = list(m.px["Close"].columns), [str(d)[:10] for d in m.dates]
+    at, days = {c: k for k, c in enumerate(codes)}, dates[-KEEP:]
+    out = {c: x for c, x in ((old or {}).get("rows") or {}).items() if x[0] >= days[0]}
+    done = set((old or {}).get("days") or [])
+    th = [t for t in ([at[c] for c in cs if c in at] for _, cs in D["themes"]) if len(t) >= 3]
+    px = {k: m.px[k].values for k in ("Open", "High", "Low", "Close", "Volume", "Amount")}
+    hit = f.t.str.contains(STRONG, regex=True) & ~f.t.str.contains("정정|해지|철회", regex=True) & f.c.isin(at)
+    day = np.searchsorted([d.replace("-", "") for d in dates], f.d.values)      # 쉬는 날 공시는 다음 거래일 것으로
+    for k in range(len(dates) - KEEP, len(dates)):
+        rows = np.unique(f.c[hit & (day == k)].map(at).values.astype(int))
+        if dates[k] in done or not len(rows):
+            continue
+        F = technical({a: b[:k + 1] for a, b in px.items()}, th)
+        F.update(filed(f, [d.replace("-", "") for d in dates[:k + 1]], codes))
+        F["has_dart"] = np.ones(len(codes), np.float32)
+        F["dow"] = np.full(len(codes), datetime.strptime(dates[k], "%Y-%m-%d").weekday(), np.float32)
+        ok = (F["lam"] >= np.log10(3e9)) & (px["Close"][k] >= 1000) & np.isfinite(F["ret1"]) & np.isfinite(F["ret120"]) & (F["f_risk5"] == 0)
+        rows = rows[ok[rows]]
+        if len(rows):
+            p = np.mean([b.predict(np.stack([F[c][rows] for c in v["cols"]], 1)) for b in v["m"]["p"]], 0)
+            out.update({codes[r]: [dates[k], int(x > v["lo"]) + int(x >= v["hi"])] for r, x in zip(rows, p)})
+    return dict(asof=dates[-1], days=days, rows=out)
+
+
 def run(fb: Path, site: Path) -> None:
     D = json.loads((site / "data.json").read_text(encoding="utf-8"))
     root, now = fb / "shadow", datetime.now(KST)
@@ -285,7 +320,10 @@ def run(fb: Path, site: Path) -> None:
         print("아직 장중 시세라 기록하지 않습니다.")
         return
     out = root / f"{D['asof'].replace('-', '')}.json"
-    if out.exists() and not os.getenv("SHADOW_CHECK"):
+    box = root / "read.json"
+    old = json.loads(box.read_text(encoding="utf-8")) if box.exists() else None
+    had = out.exists() and not os.getenv("SHADOW_CHECK")
+    if had and old and old.get("asof", "") >= D["asof"]:
         print(f"{D['asof']} 기록이 이미 있습니다.")
         return
     data.update()
@@ -297,6 +335,16 @@ def run(fb: Path, site: Path) -> None:
         print(f"확정 시세가 아직 아닙니다: 시세 {str(m.dates[-1])[:10]}, 추천 {D['asof']}. 다음 실행에서 기록합니다.")
         return
     f = filings(root / "filings.csv", now)
+    try:                                                 # 앱에 보여 줄 소식 반영 정도. 실패해도 기록은 남김
+        read = reflected(m, D, f, models(), None if check else old)
+        (root / ("read_check.json" if check else "read.json")).write_text(json.dumps(read, ensure_ascii=False), encoding="utf-8")
+        L = [x[1] for x in read.get("rows", {}).values()]
+        print(f"소식 반영 정도: {len(L)}종목 (덜 {L.count(2)}, 중간 {L.count(1)}, 이미 {L.count(0)})")
+    except Exception as e:
+        print("소식 반영 정도를 만들지 못함:", type(e).__name__, str(e)[:120])
+    if had:                                              # 그날 기록은 한 번만 남기고 고치지 않음
+        print("그날 기록은 이미 있어 소식 반영 정도만 올림:", "됨" if push(fb, f"소식 반영 {D['asof']}") else "실패")
+        return
     fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
     q = reports(root / "quarter.json", list(m.px["Close"].columns), now.date())
     rec, s = build(m, D, f, fin, models(), q)

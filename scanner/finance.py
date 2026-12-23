@@ -13,6 +13,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
+import pandas as pd
 import requests
 
 from .data import CACHE
@@ -186,6 +187,29 @@ def at(rows: list | None, day: str) -> list | None:
     """그날 밤까지 접수된 가장 최근 값."""
     now = [x for x in rows or [] if x[0] <= day]
     return now[-1] if now else None
+
+
+def expect(fin: dict, cap: pd.Series, amt20: pd.Series, day) -> pd.DataFrame:
+    """시가총액 중 지금 이익으로 설명되지 않는 몫(기대감). cap·amt20은 원.
+
+    pv: 1 - (1년 영업이익 × 0.78 ÷ 9%) ÷ 시가총액. 세금을 뺀 이익이 그대로 이어질 때의 값을 뺀 나머지입니다.
+    rk: 하루 거래대금 10억 원 이상 흑자 기업 가운데 기대감이 높은 순위(0~1). gq: 최근 분기 영업이익이 1년 전보다 늘어난 폭(매출 대비)."""
+    day, out = str(day)[:10], {}
+    for c, v in fin.items():
+        v = [x for x in v or [] if x[0] <= day]
+        if not v or v[-1][1] is None or not cap.get(c, 0) > 0:
+            continue
+        op, rev = v[-1][1], v[-1][2]
+        gq = (op - v[-2][1]) / (rev / 4) if len(v) > 1 and v[-2][1] is not None and rev and rev > 0 else None
+        out[c] = (1 - op * 1e8 * .78 / .09 / cap[c] if op > 0 else None, gq)
+    d = pd.DataFrame.from_dict(out, orient="index", columns=["pv", "gq"], dtype=float)
+    d["rk"] = d.pv.where(amt20.reindex(d.index) >= 1e9).rank(pct=True)
+    return d
+
+
+def rebound(e: pd.DataFrame) -> frozenset:
+    """스윙에서 먼저 볼 종목: 기대감 상위 30%인데 최근 분기 이익이 줄어든 종목. 많이 빠진 뒤의 반등이 두 기간 모두 더 컸습니다."""
+    return frozenset(e.index[(e.rk >= .7) & (e.gq < -.01)])
 
 
 def losses(fin: dict, day: str) -> set[str]:

@@ -168,6 +168,7 @@ def run(live=False, final=False):
             result["long"] = longterm.read()
         if os.getenv("TELEGRAM_TOKEN"):                       # 장 마감 뒤 확정 스캔은 바로 알림. 밤 스캔은 --send 단계에서
             send_long(result)
+    result["read"] = reads(result)
     events.refresh()
     result["events"], result["ahead"] = events.upcoming(result, now_()), events.upcoming(result, now_(), days=5)
     codes = list(result["detail"])
@@ -240,6 +241,22 @@ def check():
             print(f"{name}: 실패 {type(e).__name__} {e if isinstance(e, KisError) else ''}")
     if bad:
         raise SystemExit(1)
+
+
+def reads(result) -> dict:
+    """호재 공시가 이미 값에 반영된 편인지(밤마다 scanner/shadow.py가 만듦). 받지 못하거나 오래됐으면 빈 값: 화면에 표시하지 않습니다."""
+    import requests
+    repo = os.getenv("GITHUB_REPOSITORY") or "imchrisljy2000/Korea-Stock-Scanner"
+    try:
+        r = requests.get(f"https://raw.githubusercontent.com/{repo}/flows/shadow/read.json", timeout=15)
+        r.raise_for_status()
+        d, have = r.json(), {s[0] for s in result["stocks"]}
+        if (datetime.fromisoformat(result["asof"]) - datetime.fromisoformat(d["asof"])).days > 7:
+            return {}
+        return {c: x for c, x in d["rows"].items() if c in have}
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as e:
+        print("  소식 반영 정도를 받지 못했습니다:", type(e).__name__)
+        return {}
 
 
 def intraday():

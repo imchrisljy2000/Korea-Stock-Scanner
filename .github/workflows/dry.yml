@@ -1,0 +1,40 @@
+name: 시험 스캔(게시하지 않음)
+on:
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: dry, cancel-in-progress: true}
+jobs:
+  dry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/cache/restore@v6
+        with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - run: pip install -q -r requirements.txt
+      - run: python -u scan.py
+        timeout-minutes: 18
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - name: 지금 올라가 있는 것과 견주기
+        run: |
+          git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/live"
+          python - "$RUNNER_TEMP/live/data.json" <<'PY'
+          import json, os, sys
+          new, old = json.load(open("site/data.json")), json.load(open(sys.argv[1]))
+          print("날짜", new["asof"], new["mode"], "/ 게시본", old["asof"], old["mode"], "| 크기", os.path.getsize("site/data.json"), os.path.getsize(sys.argv[1]))
+          nm = {s[0]: s[1] for s in new["stocks"]}
+          for k in ("lead", "swing", "overnight"):
+              show = lambda d: ([nm.get(c, c) for c in d["gate"].get(k, [])], [nm.get(c, c) for c in (d.get("spare") or {}).get(k, [])])
+              print(k, "새", show(new), "| 게시본", show(old))
+          for k in ("lead", "swing", "overnight"):
+              a, b = (d["perf"].get(k, {}) for d in (new, old)); print("성적", k, {x: (a.get(x), b.get(x)) for x in ("n", "win", "avg")})
+          e = new.get("exp") or {}; v = [x for x in e.values() if x[0] is not None]; r = [x[1] for x in v if x[1] is not None]
+          print("기대감", len(e), "흑자", len(v), "순위 있음", len(r), "가운데 몫", sorted(x[0] for x in v)[len(v) // 2] if v else None, "기대 크고 이익 감소", sum((x[1] or 0) >= 70 and (x[2] or 0) < -1 for x in v))
+          for c in ("005930", "000660", "012330", "035420", "196170"): print(nm.get(c), e.get(c))
+          print("소식 반영", len(new.get("read") or {}))
+          PY

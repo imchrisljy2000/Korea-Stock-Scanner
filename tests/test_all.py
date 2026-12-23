@@ -497,8 +497,8 @@ def test_holding_alerts(monkeypatch, tmp_path):
     monkeypatch.setattr(hold, "FILE", tmp_path / "h" / "hold.bin"); monkeypatch.setenv("TELEGRAM_TOKEN", "T"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "7")
     msg = lambda i, t, who=7: dict(update_id=i, message=dict(chat=dict(id=who), text=t)); box = []
     monkeypatch.setattr(telegram, "updates", lambda off: [m for m in box if m["update_id"] >= off])
-    out = []; say = lambda t: out.append(t) or True
-    box += [msg(1, "/start h_005930_100_90_110_261224", who=8), msg(2, "/start h_005930_100_90_110_261224"), msg(3, "/start h_000660_100_110_90_261224"), msg(4, "안녕")]
+    out = []; say = lambda t: out.append(t) or True; till = f"{datetime.now() + timedelta(days=9):%y%m%d}"      # 날짜를 박아 두면 그날부터 실패함
+    box += [msg(1, f"/start h_005930_100_90_110_{till}", who=8), msg(2, f"/start h_005930_100_90_110_{till}"), msg(3, f"/start h_000660_100_110_90_{till}"), msg(4, "안녕")]
     b = hold.load(); hold.listen(b, say)
     assert list(b["items"]) == ["005930"] and b["off"] == 5 and "가격이 맞지" in out[0] and "목록" in out[1]
     hold.save(b); assert hold.load() == b and b"005930" not in hold.FILE.read_bytes()
@@ -1182,7 +1182,7 @@ def test_shadow_models_match_columns():
     F.update(shadow.filed(pd.DataFrame(columns=["d", "c", "t"], dtype=str), ["20260101"] * n, list("abcd")))
     F.update(shadow.money({}, list("abcd"), np.ones(m) * 1e12, "2026-12-18", {}))
     F.update(has_dart=np.ones(m), dow=np.ones(m), crank=np.ones(m))       # crank는 급락 점수의 순위로 build에서 넣음
-    assert set(meta) == {"crash", "surge", "good", "target"}
+    assert set(meta) == {"crash", "surge", "good", "target", "read"}
     for v in meta.values():
         assert set(v["cols"]) <= set(F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
 
@@ -1280,3 +1280,59 @@ def test_flows_push_when_others_pushed_first(tmp_path):
     assert put("A", "hist/9") and put("B", "a", "2")
     got = sh("git clone -q -b flows o.git C && cd C && git ls-files && cat a").split()
     assert got == ["a", "hist/1", "hist/2", "hist/9", "min/0", "min/1", "min/2", "2"]
+
+
+def test_expectation_from_price():
+    from scanner import finance
+    c = [f"{k:05d}0" for k in range(12)]
+    fin = {x: [["2026-08-14", 100, 1000, 50], ["2026-11-14", 80 if k == 11 else 120, 1000, 50]] for k, x in enumerate(c)}
+    fin["000000"], fin["000010"] = [["2026-11-14", -5, 100, 50]], [["2026-08-14", None, None, 50]]
+    cap = pd.Series({x: (k + 1) * 1e11 for k, x in enumerate(c)}); amt = pd.Series({x: 5e9 for x in c}); amt["000100"] = 1e8
+    e = finance.expect(fin, cap, amt, "2026-12-23")
+    assert np.isnan(e.pv["000000"]) and "000010" not in e.index                                # 적자는 비율을 내지 않고, 이익을 모르면 뺌
+    assert abs(e.pv["000110"] - (1 - 80e8 * .78 / .09 / 1.2e12)) < 1e-9 and abs(e.gq["000110"] + .08) < 1e-9 and abs(e.gq["000050"] - .08) < 1e-9
+    assert e.rk["000110"] == 1 and np.isnan(e.rk["000100"])                                    # 거래가 적은 종목은 순위에서 뺌
+    assert finance.rebound(e) == {"000110"}                                                    # 기대감이 크고 이익은 줄어든 종목만
+    assert finance.expect(fin, cap, amt, "2026-09-01").gq.isna().all()                         # 그날까지 접수된 보고서만
+    assert finance.rebound(finance.expect({}, cap, amt, "2026-12-23")) == frozenset()
+
+
+def test_swing_order_puts_rebound_first():
+    c = [f"{k:05d}0" for k in range(8)]
+    t = lambda gate: pd.DataFrame(dict(prob=.6, conf=np.linspace(.9, .5, 8), gate=gate), index=c)
+    for gate, base in ((True, c[:4]), (False, c[:4])):        # 확신 기준을 넘은 날과 아무도 넘지 못한 날
+        a = model.daily(t(gate), "swing"); assert list(a.index[a.gate]) == base[:2] and list(a.index[a.spare > 0]) == base[2:]
+        b = model.daily(t(gate), "swing", frozenset(), frozenset([base[3], c[6]]))
+        assert set(b.index[b.gate]) == {base[0], base[3]} and [b.index[b.spare == k][0] for k in (1, 2)] == base[1:3]      # 앞의 네 종목 안에서만 순서를 바꿈
+        assert not b.spare[c[6]] and not b.gate[c[6]]
+    x = model.daily(t(True), "overnight", frozenset(), frozenset([c[3]])); assert list(x.index[x.gate]) == c[:2]      # 오버나잇 순서는 그대로
+
+
+def test_news_reflection_labels():
+    from types import SimpleNamespace
+    from scanner import shadow
+    n, codes = 260, ["000010", "000020", "000030"]; rng = np.random.default_rng(3); days = pd.bdate_range("2025-12-29", periods=n)
+    C = 10000 * np.exp(np.cumsum(rng.normal(0, .02, (n, 3)), 0)); T = lambda x: pd.DataFrame(x, index=days, columns=codes)
+    m = SimpleNamespace(dates=[f"{d:%Y-%m-%d}" for d in days], px=dict(Open=T(C), High=T(C * 1.02), Low=T(C * .98), Close=T(C), Volume=T(np.full((n, 3), 1e6)), Amount=T(np.full((n, 3), 1e10))))
+    d = lambda k: f"{days[k]:%Y%m%d}"
+    f = pd.DataFrame([[d(-1), "000010", "단일판매ㆍ공급계약체결", "1"], [d(-3), "000020", "[기재정정]단일판매ㆍ공급계약체결", "2"], [d(-12), "000030", "무상증자결정", "3"], [d(-2), "000020", "임원ㆍ주요주주특정증권등소유상황보고서", "4"]], columns=["d", "c", "t", "no"])
+    D, meta = dict(themes=[["가", codes]]), shadow.models()
+    r = shadow.reflected(m, D, f, meta)
+    assert list(r["rows"]) == ["000010"] and r["rows"]["000010"][0] == m.dates[-1] and r["rows"]["000010"][1] in (0, 1, 2) and len(r["days"]) == shadow.KEEP
+    again = shadow.reflected(m, D, f, meta, dict(days=r["days"], rows={**r["rows"], "000030": [m.dates[-12], 1], "000020": [m.dates[-5], 2]}))
+    assert set(again["rows"]) == {"000010", "000020"} and again["rows"]["000020"] == [m.dates[-5], 2]      # 열흘 지난 것은 지우고, 이미 계산한 날은 그대로
+
+
+def test_reads_are_optional(monkeypatch):
+    import requests
+    from types import SimpleNamespace
+    import scan
+    R = dict(asof="2026-12-23", stocks=[["000010"]]); got = {}
+    monkeypatch.setattr(requests, "get", lambda *a, **k: SimpleNamespace(raise_for_status=lambda: None, json=lambda: got))
+    got.update(asof="2026-12-22", rows={"000010": ["2026-12-22", 2], "999990": ["2026-12-22", 0]}); assert scan.reads(R) == {"000010": ["2026-12-22", 2]}
+    got["asof"] = "2026-12-01"; assert scan.reads(R) == {}
+    got.clear(); assert scan.reads(R) == {}
+
+    def down(*a, **k):
+        raise requests.ConnectionError
+    monkeypatch.setattr(requests, "get", down); assert scan.reads(R) == {}

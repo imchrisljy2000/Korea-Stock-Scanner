@@ -65,9 +65,11 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group, up if k == "swing" else ()) for k in PARTS}
     table["lead"] = model.leaders(table["swing"], group, finance.losses(fin or {}, m.dates[-1]))
     loss = finance.losses(fin or {}, m.dates[-1])
+    exp = finance.expect(fin or {}, m.info.Marcap, f["amt20"].iloc[-1], m.dates[-1])
+    first = finance.rebound(exp)
     for k in ("swing", "overnight"):                          # 투자경고 등은 먼저 빼고 그날의 추천을 정함
         if k in table:
-            table[k] = model.daily(table[k].drop(index=[x for x in warnings if x in table[k].index]), k, loss)
+            table[k] = model.daily(table[k].drop(index=[x for x in warnings if x in table[k].index]), k, loss, first)
     names, i, strong, mret = list(ex), -1, close_type(tech), market_return(tech)
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
@@ -126,13 +128,14 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
 
 
 def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:
     """최근 추천의 실제 결과. 모델은 2025년까지만 학습했으므로 2026년 결과는 모두 처음 보는 자료입니다."""
     n = len(m.dates) - (1 if partial else 0)                  # 끝나지 않은 오늘은 성적에서 제외
-    out = {}
+    out, cl = {}, m.px["Close"].ffill()
+    am = m.px["Amount"].fillna(0).rolling(20, min_periods=10).mean()
     for k in KINDS:
         out[k] = dict(n=0, recent=[])
         if k == "day":
@@ -143,7 +146,8 @@ def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:
             g = near.at(i)[0]
             t = model.score(tech, ok[base].iloc[i], base, i, g)
             lost = finance.losses(fin, m.dates[i])
-            t = model.leaders(t, g, lost) if k == "lead" else model.daily(t, k, lost)
+            first = finance.rebound(finance.expect(fin, m.info.Marcap * cl.iloc[i] / cl.iloc[-1], am.iloc[i], m.dates[i])) if k == "swing" else frozenset()
+            t = model.leaders(t, g, lost) if k == "lead" else model.daily(t, k, lost, first)
             chosen += [(i, code, p) for code, p in t.prob[t.gate].items()]
         t = backtest.simulate(m.upto(n), base, chosen, {a: b.iloc[:n] for a, b in pl[base].items()})
         if not len(t):

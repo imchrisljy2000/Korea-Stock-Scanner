@@ -131,24 +131,27 @@ def score(tech, ok: pd.Series, kind: str, day: int = -1, group: pd.DataFrame | N
 EARN_BOOST = .1
 
 
-def daily(t: pd.DataFrame, kind: str, loss=frozenset()) -> pd.DataFrame:
+def daily(t: pd.DataFrame, kind: str, loss=frozenset(), first=frozenset()) -> pd.DataFrame:
     """그날의 추천(gate)을 정합니다. 상위 5종목 중 확신 기준을 넘은 종목이 먼저입니다.
 
     넘은 종목이 없는 날에는 따로 검증한 방법으로 고릅니다. 스윙은 영업적자 기업을 뺀 상위 종목입니다.
+    first: 스윙 1~4순위 안에서 앞으로 옮길 종목(finance.rebound). 1·2순위의 과거 평균 수익이 1.14→1.33%, 1.20→1.22%로 두 기간 모두 나빠지지 않음.
     오버나잇은 채우지 않고 쉽니다(2026-12: 확신 기준 0.6→0.65, 채우기 없앰. 두 기간 모두 승률과 평균이 나아짐). 이틀에 한 번쯤 쉬는 날이 나옵니다."""
     t = t.copy()
-    r = CAL[kind].get("rest")
+    r, show = CAL[kind].get("rest"), config.SHOW_N + config.SPARE_N
+    ahead = lambda x: list(x[:show]) if kind != "swing" else sorted(x[:show], key=lambda c: c not in first)     # 순서만 바꿈(고른 4종목은 그대로)
     t["gate"] = t.gate.astype(bool) & (np.arange(len(t)) < config.PICK_N)
     t["spare"] = 0                                           # 예비 후보 순서(1, 2). 0이면 아님
     if t.gate.sum() > config.SHOW_N:                         # 하루 최대 2종목: 확신이 높은 순(두 기간 모두 점수 순보다 조금 나음)
-        order = t[t.gate].sort_values("conf", ascending=False, kind="stable").index
+        order = ahead(t[t.gate].sort_values("conf", ascending=False, kind="stable").index)
         t["gate"] = t.index.isin(order[:config.SHOW_N])
-        spare = order[config.SHOW_N:config.SHOW_N + config.SPARE_N]
+        spare = order[config.SHOW_N:]
         t.loc[spare, "spare"] = np.arange(1, len(spare) + 1)
     if r and len(t) and not t.gate.any():
         top = t.head(config.RESERVE_N)
         top = (top[~top.index.isin(list(loss))] if r["loss"] else top).head(r["n"]).index
-        spare, top = top[config.SHOW_N:config.SHOW_N + config.SPARE_N], top[:config.SHOW_N]
+        order = ahead(top)
+        top, spare = pd.Index(order[:config.SHOW_N], dtype=object), pd.Index(order[config.SHOW_N:], dtype=object)
         t.loc[top, "gate"] = True
         t.loc[spare, "spare"] = np.arange(1, len(spare) + 1)
         t.loc[top.union(spare), "prob"] = np.maximum(t.prob[top.union(spare)], r["win"])
