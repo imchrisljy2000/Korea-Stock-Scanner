@@ -243,5 +243,51 @@
    ]
   },
   "until": "20261016"
+ },
+ "target": {
+  "cols": [
+   "atr14",
+   "crank",
+   "ret1",
+   "ret3",
+   "ret5",
+   "ret20",
+   "ret60",
+   "ma5",
+   "ma20",
+   "ma60",
+   "hi250",
+   "atrsq",
+   "volsq",
+   "vr1",
+   "vr5",
+   "clpos",
+   "upsh",
+   "body",
+   "mk1",
+   "mk20",
+   "breadth",
+   "hot_mk",
+   "th1",
+   "th5",
+   "thhot",
+   "thlag",
+   "f_contract5",
+   "f_earn5",
+   "f_dilute5",
+   "f_risk5",
+   "f_any5",
+   "dow"
+  ],
+  "files": {
+   "p": [
+    "target0.txt.gz",
+    "target1.txt.gz",
+    "target2.txt.gz",
+    "target3.txt.gz",
+    "target4.txt.gz"
+   ]
+  },
+  "until": "2026-11-03"
  }
 }

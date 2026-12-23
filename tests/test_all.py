@@ -1181,8 +1181,8 @@ def test_shadow_models_match_columns():
     F = shadow.technical(px, [[0, 1, 2]])
     F.update(shadow.filed(pd.DataFrame(columns=["d", "c", "t"], dtype=str), ["20260101"] * n, list("abcd")))
     F.update(shadow.money({}, list("abcd"), np.ones(m) * 1e12, "2026-12-18", {}))
-    F.update(has_dart=np.ones(m), dow=np.ones(m))
-    assert set(meta) == {"crash", "surge", "good"}
+    F.update(has_dart=np.ones(m), dow=np.ones(m), crank=np.ones(m))       # crank는 급락 점수의 순위로 build에서 넣음
+    assert set(meta) == {"crash", "surge", "good", "target"}
     for v in meta.values():
         assert set(v["cols"]) <= set(F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
 

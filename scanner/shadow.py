@@ -269,7 +269,13 @@ def build(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, meta: dict, quart
     num = lambda x: None if x is None or not np.isfinite(x) else round(float(x), 4)
     top = lambda k, n: [dict(c=c, s=num(v)) for c, v in r[k].dropna().sort_values(ascending=False).head(n).items()]
     pick = {k: [dict(c=c, rank=num(r["rank"].get(c, np.nan)), p=num(r.crash.get(c, np.nan))) for c in (D["gate"].get(k) or [])[:3]] for k in ("lead", "swing", "overnight")}
-    return dict(d=dates[-1], at=datetime.now(KST).strftime("%Y-%m-%d %H:%M"), n=len(s), picks=pick, surge=top("surge", 10), good=top("good", 5), n_good=int(r.good.notna().sum())), s
+    # 스윙 추천과 예비 후보 중 목표가를 1.5배로 넓히는 편이 나을 종목: 예상 차이가 0.3%p를 넘으면 넓힘(2026-12-23부터 기록)
+    G = dict(F, crank=pd.Series(s["rank"].values, s.c.values).reindex(codes).values)
+    want = [c for c in dict.fromkeys([*(D["gate"].get("swing") or []), *((D.get("spare") or {}).get("swing") or [])]) if c in at]
+    v, rows = meta.get("target"), np.array([at[c] for c in want], int)
+    more = np.mean([b.predict(np.stack([G[k][rows] for k in v["cols"]], 1)) for b in v["m"]["p"]], 0) if v and len(rows) else []
+    wide = [dict(c=c, more=num(x), wide=int(x > .003)) for c, x in zip(want, more)]
+    return dict(d=dates[-1], at=datetime.now(KST).strftime("%Y-%m-%d %H:%M"), n=len(s), picks=pick, surge=top("surge", 10), good=top("good", 5), n_good=int(r.good.notna().sum()), target=wide), s
 
 
 def run(fb: Path, site: Path) -> None:
