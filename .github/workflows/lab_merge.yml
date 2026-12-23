@@ -1,0 +1,30 @@
+name: 딥러닝 결과 모으기(연구용)
+on:
+  workflow_dispatch:
+    inputs:
+      runs: {description: "설정 비교 실행 번호(쉼표)", default: ""}
+      tag: {description: "저장 이름", default: "a"}
+permissions: {contents: write, actions: read}
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas
+      - name: 예측 받기
+        env: {GH_TOKEN: "${{ github.token }}", RUNS: "${{ github.event.inputs.runs }}"}
+        run: |
+          mkdir w && cd w
+          for r in ${RUNS//,/ }; do gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'p-*' -D "r$r"; done
+          gh run download "${RUNS%%,*}" -R "$GITHUB_REPOSITORY" -n rows -D rows
+          python -u ../lab/merge.py && ls -la lab_out.npz
+      - name: lab 브랜치에 올리기
+        env: {TOKEN: "${{ github.token }}", TAG: "${{ github.event.inputs.tag }}"}
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; O="$RUNNER_TEMP/o"
+          if git ls-remote --exit-code "$URL" refs/heads/lab > /dev/null; then git clone -q --depth 1 -b lab "$URL" "$O"; else mkdir -p "$O" && git init -q -b lab "$O" && git -C "$O" remote add origin "$URL"; fi
+          cp w/lab_out.npz "$O/$TAG.npz"; cd "$O"; git checkout -q --orphan n; git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "연구 결과"; git push -qf origin n:lab
