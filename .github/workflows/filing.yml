@@ -1,0 +1,25 @@
+name: 과거 공시 원문 모으기
+on:
+  schedule:
+    - cron: "43 15 * * *"          # 한국 0:43 (다 받으면 바로 끝남)
+  workflow_dispatch:
+    inputs:
+      cap: {description: "이번에 받을 건수", default: "10000"}
+permissions: {contents: write}
+concurrency: {group: filing, cancel-in-progress: false}
+jobs:
+  filing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - name: flows 브랜치 받기
+        env:
+          TOKEN: ${{ github.token }}
+        run: git clone -q --depth 1 -b flows "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/f"
+      - run: python -u -m scanner.filing_hist "$RUNNER_TEMP/f" "${{ github.event.inputs.cap || '10000' }}"
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}

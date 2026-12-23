@@ -132,4 +132,6 @@ def view(rec: dict, recent: int = 40) -> dict:
         out["sum"][k] = dict(picks=len(a), wait=sum(x["st"] == "대기" for x in a), hold=sum(x["st"] == "보유" for x in a), miss=sum(x["st"] == "미체결" for x in a), n=len(v),
                              win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                              rest=len(rec["days"]) - len({x["d"] for x in a}))
+    # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익
+    out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"]] for x in rec["rows"] if x.get("b") and x.get("ret") is not None][::-1]
     return out

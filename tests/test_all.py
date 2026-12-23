@@ -1126,3 +1126,21 @@ def test_overnight_rest_message(market):
     x = telegram.message(r, "", ["overnight"])
     assert "오늘은 쉬기" in x and "【" not in x and "사서 다음 거래일" not in x
     assert model.CAL["overnight"]["gate"] == .65 and "rest" not in model.CAL["overnight"]
+
+
+def test_record_deals_cover_everything():
+    """성적 합계용 목록은 최근 40건이 아니라 산 것 전부. 미체결·대기는 빠지고, 보유 중은 매도가가 없음."""
+    base = dict(d="2026-01-02", k="swing", c="000010", n="가")
+    rows = [dict(base, st="목표", b=100, x=110, ret=.09) for _ in range(60)] + [dict(base, st="미체결"), dict(base, st="대기"), dict(base, st="보유", b=50, ret=-.01)]
+    v = record.view(dict(days=["2026-01-02"], rows=rows))
+    assert len(v["rows"]) == 40 and len(v["deals"]) == 61 and v["deals"][0][5] is None and v["deals"][-1][4:6] == [100, 110]
+
+
+def test_filing_hist_resumes(tmp_path, monkeypatch):
+    """공시 원문: 받은 것은 건너뛰고, 하루 한도에 걸리면 멈추며 못 받은 것을 받은 것으로 적지 않음."""
+    from scanner import filing_hist as h
+    monkeypatch.setenv("DART_API_KEY", "x"); monkeypatch.setattr(h, "push", lambda *a: True); monkeypatch.setattr(h, "CHUNK", 2)
+    asked = []
+    monkeypatch.setattr(h, "fetch", lambda key, no: asked.append(no) or ("limit" if len(asked) > 3 else [["1. 계약", "값"]]))
+    h.run(tmp_path, 10)
+    assert len(asked) == 4 and len(h.have(tmp_path / "filing")) == 3
