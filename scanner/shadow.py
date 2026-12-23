@@ -281,6 +281,9 @@ def run(fb: Path, site: Path) -> None:
         return
     data.update()
     m = data.load(620)
+    check = bool(os.getenv("SHADOW_CHECK"))              # 값 대조용: 실제 기록과 섞이지 않게 check 파일로만 남김
+    if check:
+        D["asof"] = str(m.dates[-1])[:10]
     if str(m.dates[-1])[:10] != D["asof"]:
         print(f"확정 시세가 아직 아닙니다: 시세 {str(m.dates[-1])[:10]}, 추천 {D['asof']}. 다음 실행에서 기록합니다.")
         return
@@ -288,7 +291,9 @@ def run(fb: Path, site: Path) -> None:
     fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
     q = reports(root / "quarter.json", list(m.px["Close"].columns), now.date())
     rec, s = build(m, D, f, fin, models(), q)
-    s.round(5).to_csv(root / f"{D['asof'].replace('-', '')}.csv.gz", index=False)
+    if check:
+        out = root / "check.json"
+    s.round(5).to_csv(out.with_suffix(".csv.gz"), index=False)
     out.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
     ok = push(fb, f"숨은 기록 {D['asof']}")
     print(f"{D['asof']}: {rec['n']}종목 점수, 호재 {rec['n_good']}종목, 재무 {len(fin)}·분기 {len(q)}, 공시 {len(f)}건, 거래일 {len(m.dates)}, 올림 {'됨' if ok else '실패'}")
