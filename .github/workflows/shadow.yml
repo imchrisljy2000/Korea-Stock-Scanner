@@ -1,0 +1,33 @@
+name: 숨은 실전 기록(연구용)
+on:
+  schedule:                        # 이미 기록한 날이면 바로 끝남
+    - cron: "11 13 * * 1-5"        # 한국 22:11
+    - cron: "23 15 * * 1-5"        # 한국 0:23
+    - cron: "49 20 * * 1-5"        # 한국 5:49
+  workflow_dispatch:
+    inputs:
+      check: {description: "1이면 변수까지 남겨 값 대조", default: ""}
+permissions: {contents: write}
+concurrency: {group: shadow, cancel-in-progress: false}
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/cache/restore@v6
+        with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - run: pip install -q -r requirements.txt lightgbm
+      - name: 추천과 연구 자료 받기
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 -b data "$URL" "$RUNNER_TEMP/d"
+          git clone -q --depth 1 -b flows "$URL" "$RUNNER_TEMP/f"
+      - run: python -u -m scanner.shadow "$RUNNER_TEMP/f" "$RUNNER_TEMP/d"
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          SHADOW_CHECK: ${{ github.event.inputs.check }}

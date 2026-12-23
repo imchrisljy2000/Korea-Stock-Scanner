@@ -1144,3 +1144,44 @@ def test_filing_hist_resumes(tmp_path, monkeypatch):
     monkeypatch.setattr(h, "fetch", lambda key, no: asked.append(no) or ("limit" if len(asked) > 3 else [["1. 계약", "값"]]))
     h.run(tmp_path, 10)
     assert len(asked) == 4 and len(h.have(tmp_path / "filing")) == 3
+
+
+def test_shadow_filed_windows():
+    """숨은 기록의 공시 변수: f_*는 전날까지, d_*는 그날까지. 쉬는 날 공시는 다음 거래일, 정정은 뺌."""
+    from scanner import shadow
+    dates = [d.strftime("%Y%m%d") for d in pd.bdate_range("2026-09-01", "2026-12-18")]
+    f = pd.DataFrame([("20261218", "000010", "단일판매ㆍ공급계약체결"), ("20261217", "000010", "무상증자결정"), ("20261213", "000020", "[유가증권]단일판매ㆍ공급계약체결"),
+                      ("20261218", "000020", "[기재정정]단일판매ㆍ공급계약체결"), ("20261221", "000020", "유상증자결정")], columns=["d", "c", "t"])
+    F = shadow.filed(f, dates, ["000010", "000020"])
+    assert F["d_con"].tolist() == [1, 0] and F["d_con60"].tolist() == [1, 1]
+    assert F["f_contract5"].tolist() == [0, 1] and F["f_buyback5"].tolist() == [1, 0] and F["d_bad"].tolist() == [0, 0]
+
+
+def test_shadow_quarters():
+    """분기 재무: 종목마다 가장 새 보고서로 자본·부채비율·이익 증가·매출 증가를 계산."""
+    from scanner import shadow
+    v = lambda c, p=None: dict(cur=c, prev=p, cum=None, pcum=None)
+    new = {"000010": dict(d="20261114", op=v(30., 10.), rev=v(200., 100.), eq=v(500.), debt=v(250.))}
+    old = {"000010": dict(d="20260814", op=v(1., 1.), rev=v(1., 1.)), "000020": dict(d="20260814", op=v(-5., 5.), rev=v(50., 0.), eq=v(0.), debt=v(9.))}
+    q = shadow.quarters([new, old])
+    assert q["000010"] == ["20261114", 500., .5, .1, 1.] and q["000020"] == ["20260814", 0., None, -.2, None]
+    m = shadow.money({"000010": [["2026-11-14", 40, 400, 50]]}, ["000010", "000020"], np.array([1e10, 1e10]), "2026-12-18", q)
+    assert abs(m["마진"][0] - .1) < 1e-6 and abs(m["이익성장"][0] - .1) < 1e-6 and np.isnan(m["마진"][1]) and np.isnan(shadow.money({}, ["000010"], np.array([1.]), "2026-11-01", q)["이익성장"][0])
+
+
+def test_shadow_models_match_columns():
+    """모델 파일이 요구하는 변수를 매일 계산이 모두 만들어 내는지."""
+    import json
+    from scanner import shadow
+    meta = json.loads((shadow.HERE / "meta.json").read_text(encoding="utf-8"))
+    n, m = 300, 4
+    r = np.random.default_rng(0)
+    c = np.cumprod(1 + r.normal(0, .02, (n, m)), 0) * 10000
+    px = dict(Open=c, High=c * 1.01, Low=c * .99, Close=c, Volume=np.full((n, m), 1e6), Amount=c * 1e6)
+    F = shadow.technical(px, [[0, 1, 2]])
+    F.update(shadow.filed(pd.DataFrame(columns=["d", "c", "t"], dtype=str), ["20260101"] * n, list("abcd")))
+    F.update(shadow.money({}, list("abcd"), np.ones(m) * 1e12, "2026-12-18", {}))
+    F.update(has_dart=np.ones(m), dow=np.ones(m))
+    assert set(meta) == {"crash", "surge", "good"}
+    for v in meta.values():
+        assert set(v["cols"]) <= set(F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
