@@ -90,6 +90,10 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기"))
+    # 스윙 예비 후보: 추천 성적과 섞지 않고 따로 적습니다
+    for rank, c in enumerate(r.get("spare", {}).get("swing", []), 3):
+        e, s, t = r["detail"][c]["swing"]["p"]
+        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="spare", r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], "swing"), st="대기"))
     return True
 
 
@@ -125,13 +129,13 @@ def score(rec: dict, m: Market) -> None:
 
 def view(rec: dict, recent: int = 40) -> dict:
     """앱이 보여 줄 요약."""
-    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=rec["rows"][-recent:][::-1])
-    for k in KINDS:
+    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[x for x in rec["rows"] if x["k"] != "spare"][-recent:][::-1])
+    for k in (*KINDS, "spare"):
         a = [x for x in rec["rows"] if x["k"] == k]
         v = np.array([x["ret"] for x in a if x["st"] in DONE])
         out["sum"][k] = dict(picks=len(a), wait=sum(x["st"] == "대기" for x in a), hold=sum(x["st"] == "보유" for x in a), miss=sum(x["st"] == "미체결" for x in a), n=len(v),
                              win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                              rest=len(rec["days"]) - len({x["d"] for x in a}))
     # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익
-    out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"]] for x in rec["rows"] if x.get("b") and x.get("ret") is not None][::-1]
+    out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"]] for x in rec["rows"] if x["k"] != "spare" and x.get("b") and x.get("ret") is not None][::-1]
     return out

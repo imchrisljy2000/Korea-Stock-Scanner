@@ -103,11 +103,13 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
             if x := finance.at((fin or {}).get(code), m.dates[i]):
                 d["fin"] = x                                  # [접수일, 1년 영업이익(억), 1년 매출(억), 부채비율(%)]
             detail[code] = d
-    gate = {}
+    gate, spare = {}, {}
     for k in KINDS:
         t = table[k].drop(index=[x for x in warnings if x in table[k].index]) if k in table else pd.DataFrame(columns=["gate"])
         picks[k] = [x for x in t.index if k in detail.get(x, {})][:config.RESERVE_N]
         gate[k] = [x for x in picks[k] if t.gate[x]]          # 오늘의 추천
+        if k == "swing" and "spare" in t:
+            spare[k] = sorted((x for x in picks[k] if t.spare[x] > 0), key=lambda x: t.spare[x])      # 예비 후보(3·4등)
         for code, why in (model.reasons(tech, picks[k], "swing" if k == "lead" else k, group=group) if k in table else {}).items():
             detail[code][k]["why"] = why
         for w in warnings:
@@ -124,7 +126,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
 
 
 def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:

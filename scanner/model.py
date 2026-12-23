@@ -139,14 +139,19 @@ def daily(t: pd.DataFrame, kind: str, loss=frozenset()) -> pd.DataFrame:
     t = t.copy()
     r = CAL[kind].get("rest")
     t["gate"] = t.gate.astype(bool) & (np.arange(len(t)) < config.PICK_N)
+    t["spare"] = 0                                           # 예비 후보 순서(1, 2). 0이면 아님
     if t.gate.sum() > config.SHOW_N:                         # 하루 최대 2종목: 확신이 높은 순(두 기간 모두 점수 순보다 조금 나음)
-        keep = t[t.gate].sort_values("conf", ascending=False, kind="stable").head(config.SHOW_N).index
-        t["gate"] = t.index.isin(keep)
+        order = t[t.gate].sort_values("conf", ascending=False, kind="stable").index
+        t["gate"] = t.index.isin(order[:config.SHOW_N])
+        spare = order[config.SHOW_N:config.SHOW_N + config.SPARE_N]
+        t.loc[spare, "spare"] = np.arange(1, len(spare) + 1)
     if r and len(t) and not t.gate.any():
         top = t.head(config.RESERVE_N)
-        top = (top[~top.index.isin(list(loss))] if r["loss"] else top).head(min(r["n"], config.SHOW_N)).index
+        top = (top[~top.index.isin(list(loss))] if r["loss"] else top).head(r["n"]).index
+        spare, top = top[config.SHOW_N:config.SHOW_N + config.SPARE_N], top[:config.SHOW_N]
         t.loc[top, "gate"] = True
-        t.loc[top, "prob"] = np.maximum(t.prob[top], r["win"])
+        t.loc[spare, "spare"] = np.arange(1, len(spare) + 1)
+        t.loc[top.union(spare), "prob"] = np.maximum(t.prob[top.union(spare)], r["win"])
     return t
 
 

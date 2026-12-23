@@ -84,6 +84,9 @@ def pin(result, pins):
         if want:
             result["picks"][k] = (want + [c for c in result["picks"][k] if c not in want])[:config.RESERVE_N]
             result["gate"][k] = want
+    s = result.get("spare", {})
+    if "swing" in s:                                         # 예비 후보도 보낸 것을 지키고, 추천과 겹치면 뺍니다
+        s["swing"] = [c for c in dict.fromkeys([c for c in pins.get("spare", []) if "swing" in result["detail"].get(c, {})] + s["swing"]) if c not in result["gate"]["swing"]][:config.SPARE_N]
 
 
 def run(live=False, final=False):
@@ -318,9 +321,9 @@ def closing():
         print(e)
         return False
     if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["lead", "swing"])):
-        pins = {k: r["gate"][k][:r["cfg"]["pick"]] for k in ("lead", "swing")}
+        pins = {k: r["gate"][k][:r["cfg"]["pick"]] for k in ("lead", "swing")} | {"spare": r.get("spare", {}).get("swing", [])}
         N = (r.get("news") or {}).get("stocks", [])
-        mark("close", dict(day=today, **pins, cut=[c for k in pins for c in pins[k] if telegram.bad(N, c, k)]))
+        mark("close", dict(day=today, **pins, cut=[c for k in ("lead", "swing") for c in pins[k] if telegram.bad(N, c, k)]))
         mark("daily", dict(day=today))
         print("확정 추천을 보냈습니다.")
     return True

@@ -1233,3 +1233,27 @@ def test_page_ids_are_unique():
     from collections import Counter
     s = (Path(__file__).resolve().parents[1] / "site" / "index.html").read_text(encoding="utf-8")
     assert not {k: v for k, v in Counter(re.findall(r'\bid="([\w-]+)"', s)).items() if v > 1}
+
+
+def test_swing_spare_candidates():
+    """스윙 예비 후보: 추천(2개)과 겹치지 않는 다음 순위 2개. 오버나잇에는 없음."""
+    from scanner import config, model
+    t = pd.DataFrame(dict(s=np.arange(12, 0, -1.), prob=.7, conf=[.61, .7, .65, .8, .62, .9] + [.1] * 6), index=[f"{q:06d}" for q in range(12)])
+    t["gate"] = t.conf >= .6
+    d = model.daily(t, "swing")
+    assert list(d.index[d.gate]) == ["000001", "000003"] and d.spare["000002"] == 1 and d.spare["000004"] == 2 and (d.spare > 0).sum() == 2
+    t["gate"] = False                                        # 확신 기준을 넘은 종목이 없는 날: 영업적자 기업을 뺀 다음 순위
+    d = model.daily(t, "swing", loss={"000000", "000003"})
+    assert list(d.index[d.gate]) == ["000001", "000002"] and list(d.index[d.spare > 0]) == ["000004", "000005"]
+    assert not (model.daily(t, "overnight").spare > 0).any()
+    assert not (d.gate & (d.spare > 0)).any()
+
+
+def test_spare_is_recorded_apart():
+    """예비 후보는 따로 적고, 앱 성적(매매 목록·최근 줄)에는 섞이지 않음."""
+    from scanner import record
+    rec = dict(days=["2026-12-22"], rows=[dict(d="2026-12-22", k="spare", c="1", n="가", st="목표", b=100, x=110, ret=.09, pr=70),
+                                          dict(d="2026-12-22", k="swing", c="2", n="나", st="손절", b=100, x=90, ret=-.1, pr=70)])
+    v = record.view(rec)
+    assert [x[3] for x in v["deals"]] == ["나"] and [x["k"] for x in v["rows"]] == ["swing"]
+    assert v["sum"]["swing"]["picks"] == 1 and v["sum"]["spare"]["picks"] == 1
