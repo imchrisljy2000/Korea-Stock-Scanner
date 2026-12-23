@@ -128,7 +128,10 @@ def quarters(tables: list[dict]) -> dict[str, list]:
 
 def reports(path: Path, codes: list[str], today) -> dict[str, list]:
     """최근 두 분기 보고서를 받아 저장. 받지 못하면 지난번 것을 씁니다."""
-    old, key = (json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}), os.getenv("DART_API_KEY")
+    box, key = (json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}), os.getenv("DART_API_KEY")
+    old = box.get("rows", {})
+    if old and (today - datetime.strptime(box["at"], "%Y-%m-%d").date()).days < 3:      # 분기마다만 바뀌고 저녁엔 DART가 느려 3일에 한 번
+        return old
     try:
         corp = finance.corps(key)
         ids, tables = [corp[c] for c in codes if c in corp], []
@@ -154,7 +157,7 @@ def reports(path: Path, codes: list[str], today) -> dict[str, list]:
         new = quarters(tables)
         if len(new) < .5 * len(ids):
             raise RuntimeError("자료 부족")
-        path.write_text(json.dumps(new), encoding="utf-8")
+        path.write_text(json.dumps(dict(at=str(today), rows=new)), encoding="utf-8")
         return new
     except Exception as e:                               # 주소에 키가 있어 종류만 적음
         print(f"  분기 재무를 새로 받지 못해 지난 자료({len(old)}종목)를 씁니다: {type(e).__name__}")
@@ -251,7 +254,7 @@ def build(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, meta: dict, quart
     F.update(filed(f, [d.replace("-", "") for d in dates], codes))
     F.update(money(fin, codes, m.info.Marcap.reindex(codes).values.astype(float), dates[-1], quarter))
     F["has_dart"] = np.ones(len(codes), np.float32)
-    F["dow"] = np.full(len(codes), pd.Timestamp(dates[-1]).dayofweek, np.float32)
+    F["dow"] = np.full(len(codes), datetime.strptime(dates[-1], "%Y-%m-%d").weekday(), np.float32)
     C = m.px["Close"].values[-1]
     ok = (F["lam"] >= 9) & (C >= 1000) & np.isfinite(F["ret1"]) & np.isfinite(F["ret120"]) & (F["f_risk5"] == 0)
     common = np.array([c[-1] == "0" and c not in ("005930", "000660") for c in codes])      # 우선주와 초대형 두 종목은 급등·호재 모델에서 뺌(학습 때와 같게)
