@@ -1,6 +1,6 @@
 """한국투자증권 Open API: 시세 조회 전용.
 
-이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 조회(GET) 주소 아홉 개만 호출할 수 있게 막아 두었습니다.
+이 파일에는 주문 기능도 계좌번호를 넣는 곳도 없습니다. 아래 적힌 조회(GET) 주소만 호출할 수 있게 막아 두었습니다.
 주소와 필드 이름은 공식 저장소(koreainvestment/open-trading-api)를 따랐습니다.
 """
 from __future__ import annotations
@@ -26,7 +26,22 @@ ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 �
            QUOTE + "inquire-time-dailychartprice": "FHKST03010230",   # 하루치 1분봉(한 번에 최대 120개)
            QUOTE + "investor-trade-by-stock-daily": "FHPTJ04160001",  # 종목별 투자자 매매동향(일별)
            QUOTE + "program-trade-by-stock-daily": "FHPPG04650201",   # 종목별 프로그램 매매(일별)
-           QUOTE + "daily-short-sale": "FHPST04830000"}                # 공매도 일별
+           QUOTE + "daily-short-sale": "FHPST04830000",               # 공매도 일별
+           # 아래는 연구용 자료 모으기(scanner/extra.py)에서만 씀. 모두 조회(GET)
+           QUOTE + "daily-credit-balance": "FHPST04760000",           # 신용 잔고 일별
+           QUOTE + "daily-loan-trans": "HHPST074500C0",               # 대차 거래 일별
+           QUOTE + "invest-opinion": "FHKST663300C0",                 # 증권사 투자의견·목표가
+           QUOTE + "estimate-perform": "HHKST668300C0",               # 추정 실적
+           QUOTE + "inquire-daily-itemchartprice": "FHKST03010100",   # 기간별 시세(넥스트레이드 포함)
+           QUOTE + "inquire-daily-overtimeprice": "FHPST02320000",    # 시간외 일자별
+           QUOTE + "inquire-member-daily": "FHPST04540000",           # 거래원 일별
+           QUOTE + "inquire-vi-status": "FHPST01390000",              # 변동성 완화장치 발동
+           QUOTE + "news-title": "FHKST01011800",                     # 시황·공시 제목
+           QUOTE + "mktfunds": "FHKST649100C0",                       # 증시 자금(고객예탁금, 신용융자)
+           "/uapi/domestic-stock/v1/ksdinfo/mand-deposit": "HHKDB669110C0",     # 예탁원: 의무보유(보호예수)
+           "/uapi/domestic-stock/v1/ksdinfo/list-info": "HHKDB669107C0",        # 예탁원: 상장 정보(추가 상장)
+           "/uapi/domestic-stock/v1/ksdinfo/paidin-capin": "HHKDB669100C0",     # 예탁원: 유상증자 일정
+           "/uapi/domestic-stock/v1/ksdinfo/dividend": "HHKDB669102C0"}         # 예탁원: 배당 일정
 TOKEN = Path(__file__).resolve().parent.parent / "cache" / "kis_token.bin"
 WARN = {"02": "투자경고", "03": "투자위험"}
 

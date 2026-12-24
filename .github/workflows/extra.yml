@@ -1,0 +1,34 @@
+name: 연구용 자료 더 모으기
+on:
+  workflow_dispatch:
+    inputs:
+      kind: {description: "probe / insider / opinion / loan / credit / nxt / ksd / news / fred", default: probe}
+      again: {description: "몇 번째 이어 하는지(저절로 채워짐)", default: "0"}
+permissions: {actions: write, contents: write}
+concurrency: {group: "extra-${{ github.event.inputs.kind }}", cancel-in-progress: false}
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v6     # 보관한 로그인만 빌려 씀(새로 로그인해도 저장하지 않음)
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}", restore-keys: kistok-}
+      - name: 받을 곳 준비
+        env:
+          TOKEN: ${{ github.token }}
+        run: git clone -q --depth 1 -b flows "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/f"
+      - id: go
+        name: 모으기
+        run: python -u -m scanner.extra "${{ github.event.inputs.kind }}" "$RUNNER_TEMP/f"
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - name: 닿지 않는 컴퓨터였거나 덜 받았으면 이어서(여섯 번까지)
+        if: always() && (failure() || steps.go.outputs.more == '1')
+        env: {GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.again || '0' }}"}
+        run: if [ "$N" -lt 6 ]; then gh workflow run extra.yml -R "$GITHUB_REPOSITORY" -f kind="${{ github.event.inputs.kind }}" -f again=$((N + 1)); fi
