@@ -1186,7 +1186,7 @@ def test_shadow_models_match_columns():
     F.update(shadow.money({}, list("abcd"), np.ones(m) * 1e12, "2026-12-18", {}))
     F.update(has_dart=np.ones(m), dow=np.ones(m), crank=np.ones(m))       # crank는 급락 점수의 순위로 build에서 넣음
     from scanner import model
-    assert set(meta) == {"crash", "surge", "good", "target", "read", "trade"}
+    assert set(meta) == {"crash", "surge", "good", "target", "read", "trade", "safe"}
     for k, v in meta.items():
         assert set(v["cols"]) <= set(model.FEATURES if k == "trade" else F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
 
@@ -1332,6 +1332,9 @@ def test_trade_outcome_order_is_only_recorded(monkeypatch):
     r = shadow.traded(None, D, fin, dict(trade=dict(cols=["a"], m=dict(p=[up]))))
     assert codes[0] not in r["swing"] + r["lead"] and codes[7] not in r["swing"] and len(r["swing"]) == 4 and len(r["lead"]) == 3
     assert r["now"] == dict(swing=codes[:2] + codes[5:7], lead=codes[2:5]) and D["gate"]["swing"] == codes[:2] and shadow.traded(None, D, fin, {}) == {}
+    s = pd.DataFrame(dict(c=codes[:6], safe=[9., 1, 2, 5, 4, 3]))                   # 급락 위험이 낮은 스윙: 점수가 없는 종목은 0점, 적자·경고는 뺌
+    r = shadow.safest(None, D, fin, s)
+    assert r["pick"] == [codes[3], codes[4]] and dict(r["pool"])[codes[6]] == 0 and codes[0] not in dict(r["pool"]) and codes[7] not in dict(r["pool"]) and shadow.safest(None, D, fin, s[["c"]]) == {}
 
 
 def test_news_reflection_labels():

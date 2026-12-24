@@ -202,6 +202,10 @@ def score(F: dict[str, np.ndarray], ok: np.ndarray, common: np.ndarray, meta: di
     big = ok & common & (F["lam"] >= np.log10(3e9)) & (F["d_bad"] == 0)
     rows = np.flatnonzero(big & (np.abs(F["ret1"]) < .15))
     out["surge"][rows] = pred(meta["surge"], "p", rows)
+    if "safe" in meta:                                   # 닮은 종목(같은 날, 비슷한 변동성·거래대금)보다 -10%에 먼저 닿을 위험이 낮을수록 높은 점수
+        out["safe"] = np.full(m, np.nan)
+        rows = np.flatnonzero(big & (np.abs(F["ret1"]) < .15))
+        out["safe"][rows] = -pred(meta["safe"], "p", rows)
     good = big & (sum(F[k] for k in GOOD) > 0) & (F["ret1"] < .29)
     rows = np.flatnonzero(good)
     if len(rows):
@@ -346,6 +350,24 @@ def traded(m: data.Market, D: dict, fin: dict, meta: dict) -> dict:
                 now=dict(swing=[*(D["gate"].get("swing") or []), *((D.get("spare") or {}).get("swing") or [])], lead=(D["gate"].get("lead") or [])[:3]))
 
 
+def safest(m: data.Market, D: dict, fin: dict, s: pd.DataFrame, n: int = 20) -> dict:
+    """스윙 순위 상위 20종목 가운데 급락 위험이 가장 낮은 두 종목이면 어땠을지(연구용, 2026-12-24부터).
+
+    과거 시험에서 지금 추천과 평균은 비슷한데(1.05→1.27% 2021~23, 1.35→1.32% 2024~26) -10% 넘게 잃은 매매가 7.3→5.8%, 9.7→6.1%로 줄고 승률은 2~3%p 낮았습니다.
+    20은 2021~23 자료로만 정했습니다. 나중에 다른 폭도 채점할 수 있게 20종목의 점수를 모두 남깁니다."""
+    from . import export, model
+    if "safe" not in s:
+        return {}
+    f, tech = export.features(m), model.features(m)
+    group, _ = model.Peers(m, tech, export.universe(m, f)).at(-1)
+    t = model.score(tech, export.allowed(m, f)["swing"].iloc[-1], "swing", -1, group)
+    out = finance.losses(fin, D["asof"]) | {x[0] for x in D["stocks"] if x[15]}
+    rank = pd.Series(s.safe.rank(pct=True).values, s.c.values)
+    top = [(c, float(rank.get(c, np.nan))) for c in t.index if c not in out][:n]
+    top = [(c, round(v, 4) if np.isfinite(v) else 0.) for c, v in top]
+    return dict(pick=[c for c, _ in sorted(top, key=lambda x: -x[1])[:2]], pool=top)
+
+
 def run(fb: Path, site: Path) -> None:
     D = json.loads((site / "data.json").read_text(encoding="utf-8"))
     root, now = fb / "shadow", datetime.now(KST)
@@ -388,6 +410,11 @@ def run(fb: Path, site: Path) -> None:
         print("매매 결과로 배운 순위:", {k: len(x) for k, x in rec["try"]["trade"].items()})
     except Exception as e:                               # 연구 기록 하나가 실패해도 나머지는 남김
         print("매매 결과로 배운 순위를 만들지 못함:", type(e).__name__, str(e)[:120])
+    try:
+        rec["try"]["safe"] = safest(m, D, fin, s)
+        print("급락 위험이 낮은 스윙:", rec["try"]["safe"].get("pick"))
+    except Exception as e:
+        print("급락 위험이 낮은 스윙을 만들지 못함:", type(e).__name__, str(e)[:120])
     if check:
         out = root / "check.json"
     s.round(5).to_csv(out.with_suffix(".csv.gz"), index=False)
