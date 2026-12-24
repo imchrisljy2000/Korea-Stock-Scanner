@@ -706,11 +706,11 @@ def test_broker_close_fills_a_late_file(monkeypatch, tmp_path):
     assert data.session(at(2026, 12, 24, 15, 0)) == "" and data.session(at(2026, 12, 24, 15, 50)) == "2026-12-24"
     assert data.session(at(2026, 12, 25, 10, 0)) == data.session(at(2026, 12, 28, 6, 0)) == "2026-12-24" and data.session(at(2026, 12, 28, 8, 0)) == ""
     monkeypatch.setattr(data, "CACHE", tmp_path)
-    m = SimpleNamespace(info=pd.DataFrame(dict(Name=["가", "나"], Market="KOSPI", Dept=""), index=["000010", "000020"]), px=dict(Stocks=pd.DataFrame([[10, 20]], columns=["000010", "000020"])))
+    m = SimpleNamespace(info=pd.DataFrame(dict(Name=["가", "나"], Market="KOSPI", Dept="", Marcap=[10., 20.]), index=["000010", "000020"]))
     q = pd.DataFrame(dict(Open=1., High=3., Low=1., Close=[2., 0.], Volume=5., Amount=9., base=[1., 1.]), index=["000010", "000020"])
     data.keep_broker(m, q, "2026-12-24")
     r, _ = data._raw("2026-01-01")
-    assert len(r) == 1 and r.iloc[0][["Date", "Code", "Close", "Changes", "Marcap"]].tolist() == ["2026-12-24", "000010", 2, 1, 20]
+    assert len(r) == 1 and r.iloc[0][["Date", "Code", "Close", "Changes", "Marcap", "Stocks"]].tolist() == ["2026-12-24", "000010", 2, 1, 20, 10]
     asked = []
     monkeypatch.setattr(data, "_official", lambda *a: None)
     monkeypatch.setattr(data, "_closed", lambda d, now=None: False)

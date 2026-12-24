@@ -133,8 +133,8 @@ def keep_broker(m: "Market", q: pd.DataFrame, day: str) -> None:
     df["Changes"] = q.Close - q.base
     for k in ("Name", "Market", "Dept"):
         df[k] = m.info[k].reindex(df.index)
-    n = m.px["Stocks"].ffill().iloc[-1].reindex(df.index)
-    df["Stocks"], df["Marcap"] = n, n * q.Close
+    df["Marcap"] = m.info.Marcap.reindex(df.index) * (q.Close / q.base.where(q.base > 0)).fillna(1)      # 전날 시가총액에 그날 등락을 곱함(권리락·분할도 기준가에 들어 있음)
+    df["Stocks"] = (df.Marcap / q.Close).round()
     df.rename_axis("Code").reset_index().to_csv(_broker(day), index=False)
 
 
