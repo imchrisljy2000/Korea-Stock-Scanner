@@ -6,7 +6,8 @@ on:
     - cron: "37 13 * * 1-5"       # 한국 22:37
     - cron: "47 14 * * 1-5"       # 한국 23:47 (첫 실행 때 시세가 늦었을 경우 대비)
   workflow_dispatch:
-permissions: {contents: write, pages: write, id-token: write}
+    inputs: {again: {description: "몇 번째 다시 하는지(저절로 채워짐)", default: "0"}}
+permissions: {actions: write, contents: write, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   scan:
@@ -37,7 +38,8 @@ jobs:
           else
             echo "기록을 확인하지 못해 멈춥니다"; exit 1
           fi
-      - run: python -u scan.py
+      - id: scan
+        run: python -u scan.py
         timeout-minutes: 18
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
@@ -91,3 +93,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           SITE_URL: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+      - name: 증권사에 닿지 않는 컴퓨터였으면 새 컴퓨터에서 다시(세 번까지)
+        if: failure() && steps.scan.outcome == 'failure'
+        env: {GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.again || '0' }}"}
+        run: |
+          t=$(TZ=Asia/Seoul date +%H%M)
+          if [ "$N" -lt 3 ] && [ "$t" -ge 0000 ] && [ "$t" -le 2400 ]; then gh workflow run daily.yml -R "$GITHUB_REPOSITORY" -f again=$((N + 1)); fi

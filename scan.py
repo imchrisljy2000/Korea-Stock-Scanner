@@ -26,7 +26,7 @@ from datetime import datetime
 from pathlib import Path
 
 from scanner import access, config, data, digest, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, years
-from scanner.kis import Kis, KisError
+from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
 ROOT = Path(__file__).resolve().parent
@@ -288,11 +288,14 @@ def overnight():
         return False
     wait = (now.replace(hour=14, minute=47, second=0) - now).total_seconds()
     if wait > 0:
+        Kis().hello()                          # 닿지 않는 컴퓨터면 여기서 끝내고 새 컴퓨터에서 다시(워크플로가 다시 켬)
         print(f"14:47까지 {wait / 60:.0f}분 기다립니다.", flush=True)
         time.sleep(wait)
     try:
         try:
             r = run(live=True)
+        except KisSilent:
+            raise                              # 새 컴퓨터에서 다시
         except KisError as e:                  # 하루 한 번뿐이라 잠깐 끊긴 것이면 한 번 더
             print(f"조회가 끊겨 다시 합니다: {e}", flush=True)
             time.sleep(20)
@@ -325,11 +328,14 @@ def closing():
         return False
     wait = (now.replace(hour=15, minute=42, second=0) - now).total_seconds()
     if wait > 0:
+        Kis().hello()                          # 닿지 않는 컴퓨터면 미리 바꿈
         print(f"15:42까지 {wait / 60:.0f}분 기다립니다.", flush=True)
         time.sleep(wait)
     try:
         try:
             r = run(final=True)
+        except KisSilent:
+            raise                              # 새 컴퓨터에서 다시
         except KisError as e:
             print(f"조회가 끊겨 다시 합니다: {e}", flush=True)
             time.sleep(60)

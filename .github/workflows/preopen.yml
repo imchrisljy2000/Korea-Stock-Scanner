@@ -1,0 +1,44 @@
+name: 장 시작 전 예상 체결가(연구용)
+on:
+  schedule:                        # 예약이 늦는 일이 많아 일찍 켜 두고 8:50까지 기다림. 둘째는 첫째가 빠졌을 때를 위한 것
+    - cron: "13 22 * * 0-4"        # 한국 7:13
+    - cron: "43 22 * * 0-4"        # 한국 7:43
+  workflow_dispatch:
+    inputs: {again: {description: "몇 번째 다시 하는지(저절로 채워짐)", default: "0"}, probe: {description: "1이면 항목이 오는지만 확인", default: ""}}
+permissions: {actions: write, contents: write}
+concurrency: {group: preopen, cancel-in-progress: false}
+jobs:
+  pre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v6     # 로그인 보관(로그인할 때마다 알림톡이 와서 하루 한 번만)
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}", restore-keys: kistok-}
+      - run: sha1sum cache/kis_token.bin 2>/dev/null > "$RUNNER_TEMP/tok0" || true
+      - name: 추천과 연구 자료 받기
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 -b data "$URL" "$RUNNER_TEMP/d"
+          git clone -q --depth 1 -b flows "$URL" "$RUNNER_TEMP/f"
+      - id: scan
+        run: if [ -n "${{ github.event.inputs.probe }}" ]; then python -u -m scanner.preopen; else python -u -m scanner.preopen "$RUNNER_TEMP/f" "$RUNNER_TEMP/d"; fi
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - id: tokch
+        if: always()
+        run: if sha1sum cache/kis_token.bin 2>/dev/null | cmp -s - "$RUNNER_TEMP/tok0"; then echo new=0 >> "$GITHUB_OUTPUT"; else echo new=1 >> "$GITHUB_OUTPUT"; fi
+      - if: always() && steps.tokch.outputs.new == '1' && hashFiles('cache/kis_token.bin') != ''
+        uses: actions/cache/save@v6
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}"}
+      - name: 증권사에 닿지 않는 컴퓨터였으면 새 컴퓨터에서 다시(세 번까지)
+        if: failure() && steps.scan.outcome == 'failure'
+        env: {GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.again || '0' }}"}
+        run: |
+          t=$(TZ=Asia/Seoul date +%H%M)
+          if [ "$N" -lt 3 ] && [ "$t" -le 0857 ]; then gh workflow run preopen.yml -R "$GITHUB_REPOSITORY" -f again=$((N + 1)); fi

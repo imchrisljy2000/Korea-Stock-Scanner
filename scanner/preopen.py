@@ -1,0 +1,88 @@
+"""장 시작 전 예상 체결가 기록(연구용, 화면과 알림에는 쓰지 않음).
+
+과거 자료에서 '시장보다 하루 평균 움직임의 0.2배 넘게 낮게 시작한' 스윙 후보는 승률 78~80%였습니다. 하지만 9시에 시가를 보고 사면 이미 올라 있어
+이득이 사라집니다. 동시호가(8:30~9:00)의 예상 체결가로 미리 고르면 시가에 살 수 있으므로, 예상이 실제 시가와 얼마나 맞는지부터 모읍니다.
+flows 브랜치의 pre/ 에 날마다 두 파일: 전 종목 예상 등락률(csv.gz)과 후보의 계산(json).
+
+  python -m scanner.preopen <flows 폴더> <data 폴더>
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import config
+from .flows import push
+from .kis import Kis
+from .shadow import KST
+
+TIMES = ("08:50", "08:55", "08:58")
+LINE = -.2                                                  # 시장보다 이만큼(하루 평균 움직임의 배수) 넘게 낮으면 고름
+
+
+def judge(D: dict, snaps: dict[str, pd.Series]) -> dict:
+    """스윙·주도 후보가 시장보다 얼마나 낮게 시작할 것 같은지. snaps: {시각: 종목별 예상 등락률(비율)}"""
+    S = {s[0]: s for s in D["stocks"]}
+    mid = {t: float(s.median()) for t, s in snaps.items() if s.notna().sum() > 300}
+    rows, pick = [], {}
+    for k in ("swing", "lead"):
+        for rank, c in enumerate(D["picks"].get(k) or [], 1):
+            if c in S and S[c][7]:
+                a = min(max(S[c][7], .015), .12)
+                rows.append(dict(k=k, r=rank, c=c, px=S[c][3], atr=round(a, 4), rel={t: round((float(snaps[t].get(c, np.nan)) - m) / a, 3) for t, m in mid.items() if np.isfinite(snaps[t].get(c, np.nan))}))
+    for t in mid:
+        pick[t] = [x["c"] for x in sorted((x for x in rows if x["k"] == "swing" and x["rel"].get(t, 9) <= LINE), key=lambda x: x["rel"][t])[:2]]
+    return dict(asof=D["asof"], mid={t: round(m, 5) for t, m in mid.items()}, n={t: int(s.notna().sum()) for t, s in snaps.items()}, rows=rows, pick=pick)
+
+
+def run(fb: Path, site: Path, times=TIMES) -> bool:
+    now = datetime.now(KST)
+    today = now.strftime("%Y-%m-%d")
+    if now.weekday() > 4 or today in config.HOLIDAYS or now.strftime("%H:%M") > times[-1]:
+        print("오늘은 받을 때가 아닙니다.")
+        return False
+    out = fb / "pre" / f"{today.replace('-', '')}.json"
+    if out.exists():
+        print("오늘 것은 이미 받았습니다.")
+        return False
+    D, kw = json.loads((site / "data.json").read_text(encoding="utf-8")), Kis()
+    kw.hello()                                              # 닿지 않는 컴퓨터면 바로 끝내고 새 컴퓨터에서 다시
+    codes, snaps = [s[0] for s in D["stocks"]], {}
+    for t in times:
+        wait = (datetime.now(KST).replace(hour=int(t[:2]), minute=int(t[3:]), second=0) - datetime.now(KST)).total_seconds()
+        if wait < -60:
+            continue
+        if wait > 0:
+            print(f"{t}까지 {wait / 60:.0f}분 기다립니다.", flush=True)
+            time.sleep(wait)
+        q = kw.expected(codes)
+        snaps[t] = q.chg
+        print(f"{t} 예상 체결가 {int(q.chg.notna().sum())}종목, 가운데 {q.chg.median():+.2%}, 끝난 때 {datetime.now(KST):%H:%M:%S}", flush=True)
+    r = judge(D, snaps)
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
+    pd.DataFrame(snaps).round(5).rename_axis("c").to_csv(out.with_suffix(".csv.gz"))
+    ok = push(fb, f"예상 체결가 {today}")
+    print("고를 뻔한 종목 수", {t: len(x) for t, x in r["pick"].items()}, "올림", "됨" if ok else "실패")
+    return ok
+
+
+def probe() -> None:
+    """예상 체결가 항목이 오는지만 확인."""
+    from .kis import QUOTE
+    x = Kis().get(QUOTE + "intstock-multprice", dict(FID_COND_MRKT_DIV_CODE_1="J", FID_INPUT_ISCD_1="005930")).get("output")
+    x = x[0] if isinstance(x, list) else x
+    print({k: v for k, v in x.items() if "antc" in k or k in ("inter_shrn_iscd", "inter2_prpr", "inter2_sdpr", "hour_cls_code")})
+
+
+if __name__ == "__main__":
+    try:
+        probe() if len(sys.argv) < 3 else run(Path(sys.argv[1]), Path(sys.argv[2]))
+    except RuntimeError as e:
+        sys.exit(f"오류: {e}")

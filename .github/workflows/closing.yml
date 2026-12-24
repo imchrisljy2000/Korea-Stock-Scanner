@@ -4,7 +4,8 @@ on:
     - cron: "9 6 * * 1-5"            # 한국 15:09
     - cron: "29 6 * * 1-5"           # 한국 15:29
   workflow_dispatch:
-permissions: {contents: write, pages: write, id-token: write}
+    inputs: {again: {description: "몇 번째 다시 하는지(저절로 채워짐)", default: "0"}}
+permissions: {actions: write, contents: write, pages: write, id-token: write}
 concurrency: {group: closing, cancel-in-progress: false}
 jobs:
   scan:
@@ -84,3 +85,9 @@ jobs:
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
+      - name: 증권사에 닿지 않는 컴퓨터였으면 새 컴퓨터에서 다시(세 번까지)
+        if: failure() && steps.scan.outcome == 'failure'
+        env: {GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.again || '0' }}"}
+        run: |
+          t=$(TZ=Asia/Seoul date +%H%M)
+          if [ "$N" -lt 3 ] && [ "$t" -ge 1430 ] && [ "$t" -le 1850 ]; then gh workflow run closing.yml -R "$GITHUB_REPOSITORY" -f again=$((N + 1)); fi

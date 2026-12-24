@@ -35,6 +35,10 @@ class KisError(RuntimeError):
     pass
 
 
+class KisSilent(KisError):
+    """이 컴퓨터에서 증권사에 아예 닿지 않음. 같은 컴퓨터에서 다시 해도 소용없어 새 컴퓨터에서 다시 합니다."""
+
+
 def num(x) -> float:
     try:
         return float(str(x).strip() or "nan")
@@ -44,6 +48,7 @@ def num(x) -> float:
 
 class Kis:
     BATCH, DELAY = 30, 0.12            # 실전 키 기준 초당 약 8회(한도 20회보다 여유 있게)
+    GIVE_UP = 45                       # 아무 답도 없이 이만큼(초) 지나면 포기. GitHub 컴퓨터 가운데 증권사에 아예 닿지 않는 것이 있어(2026-12-24 장중 31번 중 4번), 9분씩 매달리지 않고 새 컴퓨터에서 다시 함
 
     def __init__(self, key=None, secret=None, mock=None, session=None):
         self.key = key or os.getenv("KIS_APP_KEY", "")
@@ -53,6 +58,7 @@ class Kis:
         self.delay = 0.6 if mock else self.DELAY
         self.http, self.token = session or requests.Session(), None
         self.lock, self.next, self.slowed = threading.Lock(), 0.0, 0.0
+        self.heard, self.dead = None, False                 # 마지막으로 답을 들은 때, 포기했는지
         if not (self.key and self.secret):
             raise KisError("KIS_APP_KEY 와 KIS_APP_SECRET 이 없습니다.")
 
@@ -97,6 +103,10 @@ class Kis:
         except (requests.RequestException, ValueError):
             raise KisError("한국투자증권 서버에 연결하지 못했습니다.") from None      # 오류 문구에 키가 섞이지 않게
 
+    def hello(self) -> bool:
+        """이 컴퓨터에서 증권사에 닿는지. 알림을 기다리기 전에 미리 확인합니다."""
+        return self.get(QUOTE + "inquire-price", dict(FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD="005930")).get("output") is not None
+
     def _turn(self):
         """여러 개를 동시에 물어도 초당 횟수를 넘지 않게 차례를 나눠 줌. 한도에 걸린 뒤 20초 조용하면 간격을 조금씩 되돌림."""
         with self.lock:
@@ -121,16 +131,23 @@ class Kis:
             raise KisError("허용되지 않은 주소입니다.")
         if not self.token:
             self._login()
+        begin = time.monotonic()
         for attempt in range(12):
             self._turn()
+            if self.dead:
+                break
             try:
-                r = self.http.get(self.host + path, params=params, timeout=20, headers={
+                r = self.http.get(self.host + path, params=params, timeout=(8, 20), headers={
                     "content-type": "application/json; charset=utf-8", "authorization": f"Bearer {self.token}",
                     "appkey": self.key, "appsecret": self.secret, "tr_id": ALLOWED[path], "custtype": "P"})
                 body = r.json()
             except (requests.RequestException, ValueError):
+                if time.monotonic() - max(begin, self.heard or 0) > self.GIVE_UP:
+                    self.dead = True
+                    raise KisSilent(f"한국투자증권에서 {self.GIVE_UP}초 넘게 아무 답이 없어 멈춥니다.") from None
                 time.sleep(.5 * min(attempt + 1, 4))
                 continue
+            self.heard = time.monotonic()
             if str(body.get("rt_cd")) == "0":
                 return body
             if body.get("msg_cd") in ("EGW00121", "EGW00123") and attempt < 2:    # 보관한 로그인이 만료됨
@@ -161,6 +178,24 @@ class Kis:
                         Volume=num(x["acml_vol"]), Amount=num(x["acml_tr_pbmn"]), base=num(x["inter2_sdpr"]), Name=str(x.get("inter_kor_isnm") or "").strip())
         log(f"  {len(rows)} / {len(codes)} 종목 현재가 수신, 조회 간격 {self.delay:.2f}초")
         return pd.DataFrame.from_dict(rows, orient="index")
+
+    def expected(self, codes) -> pd.DataFrame:
+        """동시호가의 예상 체결 등락률(비율, 전일 종가 대비)과 예상 수량. 예상 수량이 없으면 빈칸."""
+        rows, codes = {}, list(codes)
+
+        def ask(i):
+            q = {}
+            for j, c in enumerate(codes[i:i + self.BATCH], 1):
+                q[f"FID_COND_MRKT_DIV_CODE_{j}"], q[f"FID_INPUT_ISCD_{j}"] = "J", c
+            return self.get(QUOTE + "intstock-multprice", q).get("output") or []
+        for out in self.each(ask, range(0, len(codes), self.BATCH)):
+            for x in out if isinstance(out, list) else [out]:
+                if x.get("inter_shrn_iscd"):
+                    v, r = num(x.get("intr_antc_vol")), num(x.get("intr_antc_cntg_prdy_ctrt")) / 100
+                    if str(x.get("intr_antc_cntg_vrss_sign")) in ("4", "5"):      # 4 하한, 5 하락
+                        r = -abs(r)
+                    rows[x["inter_shrn_iscd"]] = dict(chg=r if v > 0 else float("nan"), vol=v)
+        return pd.DataFrame.from_dict(rows, orient="index", columns=["chg", "vol"], dtype=float)
 
     def us_index(self, code: str) -> tuple[str, float] | None:
         """미국 지수의 가장 최근 정규장. (미국 날짜, 등락률 %). code: COMP 나스닥, SOX 반도체, SPX S&P500"""

@@ -461,6 +461,7 @@ def test_intraday_flow(market, monkeypatch, tmp_path):
     monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
     assert scan.intraday() and not sent                       # 장중 실행은 시세만 새로 만듦
     naps = []; monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s)); monkeypatch.setattr(scan, "config", type("C", (), dict(HOLIDAYS=set())))
+    hi = []; monkeypatch.setattr(scan, "Kis", lambda: type("K", (), dict(hello=lambda self: hi.append(1)))())
     At.t = "14:02"; assert scan.overnight() and naps == [45 * 60] and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" in sent[0] and "<b>주도 테마</b>" not in sent[0]
     assert scan.overnight() is False and len(sent) == 1        # 하루 한 번
     At.t = "15:30"; (tmp_path / "marks" / "overnight.json").unlink(); assert scan.overnight() is False
@@ -469,6 +470,7 @@ def test_intraday_flow(market, monkeypatch, tmp_path):
     monkeypatch.setattr(scan, "run", lambda live=False, final=False: export.scan(market)); sent.clear(); naps.clear()
     At.t = "13:00"; assert scan.closing() is False
     At.t = "15:12"; assert scan.closing() and naps == [30 * 60] and len(sent) == 1 and "<b>스윙</b>" in sent[0] and "<b>오버나잇</b>" not in sent[0]
+    assert len(hi) == 2                                       # 기다리기 전에 증권사에 닿는지 확인
     assert scan.closing() is False and scan.mark("close")["swing"] == export.scan(market)["gate"]["swing"][:config.PICK_N]
 
 
@@ -1384,3 +1386,82 @@ def test_hold_alert_follows_steps(monkeypatch, tmp_path):
     c = json.loads(json.dumps(b)); hold.check(c, q(10710, 9900, 10650), "2026-12-29", say); assert "팔 가격에 닿았습니다" in out[-1] and not c["items"]
     assert hold.goal(dict(t=500), "2026-12-29") == (500, 0)                                                                  # 예전 방식으로 등록한 것은 고정 가격
 
+
+def test_kis_gives_up_when_nothing_answers(monkeypatch):
+    """증권사에 닿지 않는 컴퓨터: 45초 안팎에 포기하고, 남은 조회도 기다리지 않음. 답이 오가는 중이면 한두 번 끊겨도 계속."""
+    from scanner import kis
+    now = [0.]; monkeypatch.setattr(kis.time, "monotonic", lambda: now[0]); monkeypatch.setattr(kis.time, "sleep", lambda s: now.__setitem__(0, now[0] + max(0, s)))
+
+    class Down:
+        n = 0
+
+        def get(self, *a, **k):
+            Down.n += 1; now[0] += 8
+            raise kis.requests.ConnectTimeout("x")
+    k = kis.Kis("a", "b", False, Down()); k.token = "t"
+    with pytest.raises(kis.KisError, match="아무 답이 없어"): k.get(kis.QUOTE + "inquire-price", {})
+    assert now[0] < 70 and Down.n < 8
+    n, at = Down.n, now[0]
+    with pytest.raises(kis.KisError): k.get(kis.QUOTE + "inquire-price", {})
+    assert Down.n == n and now[0] - at < 2                                                    # 남은 조회는 바로 끝냄
+
+    class Flaky:
+        n = 0
+
+        def get(self, *a, **k):
+            Flaky.n += 1; now[0] += 8
+            if Flaky.n % 3:
+                raise kis.requests.ConnectTimeout("x")
+            return type("R", (), dict(json=lambda s: dict(rt_cd="0", output={})))()
+    k = kis.Kis("a", "b", False, Flaky()); k.token = "t"
+    assert all(k.get(kis.QUOTE + "inquire-price", {}) for _ in range(12)) and not k.dead
+
+
+def test_preopen_expected_and_judge(monkeypatch, tmp_path):
+    """예상 체결가: 내림은 부호로, 예상 수량이 없으면 빈칸. 시장보다 0.2배 넘게 낮을 스윙 후보만 낮은 순으로 두 종목."""
+    import json
+    from datetime import timezone
+    from scanner import kis, preopen
+    row = lambda c, r, sign, v: dict(inter_shrn_iscd=c, intr_antc_cntg_prdy_ctrt=r, intr_antc_cntg_vrss_sign=sign, intr_antc_vol=v)
+    k = kis.Kis("a", "b", False, object()); k.token = "t"; seen = []
+    monkeypatch.setattr(k, "get", lambda path, q: seen.append(q) or dict(output=[row("A", "1.20", "2", "10"), row("B", "0.80", "5", "5"), row("C", "-0.50", "5", "5"), row("D", "0.00", "3", "0")]))
+    e = k.expected(["A", "B", "C", "D"]); assert list(e.chg.round(4))[:3] == [.012, -.008, -.005] and np.isnan(e.chg["D"]) and len(seen) == 1
+    codes = [f"{i:06d}" for i in range(400)]; s = pd.Series(.01, index=codes); s[codes[1]], s[codes[2]], s[codes[3]], s[codes[4]] = -.02, .003, .001, np.nan
+    D = dict(asof="2026-12-24", stocks=[[c, "가", "Q", 1000, 0, 0, 0, .05] for c in codes], picks=dict(swing=codes[:5], lead=codes[1:2]))
+    r = preopen.judge(D, {"08:50": s, "08:55": s.iloc[:100]})
+    assert r["mid"] == {"08:50": .01} and r["pick"] == {"08:50": [codes[1]]}                              # .003은 -0.14배, .001은 -0.18배라 아님. 300종목이 안 되는 때는 뺌
+    s[codes[3]] = -.001; assert preopen.judge(D, {"08:50": s})["pick"]["08:50"] == [codes[1], codes[3]]
+    assert [x["rel"] for x in r["rows"] if x["c"] == codes[4]] == [{}]
+
+    class Now(datetime):
+        at = datetime(2026, 12, 25, 8, 40)
+
+        @classmethod
+        def now(cls, tz=None): return cls.at.replace(tzinfo=tz)
+    monkeypatch.setattr(preopen, "datetime", Now); assert preopen.run(tmp_path, tmp_path) is False           # 쉬는 날
+    Now.at = datetime(2026, 12, 28, 9, 5); assert preopen.run(tmp_path, tmp_path) is False                   # 이미 시작한 뒤
+    Now.at = datetime(2026, 12, 28, 8, 50); (tmp_path / "data.json").write_text(json.dumps(D)); monkeypatch.setattr(preopen.time, "sleep", lambda x: None)
+    monkeypatch.setattr(preopen, "Kis", lambda: type("K", (), dict(hello=lambda self: True, expected=lambda self, c: pd.DataFrame(dict(chg=s))))()); monkeypatch.setattr(preopen, "push", lambda f, m: True)
+    assert preopen.run(tmp_path, tmp_path) and set(json.loads((tmp_path / "pre" / "20261228.json").read_text())["pick"]) == {"08:50", "08:55", "08:58"}
+    assert len(pd.read_csv(tmp_path / "pre" / "20261228.csv.gz")) == 400 and preopen.run(tmp_path, tmp_path) is False      # 하루 한 번
+
+
+def test_silent_machine_is_not_retried_in_place(market, monkeypatch, tmp_path):
+    """닿지 않는 컴퓨터에서는 그 자리에서 다시 하지 않고 바로 실패로 끝냄(워크플로가 새 컴퓨터를 켬)."""
+    from scanner.kis import KisError, KisSilent
+    monkeypatch.setattr(data, "CACHE", tmp_path); monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b"); monkeypatch.setattr(scan.time, "sleep", lambda s: None)
+
+    class At(datetime):
+        @classmethod
+        def now(cls, tz=None): return datetime(2026, 12, 16, 14, 50, tzinfo=news.KST)
+    monkeypatch.setattr(scan, "datetime", At); monkeypatch.setattr(telegram, "send", lambda t: True); n = []
+
+    def bad(kind):
+        def go(live=False, final=False):
+            n.append(1)
+            if len(n) == 1: raise kind("x")
+            return export.scan(market)
+        return go
+    monkeypatch.setattr(scan, "run", bad(KisSilent))
+    with pytest.raises(KisSilent): scan.overnight()
+    assert len(n) == 1; n.clear(); monkeypatch.setattr(scan, "run", bad(KisError)); assert scan.overnight() and len(n) == 2      # 잠깐 끊긴 것은 한 번 더
