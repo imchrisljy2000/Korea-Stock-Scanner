@@ -17,7 +17,17 @@ LIMIT = ("lead", "swing")                                  # 다음 날 아침 �
 
 
 ICON = {"lead": "🔥", "swing": "🌊", "overnight": "🌙", "day": "⚡"}
+SELL = "🎯 팔 가격은 날마다 낮아집니다. 매일 아침 주문을 새로 넣으세요\n🛑 손절가에 닿으면 꼭 팔기"
 NUM = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
+
+
+def _sell(p: list, k: str) -> list[str]:
+    """팔 가격 줄. 스윙·주도 테마는 1일째와 5일째를 함께 적음."""
+    line = f"🎯 {'팔 가격' if k in LIMIT else '목표'}  <b>{p[2]:,}</b>원 ({p[2] / p[0] - 1:+.0%})"
+    if k not in LIMIT:
+        return [line]
+    e = risk.steps(p)[-1]
+    return [line, f"      날마다 낮춰 5일째 <b>{e:,}</b>원 ({e / p[0] - 1:+.1%})"]
 
 
 def _theme(r: dict, code: str, S: dict) -> str:
@@ -89,7 +99,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
             if abs(s[4] or 0) >= .07:
                 tags.append(f"{'🚀' if s[4] > 0 else '💧'} {day.split('(')[0]} {s[4]:+.1%}")
             box = [*(["  ".join(tags)] if tags else []),
-                    f"🟢 {'지금 가격' if live else '살 가격'}  <b>{p[0]:,}</b>원", f"🎯 {'팔 가격' if k in LIMIT else '목표'}  <b>{p[2]:,}</b>원 ({p[2] / p[0] - 1:+.0%})", f"🛑 손절  <b>{p[1]:,}</b>원 ({p[1] / p[0] - 1:+.0%})"]
+                    f"🟢 {'지금 가격' if live else '살 가격'}  <b>{p[0]:,}</b>원", *_sell(p, k), f"🛑 손절  <b>{p[1]:,}</b>원 ({p[1] / p[0] - 1:+.0%})"]
             box += [f"⚡ {esc(e['n'])}에 흔들릴 수 있음" for e in soon if e["w"] > 1 and code in e["c"]]
             if code in worst:
                 box.append(f"{'📣' if worst[code]['d'] > 0 else '⚠️'} {told(worst[code])}")
@@ -104,9 +114,9 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         out += ["", "➖➖➖➖➖➖➖➖➖", "📰 <b>시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:3]]]
     out += ["", "➖➖➖➖➖➖➖➖➖"]
     if live and any(k in LIMIT for k in kinds):
-        out += ["💡 <b>스윙은 두 번 기회가 있습니다</b>", "① 오늘 15:20~15:30에 종가로 사기", "② 4시쯤 보내는 확정 목록(주도 테마 포함)을 보고 내일 아침 지정가로 사기", "과거 성적은 ②가 더 좋았지만, 값이 안 맞아 못 사는 날이 많습니다.", "손절가에 닿으면 꼭 팔기"]
+        out += ["💡 <b>스윙은 두 번 기회가 있습니다</b>", "① 오늘 15:20~15:30에 종가로 사기", "② 4시쯤 보내는 확정 목록(주도 테마 포함)을 보고 내일 아침 지정가로 사기", "과거 성적은 ②가 더 좋았지만, 값이 안 맞아 못 사는 날이 많습니다.", SELL]
     elif any(k in LIMIT for k in kinds):
-        out += ["💡 <b>주문 방법</b>", "살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소", "손절가에 닿으면 꼭 팔기"]
+        out += ["💡 <b>주문 방법</b>", "살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소", SELL]
     out.append("⚠️ 수익을 보장하지 않습니다. 사기 전에 공시를 확인하세요.")
     if site:
         out += ["", f'📱 <a href="{esc(site)}">앱에서 자세히 보기</a>']
@@ -136,13 +146,13 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
                 out += ["", f"🚫 <b>【 {esc(S[c][1])} 】</b> 사지 마세요", f"<blockquote>{esc((x.get('f') or {}).get('e', [x['t']])[0])}</blockquote>"]
                 continue
             count += 1
-            box = ([f"🟢 <b>장 시작 동시호가에 시장가</b>로 사기", f"🎯 산 값 +{(p[2] / p[0] - 1) * 100:.0f}%  🛑 산 값 {(p[1] / p[0] - 1) * 100:.0f}%"] if drop and k == "swing" else
-                   [f"🟢 살 가격 <b>{p[0]:,}</b>원 이하", f"🎯 <b>{p[2]:,}</b>원  🛑 <b>{p[1]:,}</b>원"]) + [f"⚠️ {esc(e['n'])} 뒤 시간외 {e['v']:+.1f}%. 수량을 줄이거나 쉬세요" for e in hit]
+            box = ([f"🟢 <b>장 시작 동시호가에 시장가</b>로 사기", f"🎯 산 값 +{(p[2] / p[0] - 1) * 100:.1f}% → 5일째 +{(risk.steps(p)[-1] / p[0] - 1) * 100:.1f}%  🛑 산 값 {(p[1] / p[0] - 1) * 100:.0f}%"] if drop and k == "swing" else
+                   [f"🟢 살 가격 <b>{p[0]:,}</b>원 이하", f"🎯 <b>{p[2]:,}</b>원 → 5일째 {risk.steps(p)[-1]:,}원  🛑 <b>{p[1]:,}</b>원"]) + [f"⚠️ {esc(e['n'])} 뒤 시간외 {e['v']:+.1f}%. 수량을 줄이거나 쉬세요" for e in hit]
             out += ["", f"{'⚠️' if hit else '✅'} <b>【 {esc(S[c][1])} 】</b>", "<blockquote>" + "\n".join(box) + "</blockquote>"]
     if count:
         out += ["", "➖➖➖➖➖➖➖➖➖", "💡 <b>오늘 아침 참고</b>"]
         if drop:
-            out.append("미국이 크게 빠져 함께 싸게 시작하는 아침입니다. 과거 이런 날 스윙 추천을 장 시작 시장가로 산 종목은 승률 74~80%로 평소보다 좋았습니다. 오늘 스윙은 지정가 대신 시장가로 사세요.")
+            out.append("미국이 크게 빠져 함께 싸게 시작하는 아침입니다. 과거 이런 날 스윙 추천을 장 시작 시장가로 산 종목은 승률 78~83%로 평소보다 좋았습니다. 오늘 스윙은 지정가 대신 시장가로 사세요.")
         elif v is not None and v > -.3:
             out.append("미국은 버텼습니다. 이런 날 혼자 싸게 시작하는 종목은 과거 성적이 좋지 않았습니다. 소식을 확인하고 수량을 줄이세요.")
         out.append("주도 테마: 8:30~9:00에 살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소" if drop else "8:30~9:00에 살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소")

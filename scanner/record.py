@@ -72,7 +72,7 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
     now = now.replace(tzinfo=None)
     if r["mode"] != "close" or now >= deadline(r["asof"]):
         return False
-    names = {s[0]: s for s in r["stocks"]}
+    names, step = {s[0]: s for s in r["stocks"]}, dict(w=list(config.SWING_STEPS))      # 추천할 때의 팔 가격 일정도 함께 적어, 규칙이 바뀌어도 그때 규칙으로 채점
     if r["asof"] in rec["days"]:
         rec["rows"] = [x for x in rec["rows"] if x["d"] != r["asof"]]
     else:
@@ -89,11 +89,11 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
             continue
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]
-            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기"))
+            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기", **({} if k == "overnight" else step)))
     # 스윙 예비 후보: 추천 성적과 섞지 않고 따로 적습니다
     for rank, c in enumerate(r.get("spare", {}).get("swing", []), 3):
         e, s, t = r["detail"][c]["swing"]["p"]
-        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="spare", r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], "swing"), st="대기"))
+        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="spare", r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], "swing"), st="대기", **step))
     return True
 
 
@@ -102,7 +102,8 @@ def score(rec: dict, m: Market) -> None:
     O, H, L, C = (m.px[k].to_numpy() for k in ("Open", "High", "Low", "Close"))
     col, day, last = {c: j for j, c in enumerate(m.px["Close"].columns)}, {d: i for i, d in enumerate(m.dates)}, len(m.dates) - 1
     for x in rec["rows"]:
-        if x["st"] in DONE or x["st"] == "미체결" or x["c"] not in col or x["d"] not in day:
+        zone = x["st"] == "미체결" and x["k"] != "overnight" and (x.get("z") is None or (x["z"] and x["z"]["st"] == "보유"))
+        if x["st"] in DONE or (x["st"] == "미체결" and not zone) or x["c"] not in col or x["d"] not in day:
             continue
         i, j, n = day[x["d"]], col[x["c"]], day[x["d"]] + 1
         if n > last:
@@ -111,20 +112,24 @@ def score(rec: dict, m: Market) -> None:
         f = f if abs(f - 1) > .15 else 1.                   # 액면분할 등으로 과거 시세가 크게 조정된 경우만 맞춤
         o = O[n, j] / f
         buy = x["px"] if x["k"] == "overnight" else o
+        y = x                                               # 결과를 적을 곳
         if not np.isfinite(o) or (x["k"] != "overnight" and o > x["e"]):
             x["st"] = "미체결"
-            continue
+            if not np.isfinite(o) or o > x["e"] * (1 + config.SWING_ZONE):
+                x["z"] = 0                                  # 변동 구간보다도 높게 시작
+                continue
+            y = x["z"] = {}                                 # 살 가격 위 1% 안에서 시작: 샀다면 어땠는지 따로 채점
         if x["k"] == "overnight":
             done = (O[n, j], "시가", n)
         else:
-            done = backtest.swing_exit(O, H, L, j, n, last, buy * f * x["s"] / x["e"], buy * f * x["t"] / x["e"])
-        x["b"] = round(float(buy))
+            done = backtest.swing_exit(O, H, L, j, n, last, buy * f * x["s"] / x["e"], buy * f * x["t"] / x["e"], buy * f, x.get("w"))
+        y["b"] = round(float(buy))
         if done:
-            x.update(st=done[1], x=round(float(done[0] / f)), xd=m.dates[done[2]], ret=round(float(done[0] / f / buy - 1 - config.ROUND_TRIP), 4))
+            y.update(st=done[1], x=round(float(done[0] / f)), xd=m.dates[done[2]], ret=round(float(done[0] / f / buy - 1 - config.ROUND_TRIP), 4))
         else:
             c = C[n:last + 1, j]
             c = c[np.isfinite(c)]
-            x.update(st="보유", ret=round(float(c[-1] / f / buy - 1 - config.ROUND_TRIP), 4) if len(c) else 0.)
+            y.update(st="보유", ret=round(float(c[-1] / f / buy - 1 - config.ROUND_TRIP), 4) if len(c) else 0.)
 
 
 def view(rec: dict, recent: int = 40) -> dict:
@@ -136,6 +141,11 @@ def view(rec: dict, recent: int = 40) -> dict:
         out["sum"][k] = dict(picks=len(a), wait=sum(x["st"] == "대기" for x in a), hold=sum(x["st"] == "보유" for x in a), miss=sum(x["st"] == "미체결" for x in a), n=len(v),
                              win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                              rest=len(rec["days"]) - len({x["d"] for x in a}))
+    # 변동 구간(살 가격 위 1% 안)에서 산 셈 치고 채점한 것. 추천 성적에는 넣지 않음
+    z = [(x, x["z"]) for x in rec["rows"] if x["k"] != "spare" and x.get("z")]
+    v = np.array([y["ret"] for _, y in z if y["st"] in DONE])
+    out["zone"] = dict(n=len(v), hold=sum(y["st"] == "보유" for _, y in z), win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
+                       rows=[[x["d"], x["k"], x["c"], x["n"], y["b"], y.get("x"), y["ret"], y["st"]] for x, y in z][::-1])
     # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익
     out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"]] for x in rec["rows"] if x["k"] != "spare" and x.get("b") and x.get("ret") is not None][::-1]
     return out

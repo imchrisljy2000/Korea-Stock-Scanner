@@ -162,7 +162,8 @@ def test_close_type_needs_strength_and_calm_market():
 
 def test_rules_match_the_validated_ones():
     """검증한 숫자와 앱이 실제로 쓰는 숫자가 어긋나지 않게."""
-    assert (config.SWING_STOP, config.SWING_TARGET, config.SWING_STOP_MAX) == tuple(model.CAL["exit"][k] for k in ("stop", "target", "cap"))
+    assert (config.SWING_STOP, config.SWING_STOP_MAX, list(config.SWING_STEPS)) == tuple(model.CAL["exit"][k] for k in ("stop", "cap", "steps"))
+    assert config.SWING_ZONE == model.CAL["zone"] and len(config.SWING_STEPS) == config.SWING_HOLD and list(config.SWING_STEPS) == sorted(config.SWING_STEPS, reverse=True)
     assert config.SWING_LIMIT == model.CAL["limit_atr"]
 
 
@@ -1332,3 +1333,54 @@ def test_reads_are_optional(monkeypatch):
     def down(*a, **k):
         raise requests.ConnectionError
     monkeypatch.setattr(requests, "get", down); assert scan.reads(R) == {}
+
+
+def test_target_steps_down_each_day():
+    """팔 가격은 1일째 110 → 107 → 105 → 103 → 102(산 값 100, 하루 움직임 10)."""
+    from scanner import risk
+    d0, low = (100, 100, 100, 100), (100, 101, 99, 100)
+    t = sim("swing", [d0, (100, 109, 99, 100), (100, 106.9, 99, 100), (100, 105, 99, 100)] + [low] * 6, 100, 60, 110)
+    assert t.why[0] == "목표" and t.sell[0] == pytest.approx(105)                              # 3일째 값에 닿음. 109와 106.9는 그날 값에 못 미침
+    t = sim("swing", [d0, low, (108, 109, 107, 108)] + [low] * 7, 100, 60, 110); assert t.sell[0] == 108      # 시가가 이미 그날 값 위면 시가에
+    t = sim("swing", [d0, (98, 107.7, 98, 100)] + [low] * 8, 100, 60, 110); assert t.why[0] == "목표" and t.sell[0] == pytest.approx(98 + 9.8 * .3)      # 산 값 기준으로 같은 비율. 4일째 값에 닿음
+    assert risk.steps([10000, 8000, 11000]) == [11000, 10700, 10500, 10300, 10200]
+
+
+def zone_market(opens, highs=None, lows=None):
+    from types import SimpleNamespace
+    days = [f"2026-12-{16 + k:02d}" for k in range(len(opens))]
+    T = lambda v: pd.DataFrame({"A": v}, index=days, dtype=float)
+    return SimpleNamespace(dates=days, px=dict(Open=T(opens), High=T(highs or [x + 1 for x in opens]), Low=T(lows or [x - 1 for x in opens]), Close=T(opens)))
+
+
+def test_record_zone_is_scored_apart():
+    """살 가격 1000: 1005에 시작하면 추천 성적은 미체결, 변동 구간 채점만. 1011은 구간 밖."""
+    row = lambda **k: dict(d="2026-12-16", at="", k="swing", r=1, c="A", n="가", px=1010, e=1000, s=800, t=1100, pr=70., st="대기", w=list(config.SWING_STEPS), **k)
+    rec = dict(days=["2026-12-16"], rows=[row()])
+    record.score(rec, zone_market([1010, 1005, 1005], [1011, 1006, 1080])); x = rec["rows"][0]
+    assert x["st"] == "미체결" and "b" not in x and x["z"]["b"] == 1005 and x["z"]["st"] == "목표"
+    assert x["z"]["x"] == round(1005 + 100.5 * .7) and x["z"]["ret"] == pytest.approx(70.35 / 1005 - config.ROUND_TRIP, abs=1e-3)      # 2일째 팔 가격
+    v = record.view(rec); assert v["sum"]["swing"]["n"] == 0 and v["sum"]["swing"]["miss"] == 1 and v["zone"]["n"] == 1 and v["zone"]["win"] == 1 and v["deals"] == []
+    held = dict(days=["2026-12-16"], rows=[row()]); record.score(held, zone_market([1010, 1005])); assert held["rows"][0]["z"]["st"] == "보유" and record.view(held)["zone"]["hold"] == 1
+    record.score(held, zone_market([1010, 1005, 1005], [1011, 1006, 1080])); assert held["rows"][0]["z"]["st"] == "목표"      # 이어서 채점
+    far = dict(days=["2026-12-16"], rows=[row()]); record.score(far, zone_market([1010, 1011, 1011])); assert far["rows"][0]["z"] == 0 and record.view(far)["zone"]["rows"] == []
+    old = dict(days=["2026-12-16"], rows=[{k: v for k, v in row().items() if k != "w"} | dict(e=1010, s=900, t=1060)])
+    record.score(old, zone_market([1010, 1000, 1000, 1000], [1011, 1001, 1040, 1049])); assert old["rows"][0]["st"] == "보유"      # 예전 추천은 그때의 고정 목표로
+
+
+def test_hold_alert_follows_steps(monkeypatch, tmp_path):
+    import json
+    from scanner import hold, telegram
+    monkeypatch.setattr(hold, "FILE", tmp_path / "hold.bin"); monkeypatch.setenv("TELEGRAM_TOKEN", "T"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "7")
+    box = [dict(update_id=1, message=dict(chat=dict(id=7, type="private"), text="/start h_005930_10000_8000_11000_270105_261228"))]
+    monkeypatch.setattr(telegram, "updates", lambda off: box); out = []; say = lambda t: out.append(t) or True
+    b = dict(off=0, items={}); hold.listen(b, say); x = b["items"]["005930"]
+    assert x["f"] == "2026-12-28" and x["w"] == list(config.SWING_STEPS)
+    assert [hold.goal(x, d) for d in ("2026-12-28", "2026-12-29", "2026-12-30", "2027-01-04", "2027-01-05", "2027-01-20")] == [(11000, 1), (10700, 2), (10500, 3), (10300, 4), (10200, 5), (10200, 5)]      # 12/31·1/1·주말은 쉼
+    q = lambda hi, lo, c: (lambda codes: pd.DataFrame([dict(Name="삼성전자", High=hi, Low=lo, Close=c)], index=codes))
+    hold.check(b, q(10100, 9900, 10000), "2026-12-28", say); assert "오늘 팔 가격 11,000원" in out[-1]
+    hold.check(b, q(10100, 9900, 10000), "2026-12-29", say); assert "바뀌는 날" in out[-1] and "10,700원" in out[-1] and "2일째" in out[-1]; n = len(out)
+    hold.check(b, q(10100, 9900, 10000), "2026-12-29", say); assert len(out) == n                                           # 하루 한 번만
+    c = json.loads(json.dumps(b)); hold.check(c, q(10710, 9900, 10650), "2026-12-29", say); assert "팔 가격에 닿았습니다" in out[-1] and not c["items"]
+    assert hold.goal(dict(t=500), "2026-12-29") == (500, 0)                                                                  # 예전 방식으로 등록한 것은 고정 가격
+

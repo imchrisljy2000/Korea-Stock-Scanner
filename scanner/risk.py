@@ -21,6 +21,12 @@ def to_tick(price: float, up: bool = False) -> int:
     return int(n * t)
 
 
+def steps(p: list) -> list[int]:
+    """스윙·주도 테마 계획 [살 가격, 손절가, 1일째 팔 가격] → 1~5일째 팔 가격."""
+    w = config.SWING_STEPS
+    return [int(p[2]), *(to_tick(p[0] + (p[2] - p[0]) * x / w[0]) for x in w[1:])]
+
+
 def net_return(entry, exit_):
     """수수료·세금·체결 오차를 뺀 수익률."""
     return np.asarray(exit_) / np.asarray(entry) - 1 - config.ROUND_TRIP

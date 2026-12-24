@@ -123,7 +123,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     g = g[(g.n >= 4) & (g.a > 3e10)].sort_values("r", ascending=False)
     return dict(
         asof=m.dates[i], mode=mode, generated=datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
-        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, pick=config.PICK_N, lead=CAL["lead"]["pick"], off=config.HOLIDAYS, fin=len(fin or {})),
+        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, steps=list(config.SWING_STEPS), zone=config.SWING_ZONE, size=config.SWING_SIZE, pick=config.PICK_N, lead=CAL["lead"]["pick"], off=config.HOLIDAYS, fin=len(fin or {})),
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
