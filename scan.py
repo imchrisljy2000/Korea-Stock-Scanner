@@ -106,6 +106,16 @@ def run(live=False, final=False):
     except (KiwoomError, KisError, OSError) as e:
         kw = None
         print("증권사 연결 안 됨 →", e)
+    day = "" if live else data.session()
+    if isinstance(kw, Kis) and day > m.dates[-1]:            # 확정 종가 파일이 늦거나 멈춘 날은 증권사 종가로 채움
+        try:
+            q = kw.quotes(m.info.index, print)
+            if len(q) >= 0.8 * len(m.info) and (q.Volume == m.px["Volume"].iloc[-1].reindex(q.index)).mean() < 0.6:
+                data.keep_broker(m, q, day)
+                m = data.load()
+                print(f"{day} 종가를 증권사에서 받아 채웠습니다({len(q):,}종목).")
+        except KisError as e:
+            print("증권사 종가로 채우지 못했습니다:", e)
     if live:
         if not kw:
             raise KisError("장중 스캔에는 증권사 연결이 필요합니다.")
@@ -120,6 +130,8 @@ def run(live=False, final=False):
         part = pace.share(hm)
         print(f"하루 거래량의 {part:.0%}가 거래된 것으로 보고 늘려 계산합니다.")
         pace.keep(today, hm, q.Amount)
+        if final:
+            data.keep_broker(m, q, today)
         m, mode = data.overlay_live(m, q, today, part), "close" if final else "live"
     print(f"{m.dates[-1]} 기준 {len(m.info):,}개 종목 확률 계산 중...")
     fin = finance.load(m.info.index, **(dict(fresh_hours=24 * 30, limit=5) if live else {}))

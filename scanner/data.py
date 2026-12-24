@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "cache"
 FIELDS = ["Open", "High", "Low", "Close", "Volume", "Amount"]
 MARKETS = ["KOSPI", "KOSDAQ", "KOSDAQ GLOBAL"]
+RECENT = 10                 # 올린 시각을 확인할 최근 날 수
 
 
 class DataError(RuntimeError):
@@ -50,7 +51,7 @@ def _closed(day: date, now: datetime | None = None) -> bool:
     try:
         with tempfile.TemporaryDirectory() as d:
             env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-            subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", "--depth", "8", "https://github.com/FinanceData/fdr_krx_data_cache", d], check=True, timeout=90, env=env, capture_output=True)
+            subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", "--depth", "40", "https://github.com/FinanceData/fdr_krx_data_cache", d], check=True, timeout=90, env=env, capture_output=True)
             t = subprocess.run(["git", "-C", d, "log", "-1", "--format=%ct", "--", f"data/listing/krx/{day}.csv"], check=True, timeout=60, env=env, capture_output=True, text=True).stdout.strip()
         return bool(t) and datetime.fromtimestamp(int(t), KST) >= end
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -91,11 +92,12 @@ def update(today: date | None = None, log=print) -> None:
     days = [d for d in days if str(d) > known]                # 공식 자료가 있는 날은 하루치 파일이 필요 없음
     todo = [d for d in days if not _final(CACHE / f"{d}.csv.gz", d)]
     now = datetime.now(KST)
-    for d in [d for d in todo if now < datetime(d.year, d.month, d.day, 8, 30, tzinfo=KST) + timedelta(1)]:      # 오늘(자정이 지났으면 어제)
-        if not _closed(d, now):
+    for d in [d for d in todo if (now.date() - d).days <= RECENT or _broker(d).exists()]:      # 올리는 곳이 며칠 멈출 수도 있어 최근 날은 모두 확인
+        if (now.date() - d).days > RECENT or not _closed(d, now):
             todo.remove(d)
             (CACHE / f"{d}.csv.gz").unlink(missing_ok=True)
-            log(f"{d} 종가는 아직 올라오지 않았습니다.")
+            if str(d) not in config.HOLIDAYS:
+                log(f"{d} 확정 종가 파일은 아직 올라오지 않았습니다." + (" 증권사 종가로 대신합니다." if _broker(d).exists() else ""))
     if todo:
         log(f"시세 파일 {len(todo)}일치 확인 중... (처음 한 번만 1~3분 걸립니다)")
     with ThreadPoolExecutor(8) as ex:
@@ -105,6 +107,35 @@ def update(today: date | None = None, log=print) -> None:
     for p in CACHE.glob("*.csv.gz"):            # 오래된 파일 정리
         if date.fromisoformat(p.name[:10]) < today - timedelta(config.HISTORY_DAYS + 30):
             p.unlink()
+
+
+def _broker(d) -> Path:
+    return CACHE / f"{d}.broker.csv.gz"
+
+
+def session(now: datetime | None = None) -> str:
+    """지금 증권사가 보여 주는 값이 확정 종가인 거래일. 장중이거나 다음 장이 열리기 직전이면 빈칸."""
+    now = now or datetime.now(KST)
+    trade = lambda d: d.weekday() < 5 and str(d) not in config.HOLIDAYS
+    hm = now.strftime("%H:%M")
+    if trade(now.date()) and "07:30" <= hm < "15:42":
+        return ""
+    d = now.date() if hm >= "15:42" else now.date() - timedelta(1)
+    while not trade(d):
+        d -= timedelta(1)
+    return str(d)
+
+
+def keep_broker(m: "Market", q: pd.DataFrame, day: str) -> None:
+    """증권사 종가를 하루치 파일로 남김. 공개 자료가 늦거나 멈춰도 그날이 비지 않게 합니다. 공개 자료가 올라오면 그쪽을 씁니다."""
+    q = q[(q.Close > 0) & q.index.isin(m.info.index)]
+    df = q[FIELDS].copy()
+    df["Changes"] = q.Close - q.base
+    for k in ("Name", "Market", "Dept"):
+        df[k] = m.info[k].reindex(df.index)
+    n = m.px["Stocks"].ffill().iloc[-1].reindex(df.index)
+    df["Stocks"], df["Marcap"] = n, n * q.Close
+    df.rename_axis("Code").reset_index().to_csv(_broker(day), index=False)
 
 
 def _official(today: date, log) -> None:
@@ -248,7 +279,7 @@ def _raw(start: str) -> tuple[pd.DataFrame, str]:
     frames = [f[f.Date >= start] for f in frames]
     known = max((f.Date.max() for f in frames if len(f)), default="")
     for f in sorted(CACHE.glob("*.csv.gz")):
-        if f.name[:10] > known:
+        if f.name[:10] > known and not (f.name.endswith(".broker.csv.gz") and (CACHE / f"{f.name[:10]}.csv.gz").exists()):
             df = pd.read_csv(f, dtype={"Code": str, "Dept": str})
             df["Date"] = f.name[:10]
             frames.append(df)

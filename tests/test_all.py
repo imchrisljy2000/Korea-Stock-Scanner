@@ -697,6 +697,37 @@ def test_unfinished_day_is_not_used_as_close(monkeypatch, tmp_path):
     assert not data._closed(day, at(2026, 12, 16, 21, 47)) and data._closed(day, at(2026, 12, 17, 1, 0))
 
 
+def test_broker_close_fills_a_late_file(monkeypatch, tmp_path):
+    """공개 종가 파일이 멈춘 날은 증권사 종가로 채우고, 파일이 올라오면 그쪽을 씁니다."""
+    from datetime import datetime
+    from types import SimpleNamespace
+    K = data.KST
+    at = lambda *a: datetime(*a, tzinfo=K)
+    assert data.session(at(2026, 12, 24, 15, 0)) == "" and data.session(at(2026, 12, 24, 15, 50)) == "2026-12-24"
+    assert data.session(at(2026, 12, 25, 10, 0)) == data.session(at(2026, 12, 28, 6, 0)) == "2026-12-24" and data.session(at(2026, 12, 28, 8, 0)) == ""
+    monkeypatch.setattr(data, "CACHE", tmp_path)
+    m = SimpleNamespace(info=pd.DataFrame(dict(Name=["가", "나"], Market="KOSPI", Dept=""), index=["000010", "000020"]), px=dict(Stocks=pd.DataFrame([[10, 20]], columns=["000010", "000020"])))
+    q = pd.DataFrame(dict(Open=1., High=3., Low=1., Close=[2., 0.], Volume=5., Amount=9., base=[1., 1.]), index=["000010", "000020"])
+    data.keep_broker(m, q, "2026-12-24")
+    r, _ = data._raw("2026-01-01")
+    assert len(r) == 1 and r.iloc[0][["Date", "Code", "Close", "Changes", "Marcap"]].tolist() == ["2026-12-24", "000010", 2, 1, 20]
+    asked = []
+    monkeypatch.setattr(data, "_official", lambda *a: None)
+    monkeypatch.setattr(data, "_closed", lambda d, now=None: False)
+    monkeypatch.setattr(data, "_download", lambda d: asked.append(d) or "ok")
+    monkeypatch.setattr(data.config, "HISTORY_DAYS", 20)
+    (tmp_path / "2026-12-24.csv.gz").write_bytes(b"x")                               # 장중에 만들어진 덜 끝난 파일
+    class T(datetime):
+        @classmethod
+        def now(cls, tz=None): return at(2026, 12, 25, 19, 7)
+    monkeypatch.setattr(data, "datetime", T)
+    data.update(date(2026, 12, 25), lambda s: None)
+    assert date(2026, 12, 24) not in asked and not (tmp_path / "2026-12-24.csv.gz").exists() and data._broker("2026-12-24").exists()
+    r["Close"] = 7
+    r.drop(columns="Date").to_csv(tmp_path / "2026-12-24.csv.gz", index=False)      # 나중에 올라온 확정 파일
+    assert data._raw("2026-01-01")[0].Close.tolist() == [7]
+
+
 def test_empty_file_is_skipped(monkeypatch, tmp_path):
     monkeypatch.setattr(data, "CACHE", tmp_path)
     class Rsp:
