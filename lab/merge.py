@@ -13,14 +13,15 @@ T = {k[2:]: Z[k].astype(np.float32) for k in Z.files if k.startswith("t_")}
 lam = Z["M"][:, cols.index("lam")].astype(np.float32)
 NAMES = {"base": ["p10", "p15", "pup", "r5", "r10"], "peer": ["p20", "pdn", "k5", "k10", "k20"], "night": ["pwin", "pbad", "r", "k"],
          "swing": ["pwin", "pbad", "r", "k"], "crash": ["p10", "p15", "k"], "surge": ["p20", "p25", "pdn", "k"]}
-NAMES.update(peer120=NAMES["peer"], tab=NAMES["peer"], cross=NAMES["peer"], crossnight=NAMES["night"])
+NAMES.update(peer120=NAMES["peer"], tab=NAMES["peer"], cross=NAMES["peer"], crossnight=NAMES["night"], **{k: NAMES["peer"] for k in ("trans", "pre", "img", "graph", "regime", "recent")})
+NAMES.update(all=["p20", "pdn", "pcrash", "pswing", "pnight", "k5", "k10", "k20", "kfp", "knight", "kswing"], dist=["p20", "pdn", "q10", "q25", "q50", "q75", "q90"])
 F = {}
 for f in glob.glob("**/p_*.npz", recursive=True):
     m = re.search(r"p_([a-z0-9]+)_(\d+)_(\d+)\.npz$", f)
     F.setdefault(m[1], {}).setdefault(int(m[2]), []).append(f)
 U = lam >= np.log10(3e9)
 Y = np.array([int(x[:4]) for x in dn])[ii]
-i0 = int(np.searchsorted(dn, "20220101"))
+i0 = int(np.searchsorted(dn, "20210101"))
 out = {"dn": dn[i0:], "codes": codes}
 COST = .0025
 
@@ -45,9 +46,9 @@ for c, ys in sorted(F.items()):
         g = np.full((len(dn) - i0, len(codes)), 255, np.uint8)
         g[ii[k] - i0, jj[k]] = np.round(d.r.values * 254).astype(np.uint8)
         out[f"{c}_{nm}"] = g
-        neg = nm in ("pbad", "pdn") or c == "crash" and nm != "k"
+        neg = nm in ("pbad", "pdn", "pcrash") or c == "crash" and nm != "k"
         d = d.sort_values(["d", "s"], ascending=[True, neg])
-        for per, lo, hi in (("22~23", 2022, 2024), ("24~26", 2024, 2027)):
+        for per, lo, hi in (("21~23", 2021, 2024), ("24~26", 2024, 2027)):
             top = d.groupby("d").head(2).x.values
             top = top[(Y[top] >= lo) & (Y[top] < hi) & ok[top]]
             tgt = [("on", .0025), ("swo", .0025), ("r10o", .0043), ("fp20_10", .0043)]

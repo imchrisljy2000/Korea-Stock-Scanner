@@ -30,6 +30,15 @@ CONF = {
     "crash": ("crash", 60, True, False),      # 5일 안 -10% 급락
     "surge": ("surge", 60, True, False),      # 닮은 종목 중 급등주 가르기
     "crossnight": ("night", 60, True, True),
+    # 2026-12-25에 더한 것
+    "trans": ("peer", 120, "trans", False),   # 닷새씩 묶어 보는 트랜스포머
+    "pre": ("peer", 120, "trans", False),     # 위와 같지만, 먼저 가려진 구간 맞히기로 차트의 규칙을 익힘(사전학습)
+    "img": ("peer", 40, "img", False),        # 차트를 그림으로 그려 눈으로 보듯 읽기
+    "all": ("all", 60, True, False),          # 여러 정답을 한꺼번에
+    "dist": ("dist", 60, True, False),        # 닮은 종목 대비 수익의 범위(나쁜 경우~좋은 경우)
+    "graph": ("peer", 60, True, "graph"),     # 그날까지 함께 움직인 종목 10개의 상태를 함께 봄
+    "regime": ("peer", 60, True, False),      # 장세마다 다른 전문가 넷
+    "recent": ("peer", 60, True, False),      # 최근 자료에 더 무게
 }
 GOAL, LEN, SEQ, CROSS = CONF[CFG]
 
@@ -67,9 +76,18 @@ elif GOAL == "crash":
 elif GOAL == "surge":
     B = np.stack([T["fp20_10"] >= .195, T["up10"] >= .25, T["dn5"] <= -.10], 1).astype(np.float32)
     Q = np.stack([peer(T["up10"])], 1)
+elif GOAL == "all":
+    B = np.stack([T["fp20_10"] >= .195, T["fp20_10"] <= -.0995, T["dn5"] <= -.10, T["swo"] > .0025, T["on"] > .0025], 1).astype(np.float32)
+    Q = np.stack([peer(T["r5o"]), peer(T["r10o"]), peer(T["r20o"]), peer(T["fp20_10"]), peer(T["on"]), peer(T["swo"])], 1)
+elif GOAL == "dist":
+    import pandas as pd
+    B = np.stack([T["fp20_10"] >= .195, T["fp20_10"] <= -.0995], 1).astype(np.float32)
+    ex = T["r10o"] - pd.Series(np.where(ok, T["r10o"], np.nan)).groupby(grp).transform("median").values.astype(np.float32)
+    Q = np.repeat((np.clip(ex, -.4, .4) * 5)[:, None], 5, 1)
+TAU = torch.tensor([.1, .25, .5, .75, .9])
 use = ok & np.isfinite(Q).all(1) & (ii >= LEN)
 last = np.searchsorted(dn, f"{YR}0101") - 1
-gap = 22 if GOAL in ("multi", "peer", "surge") else 8
+gap = 22 if GOAL in ("multi", "peer", "surge", "all", "dist") else 8
 tr = use & (d >= "20140101") & (ii < np.searchsorted(dn, f"{YR-1}0701") - gap)
 va = use & (d >= f"{YR-1}0701") & (ii <= last - gap)
 te = ok & (d >= f"{YR}0101") & (d < f"{YR+1}0101") & (ii >= LEN)
@@ -86,28 +104,101 @@ def batch(k):
     return x, z
 
 
+W0 = 48                                       # 흐름을 읽은 결과의 폭
+
+
+def picture(x):
+    """로그 수익률에서 봉 차트를 다시 그림: 하루에 세로줄 셋(시가 점, 고가~저가 줄, 종가 점), 20일 평균선, 아래는 거래량. [묶음, 1, 48, 날*3]"""
+    lc = x[:, :, 0].cumsum(1)
+    o, h, l = lc - x[:, :, 0] + x[:, :, 1], lc + x[:, :, 2], lc + x[:, :, 3]
+    ma = nn.functional.avg_pool1d(nn.functional.pad(lc[:, None], (9, 0), mode="replicate"), 10, 1)[:, 0]
+    lo, hi = l.amin(1, True), h.amax(1, True)
+    f = lambda v: ((v - lo) / (hi - lo + 1e-6) * 35).round()
+    r = torch.arange(36.)[None, :, None]
+    dot = lambda v: (r == f(v)[:, None]).float()
+    a = torch.stack([dot(o), ((r >= f(l)[:, None]) & (r <= f(h)[:, None])).float(), torch.maximum(dot(lc), .5 * dot(ma))], 3).flatten(2)
+    v = x[:, :, 5]
+    v = ((v - v.amin(1, True)) / (v.amax(1, True) - v.amin(1, True) + 1e-6) * 11).round()
+    b = (torch.arange(12.)[None, :, None] <= v[:, None]).float().repeat_interleave(3, 2)
+    return torch.cat([b, a], 1)[:, None]
+
+
+class Patch(nn.Module):
+    """닷새씩 묶은 24조각을 보는 작은 트랜스포머. 가려진 조각 맞히기로 미리 배울 수 있음"""
+    def __init__(s, nf, w=64):
+        super().__init__()
+        s.n, s.w = LEN // 5, w
+        s.em, s.ps = nn.Linear(nf * 5, w), nn.Parameter(torch.randn(1, s.n, w) * .02)
+        s.mk = nn.Parameter(torch.zeros(1, 1, w))
+        s.en = nn.TransformerEncoder(nn.TransformerEncoderLayer(w, 4, 128, .1, "gelu", batch_first=True, norm_first=True), 2, enable_nested_tensor=False)
+        s.de, s.out = nn.Linear(w, 6 * 5), nn.Linear(w * 2, W0)
+
+    def body(s, x, mask=None):
+        e = s.em(x.reshape(len(x), s.n, -1))
+        if mask is not None:
+            e = torch.where(mask[:, :, None], s.mk, e)
+        return s.en(e + s.ps)
+
+    def forward(s, x):
+        h = s.body(x)
+        return s.out(torch.cat([h[:, -1], h.mean(1)], 1))
+
+    def guess(s, x):
+        m = torch.rand(len(x), s.n) < .35
+        t = x[:, :, :6].reshape(len(x), s.n, 5, 6).transpose(2, 3).flatten(2) * SC
+        return ((s.de(s.body(x, m)) - t) ** 2)[m].clamp(max=9).mean()
+
+
+SC = torch.tensor([20., 20., 30., 30., 20., 1.]).repeat_interleave(5)      # 채널마다 크기를 비슷하게
+MKT = [cols.index(k) for k in ("mk1", "mk20", "breadth", "hot_mk")]
+
+
 class Net(nn.Module):
     def __init__(s, ns, no, nf):
         super().__init__()
-        if SEQ:
+        if SEQ == "trans":
+            s.sq = Patch(nf)
+        elif SEQ == "img":
+            c = lambda a, b, k: nn.Sequential(nn.Conv2d(a, b, 3, padding=1), nn.BatchNorm2d(b), nn.GELU(), nn.MaxPool2d(k))
+            s.sq = nn.Sequential(c(1, 16, (2, 3)), c(16, 32, 2), c(32, 48, 2), nn.Flatten(), nn.Dropout(.3), nn.Linear(48 * 6 * 10, W0), nn.GELU())
+        elif SEQ:
             st = 2 if LEN > 60 else 1
             s.cv = nn.Sequential(nn.Conv1d(nf, 32, 5, padding=2, stride=st), nn.GELU(), nn.Conv1d(32, 32, 5, padding=4, dilation=2), nn.GELU())
             s.gru = nn.GRU(32, 48, batch_first=True)
         s.st = nn.Sequential(nn.Linear(ns, 128), nn.GELU(), nn.Dropout(.15), nn.Linear(128, 64), nn.GELU())
         w = 64 + (48 if SEQ else 0)
-        if CROSS:
+        if CROSS == "graph":
+            s.nb, s.l2 = nn.Sequential(nn.Linear(w * 3, w), nn.GELU(), nn.Dropout(.1)), nn.LayerNorm(w)
+        elif CROSS:
             s.ln, s.at, s.l2 = nn.LayerNorm(w), nn.MultiheadAttention(w, 4, batch_first=True), nn.LayerNorm(w)
-        s.hd = nn.Sequential(nn.Linear(w, 96), nn.GELU(), nn.Dropout(.15), nn.Linear(96, no))
+        s.no = no
+        s.k = 4 if CFG == "regime" else 1
+        s.hd = nn.Sequential(nn.Linear(w, 96), nn.GELU(), nn.Dropout(.15), nn.Linear(96, no * s.k))
+        if s.k > 1:
+            s.gt = nn.Sequential(nn.Linear(4, 16), nn.GELU(), nn.Linear(16, s.k))
 
     def forward(s, x, z):
         h = s.st(z)
-        if SEQ:
+        if SEQ in ("trans", "img"):
+            h = torch.cat([s.sq(picture(x) if SEQ == "img" else x), h], 1)
+        elif SEQ:
             _, g = s.gru(s.cv(x.transpose(1, 2)).transpose(1, 2))
             h = torch.cat([g[-1], h], 1)
-        if CROSS:
+        if CROSS == "graph":                  # 지난 60일 시장을 뺀 움직임이 가장 비슷한 10종목(그날까지의 자료만)
+            r = x[:, :, 8] - x[:, :, 8].mean(1, True)
+            r = r / (r.norm(dim=1, keepdim=True) + 1e-6)
+            k = min(10, len(r) - 1)
+            if k > 0:
+                q = (r @ r.T).fill_diagonal_(-9).topk(k, 1).indices
+                n = h[q]
+                h = s.l2(h + s.nb(torch.cat([h, n.mean(1), n.amax(1)], 1)))
+        elif CROSS:
             q = s.ln(h)[None]
             h = s.l2(h + s.at(q, q, q, need_weights=False)[0][0])
-        return s.hd(h)
+        o = s.hd(h)
+        if s.k > 1:
+            o = (o.view(len(o), s.k, s.no) * torch.softmax(s.gt(z[:, MKT]), 1)[:, :, None]).sum(1)
+        return o
 
 
 nb, nq = B.shape[1], Q.shape[1]
@@ -139,11 +230,18 @@ def predict(idx):
     return out
 
 
+def loss_q(o, y):
+    if GOAL != "dist":
+        return hub(o, y)
+    e = y - o
+    return torch.maximum(TAU * e, (TAU - 1) * e).mean() * 2
+
+
 def score(P):
     """검증 점수: 날마다 예상과 실제의 순위가 얼마나 맞는지(순위 상관의 날짜 평균)"""
     import pandas as pd
     real = {"night": T["on"], "swing": T["swo"], "crash": T["dn5"], "surge": T["up10"]}.get(GOAL, T["r10o"])[vai]
-    pred = P[:, nb] if GOAL != "peer" else P[:, nb + 1]
+    pred = P[:, nb] if GOAL not in ("peer", "all", "dist") else P[:, nb + (2 if GOAL == "dist" else 1)]
     if GOAL == "multi":
         pred = P[:, nb + 1]
     f = pd.DataFrame(dict(d=ii[vai], p=pred, r=real))
@@ -152,8 +250,29 @@ def score(P):
 
 
 best, keep, t0 = -9, None, time.time()
+if CFG == "pre":                              # 정답 없이 먼저: 그 시점까지의 모든 줄에서 가려진 닷새 조각 맞히기
+    pool = np.flatnonzero((ii >= LEN) & (ii <= last))
+    o0 = torch.optim.AdamW(net.sq.parameters(), lr=1e-3, weight_decay=1e-4)
+    n0 = 4 * (PER // BS)
+    s0 = torch.optim.lr_scheduler.OneCycleLR(o0, max_lr=2e-3, total_steps=n0 + 5)
+    tot = 0
+    for q in range(n0):
+        g0 = net.sq.guess(batch(np.random.choice(pool, BS))[0])
+        o0.zero_grad()
+        g0.backward()
+        nn.utils.clip_grad_norm_(net.sq.parameters(), 1.)
+        o0.step()
+        s0.step()
+        tot += g0.item()
+        if q % 500 == 499:
+            print(f"사전학습 {q + 1}/{n0} 오차 {tot / 500:.4f} ({int(time.time() - t0)}초)", flush=True)
+            tot = 0
+PW = None
+if CFG == "recent":                           # 1년 반마다 무게가 절반
+    PW = .5 ** ((last - ii[tri]) / 370.)
+    PW = PW / PW.sum()
 for ep in range(EP):
-    perm = None if CROSS else np.random.choice(tri, PER, replace=len(tri) < PER)
+    perm = None if CROSS else np.random.choice(tri, PER, replace=len(tri) < PER or PW is not None, p=PW)
     tot = 0
     for q in range(PER // BS):
         if CROSS:
@@ -162,7 +281,7 @@ for ep in range(EP):
         else:
             k = perm[q * BS:(q + 1) * BS]
         o = net(*batch(k))
-        loss = bce(o[:, :nb], torch.from_numpy(B[k])) + hub(o[:, nb:], torch.from_numpy(Q[k].astype(np.float32)))
+        loss = bce(o[:, :nb], torch.from_numpy(B[k])) + loss_q(o[:, nb:], torch.from_numpy(Q[k].astype(np.float32)))
         opt.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(net.parameters(), 1.)

@@ -2,8 +2,8 @@ name: 딥러닝 설정 비교(연구용)
 on:
   workflow_dispatch:
     inputs:
-      conf: {description: "설정 이름들(쉼표)", default: "base,peer"}
-      years: {description: "예측할 해(쉼표)", default: "2022,2023,2024,2025,2026"}
+      conf: {description: "설정 이름들(쉼표)", default: "trans,pre,img,all,dist,graph,regime,recent"}
+      years: {description: "예측할 해(쉼표)", default: "2021,2022,2023,2024,2025,2026"}
       seeds: {description: "시드(쉼표)", default: "0"}
 permissions: {contents: read}
 concurrency: {group: lab, cancel-in-progress: false}
