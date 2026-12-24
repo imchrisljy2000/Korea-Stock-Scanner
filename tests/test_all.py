@@ -1509,3 +1509,33 @@ def test_reasons_are_kept_with_the_trades(market):
     r["news"] = dict(stocks=[dict(c=c, d=1, t="공급계약", w=day + " 10:00"), dict(c=c, d=-1, t="악재", w=day), dict(c=c, d=1, t="옛날", w="2000-01-01")])
     record.noted(rec, r); assert rec["rows"][0]["y"]["nw"] == ["공급계약"] and "nw" not in rec["rows"][1]["y"]
     v = record.view(rec); assert len(v["deals"]) == 3 and v["deals"][-1][7:9] == [day, "시가"] and v["deals"][-1][9]["y"]["nw"] == ["공급계약"] and "y" not in v["rows"][0]
+
+
+def test_extra_box_and_paging(tmp_path, monkeypatch):
+    """잠근 파일은 앱시크릿으로만 열리고, 거꾸로 이어 받기는 겹치거나 끝없이 돌지 않습니다."""
+    from scanner import extra
+    monkeypatch.setenv("KIS_APP_SECRET", "x")
+    b = extra.seal("자료".encode())
+    assert "자료".encode() not in b and extra.unseal(b).decode() == "자료"
+    monkeypatch.setenv("KIS_APP_SECRET", "y")
+    with pytest.raises(Exception):
+        extra.unseal(b)
+    days = [f"{d:%Y%m%d}" for d in pd.bdate_range("2026-01-01", "2026-12-23")]
+    asked = []
+
+    class K:
+        def get(self, path, p):
+            asked.append(p["END_DATE"])
+            L = [d for d in days if d <= p["END_DATE"]][::-1][:100]
+            return dict(output1=[dict(bsop_date=d, new_stcn="1", rdmp_stcn="2", rmnd_stcn=" 3 ") for d in L])
+    r = extra.loan(K(), "000010")
+    assert [x[0] for x in r] == days[::-1] and r[0] == ("20261223", "000010", 1, 2, 3) and len(asked) <= 5
+    done = {}
+    monkeypatch.setattr(extra, "push", lambda *a: True)
+    monkeypatch.setattr(extra, "quiet", lambda t: False)
+    monkeypatch.setattr(extra, "wanted", lambda k: ["000010", "000020"])
+    monkeypatch.setitem(extra.KIND, "loan", (lambda k, c: [("20261223", c, 1, 2, 3)] if c == "000010" else [], ["d", "c", "new", "rep", "bal"], 1))
+    assert extra.gather(type("Q", (), dict(delay=.1))(), tmp_path, "loan", 60) and (tmp_path / "done_loan.txt").read_text().split() == ["000010", "000020"]
+    import gzip
+    f = next((tmp_path / "loan").glob("*.box"))
+    assert gzip.decompress(extra.unseal(f.read_bytes())).decode().split() == ["d,c,new,rep,bal", "20261223,000010,1,2,3"]

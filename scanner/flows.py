@@ -165,8 +165,8 @@ def older_todo(cov: dict, olddone: set) -> list[tuple[str, str]]:
     return out
 
 
-def push(fb: Path, msg: str) -> bool:
-    """flows 브랜치에 올리기(주소에 든 토큰이 출력되지 않게 결과는 숨김).
+def push(fb: Path, msg: str, branch: str = "flows") -> bool:
+    """자료 브랜치(기본 flows)에 올리기(주소에 든 토큰이 출력되지 않게 결과는 숨김).
 
     여러 작업이 같은 브랜치에 올립니다. 남이 먼저 올렸으면 그 위에 이번에 바꾼 파일만 다시 얹습니다.
     (2026-12-23: 합치기(rebase)가 서버에서 실패한 채 멈춰, 받은 자료가 올라가지 않던 문제를 고침)"""
@@ -183,11 +183,11 @@ def push(fb: Path, msg: str) -> bool:
     if not mine:
         return True
     for k in range(6):
-        if g("push", "-q", "origin", "HEAD:flows").returncode == 0:
+        if g("push", "-q", "origin", f"HEAD:{branch}").returncode == 0:
             g("update-ref", base, "HEAD")
             return True
         time.sleep(2 * k)
-        if g("fetch", "-q", "origin", "flows").returncode:
+        if g("fetch", "-q", "origin", branch).returncode:
             continue
         keep = {x: (fb / x).read_bytes() if (fb / x).exists() else None for x in mine}
         g("reset", "-q", "--hard", "FETCH_HEAD")

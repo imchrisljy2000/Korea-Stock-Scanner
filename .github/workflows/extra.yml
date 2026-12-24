@@ -2,7 +2,7 @@ name: 연구용 자료 더 모으기
 on:
   workflow_dispatch:
     inputs:
-      kind: {description: "probe / insider / opinion / loan / credit / nxt / ksd / news / fred", default: probe}
+      kind: {description: "probe / small / big / insider / 종류 이름", default: probe}
       again: {description: "몇 번째 이어 하는지(저절로 채워짐)", default: "0"}
 permissions: {actions: write, contents: write}
 concurrency: {group: "extra-${{ github.event.inputs.kind }}", cancel-in-progress: false}
@@ -20,7 +20,10 @@ jobs:
       - name: 받을 곳 준비
         env:
           TOKEN: ${{ github.token }}
-        run: git clone -q --depth 1 -b flows "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/f"
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code "$URL" refs/heads/xdata > /dev/null; then git clone -q --depth 1 -b xdata "$URL" "$RUNNER_TEMP/f"
+          else mkdir -p "$RUNNER_TEMP/f" && cd "$RUNNER_TEMP/f" && git init -q -b xdata && git remote add origin "$URL" && echo "연구용 자료" > README.md && git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "연구용 자료" && git push -q origin xdata; fi
       - id: go
         name: 모으기
         run: python -u -m scanner.extra "${{ github.event.inputs.kind }}" "$RUNNER_TEMP/f"
