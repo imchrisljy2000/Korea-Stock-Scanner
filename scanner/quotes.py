@@ -85,7 +85,7 @@ def keep_newer(site: Path, live: Path) -> bool:
         x += y[len(x):]
     if hit:
         (site / "data.json").write_text(json.dumps(b, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        w["v"] += "+"
+    w["v"] = w["v"].rstrip("+")                              # 12/24에 잠깐 붙였던 표시를 지움. 사본 동기화가 자료 시각과 같은지 확인함
     (site / "version.json").write_text(json.dumps(w), encoding="utf-8")
     print(f"올라가 있는 {b['asof']} 자료가 방금 계산한 {a['asof']}보다 새것이라 그대로 둡니다.")
     return True
