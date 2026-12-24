@@ -1465,3 +1465,17 @@ def test_silent_machine_is_not_retried_in_place(market, monkeypatch, tmp_path):
     monkeypatch.setattr(scan, "run", bad(KisSilent))
     with pytest.raises(KisSilent): scan.overnight()
     assert len(n) == 1; n.clear(); monkeypatch.setattr(scan, "run", bad(KisError)); assert scan.overnight() and len(n) == 2      # 잠깐 끊긴 것은 한 번 더
+
+
+def test_reasons_are_kept_with_the_trades(market):
+    """추천한 날의 이유를 그날 자료로 적고, 그 뒤에는 고치지 않음. 오늘 이유는 화면의 것과 같음."""
+    r = export.scan(market); day, k = r["asof"], "swing"; c = r["picks"][k][0]
+    w = export.why_at(day, c, k); assert w["w"] == [[a, b] for a, b in r["detail"][c][k]["why"]] and 0 <= w["g"] <= 1
+    old = market.dates[-6]; assert export.why_at(old, c, k)["w"] and export.why_at("2000-01-01", c, k) is None and export.why_at(day, "999999", k) is None
+    row = lambda d, k, **a: dict(d=d, k=k, r=1, c=c, n="가", px=100, e=100, s=80, t=110, pr=70., st="시가", b=100, x=101, xd=day, ret=.006, **a)
+    rec = dict(days=[old, day], rows=[row(day, k), row(old, "overnight"), row(old, "spare"), row(old, "lead", y=dict(w=[["적어 둔 것", 1.]]))])
+    assert record.explain(rec, r, export.why_at) == 2 and record.explain(rec, r, export.why_at) == 0
+    assert all(v > 0 for x in rec["rows"][:2] for _, v in x["y"]["w"]) and len(rec["rows"][0]["y"]["w"]) <= 4 and "y" not in rec["rows"][2] and rec["rows"][3]["y"]["w"] == [["적어 둔 것", 1.]]
+    r["news"] = dict(stocks=[dict(c=c, d=1, t="공급계약", w=day + " 10:00"), dict(c=c, d=-1, t="악재", w=day), dict(c=c, d=1, t="옛날", w="2000-01-01")])
+    record.noted(rec, r); assert rec["rows"][0]["y"]["nw"] == ["공급계약"] and "nw" not in rec["rows"][1]["y"]
+    v = record.view(rec); assert len(v["deals"]) == 3 and v["deals"][-1][7:9] == [day, "시가"] and v["deals"][-1][9]["y"]["nw"] == ["공급계약"] and "y" not in v["rows"][0]

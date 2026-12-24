@@ -173,10 +173,20 @@ def run(live=False, final=False):
     result["events"], result["ahead"] = events.upcoming(result, now_()), events.upcoming(result, now_(), days=5)
     codes = list(result["detail"])
     result["grp"] = {k: [v, longterm.ISSUE_WORDS.get(k, "")] for k, v in longterm.GROUPS.items()}     # 소식 탭 테마 고르기용
+    if mode == "close":
+        try:                                                  # 성적 화면의 '왜 샀나'. 실패해도 추천과 채점은 그대로
+            if record.explain(rec, result, export.why_at):
+                record.save(rec)
+                result["record"]["deals"] = record.view(rec)["deals"]
+        except (KeyError, ValueError, IndexError) as e:
+            print("  추천 이유를 적지 못했습니다:", type(e).__name__, e)
     export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live or bool(os.getenv("GITHUB_ACTIONS")))))
     step("차트와 5분봉")
     print("소식 모으는 중...")
     result["news"] = save_news(result, 45 if live else None)
+    if mode == "close":
+        record.noted(rec, result)
+        record.save(rec)
     step("소식")
     for k, name in export.KINDS.items():
         n = {s[0]: s[1] for s in result["stocks"]}

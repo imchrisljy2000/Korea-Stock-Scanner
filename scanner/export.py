@@ -39,6 +39,22 @@ def strong60(m: Market, near, days: int = 60) -> pd.Series:
     return ST60
 
 
+SEEN = None                                                  # 마지막 계산에 쓴 (시세, 특징, 무리). why_at이 씁니다
+
+
+def why_at(day: str, code: str, kind: str) -> dict | None:
+    """지난 추천을 고른 이유를 그날까지의 자료로 다시 계산. w: 모델이 본 점과 기대 수익 기여(%p), g: 함께 움직이는 무리의 한 달 강도(위에서 몇 %)."""
+    m, tech, near = SEEN or (None, None, None)
+    if m is None or day not in m.dates or code not in m.px["Close"].columns:
+        return None
+    i = list(m.dates).index(day)
+    if i < config.MIN_HISTORY:
+        return None
+    group = near.at(i)[0]
+    w = model.reasons(tech, [code], "swing" if kind == "lead" else kind, i, group=group).get(code) or []
+    return dict(w=w, g=_n(1 - group.p_rank20[code], 3) if code in group.index else None)
+
+
 def improved(earn: dict, fin: dict, dates) -> set[str]:
     """최근 5거래일 안에 잠정실적을 냈고, 가장 최근 분기 영업이익이 1년 전 같은 분기보다 늘어난 종목.
     1년 합계가 바로 앞 분기보다 늘었으면 이번 분기가 1년 전 같은 분기보다 많다는 뜻입니다."""
@@ -58,6 +74,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     partial = mode == "live" if partial is None else partial
     tech = model.features(m)
     near = model.Peers(m, tech, universe(m, f))
+    global SEEN
+    SEEN = m, tech, near
     group, mates = near.at(-1)
     if mode != "live":
         strong60(m, near)

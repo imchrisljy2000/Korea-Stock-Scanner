@@ -132,9 +132,41 @@ def score(rec: dict, m: Market) -> None:
             y.update(st="보유", ret=round(float(c[-1] / f / buy - 1 - config.ROUND_TRIP), 4) if len(c) else 0.)
 
 
+def explain(rec: dict, r: dict, why) -> int:
+    """추천마다 고른 이유를 적어 둡니다. 한 번 적으면 고치지 않습니다.
+
+    w 모델이 본 점, g 무리 강도, op 최근 1년 영업이익(억). why(날짜, 코드, 방식): 그날 자료로 다시 계산."""
+    n = 0
+    for x in rec["rows"]:
+        if x.get("y") or x["k"] == "spare":
+            continue
+        d, y = r["detail"].get(x["c"], {}), None
+        if x["d"] == r["asof"] and (d.get(x["k"]) or {}).get("why"):
+            y = dict(w=d[x["k"]]["why"], g=(d.get("mates") or {}).get("r20"))
+        y = y or why(x["d"], x["c"], x["k"])
+        if not y:
+            continue
+        y["w"] = [[t, v] for t, v in y["w"] if v > 0][:4]
+        if d.get("fin") and d["fin"][0] <= x["d"]:
+            y["op"] = d["fin"][1]
+        x["y"] = y
+        n += 1
+    return n
+
+
+def noted(rec: dict, r: dict) -> None:
+    """오늘 적은 추천에 그 무렵(5일 안)의 호재를 덧붙임. 순위에는 쓰지 않은 참고용입니다."""
+    news, since = (r.get("news") or {}).get("stocks") or [], str(datetime.strptime(r["asof"], "%Y-%m-%d") - timedelta(days=5))[:10]
+    for x in rec["rows"]:
+        if x["d"] == r["asof"] and x.get("y"):
+            good = [z["t"] for z in news if z["c"] == x["c"] and z["d"] > 0 and since <= z["w"][:10] <= x["d"]]
+            if good:
+                x["y"]["nw"] = good[:2]
+
+
 def view(rec: dict, recent: int = 40) -> dict:
     """앱이 보여 줄 요약."""
-    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[x for x in rec["rows"] if x["k"] != "spare"][-recent:][::-1])
+    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[{k: v for k, v in x.items() if k not in ("y", "z", "w")} for x in rec["rows"] if x["k"] != "spare"][-recent:][::-1])
     for k in (*KINDS, "spare"):
         a = [x for x in rec["rows"] if x["k"] == k]
         v = np.array([x["ret"] for x in a if x["st"] in DONE])
@@ -146,6 +178,7 @@ def view(rec: dict, recent: int = 40) -> dict:
     v = np.array([y["ret"] for _, y in z if y["st"] in DONE])
     out["zone"] = dict(n=len(v), hold=sum(y["st"] == "보유" for _, y in z), win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                        rows=[[x["d"], x["k"], x["c"], x["n"], y["b"], y.get("x"), y["ret"], y["st"]] for x, y in z][::-1])
-    # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익
-    out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"]] for x in rec["rows"] if x["k"] != "spare" and x.get("b") and x.get("ret") is not None][::-1]
+    # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익, 판 날, 상태, 자세한 것
+    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y") if x.get(k) is not None}
+    out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"], x.get("xd"), x["st"], more(x)] for x in rec["rows"] if x["k"] != "spare" and x.get("b") and x.get("ret") is not None][::-1]
     return out
