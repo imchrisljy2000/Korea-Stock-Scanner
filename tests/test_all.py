@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -717,6 +718,7 @@ def test_broker_close_fills_a_late_file(monkeypatch, tmp_path):
     monkeypatch.setattr(data, "_download", lambda d: asked.append(d) or "ok")
     monkeypatch.setattr(data.config, "HISTORY_DAYS", 20)
     (tmp_path / "2026-12-24.csv.gz").write_bytes(b"x")                               # 장중에 만들어진 덜 끝난 파일
+    os.utime(tmp_path / "2026-12-24.csv.gz", (at(2026, 12, 24, 15, 51).timestamp(),) * 2)      # 시험을 돌리는 날과 상관없게 받은 시각을 고정
     class T(datetime):
         @classmethod
         def now(cls, tz=None): return at(2026, 12, 25, 19, 7)
@@ -1217,7 +1219,7 @@ def test_shadow_models_match_columns():
     F.update(shadow.money({}, list("abcd"), np.ones(m) * 1e12, "2026-12-18", {}))
     F.update(has_dart=np.ones(m), dow=np.ones(m), crank=np.ones(m))       # crank는 급락 점수의 순위로 build에서 넣음
     from scanner import model
-    assert set(meta) == {"crash", "surge", "good", "target", "read", "trade", "safe"}
+    assert set(meta) == {"crash", "surge", "good", "target", "read", "trade", "safe", "risk"}
     for k, v in meta.items():
         assert set(v["cols"]) <= set(model.FEATURES if k == "trade" else F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
 
@@ -1342,6 +1344,25 @@ def test_shadow_tries_are_recorded_apart():
     x = shadow.tries(D, dict(rows={"000060": ["2026-12-23", 2], "000040": ["2026-12-23", 0], "000020": ["2026-12-22", 1]}))
     assert x["order"] == dict(now=["000010", "000020"], new=["000040", "000010"], hot=["000040"]) and set(x["read"]) == {"000060", "000020"}
     assert D["gate"]["swing"] == ["000010", "000020"] and shadow.tries(dict(gate={}, picks={}), {}) == dict(order=dict(now=[], new=[], hot=[]), read={})
+
+
+def test_calm_label_only_for_low_risk_leads(monkeypatch, tmp_path):
+    """'급락 위험 낮음'은 그날 볼 만한 종목 중 위험이 낮은 3분의 1에 든 주도 테마 추천에만 붙고, 날짜가 다르면 붙지 않습니다."""
+    from types import SimpleNamespace
+    from scanner import shadow
+    codes = [f"{k:06d}" for k in range(10, 100, 10)]
+    m = SimpleNamespace(dates=["2026-12-24"], px=dict(Close=pd.DataFrame([[1.] * 9], columns=codes)))
+    n = np.arange(9.)
+    F = dict(lam=np.full(9, 10.), d_bad=np.where(n == 8, 1, 0), ret1=np.zeros(9), a=n)                     # a가 클수록 위험. 끝 종목은 악재 공시
+    monkeypatch.setattr(shadow.data, "load", lambda d: m)
+    monkeypatch.setattr(shadow.data, "CACHE", tmp_path)
+    monkeypatch.setattr(shadow, "today", lambda *a: (F, np.ones(9, bool), np.ones(9, bool)))
+    monkeypatch.setattr(shadow, "models", lambda only: dict(risk=dict(cols=["a"], m=dict(p=[SimpleNamespace(predict=lambda x: x[:, 0])] * 5))))
+    monkeypatch.delenv("DART_API_KEY", raising=False)
+    monkeypatch.setattr(shadow.requests, "get", lambda u, timeout: SimpleNamespace(content=b"d,c,t,no\n20261224,000010,x,1\n" if u.endswith("csv") else b'{"rows": {}}', raise_for_status=lambda: None))
+    D = dict(asof="2026-12-24", gate=dict(lead=[codes[0], codes[5]]), picks=dict(lead=[codes[0], codes[2], codes[3], codes[8]]))
+    assert shadow.calm(D) == [codes[0], codes[2]]
+    assert shadow.calm(D | dict(asof="2026-12-23")) == []
 
 
 def test_trade_outcome_order_is_only_recorded(monkeypatch):

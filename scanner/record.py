@@ -89,7 +89,7 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
             continue
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]
-            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기", **({} if k == "overnight" else step)))
+            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기", **(dict(cm=int(c in r["calm"])) if k == "lead" and "calm" in r else {}), **({} if k == "overnight" else step)))
     # 스윙 예비 후보: 추천 성적과 섞지 않고 따로 적습니다
     for rank, c in enumerate(r.get("spare", {}).get("swing", []), 3):
         e, s, t = r["detail"][c]["swing"]["p"]

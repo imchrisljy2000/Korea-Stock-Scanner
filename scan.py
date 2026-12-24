@@ -153,6 +153,14 @@ def run(live=False, final=False):
     if kw:
         add_flows(result, kw, m.dates[-1])
     step("투자경고와 수급")
+    if mode == "close":
+        try:                                                  # 주도 테마 카드의 '급락 위험 낮음'. 실패하면 표시만 빠짐
+            from scanner import shadow
+            result["calm"] = shadow.calm(result)
+            print("급락 위험 낮음:", ", ".join(s[1] for s in result["stocks"] if s[0] in result["calm"]) or "없음")
+        except Exception as e:
+            print("  급락 위험을 계산하지 못했습니다:", type(e).__name__)
+        step("급락 위험")
     rec = record.load()
     if mode == "close":                                       # 장중 시세로는 채점하지 않음
         new = record.add(rec, result, datetime.now(export.KST), mark("overnight"))

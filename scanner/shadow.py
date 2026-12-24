@@ -184,9 +184,10 @@ def money(fin: dict, codes: list[str], cap: np.ndarray, day: str, quarter: dict 
         return {"마진": v[0], "부채": v[1], "익수익률": v[2], "순자산비": v[4], "이익성장": v[5], "매출성장": v[6], "시총": np.log10(np.where(cap > 0, cap, np.nan)).astype(np.float32)}
 
 
-def models() -> dict:
+def models(only: list[str] | None = None) -> dict:
     import lightgbm as lgb
     meta = json.loads((HERE / "meta.json").read_text(encoding="utf-8"))
+    meta = {k: v for k, v in meta.items() if not only or k in only}
     for v in meta.values():
         v["m"] = {k: [lgb.Booster(model_str=gzip.decompress((HERE / f).read_bytes()).decode()) for f in fs] for k, fs in v["files"].items()}
     return meta
@@ -249,8 +250,8 @@ def filings(path: Path, today: datetime) -> pd.DataFrame:
     return df
 
 
-def build(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, meta: dict, quarter: dict | None = None) -> tuple[dict, pd.DataFrame]:
-    """그날의 기록: 추천 종목의 위험 순위, 급등 후보·호재 상위, 그리고 전 종목 점수표."""
+def today(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, quarter: dict | None) -> tuple[dict, np.ndarray, np.ndarray]:
+    """마지막 날 전 종목의 변수, 볼 만한 종목인지, 학습에 넣었던 종류인지."""
     codes, dates = list(m.px["Close"].columns), [str(d)[:10] for d in m.dates]
     at = {c: k for k, c in enumerate(codes)}
     th = [[at[c] for c in cs if c in at] for _, cs in D["themes"]]
@@ -262,6 +263,52 @@ def build(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, meta: dict, quart
     C = m.px["Close"].values[-1]
     ok = (F["lam"] >= 9) & (C >= 1000) & np.isfinite(F["ret1"]) & np.isfinite(F["ret120"]) & (F["f_risk5"] == 0)
     common = np.array([c[-1] == "0" and c not in ("005930", "000660") for c in codes])      # 우선주와 초대형 두 종목은 급등·호재 모델에서 뺌(학습 때와 같게)
+    return F, ok, common
+
+
+CALM = 2 / 3                                             # 그날 볼 만한 종목 가운데 위험이 낮은 쪽 3분의 1
+
+
+def calm(D: dict) -> list[str]:
+    """주도 테마 추천·예비 가운데 급락 위험이 낮은 종목. 화면의 '급락 위험 낮음' 표시에 쓰고, 추천 순서는 바꾸지 않습니다.
+
+    비슷한 종목(같은 날, 비슷한 변동성·거래대금)보다 -10%에 먼저 닿을 위험을 모델 다섯 개로 봅니다.
+    과거 주도 테마 추천에서 10% 넘게 잃은 매매: 낮음 5.0%(2021~23)·4.7%(2024~26), 나머지 약 12%. 스윙은 최근 기간에 갈리지 않아 표시하지 않습니다."""
+    want = list(dict.fromkeys([*(D["gate"].get("lead") or []), *(D["picks"].get("lead") or [])]))
+    m = data.load(620)
+    if not want or str(m.dates[-1])[:10] != D["asof"]:
+        return []
+    root = data.CACHE / "shadow"
+    root.mkdir(parents=True, exist_ok=True)
+    repo = os.getenv("GITHUB_REPOSITORY") or "imchrisljy2000/Korea-Stock-Scanner"
+    for n in ("filings.csv", "quarter.json"):            # 밤마다 쌓는 연구 자료를 받아 새 공시만 더함
+        for left in (2, 1, 0):                           # 받다가 끊기면 두 번 더
+            try:
+                r = requests.get(f"https://raw.githubusercontent.com/{repo}/flows/shadow/{n}", timeout=30)
+                r.raise_for_status()
+                (root / n).write_bytes(r.content)
+                break
+            except requests.RequestException:
+                if not left:
+                    raise
+    f = filings(root / "filings.csv", datetime.now(KST)) if os.getenv("DART_API_KEY") else pd.read_csv(root / "filings.csv", dtype=str)
+    f = f[f.d <= D["asof"].replace("-", "")]
+    q = json.loads((root / "quarter.json").read_text(encoding="utf-8"))["rows"]
+    fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
+    F, ok, common = today(m, D, f, fin, q)
+    v = models(["risk"])["risk"]
+    rows = np.flatnonzero(ok & common & (F["lam"] >= np.log10(3e9)) & (F["d_bad"] == 0) & (np.abs(F["ret1"]) < .15))
+    x = np.stack([F[c][rows] for c in v["cols"]], 1)
+    s = sum(pd.Series(-b.predict(x)).rank(pct=True) for b in v["m"]["p"])
+    p = pd.Series(s.rank(pct=True).values, [m.px["Close"].columns[k] for k in rows])
+    return [c for c in want if p.get(c, 0) >= CALM]
+
+
+def build(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, meta: dict, quarter: dict | None = None) -> tuple[dict, pd.DataFrame]:
+    """그날의 기록: 추천 종목의 위험 순위, 급등 후보·호재 상위, 그리고 전 종목 점수표."""
+    codes, dates = list(m.px["Close"].columns), [str(d)[:10] for d in m.dates]
+    at = {c: k for k, c in enumerate(codes)}
+    F, ok, common = today(m, D, f, fin, quarter)
     s = score(F, ok, common, meta)
     s.insert(0, "c", codes)
     s["rank"] = s.crash.rank(pct=True)                   # 1에 가까울수록 그날 가장 위험한 쪽
