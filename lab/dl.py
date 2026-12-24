@@ -205,7 +205,7 @@ nb, nq = B.shape[1], Q.shape[1]
 net = Net(M.shape[1], nb + nq, S.shape[2])
 opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=3e-4)
 import os
-EP, PER, BS = int(os.environ.get('EP', 7)), int(os.environ.get('PER', 600_000)), 1024
+EP, PER, BS = int(os.environ.get('EP', 6 if CFG == 'img' else 7)), int(os.environ.get('PER', 250_000 if CFG == 'img' else 600_000)), 1024      # 그림은 느려서 덜 봄
 tri, vai, tei = np.flatnonzero(tr), np.flatnonzero(va), np.flatnonzero(te)
 bce, hub = nn.BCEWithLogitsLoss(), nn.SmoothL1Loss(beta=.3)
 days = np.unique(ii[tri])
