@@ -78,6 +78,14 @@ def keep_newer(site: Path, live: Path) -> bool:
         if (live / n).exists():
             shutil.copy(live / n, site / n)
     w = json.loads((site / "version.json").read_text(encoding="utf-8")) | dict(a=v.get("a", ""))
+    new, hit = {tuple(x[:3]): x for x in (a.get("record") or {}).get("deals") or []}, 0
+    for x in (b.get("record") or {}).get("deals") or []:      # 매매 기록에 산 이유·판 이유가 빠져 있으면 방금 계산한 기록에서 채움(값은 새 시세 것 그대로)
+        y = new.get(tuple(x[:3]), x)
+        hit += len(y) > len(x)
+        x += y[len(x):]
+    if hit:
+        (site / "data.json").write_text(json.dumps(b, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        w["v"] += "+"
     (site / "version.json").write_text(json.dumps(w), encoding="utf-8")
     print(f"올라가 있는 {b['asof']} 자료가 방금 계산한 {a['asof']}보다 새것이라 그대로 둡니다.")
     return True

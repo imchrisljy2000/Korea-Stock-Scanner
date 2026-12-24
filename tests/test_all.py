@@ -1227,7 +1227,12 @@ def test_keep_newer_data(tmp_path):
     put(s, "2026-12-22", "new"); put(l, "2026-12-23", "old")
     assert quotes.keep_newer(s, l) and json.loads((s / "data.json").read_text())["asof"] == "2026-12-23"
     assert json.loads((s / "version.json").read_text()) == dict(v="2026-12-23", a="new")
-    put(s, "2026-12-23", "new")
+    put(s, "2026-12-22", "new")                              # 매매 이유만 빠진 자료는 채우고, 손익은 새 시세 것을 그대로 둠
+    (s / "data.json").write_text(json.dumps(dict(asof="2026-12-22", record=dict(deals=[["d", "swing", "1", "가", 10, None, .01, None, "보유", {"y": 1}]]))))
+    (l / "data.json").write_text(json.dumps(dict(asof="2026-12-23", record=dict(deals=[["d", "swing", "1", "가", 10, None, -.05], ["e", "lead", "2", "나", 5, 6, .2]]))))
+    assert quotes.keep_newer(s, l) and json.loads((s / "version.json").read_text())["v"] == "2026-12-23+"
+    assert json.loads((s / "data.json").read_text())["record"]["deals"] == [["d", "swing", "1", "가", 10, None, -.05, None, "보유", {"y": 1}], ["e", "lead", "2", "나", 5, 6, .2]]
+    put(l, "2026-12-23", "old"); put(s, "2026-12-23", "new")
     assert not quotes.keep_newer(s, l) and not quotes.keep_newer(s, tmp_path / "none")
 
 
