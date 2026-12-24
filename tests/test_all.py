@@ -1185,9 +1185,10 @@ def test_shadow_models_match_columns():
     F.update(shadow.filed(pd.DataFrame(columns=["d", "c", "t"], dtype=str), ["20260101"] * n, list("abcd")))
     F.update(shadow.money({}, list("abcd"), np.ones(m) * 1e12, "2026-12-18", {}))
     F.update(has_dart=np.ones(m), dow=np.ones(m), crank=np.ones(m))       # crank는 급락 점수의 순위로 build에서 넣음
-    assert set(meta) == {"crash", "surge", "good", "target", "read"}
-    for v in meta.values():
-        assert set(v["cols"]) <= set(F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
+    from scanner import model
+    assert set(meta) == {"crash", "surge", "good", "target", "read", "trade"}
+    for k, v in meta.items():
+        assert set(v["cols"]) <= set(model.FEATURES if k == "trade" else F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
 
 
 def test_shadow_filings_ranges(tmp_path, monkeypatch):
@@ -1305,6 +1306,27 @@ def test_shadow_tries_are_recorded_apart():
     x = shadow.tries(D, dict(rows={"000060": ["2026-12-23", 2], "000040": ["2026-12-23", 0], "000020": ["2026-12-22", 1]}))
     assert x["order"] == dict(now=["000010", "000020"], new=["000040", "000010"], hot=["000040"]) and set(x["read"]) == {"000060", "000020"}
     assert D["gate"]["swing"] == ["000010", "000020"] and shadow.tries(dict(gate={}, picks={}), {}) == dict(order=dict(now=[], new=[], hot=[]), read={})
+
+
+def test_trade_outcome_order_is_only_recorded(monkeypatch):
+    """매매 결과로 배운 순위는 적자·경고 종목을 빼고 남기고, 실제 추천은 건드리지 않습니다."""
+    from types import SimpleNamespace
+    from scanner import export, model, shadow
+    codes = [f"{k:06d}" for k in range(10, 90, 10)]
+    ok = pd.DataFrame([[True] * 8], columns=codes)
+    monkeypatch.setattr(export, "features", lambda m: {})
+    monkeypatch.setattr(export, "universe", lambda m, f: None)
+    monkeypatch.setattr(export, "allowed", lambda m, f: dict(swing=ok))
+    monkeypatch.setattr(model, "features", lambda m: {})
+    monkeypatch.setattr(model, "Peers", lambda *a: SimpleNamespace(at=lambda d: (pd.DataFrame(dict(p_rank20=1., p_rank5=1.), index=codes), {})))
+    monkeypatch.setattr(model, "score", lambda *a: pd.DataFrame(dict(s=np.arange(8, 0, -1.)), index=codes))
+    monkeypatch.setattr(model, "matrix", lambda tech, idx, day, names: np.zeros((len(idx), 1)))
+    D = dict(asof="2026-12-24", gate=dict(swing=codes[:2], lead=codes[2:5]), spare=dict(swing=codes[5:7]), stocks=[[c, *[None] * 14, "투자경고" if c == codes[7] else ""] for c in codes])
+    up = SimpleNamespace(predict=lambda x: np.arange(len(x)) * 1.)                 # 앱 순위와 정반대로 보는 모델
+    fin = {codes[0]: [["2026-11-14", -5, 100, 50]]}
+    r = shadow.traded(None, D, fin, dict(trade=dict(cols=["a"], m=dict(p=[up]))))
+    assert codes[0] not in r["swing"] + r["lead"] and codes[7] not in r["swing"] and len(r["swing"]) == 4 and len(r["lead"]) == 3
+    assert r["now"] == dict(swing=codes[:2] + codes[5:7], lead=codes[2:5]) and D["gate"]["swing"] == codes[:2] and shadow.traded(None, D, fin, {}) == {}
 
 
 def test_news_reflection_labels():

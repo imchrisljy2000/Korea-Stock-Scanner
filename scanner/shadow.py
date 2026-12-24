@@ -326,6 +326,26 @@ def tries(D: dict, read: dict) -> dict:
     return dict(order=dict(now=four[:2], new=sorted(four, key=lambda c: c not in hot)[:2], hot=[c for c in four if c in hot]), read={c: rows[c] for c in seen if c in rows})
 
 
+def traded(m: data.Market, D: dict, fin: dict, meta: dict) -> dict:
+    """실제 매매 결과로 배운 순위(연구용). 앱의 스윙 모델은 '5일 뒤 종가'로 배웠고, 이 모델은 앱과 같은 규칙(다음 날 시가에 사서 계단 목표·넓은 손절로 팔기)의 결과로 배웠습니다.
+
+    두 순위를 반씩 더해 스윙 상위 4종목과 주도 테마 상위 3종목을 남깁니다. 과거 시험에서 주도 테마 평균은 0.99→1.28%(2018~23), 1.05→1.25%(2024~26)로
+    나았지만 실제로 추천하는 스윙 상위 2종목은 1.33→1.25%(2024~26)로 나빠서 바로 넣지 않고 기록만 합니다."""
+    from . import export, model
+    v = meta.get("trade")
+    if not v:
+        return {}
+    f, tech = export.features(m), model.features(m)
+    group, _ = model.Peers(m, tech, export.universe(m, f)).at(-1)
+    t = model.score(tech, export.allowed(m, f)["swing"].iloc[-1], "swing", -1, group)
+    p = np.mean([b.predict(model.matrix(tech, t.index, -1, v["cols"])) for b in v["m"]["p"]], 0)
+    t["s"] = t.s.rank(pct=True) + pd.Series(p, t.index).rank(pct=True)
+    t = t.sort_values("s", ascending=False).drop(index=[s[0] for s in D["stocks"] if s[15] and s[0] in t.index])
+    loss = finance.losses(fin, D["asof"])
+    return dict(swing=[c for c in t.index if c not in loss][:4], lead=list(model.leaders(t, group, loss).index[:3]),
+                now=dict(swing=[*(D["gate"].get("swing") or []), *((D.get("spare") or {}).get("swing") or [])], lead=(D["gate"].get("lead") or [])[:3]))
+
+
 def run(fb: Path, site: Path) -> None:
     D = json.loads((site / "data.json").read_text(encoding="utf-8"))
     root, now = fb / "shadow", datetime.now(KST)
@@ -363,6 +383,11 @@ def run(fb: Path, site: Path) -> None:
     q = reports(root / "quarter.json", list(m.px["Close"].columns), now.date())
     rec, s = build(m, D, f, fin, models(), q)
     rec["try"] = tries(D, read)
+    try:
+        rec["try"]["trade"] = traded(m, D, fin, models())
+        print("매매 결과로 배운 순위:", {k: len(x) for k, x in rec["try"]["trade"].items()})
+    except Exception as e:                               # 연구 기록 하나가 실패해도 나머지는 남김
+        print("매매 결과로 배운 순위를 만들지 못함:", type(e).__name__, str(e)[:120])
     if check:
         out = root / "check.json"
     s.round(5).to_csv(out.with_suffix(".csv.gz"), index=False)
