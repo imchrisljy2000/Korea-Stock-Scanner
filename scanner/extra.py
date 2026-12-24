@@ -293,6 +293,9 @@ def insider(fb: Path) -> None:
     """임원·주요주주 매매와 5% 이상 지분 변동(전자공시, 최근 2년). 공개 자료라 그대로 둡니다."""
     import gzip
     from . import finance
+    t = datetime.now(KST)
+    if t.hour == 23:                                        # 전자공시 하루 한도가 자정에 새로 시작되므로 기다림
+        time.sleep((t.replace(minute=59, second=59) - t).total_seconds() + 90)
     key = os.getenv("DART_API_KEY")
     corp = finance.corps(key)
     codes = [c for c in wanted("credit") if c in corp]

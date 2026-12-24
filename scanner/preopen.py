@@ -53,21 +53,35 @@ def run(fb: Path, site: Path, times=TIMES) -> bool:
         return False
     D, kw = json.loads((site / "data.json").read_text(encoding="utf-8")), Kis()
     kw.hello()                                              # 닿지 않는 컴퓨터면 바로 끝내고 새 컴퓨터에서 다시
-    codes, snaps = [s[0] for s in D["stocks"]], {}
-    for t in times:
+    codes, snaps, book = [s[0] for s in D["stocks"]], {}, {}
+    for t in ("08:49", *times):
         wait = (datetime.now(KST).replace(hour=int(t[:2]), minute=int(t[3:]), second=0) - datetime.now(KST)).total_seconds()
         if wait < -60:
             continue
         if wait > 0:
             print(f"{t}까지 {wait / 60:.0f}분 기다립니다.", flush=True)
             time.sleep(wait)
+        if t == "08:49":                                    # 넥스트레이드 아침장(8:00~8:50)이 끝나기 직전의 가격과 거래량
+            try:
+                n = kw.quotes(codes, market="NX")
+                n = n[n.Volume > 0]
+                book |= {"nx": n.Close / n.base - 1, "nxv": n.Volume}
+                print(f"{t} 넥스트레이드 {len(n)}종목", flush=True)
+            except Exception as e:
+                print("넥스트레이드 가격을 받지 못함:", type(e).__name__, flush=True)
+            continue
         q = kw.expected(codes)
         snaps[t] = q.chg
+        book |= {f"{k}{t[3:]}": q[k] for k in ("vol", "ask", "bid") if k in q}      # 예상 수량과 총 매도·매수 잔량
         print(f"{t} 예상 체결가 {int(q.chg.notna().sum())}종목, 가운데 {q.chg.median():+.2%}, 끝난 때 {datetime.now(KST):%H:%M:%S}", flush=True)
     r = judge(D, snaps)
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
     pd.DataFrame(snaps).round(5).rename_axis("c").to_csv(out.with_suffix(".csv.gz"))
+    if book:
+        import gzip
+        from .extra import seal
+        out.with_name(out.stem + "_book.box").write_bytes(seal(gzip.compress(pd.DataFrame(book).rename_axis("c").to_csv(float_format="%.6g").encode())))
     ok = push(fb, f"예상 체결가 {today}")
     print("고를 뻔한 종목 수", {t: len(x) for t, x in r["pick"].items()}, "올림", "됨" if ok else "실패")
     return ok

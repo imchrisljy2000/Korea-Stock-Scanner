@@ -177,13 +177,14 @@ class Kis:
             raise KisError(f"조회 실패({body.get('msg_cd')}): {str(body.get('msg1', '')).strip()}")
         raise KisError("한국투자증권 응답이 없거나 호출 한도를 넘었습니다.")
 
-    def quotes(self, codes, log=lambda s: None) -> pd.DataFrame:
+    def quotes(self, codes, log=lambda s: None, market: str = "J") -> pd.DataFrame:
+        """market: J 한국거래소, NX 넥스트레이드"""
         rows, codes = {}, list(codes)
 
         def ask(i):
             q = {}
             for j, c in enumerate(codes[i:i + self.BATCH], 1):
-                q[f"FID_COND_MRKT_DIV_CODE_{j}"], q[f"FID_INPUT_ISCD_{j}"] = "J", c
+                q[f"FID_COND_MRKT_DIV_CODE_{j}"], q[f"FID_INPUT_ISCD_{j}"] = market, c
             return self.get(QUOTE + "intstock-multprice", q).get("output") or []
         for out in self.each(ask, range(0, len(codes), self.BATCH)):
             for x in out if isinstance(out, list) else [out]:
@@ -209,8 +210,8 @@ class Kis:
                     v, r = num(x.get("intr_antc_vol")), num(x.get("intr_antc_cntg_prdy_ctrt")) / 100
                     if str(x.get("intr_antc_cntg_vrss_sign")) in ("4", "5"):      # 4 하한, 5 하락
                         r = -abs(r)
-                    rows[x["inter_shrn_iscd"]] = dict(chg=r if v > 0 else float("nan"), vol=v)
-        return pd.DataFrame.from_dict(rows, orient="index", columns=["chg", "vol"], dtype=float)
+                    rows[x["inter_shrn_iscd"]] = dict(chg=r if v > 0 else float("nan"), vol=v, ask=num(x.get("total_askp_rsqn")), bid=num(x.get("total_bidp_rsqn")))
+        return pd.DataFrame.from_dict(rows, orient="index", columns=["chg", "vol", "ask", "bid"], dtype=float)
 
     def us_index(self, code: str) -> tuple[str, float] | None:
         """미국 지수의 가장 최근 정규장. (미국 날짜, 등락률 %). code: COMP 나스닥, SOX 반도체, SPX S&P500"""

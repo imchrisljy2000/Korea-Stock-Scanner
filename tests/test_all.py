@@ -1471,9 +1471,13 @@ def test_preopen_expected_and_judge(monkeypatch, tmp_path):
     monkeypatch.setattr(preopen, "datetime", Now); assert preopen.run(tmp_path, tmp_path) is False           # 쉬는 날
     Now.at = datetime(2026, 12, 28, 9, 5); assert preopen.run(tmp_path, tmp_path) is False                   # 이미 시작한 뒤
     Now.at = datetime(2026, 12, 28, 8, 50); (tmp_path / "data.json").write_text(json.dumps(D)); monkeypatch.setattr(preopen.time, "sleep", lambda x: None)
-    monkeypatch.setattr(preopen, "Kis", lambda: type("K", (), dict(hello=lambda self: True, expected=lambda self, c: pd.DataFrame(dict(chg=s))))()); monkeypatch.setattr(preopen, "push", lambda f, m: True)
+    monkeypatch.setattr(preopen, "Kis", lambda: type("K", (), dict(hello=lambda self: True, expected=lambda self, c: pd.DataFrame(dict(chg=s, vol=1., ask=2., bid=3.)), quotes=lambda self, c, market: pd.DataFrame(dict(Close=110., base=100., Volume=5.), index=codes)))()); monkeypatch.setattr(preopen, "push", lambda f, m: True)
     assert preopen.run(tmp_path, tmp_path) and set(json.loads((tmp_path / "pre" / "20261228.json").read_text())["pick"]) == {"08:50", "08:55", "08:58"}
     assert len(pd.read_csv(tmp_path / "pre" / "20261228.csv.gz")) == 400 and preopen.run(tmp_path, tmp_path) is False      # 하루 한 번
+    import gzip
+    from scanner import extra
+    b = gzip.decompress(extra.unseal((tmp_path / "pre" / "20261228_book.box").read_bytes())).decode().split()
+    assert b[0] == "c,nx,nxv,vol50,ask50,bid50,vol55,ask55,bid55,vol58,ask58,bid58" and b[1].startswith("000000,0.1,5,1,2,3")
 
 
 def test_silent_machine_is_not_retried_in_place(market, monkeypatch, tmp_path):
