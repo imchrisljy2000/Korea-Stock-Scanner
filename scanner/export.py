@@ -134,6 +134,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         for w in warnings:
             detail.get(w, {}).pop(k, None)
 
+    show = dict.fromkeys(x for k in KINDS for x in [*gate[k][:3], *picks[k][:2]])
+    mini = {x: [int(v) for v in m.px["Close"][x].dropna().iloc[-60:]] for x in show}      # 홈 화면 추천 카드의 작은 차트
     r = last["ret1"]
     live = m.px["Close"].iloc[i].notna()
     sec = pd.DataFrame({"i": m.info.Industry, "r": r, "a": amt})[live & m.info.Industry.ne("") & (last["amt20"] > 1e9)]
@@ -145,7 +147,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
 
 
 def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:
