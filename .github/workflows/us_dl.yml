@@ -1,0 +1,55 @@
+name: 미장 연구용 학습
+on:
+  workflow_dispatch:
+    inputs:
+      key: {description: "꾸러미 열쇠", default: ""}
+      conf: {description: "설정들(쉼표)", default: "mlp"}
+      years: {description: "예측할 해 묶음들(쉼표)", default: "2013-2015,2016-2018,2019-2021,2022-2023"}
+      seeds: {description: "시드(쉼표)", default: "0"}
+      quick: {description: "1이면 잠깐만 돌려 고장만 확인", default: ""}
+      par: {description: "동시에 몇 개", default: "8"}
+permissions: {contents: write}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {m: "${{ steps.m.outputs.m }}", n: "${{ steps.m.outputs.n }}"}
+    steps:
+      - id: m
+        run: python3 -c "import json,os;I=json.load(open(os.environ['GITHUB_EVENT_PATH']))['inputs'];L=lambda k:[x.strip() for x in I[k].split(',') if x.strip()];print('m='+json.dumps(dict(conf=L('conf'),year=L('years'),seed=L('seeds'))));print('n='+str(int(I['par'] or 8)))" >> "$GITHUB_OUTPUT"
+  train:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy: {fail-fast: false, max-parallel: "${{ fromJSON(needs.plan.outputs.n) }}", matrix: "${{ fromJSON(needs.plan.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas lightgbm zstandard cryptography && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: git clone -q --depth 1 -b uslab-pack "https://github.com/${GITHUB_REPOSITORY}.git" pk && rm -rf pk/.git && du -sh pk
+      - run: python -u lab/us_dl.py "${{ matrix.conf }}" "${{ matrix.year }}" "${{ matrix.seed }}"
+        env: {EP: "${{ github.event.inputs.quick && '1' || '' }}", PER: "${{ github.event.inputs.quick && '20000' || '' }}"}
+      - uses: actions/upload-artifact@v4
+        with: {name: "u-${{ strategy.job-index }}", path: "p_*.npz", retention-days: 3, compression-level: 0}
+  keep:
+    needs: train
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: "${{ runner.temp }}/a", merge-multiple: true}
+      - name: uslab-out 브랜치에 모음
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for n in 1 2 3 4 5; do
+            rm -rf "$RUNNER_TEMP/b"
+            if git clone -q --depth 1 -b uslab-out "$url" "$RUNNER_TEMP/b" 2>/dev/null; then cd "$RUNNER_TEMP/b"; old=$(git rev-parse HEAD)
+            else mkdir "$RUNNER_TEMP/b"; cd "$RUNNER_TEMP/b"; git init -q -b uslab-out; git remote add origin "$url"; old=""; fi
+            cp "$RUNNER_TEMP"/a/* . && git checkout -q --orphan next && git add -A && git commit -qm "미장 연구 예측"
+            git push -q --force-with-lease="uslab-out:${old}" origin next:uslab-out && exit 0
+            cd /; sleep $((RANDOM % 15 + 5))
+          done
+          exit 1
