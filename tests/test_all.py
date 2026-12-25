@@ -1499,13 +1499,14 @@ def test_research_files_are_checked_before_saving(monkeypatch, tmp_path):
     asked = []
     def get(u, timeout):
         asked.append(u); return SimpleNamespace(status_code=404 if "none" in u else 200, content=gzip.compress(b"d,c") if "good" in u else b"broken", raise_for_status=lambda: None)
-    monkeypatch.setattr(shadow.requests, "get", get)
+    monkeypatch.setattr(shadow.requests, "get", get); naps = []; monkeypatch.setattr(shadow.time, "sleep", naps.append)
     assert shadow.pull("d/good.csv.gz", tmp_path / "a" / "g.gz") and (tmp_path / "a" / "g.gz").exists()
     assert shadow.pull("d/good.csv.gz", tmp_path / "a" / "g.gz", keep=True) and len(asked) == 1
     assert shadow.pull("d/none.csv.gz", tmp_path / "n.gz") is False
     with pytest.raises(OSError):
         shadow.pull("d/bad.csv.gz", tmp_path / "b.gz")
-    assert not (tmp_path / "b.gz").exists() and len(asked) == 5
+    assert not (tmp_path / "b.gz").exists() and len(asked) == 5 and naps == [4, 15]
+    (tmp_path / "b.gz").write_bytes(b"old"); assert shadow.pull("d/bad.csv.gz", tmp_path / "b.gz") and (tmp_path / "b.gz").read_bytes() == b"old"      # 끝내 못 받으면 지난번 것
 
 
 def fake_more(market, names=("ret5", "p_ret5", "s_fr5")):
@@ -1797,19 +1798,22 @@ def test_news_reflection_labels():
     assert set(again["rows"]) == {"000010", "000020"} and again["rows"]["000020"] == [m.dates[-5], 2]      # 열흘 지난 것은 지우고, 이미 계산한 날은 그대로
 
 
-def test_reads_are_optional(monkeypatch):
+def test_reads_are_optional(monkeypatch, tmp_path):
     import requests
     from types import SimpleNamespace
     import scan
+    from scanner import shadow
+    monkeypatch.setattr(data, "CACHE", tmp_path); monkeypatch.setattr(shadow.time, "sleep", lambda s: None)
     R = dict(asof="2026-12-23", stocks=[["000010"]]); got = {}
-    monkeypatch.setattr(requests, "get", lambda *a, **k: SimpleNamespace(raise_for_status=lambda: None, json=lambda: got))
+    monkeypatch.setattr(requests, "get", lambda *a, **k: SimpleNamespace(status_code=200, raise_for_status=lambda: None, content=json.dumps(got).encode()))
     got.update(asof="2026-12-22", rows={"000010": ["2026-12-22", 2], "999990": ["2026-12-22", 0]}); assert scan.reads(R) == {"000010": ["2026-12-22", 2]}
-    got["asof"] = "2026-12-01"; assert scan.reads(R) == {}
-    got.clear(); assert scan.reads(R) == {}
+    good = dict(got); got["asof"] = "2026-12-01"; assert scan.reads(R) == {}
+    got.clear(); assert scan.reads(R) == {}; got.update(good); scan.reads(R)
 
     def down(*a, **k):
         raise requests.ConnectionError
-    monkeypatch.setattr(requests, "get", down); assert scan.reads(R) == {}
+    monkeypatch.setattr(requests, "get", down); assert scan.reads(R) == {"000010": ["2026-12-22", 2]}         # 잠깐 막혀도 지난번에 받아 둔 것으로
+    (tmp_path / "reads" / "read.json").unlink(); assert scan.reads(R) == {}
 
 
 def test_target_steps_down_each_day():

@@ -267,23 +267,27 @@ def today(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, quarter: dict | N
 
 
 def pull(name: str, to: Path, keep: bool = False) -> bool:
-    """밤마다 쌓는 연구 자료(flows 브랜치) 한 파일을 받습니다. 없는 파일이면 False. keep이면 받아 둔 것을 그대로 씁니다."""
+    """밤마다 쌓는 연구 자료(flows 브랜치) 한 파일을 받습니다. 없는 파일이면 False. keep이면 받아 둔 것을 그대로 쓰고, 끝내 받지 못하면 지난번에 받아 둔 것을 씁니다."""
     if keep and to.exists():
         return True
     repo = os.getenv("GITHUB_REPOSITORY") or "imchrisljy2000/Korea-Stock-Scanner"
-    for left in (2, 1, 0):                               # 받다가 끊기면 두 번 더
+    for wait in (4, 15, 0):                              # 받다가 끊기거나 잠깐 막히면 쉬었다가 두 번 더
         try:
             r = requests.get(f"https://raw.githubusercontent.com/{repo}/flows/{name}", timeout=30)
             if r.status_code == 404:
                 return False
             r.raise_for_status()
-            if name.endswith(".gz"):
-                gzip.decompress(r.content)               # 깨진 파일은 저장하지 않음
+            {".gz": gzip.decompress, ".json": json.loads}.get(Path(name).suffix, len)(r.content)      # 깨진 파일은 저장하지 않음
             to.parent.mkdir(parents=True, exist_ok=True)
             to.write_bytes(r.content)
             return True
-        except (requests.RequestException, OSError, EOFError):
-            if not left:
+        except (requests.RequestException, OSError, EOFError, ValueError):
+            if wait:
+                time.sleep(wait)
+            elif to.exists():
+                print(f"  {name}을 새로 받지 못해 지난번에 받아 둔 것을 씁니다.")
+                return True
+            else:
                 raise
     return False
 
