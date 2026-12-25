@@ -237,10 +237,11 @@ def xnow(out: Path) -> None:
             q = (pd.Timestamp(d) + pd.offsets.BDay(add)).strftime("%Y%m%d")
             r = requests.get(f"https://cdn.finra.org/equity/regsho/daily/CNMSshvol{q}.txt", headers=UA, timeout=40)
             if r.ok:
-                x = pd.read_csv(io.StringIO(r.text), sep="|", dtype=str, on_bad_lines="skip")
+                x = pd.read_csv(io.StringIO(r.text), sep="|", dtype=str, on_bad_lines="skip", keep_default_na=False)      # 기호 NA를 빈칸으로 읽지 않게
                 v = pd.to_numeric(x.TotalVolume, errors="coerce")
-                for a, b in zip(x.Symbol.astype(str), v):
-                    seen[a] = max(seen.get(a, 0), b if b == b else 0)
+                for a, b in zip(x.Symbol, v):
+                    if isinstance(a, str):
+                        seen[a] = max(seen.get(a, 0), b if b == b else 0)
                 break
     syms = sorted(a for a, b in seen.items() if b >= 60000 and re.fullmatch(r"[A-Z]{1,5}([./][A-Z])?", a))
     print("기호", len(syms), flush=True)
