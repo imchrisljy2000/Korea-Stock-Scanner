@@ -281,6 +281,87 @@ def xnow(out: Path) -> None:
     lock(out, "xnowinfo", json.dumps(dict(miss={s: w for s, d, w in got if d is None}, info={s: w for s, _, w in ok})).encode())
 
 
+def xlong(out: Path) -> None:
+    """장기 연구용: 1926년부터의 켄 프렌치 포트폴리오(달), 공개 요인 자료(Open Source Asset Pricing, JKP), 실러 자료, 지수·ETF 긴 시세(배당 포함), 연준 지표. 안 되는 곳은 건너뜀"""
+    import base64
+    import io
+    import subprocess
+    import time
+    import zipfile
+
+    import pandas as pd
+
+    from us_fetch import table
+
+    got = {}
+
+    def grab(name, u, zipped=False):
+        for k in range(3):
+            try:
+                r = requests.get(u, headers=UA, timeout=120)
+                if not r.ok:
+                    print(name, r.status_code, flush=True)
+                    return
+                if zipped:
+                    z = zipfile.ZipFile(io.BytesIO(r.content))
+                    got[name] = z.read(z.namelist()[0]).decode("latin1")
+                else:
+                    got[name] = r.text if not u.endswith((".xls", ".xlsx")) else base64.b64encode(r.content).decode()
+                print(name, len(got[name]), flush=True)
+                return
+            except (requests.RequestException, ValueError, zipfile.BadZipFile) as e:
+                print(name, type(e).__name__, flush=True)
+                time.sleep(4)
+    ff = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
+    for f in ("F-F_Research_Data_Factors", "F-F_Research_Data_5_Factors_2x3", "F-F_Momentum_Factor", "F-F_LT_Reversal_Factor", "Portfolios_Formed_on_ME", "Portfolios_Formed_on_BE-ME", "Portfolios_Formed_on_OP", "Portfolios_Formed_on_INV", "Portfolios_Formed_on_E-P", "Portfolios_Formed_on_CF-P", "Portfolios_Formed_on_D-P",
+              "10_Portfolios_Prior_12_2", "10_Portfolios_Prior_60_13", "Portfolios_Formed_on_AC", "Portfolios_Formed_on_BETA", "Portfolios_Formed_on_NI", "Portfolios_Formed_on_VAR", "Portfolios_Formed_on_RESVAR", "25_Portfolios_ME_Prior_12_2", "25_Portfolios_5x5", "25_Portfolios_ME_OP_5x5", "25_Portfolios_ME_INV_5x5", "25_Portfolios_BEME_OP_5x5",
+              "25_Portfolios_OP_INV_5x5", "32_Portfolios_ME_BEME_OP_2x4x4", "32_Portfolios_ME_OP_INV_2x4x4", "10_Industry_Portfolios", "12_Industry_Portfolios", "49_Industry_Portfolios", "25_Portfolios_ME_NI_5x5", "25_Portfolios_ME_VAR_5x5"):
+        grab("ff_" + f, ff + f + "_CSV.zip", True)
+    grab("ff_daily3", ff + "F-F_Research_Data_Factors_daily_CSV.zip", True)
+    for i in "TB3MS GS10 GS1 AAA BAA USREC CPIAUCSL UNRATE T10Y3M INDPRO FEDFUNDS M2SL".split():
+        grab("fred_" + i, f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={i}&cosd=1900-01-01")
+    grab("shiller", "http://www.econ.yale.edu/~shiller/data/ie_data.xls")
+    for w in ("vw_cap", "vw"):
+        for u in (f"https://jkpfactors.s3.amazonaws.com/public/%5Busa%5D_%5Ball_factors%5D_%5Bmonthly%5D_%5B{w}%5D.zip", f"https://jkpfactors.com/data/%5Busa%5D_%5Ball_factors%5D_%5Bmonthly%5D_%5B{w}%5D.zip"):
+            grab("jkp_" + w, u, True)
+            if "jkp_" + w in got:
+                break
+    lock(out, "xlong", json.dumps(got).encode())
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openassetpricing"], check=False)
+    try:
+        import openassetpricing as oap
+        a = oap.OpenAP()
+        print(a.list_port(), flush=True)
+        lock(out, "oap_doc", table(a.dl_signal_doc("pandas").astype(str)))
+        for nm in ("op", "deciles_vw", "ex_nyse_p20_me", "quintiles_vw"):
+            try:
+                d = a.dl_port(nm, "pandas")
+                print(nm, d.shape, d.columns.tolist(), flush=True)
+                for c in d.columns:
+                    if d[c].dtype == object or str(d[c].dtype).startswith("str"):
+                        d[c] = d[c].astype(str).astype("category")
+                lock(out, "oap_" + nm, table(d))
+            except Exception as e:  # noqa: BLE001
+                print(nm, repr(e)[:300], flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("oap", repr(e)[:300], flush=True)
+    fr = []
+    for y in "^GSPC ^SP500TR ^IXIC ^NDX ^XNDX ^DJI ^RUT ^VIX ^TNX ^IRX SPY QQQ RSP IWM MDY DIA VTI VOO IVV XLK XLF XLE XLV XLI XLY XLP XLU XLB XLRE XLC SMH SOXX IGV IBB XBI MTUM QUAL USMV VLUE SIZE SPHQ SPLV SPMO SPHB COWZ MOAT SCHD VIG VYM NOBL DVY DGRO PKW SYLD PRF CALF QMOM IMTM TLT IEF SHY AGG LQD HYG GLD VEA EEM EFA VNQ VFINX VTSMX KRW=X BRK-A BRK-B".split():
+        for k in range(4):
+            try:
+                r = requests.get(f"https://query{1 + k % 2}.finance.yahoo.com/v8/finance/chart/{y}", timeout=40, headers=UA, params=dict(period1=-1577923200, period2=int(time.time()), interval="1d", events="div,split"))
+                x = r.json()["chart"]["result"][0]
+                q = x["indicators"]
+                fr.append(pd.DataFrame(dict(s=y, d=pd.to_datetime(pd.Series(x["timestamp"], dtype="int64") + x["meta"].get("gmtoffset", 0), unit="s").dt.strftime("%Y%m%d").astype(int), c=q["quote"][0]["close"], a=(q.get("adjclose") or [{}])[0].get("adjclose") or q["quote"][0]["close"])).dropna())
+                break
+            except Exception as e:  # noqa: BLE001
+                print(y, type(e).__name__, flush=True)
+                time.sleep(3 * (k + 1))
+    d = pd.concat(fr, ignore_index=True)
+    print("시세", d.s.nunique(), len(d), flush=True)
+    lock(out, "xlongpx", table(d))
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
