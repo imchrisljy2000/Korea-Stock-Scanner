@@ -108,12 +108,15 @@ if CFG.startswith("lgb"):
     y, h = goal(gl)
     X, C = groups(gs)
     B = dict(objective="regression", learning_rate=.05, num_leaves=16, min_data_in_leaf=4000, feature_fraction=.2, bagging_fraction=.5, bagging_freq=1, lambda_l2=100, verbose=-1, num_threads=4, max_bin=63)
-    P, n = dict(b=(B, 300), d=(B | dict(num_leaves=40, learning_rate=.03, min_data_in_leaf=2500), 500), s=(B | dict(num_leaves=6), 400), x=(B | dict(extra_trees=True, num_leaves=32), 400), l=(B | dict(num_leaves=64, learning_rate=.02, min_data_in_leaf=1500, feature_fraction=.1), 900))[tr]
+    hot = load("hot") if tr[-1] in "hw" and len(tr) > 1 else None      # h: 출렁이는 장(VIX 18↑ 또는 SPY 200일선 아래)만 배움, w: 그런 날에 무게 세 배
+    P, n = dict(b=(B, 300), d=(B | dict(num_leaves=40, learning_rate=.03, min_data_in_leaf=2500), 500), s=(B | dict(num_leaves=6), 400), x=(B | dict(extra_trees=True, num_leaves=32), 400), l=(B | dict(num_leaves=64, learning_rate=.02, min_data_in_leaf=1500, feature_fraction=.1), 900))[tr[0]]
     ok = np.isfinite(y)
-    D = lgb.Dataset(X, np.nan_to_num(y), params=dict(max_bin=63), free_raw_data=False)
+    if hot is not None and tr[-1] == "h":
+        ok &= hot[i] > 0
+    D = lgb.Dataset(X, np.nan_to_num(y), weight=np.where(hot[i] > 0, 3., 1.) if hot is not None and tr[-1] == "w" else None, params=dict(max_bin=63), free_raw_data=False)
     p, imp = np.full(len(i), np.nan, np.float32), 0
     for q in range(Y0, Y1 + 1):
-        k = np.flatnonzero(ok & (i < np.searchsorted(cal, q * 10000) - h - 2) & (i % 4 == (q + SEED) % 2 * 2))
+        k = np.flatnonzero(ok & (i < np.searchsorted(cal, q * 10000) - h - 2) & ((i % 4 == (q + SEED) % 2 * 2) | (hot is not None and tr[-1] == "h")))
         m = lgb.train(P | dict(seed=q + 100 * SEED), D.subset(k), n)
         te = np.flatnonzero(yr == q)
         p[te] = m.predict(X[te])
