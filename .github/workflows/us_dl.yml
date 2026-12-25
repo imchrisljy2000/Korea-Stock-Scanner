@@ -8,6 +8,7 @@ on:
       seeds: {description: "시드(쉼표)", default: "0"}
       quick: {description: "1이면 잠깐만 돌려 고장만 확인", default: ""}
       par: {description: "동시에 몇 개", default: "8"}
+      pack: {description: "꾸러미 브랜치", default: "uslab-pack"}
 permissions: {contents: write}
 jobs:
   plan:
@@ -26,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: pip install -q numpy pandas lightgbm zstandard cryptography && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-      - run: git clone -q --depth 1 -b uslab-pack "https://github.com/${GITHUB_REPOSITORY}.git" pk && rm -rf pk/.git && du -sh pk
+      - run: git clone -q --depth 1 -b "${{ github.event.inputs.pack || 'uslab-pack' }}" "https://github.com/${GITHUB_REPOSITORY}.git" pk && rm -rf pk/.git && du -sh pk
       - run: python -u lab/us_dl.py "${{ matrix.conf }}" "${{ matrix.year }}" "${{ matrix.seed }}"
         env: {EP: "${{ github.event.inputs.quick && '1' || '' }}", PER: "${{ github.event.inputs.quick && '20000' || '' }}"}
       - uses: actions/upload-artifact@v4
