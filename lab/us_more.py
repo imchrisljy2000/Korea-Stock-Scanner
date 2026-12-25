@@ -296,9 +296,9 @@ def xlong(out: Path) -> None:
     got = {}
 
     def grab(name, u, zipped=False):
-        for k in range(3):
+        for k in range(2):
             try:
-                r = requests.get(u, headers=UA, timeout=120)
+                r = requests.get(u, headers={} if name.startswith("fred") else UA, timeout=(10, 60))
                 if not r.ok:
                     print(name, r.status_code, flush=True)
                     return
