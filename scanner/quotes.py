@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
-DATA = ("data.json", "charts.json", "news.json", "version.json", "bot.json", "keys.json", "us.json", "digest.json")
+DATA = ("data.json", "charts.json", "news.json", "version.json", "bot.json", "keys.json", "us.json", "digest.json", "ustheme.json")
 OPEN, CLOSE = "09:00", "15:36"                     # 15:30 종가가 나올 때까지
 
 
@@ -44,6 +44,7 @@ def table(q, now: datetime) -> dict:
 
 def build(site: Path, data: Path, pub: Path, quotes: dict | None) -> str:
     """저장소 화면(site) + 지금 올라가 있는 자료(data 브랜치) + 새 가격 → 공개용 폴더. 화면 지문(APPV)도 스캔 때와 같게 적습니다."""
+    from . import usmarket
     from .access import stamp
     site, data, pub = Path(site), Path(data), Path(pub)
     shutil.rmtree(pub, ignore_errors=True)
@@ -53,6 +54,7 @@ def build(site: Path, data: Path, pub: Path, quotes: dict | None) -> str:
             shutil.copy(data / n, pub / n)
     if (data / "x").is_dir():
         shutil.copytree(data / "x", pub / "x")
+    usmarket.attach(pub)
     if quotes:
         (pub / "quotes.json").write_text(json.dumps(quotes, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     h = stamp(pub)

@@ -1597,3 +1597,100 @@ def test_extra_box_and_paging(tmp_path, monkeypatch):
     import gzip
     f = next((tmp_path / "loan").glob("*.box"))
     assert gzip.decompress(extra.unseal(f.read_bytes())).decode().split() == ["d,c,new,rep,bal", "20261223,000010,1,2,3"]
+
+
+# ── 미장 테마 ──
+def _us(days=200, seed=3):
+    from scanner import usmarket as U
+    g = np.random.default_rng(seed)
+    d = pd.bdate_range("2026-03-02", periods=days).strftime("%Y-%m-%d")
+    syms = [*U.INDEX, *dict.fromkeys(s for _, _, m in U.THEMES.values() for s in m)]
+    return U, pd.DataFrame({s: 100 * np.exp(np.cumsum(g.normal(0, .02, days))) for s in syms}, index=d)
+
+
+def test_us_unfinished_session_is_dropped():
+    """미국 장중에 돌면 오늘 값은 종가가 아니므로 빼고, 끝난 뒤에는 넣습니다."""
+    from datetime import datetime, timezone
+    from scanner import usmarket as U
+    t = [int(datetime(2026, 12, d, 14, 30, tzinfo=timezone.utc).timestamp()) for d in (22, 23, 24)]
+    x = dict(meta=dict(gmtoffset=-18000, currentTradingPeriod=dict(regular=dict(start=t[2], end=t[2] + 12600))), timestamp=t, indicators=dict(quote=[dict(close=[1., None, 3.])]))
+    assert U.parse(x, t[2] + 60) == {"2026-12-22": 1.} and U.parse(x, t[2] + 12600) == {"2026-12-22": 1., "2026-12-24": 3.}
+
+
+def test_us_day_counts_once():
+    """국장이 하루 쉬면 미장 이틀 중 마지막만, 미장이 쉬면 앞의 미장을 두 번 세지 않습니다."""
+    from scanner import usmarket as U
+    s = pd.Series({"2026-12-21": 1., "2026-12-22": 2., "2026-12-23": 3., "2026-12-28": 4.})
+    assert U.align(s, ["2026-12-21", "2026-12-22", "2026-12-24", "2026-12-28"]) == {"2026-12-22": 1., "2026-12-24": 3.}
+    g = pd.Series([1., -1., 1.] * 10, index=range(30))
+    assert U.count(g, -g, range(30), 1) == dict(n=30, o=20, a=10) and U.count(g, g, range(10), 1) is None
+
+
+def test_us_themes_use_middle_stock_and_past_record():
+    U, P = _us()
+    P.loc[P.index[-1]] = P.iloc[-2]
+    for s, v in dict(RKLB=1.02, LUNR=1.03, ASTS=1.2, TSLA=.99, GM=1.05, F=1.04).items():
+        P.loc[P.index[-1], s] *= v
+    names = dict.fromkeys(n.lstrip("-") for L in U.LINK.values() for n, _ in L)
+    stocks = [[f"{q:06d}", n] for q, n in enumerate(names)]
+    dates, g = list(P.index[20:]), np.random.default_rng(1)
+    z = {c: [1000, *[[int(v) for v in g.integers(-50, 50, len(dates))] for _ in range(3)], [10000] + [int(v) for v in g.integers(-300, 300, len(dates) - 1)], [1] * len(dates)] for c, _ in stocks}
+    data = dict(stocks=stocks, themes=[["우주(위성,발사체)", [c for c, _ in stocks][:5]]])
+    j = U.make(P, data, dict(dates=dates, d=z), datetime_(2026, 12, 7))
+    T = {t["id"]: t for t in j["th"]}
+    assert j["d"] == P.index[-1] and U.good(j) and T["우주"]["v"] == 3. and T["우주"]["sk"] == 1 and T["우주"]["s"][0] == ["AST", 20.0]
+    assert "sk" not in T["자동차"] and [t["v"] for t in j["th"]] == sorted((t["v"] for t in j["th"]), reverse=True)
+    assert T["우주"]["k"]["t"] == "우주" and T["우주"]["k"]["o"] <= T["우주"]["k"]["n"]
+    assert all(x["k"][1] >= x["k"][0] / 2 for t in j["th"] for x in t["r"] if "k" in x)           # 절반도 맞지 않은 종목은 없음
+    P.loc[P.index[-1], list(P.columns[3:60])] = np.nan
+    with pytest.raises(ValueError):                                                                   # 시세를 못 받은 날은 올리지 않음
+        U.make(P, data, None, datetime_(2026, 12, 7))
+
+
+def datetime_(*a):
+    from datetime import datetime
+    from scanner import usmarket as U
+    return datetime(*a, tzinfo=U.KST)
+
+
+def test_us_background_only_from_real_headlines():
+    from scanner import usmarket as U
+    item = lambda t, w: f"<item><title>{t}</title><link>https://n/{hash(t) % 99}</link><pubDate>{w}</pubDate><source>한경</source></item>"
+    ok, early = "Mon, 21 Dec 2026 21:30:00 GMT", "Mon, 21 Dec 2026 09:00:00 GMT"
+    xml = "<rss><channel>" + item("GM 나스닥100 편입에 급등 - 한경", ok) + item("GM 급등 예고 - 한경", early) + item("오늘의 추천주 GM 급등 - 한경", ok) + item("금리 동결 - 한경", ok) + "</channel></rss>"
+    T = lambda: [dict(id="자동차", v=4.5, s=[["GM", 7.4], ["포드", 5.4]], r=[dict(c="1", n="기아", w="가", d=1, k=[30, 20]), dict(c="2", n="현대차", w="나", d=1, k=[30, 19])])]
+    now = datetime_(2026, 12, 22, 7)
+    H = U.headlines(T()[0], "2026-12-21", now, lambda q: xml)
+    assert [h["t"] for h in H] == ["GM 나스닥100 편입에 급등"]
+    a = T(); U.explain(a, "2026-12-21", now, get=lambda q: xml)
+    assert a[0]["y"]["t"] == "GM 나스닥100 편입에 급등" and "ai" not in a[0]["y"]
+    b = T(); U.explain(b, "2026-12-21", now, "키", lambda q: xml, lambda p, k: dict(why="GM이 지수에 새로 들어갔습니다.", i=0, rel=[dict(n="기아", w="경쟁", d=-1), dict(n="없는회사", w="x", d=1)]))
+    assert b[0]["y"]["ai"] == 1 and b[0]["r"][0] == dict(c="1", n="기아", w="경쟁", d=-1) and b[0]["r"][1]["k"] == [30, 19] and len(b[0]["r"]) == 2
+    c = T(); U.explain(c, "2026-12-21", now, "키", lambda q: "<rss/>", lambda p, k: 1 / 0)                # 기사가 없으면 지어내지 않음
+    assert "y" not in c[0]
+
+
+def test_us_file_travels_with_app(tmp_path, monkeypatch):
+    """앱을 올리는 두 길(pack, build) 모두 미장 자료를 넣고, 받지 못해도 멈추지 않습니다."""
+    from scanner import access, quotes, usmarket as U
+    j = dict(v=1, d="2026-12-24", at="2026-12-25 06:30", ix=[], th=[dict(id="자동차", v=4.5, s=[], r=[]), dict(id="방산", v=-1.2, s=[], r=[])])
+    site, d = tmp_path / "s", tmp_path / "d"
+    for x in (site, d):
+        x.mkdir(); (x / "version.json").write_text('{"v":"1"}'); (x / "index.html").write_text("const APPV='';")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(U, "latest", lambda: j)
+    access.pack(site, tmp_path / "p"); quotes.build(site, d, tmp_path / "q", None)
+    assert all(json.loads((tmp_path / x / U.FILE).read_text(encoding="utf-8")) == j for x in "pq")
+    access.branch(tmp_path / "p", tmp_path / "b")
+    assert (tmp_path / "b" / U.FILE).exists()
+    monkeypatch.setattr(U, "latest", lambda: None)
+    access.pack(site, tmp_path / "p2"); quotes.build(site, d, tmp_path / "q2", None)
+    assert not (tmp_path / "p2" / U.FILE).exists() and not (tmp_path / "q2" / U.FILE).exists()
+    assert U.line(j, "2026-12-24") == ["🔥 <b>자동차</b> +4.5%", "🧊 <b>방산</b> -1.2%"] and U.line(j, "2026-12-28") == [] and U.line(None, "") == []
+
+
+def test_us_tables_match():
+    from scanner import usmarket as U
+    assert set(U.LINK) == set(U.THEMES) and all(len(m) >= 3 for _, _, m in U.THEMES.values())
+    html = (Path(__file__).resolve().parent.parent / "site" / "index.html").read_text(encoding="utf-8")
+    assert all(f"{ic}:'" in html for ic, _, _ in U.THEMES.values())                                      # 그림이 앱에 있음

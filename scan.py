@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, config, data, digest, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, years
+from scanner import access, config, data, digest, events, export, finance, hold, longterm, news, pace, record, telegram, themes, us, usmarket, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -412,7 +412,7 @@ def morning():
     r["news"] = news.gather({s[0]: s[1] for s in r["stocks"]}, limit=60)
     S, late = {s[0]: s[1] for s in r["stocks"]}, mark("overnight")
     sold = [[x[0], S.get(x[0], x[0])] for x in late.get("rows", [])] if late.get("day") == r["asof"] else []
-    if telegram.send(telegram.morning(r, us_, moved, sold, now_(), os.getenv("SITE_URL", ""))):
+    if telegram.send(telegram.morning(r, us_, moved, sold, now_(), os.getenv("SITE_URL", ""), usmarket.line(usmarket.latest(), r["asof"]))):
         mark("morning", dict(day=today))
         print("아침 알림을 보냈습니다.")
 
