@@ -839,6 +839,18 @@ def test_morning_alert(market, monkeypatch, tmp_path):
     monkeypatch.setattr(scan, "now_", lambda: nxt.replace(hour=9, minute=5)); scan.mark("morning", {"day": ""}); scan.morning(); assert len(sent) == 1
 
 
+def test_morning_alert_checks_surge_picks():
+    """아침 8시 알림의 급등 칸: 오늘 살 것만, 밤사이 큰 악재는 빼고, 가벼운 악재와 실적 충격은 주의 표시."""
+    from datetime import datetime as dt
+    row = lambda c, n: dict(c=c, n=n, px=10000)
+    r = dict(asof="2026-12-28", stocks=[[c, n, "P", 10000, 0., 0., 0., 0.] for c, n in (("000010", "가&나"), ("000020", "다라"), ("000030", "마바"))], gate=dict(lead=[], swing=[]), picks=dict(lead=[], swing=[]), cfg=dict(pick=5), detail={},
+             news=dict(stocks=[dict(c="000030", d=-1, s=2, a=0, t="<유상증자결정>", u=""), dict(c="000020", d=-1, s=1, a=None, t="실적 부진 우려", u=""), dict(c="000010", d=-1, s=1, a=-5, t="최대주주 변경", u="")], market=[]), surge=dict(day="2026-12-28", buy="2026-12-29", rows=[row("000010", "가&나"), row("000020", "다라"), row("000030", "마바")]))
+    say = lambda x, day=29, moved=(): telegram.morning(x, {}, list(moved), [], dt(2026, 12, day, 7, 57))
+    t = say(r); assert "🚀 <b>급등</b> 아침 주문" in t and "✅ <b>【 가&amp;나 】</b>" in t and "⚠️ <b>【 다라 】</b>" in t and "⚠️ 다라: 실적 부진 우려" in t and "최대주주" not in t and "🚫 <b>【 마바 】</b> 사지 마세요" in t and "&lt;유상증자결정&gt;" in t and "1/13(수) 종가" in t and t.count("시장가") == 1
+    assert "마이크론 실적 뒤 시간외 -7.5%" in say(r, moved=[dict(n="마이크론 실적", c=["000010"], v=-7.5)]) and "급등" not in say(r, 30) and "급등" not in say(dict(r, surge=None))      # 산 날이 지났거나 고르지 못한 날에는 싣지 않음
+    every = dict(r, news=dict(stocks=[dict(c=c, d=-1, s=2, a=0, t="거래정지", u="") for c in ("000010", "000020", "000030")], market=[])); assert say(every).count("🚫") == 3 and "시장가" not in say(every)
+
+
 def test_event_calendar_parsing():
     assert events.kst("2026-12-17", "16:00") == "2026-12-18 06:00" and events.kst("2026-07-22", "16:00") == "2026-07-23 05:00"
     e = events.earnings([dict(symbol="MU", time="time-after-hours"), dict(symbol="TSM", time="time-pre-market"), dict(symbol="ZZZ")], "2026-12-17")
