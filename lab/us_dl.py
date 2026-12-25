@@ -107,17 +107,53 @@ if CFG.startswith("lgb"):
     _, gs, gl, tr = CFG.split(":")
     y, h = goal(gl)
     X, C = groups(gs)
+    # 나무 크기(첫 글자) 뒤에 붙는 글자: h 출렁이는 장(VIX 18↑ 또는 SPY 200일선 아래)만 배움, w 그런 날에 무게 세 배, c 최근일수록 무게(4년마다 반), r 최근 7년만,
+    # m 장세 숫자를 신호로 더함, g 거래대금 5천만 달러↑만 배움, q 위 10%에 드는지 맞히기, k 순위 맞히기(위쪽 중시), t 양 끝을 크게 보는 정답, a 모든 짝수 날
+    base, md = tr[0], set(tr[1:])
     B = dict(objective="regression", learning_rate=.05, num_leaves=16, min_data_in_leaf=4000, feature_fraction=.2, bagging_fraction=.5, bagging_freq=1, lambda_l2=100, verbose=-1, num_threads=4, max_bin=63)
-    hot = load("hot") if tr[-1] in "hw" and len(tr) > 1 else None      # h: 출렁이는 장(VIX 18↑ 또는 SPY 200일선 아래)만 배움, w: 그런 날에 무게 세 배
-    P, n = dict(b=(B, 300), d=(B | dict(num_leaves=40, learning_rate=.03, min_data_in_leaf=2500), 500), s=(B | dict(num_leaves=6), 400), x=(B | dict(extra_trees=True, num_leaves=32), 400), l=(B | dict(num_leaves=64, learning_rate=.02, min_data_in_leaf=1500, feature_fraction=.1), 900))[tr[0]]
+    P, n = dict(b=(B, 300), d=(B | dict(num_leaves=40, learning_rate=.03, min_data_in_leaf=2500), 500), s=(B | dict(num_leaves=6), 400), x=(B | dict(extra_trees=True, num_leaves=32), 400), l=(B | dict(num_leaves=64, learning_rate=.02, min_data_in_leaf=1500, feature_fraction=.1), 900),
+                f=(B | dict(boosting="rf", num_leaves=128, min_data_in_leaf=1000, feature_fraction=.1, bagging_fraction=.3, lambda_l2=0), 300))[base]
+    hot = load("hot") if md & {"h", "w"} else None
     ok = np.isfinite(y)
-    if hot is not None and tr[-1] == "h":
+    w = None
+    if "h" in md:
         ok &= hot[i] > 0
-    D = lgb.Dataset(X, np.nan_to_num(y), weight=np.where(hot[i] > 0, 3., 1.) if hot is not None and tr[-1] == "w" else None, params=dict(max_bin=63), free_raw_data=False)
+    if "w" in md:
+        w = np.where(hot[i] > 0, 3., 1.)
+    if "g" in md:
+        ok &= load("amt") >= np.log10(5e7)
+    if "m" in md:
+        mx = np.nan_to_num(load("mkx"))
+        z = np.empty((len(i), mx.shape[1]), np.uint8)
+        for c in range(mx.shape[1]):          # 앞선 자료로만 등급을 매기지 않아도 나무는 순서만 봄
+            e = np.quantile(mx[cal >= 20070101, c], np.linspace(0, 1, 64)[1:-1])
+            z[:, c] = np.searchsorted(e, mx[i, c])
+        X, C = np.concatenate([X, z], 1), C + ["mk_" + c for c in open(f"{PK}/mkx.txt").read().split("|")]
+        P = P | dict(feature_fraction=.3)
+    lab = np.nan_to_num(y)
+    if "t" in md:
+        from statistics import NormalDist
+        q = np.array([NormalDist().inv_cdf(x) for x in np.linspace(.0005, .9995, 2001)], np.float32)
+        lab = np.where(ok, q[np.clip((lab + 1) * 1000, 0, 2000).astype(int)], 0)
+    if "q" in md:
+        lab, P = (lab > .8).astype(np.float32), P | dict(objective="binary")
+    grp = None
+    if "k" in md:
+        lab, P = np.clip((lab + 1) * 5, 0, 9).astype(np.int32), P | dict(objective="lambdarank", lambdarank_truncation_level=100, label_gain=[0, 0, 0, 0, 1, 2, 3, 5, 8, 13], min_data_in_leaf=1000, lambda_l2=10)
+        grp = np.bincount(i, minlength=len(cal))
+        grp = grp[grp > 0]
+    D = lgb.Dataset(X, lab, weight=w, group=grp, params=dict(max_bin=63), free_raw_data=False)
     p, imp = np.full(len(i), np.nan, np.float32), 0
     for q in range(Y0, Y1 + 1):
-        k = np.flatnonzero(ok & (i < np.searchsorted(cal, q * 10000) - h - 2) & ((i % 4 == (q + SEED) % 2 * 2) | (hot is not None and tr[-1] == "h")))
-        m = lgb.train(P | dict(seed=q + 100 * SEED), D.subset(k), n)
+        hi = np.searchsorted(cal, q * 10000) - h - 2
+        u = ok & (i < hi) & ((i % 4 == (q + SEED) % 2 * 2) | bool(md & {"h", "a"}))
+        if "r" in md:
+            u &= i >= hi - 252 * 7
+        k = np.flatnonzero(u)
+        d = D.subset(k)
+        if "c" in md:
+            d.set_weight(.5 ** ((hi - i[k]) / 1008.))
+        m = lgb.train(P | dict(seed=q + 100 * SEED), d, n)
         te = np.flatnonzero(yr == q)
         p[te] = m.predict(X[te])
         imp = imp + m.feature_importance("gain")
