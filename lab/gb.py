@@ -101,7 +101,7 @@ def slim(b):
         if k == 'tree_sizes': continue
         if k in ('split_gain', 'leaf_weight', 'internal_weight', 'internal_value'): x = k + '=' + ' '.join(['0'] * len(v.split()))
         if k == 'threshold': x = k + '=' + ' '.join(f'{float(q):g}' if abs(float(q)) < 1e6 else q for q in v.split())
-        if k == 'leaf_value': x = k + '=' + ' '.join(f'{float(q):.6g}' for q in v.split())
+        if k == 'leaf_value': x = k + '=' + ' '.join(f'{float(q):.9g}' for q in v.split())
         out.append(x)
     return '\n'.join(out)
 
