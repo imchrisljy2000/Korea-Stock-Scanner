@@ -16,6 +16,7 @@ HX, HN = None, []
 if 'h' in fs:      # 호재 변수(2018년부터). 줄 순서는 gb_meta와 같고, 뒤에 더 있는 며칠은 빈칸
     HX = np.load(f'{D}/gbin/gf_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gf_cols.json')); HX[yr[:len(HX)] < 2018] = 255
     if fs == 'h': Y0 = max(Y0, 2018)
+    if 'T' in TAG: k = [q for q, n in enumerate(HN) if not n.startswith(('h_fl_', 'h_ctcap'))]; HX, HN = HX[:, k], [HN[q] for q in k]      # 꼬리표 T: 공시 제목과 발표 뒤 반응만(원문 숫자 뺌)
 fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw'); rng = np.random.default_rng(5)
 
 
