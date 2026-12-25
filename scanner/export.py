@@ -24,27 +24,12 @@ def _n(x, d=4):
     return None if x is None or not np.isfinite(x) else round(float(x), d)
 
 
-ST60 = pd.Series(dtype=float)
-
-
-def strong60(m: Market, near, days: int = 60) -> pd.Series:
-    """최근 60거래일 중 강한 무리(주도 테마와 같은 기준)에 든 날의 비율. 장기 칸이 씁니다."""
-    global ST60
-    c, n = CAL["lead"], len(m.dates)
-    st = pd.Series(0.0, index=m.info.index)
-    for d in range(max(0, n - days), n):
-        g = near.at(d)[0]
-        st[st.index.isin(g.index[(g.p_rank20 > c["rank20"]) & (g.p_rank5 > c["rank5"])])] += 1
-    ST60 = st / days
-    return ST60
-
-
-SEEN = None                                                  # 마지막 계산에 쓴 (시세, 특징, 무리). why_at이 씁니다
+SEEN = None                                                  # 마지막 계산에 쓴 (시세, 특징, 무리, 마지막 날 살 수 있는 종목). why_at과 장기 칸이 씁니다
 
 
 def why_at(day: str, code: str, kind: str) -> dict | None:
     """지난 추천을 고른 이유를 그날까지의 자료로 다시 계산. w: 모델이 본 점과 기대 수익 기여(%p), g: 함께 움직이는 무리의 한 달 강도(위에서 몇 %)."""
-    m, tech, near = SEEN or (None, None, None)
+    m, tech, near = SEEN[:3] if SEEN else (None, None, None)
     if m is None or day not in m.dates or code not in m.px["Close"].columns:
         return None
     i = list(m.dates).index(day)
@@ -68,7 +53,7 @@ def improved(earn: dict, fin: dict, dates) -> set[str]:
 
 def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None, earn: dict | None = None, more: dict | None = None, past: dict | None = None, nite: dict | None = None, npast: dict | None = None, odd: dict | None = None, up20: dict | None = None) -> dict:
     """마지막 날 기준으로 전 종목 확률과 추천을 계산하고, 같은 방식으로 과거를 검증.
-    more: 주도 테마 새 순서에 쓸 자료(lead.prepare). 없으면 예전 순서. past: 새 순서로 고른 지난 종목들. nite·npast: 오버나잇도 같음(night.prepare). odd: 스윙이 유리한 날인지 볼 자료(odds.prepare). up20: 급등 후보(surge.prepare)."""
+    more: 주도 테마 새 순서에 쓸 자료(lead.prepare). 없으면 예전 순서. past: 새 순서로 고른 지난 종목들. nite·npast: 오버나잇도 같음(night.prepare). odd: 스윙이 유리한 날인지 볼 자료(odds.prepare). up20: 급등 후보를 고를 자료(surge.prepare). 저녁에만 있음."""
     warnings = warnings or {}
     f = features(m)
     pl, ok, ex, hot = plans(m, f), allowed(m, f), exclusions(m, f), overheated(m, f)
@@ -76,10 +61,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     tech = model.features(m)
     near = model.Peers(m, tech, universe(m, f))
     global SEEN
-    SEEN = m, tech, near
+    SEEN = m, tech, near, ok["swing"].iloc[-1]
     group, mates = near.at(-1)
-    if mode != "live":
-        strong60(m, near)
     up = improved(earn or {}, fin or {}, m.dates)
     table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group, up if k == "swing" else ()) for k in PARTS}
     loss = finance.losses(fin or {}, m.dates[-1])
@@ -154,6 +137,10 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         for w in warnings:
             detail.get(w, {}).pop(k, None)
 
+    hot3, surge0 = surge.pick(up20, tech, ok["swing"].iloc[-1], group, warnings) if up20 else ([], [])
+    if hot3:                                                  # 수급·5분봉·일정·투자경고를 다른 추천과 함께 확인하도록
+        gate["surge"] = [x["c"] for x in hot3]
+        picks["surge"] = gate["surge"] + up20["next"]
     show = dict.fromkeys(x for k in KINDS for x in [*gate[k][:3], *picks[k][:2]])
     mini = {x: [int(v) for v in m.px["Close"][x].dropna().iloc[-60:]] for x in show}      # 홈 화면 추천 카드의 작은 차트
     r = last["ret1"]
@@ -167,7 +154,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, by=2 if more else 1, lead0=lead0, nby=2 if nite else 1, night0=night0, luck=luck, swing0=swing0, surge=surge.pick(up20, tech, ok["swing"].iloc[-1], group, warnings) if up20 else {},
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, by=2 if more else 1, lead0=lead0, nby=2 if nite else 1, night0=night0, luck=luck, swing0=swing0, surge=hot3, surge0=surge0,
         valid={k: CAL["valid"]["lead2" if k == "lead" and more else "night" if k == "overnight" and nite else "swing2" if k == "swing" and odd else k] for k in CAL["valid"] if k not in ("lead2", "night", "swing2")},
         perf=_perf(m, tech, pl, ok, partial, near, fin or {}, past={k: v for k, v, on in (("lead", past, more), ("overnight", npast, nite)) if on and v is not None}, rest=odds.low_days(odd["old"]) if odd else ()))
 

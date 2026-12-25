@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, news, night, odds, pace, record, surge, telegram, themes, us, usmarket, years
+from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, news, night, odds, pace, record, risk, surge, telegram, themes, us, usmarket, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -147,29 +147,43 @@ def run(live=False, final=False):
     fin = finance.load(m.info.index, **(dict(fresh_hours=24 * 30, limit=5) if live else {}))
     step("재무 자료")
     earn = news.earnings(datetime.now(export.KST)) if os.getenv("DART_API_KEY") else {}
-    seen, more, nite, odd, up20 = None, None, None, None, None
+    rec = record.load()
+    seen = more = nite = odd = up20 = far = flow = W = None
     if mode == "close" or lead.due(m.dates[-1]):
         try:                                                  # 공시·재무까지 넣은 그날의 변수('급락 위험 낮음'과 주도 테마 순서가 함께 씀)
             from scanner import shadow
             wide = data.load(620)
             wide = data.overlay_live(wide, *live_q) if live_q else wide
             seen = shadow.known(wide, fin)
+            flow = lead.flows(wide)
             if lead.due(m.dates[-1]):
-                more = lead.prepare(seen, wide)
+                more = lead.prepare(seen, wide, flow)
         except Exception as e:                                # 실패하면 주도 테마는 예전 순서로 고르고 표시는 빠짐. 주소에 키가 있을 수 있어 종류만 적음
             print("  공시·수급 변수를 만들지 못했습니다:", type(e).__name__, str(e)[:60] if isinstance(e, (KeyError, RuntimeError)) else "")
         step("공시와 수급 변수")
-    if more and (night.due(m.dates[-1]) or odds.due(m.dates[-1])):
+    if flow and (mode == "close" or (more and (night.due(m.dates[-1]) or odds.due(m.dates[-1])))):
         try:
-            W = cells.base(wide, seen, more["flow"])
-            nite = night.prepare(W) if night.due(m.dates[-1]) else None
-            odd = odds.prepare(W, record.load()) if odds.due(m.dates[-1]) else None
-            up20 = surge.prepare(W) if mode == "close" else None      # 급등 후보는 종가로만
+            W = cells.base(wide, seen, flow)
+            if more:
+                nite = night.prepare(W) if night.due(m.dates[-1]) else None
+                odd = odds.prepare(W, rec) if odds.due(m.dates[-1]) else None
         except Exception as e:                                # 실패하면 오버나잇은 예전 순서로 고르고 스윙은 쉬지 않음
-            nite = odd = up20 = None
+            nite = odd = None
             print("  오버나잇 새 순서와 유리함을 준비하지 못했습니다:", type(e).__name__, str(e)[:60])
         step("오버나잇과 유리함 변수")
-    both = dict(more=more, nite=nite, odd=odd, up20=up20, past=lead.past(record.load()) if more else None, npast=night.past(record.load()) if nite else None)
+    if W is not None and mode == "close":
+        done = any(x["d"] == m.dates[-1] for x in record.last(rec))
+        if not final and surge.ready(m.dates[-1], now_()) and (not done or os.getenv("SURGE_NOW")):      # 급등 후보는 그날 공시가 다 나온 저녁에 한 번만 고르고 바꾸지 않음
+            try:
+                up20 = surge.prepare(W, seen["filed"], wide)
+            except Exception as e:
+                print("  급등 후보를 준비하지 못했습니다:", type(e).__name__, str(e)[:60])
+        try:
+            far = longterm.prepare(W)
+        except Exception as e:
+            print("  장기 점수를 준비하지 못했습니다:", type(e).__name__, str(e)[:60])
+        step("급등과 장기 변수")
+    both = dict(more=more, nite=nite, odd=odd, up20=up20, past=lead.past(rec) if more else None, npast=night.past(rec) if nite else None)
     result = export.scan(m, mode, warn, fin=fin, earn=earn, **both)
     step("확률 계산")
     if isinstance(kw, Kis):                                   # 후보만 투자경고를 확인하고, 해당되면 빼고 다시 채움
@@ -183,6 +197,8 @@ def run(live=False, final=False):
             print(f"  투자경고 등 {len(found)}개 제외")
             result = export.scan(m, mode, found, fin=fin, earn=earn, **both)
     pin(result, mark("close"))
+    if not result["surge"]:                                   # 새로 고르지 않은 때에는 가장 최근에 고른 급등 후보를 그대로 보여 줌
+        result["picks"]["surge"] = result["gate"]["surge"] = [x["c"] for x in record.last(rec)]
     if kw:
         add_flows(result, kw, m.dates[-1])
     step("투자경고와 수급")
@@ -196,13 +212,24 @@ def run(live=False, final=False):
         except Exception as e:
             print("  급락 위험을 계산하지 못했습니다:", type(e).__name__, str(e)[:60] if isinstance(e, (KeyError, RuntimeError)) else "")
         step("급락 위험")
-    rec = record.load()
+    if result["surge"]:
+        try:                                                  # 호재 공시의 금액과 쉬운 설명. 실패하면 종류와 날짜만
+            surge.news(result["surge"], {s[0]: s[1] for s in result["stocks"]})
+        except Exception as e:
+            print("  급등 후보의 공시를 읽지 못했습니다:", type(e).__name__)
+        step("급등 후보의 호재 공시")
     if mode == "close":                                       # 장중 시세로는 채점하지 않음
         new = record.add(rec, result, datetime.now(export.KST), mark("overnight"))
         record.score(rec, m)
         record.save(rec)
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
     result["record"] = record.view(rec) | dict(cut=record.adjust(rec, result))      # 적어 둔 뒤에 조정(기록에는 조정 전 확률이 남음)
+    result["surge"] = surge.view(record.last(rec), m)
+    result.pop("surge0", None)
+    for x in (result["surge"] or {}).get("rows", []):         # 종목 창의 매매 계획. 산 뒤에는 실제 시가 기준
+        if x["c"] in result["detail"]:
+            b = x.get("b") or x["px"]
+            result["detail"][x["c"]]["surge"] = dict(p=[b, risk.to_tick(b * (1 - surge.DOWN)), risk.to_tick(b * (1 + surge.UP))], why=x["w"])
     result["us"] = us.load()
     for c, v in finance.insiders(sorted(top_codes(result)), **(dict(limit=0) if live else {})).items():
         if c in result["detail"]:
@@ -210,13 +237,15 @@ def run(live=False, final=False):
     if mode == "live":
         result["long"] = longterm.read()
     else:
+        rank = None
+        if far:
+            try:                                                # 장기 점수. 만들지 못한 날은 다시 고르지 않고 들고만 감
+                _, tech, near, can = export.SEEN
+                rank = longterm.order(far, tech, can, near.at(-1)[0])
+            except Exception as e:
+                print("  장기 점수를 만들지 못했습니다:", type(e).__name__, str(e)[:60])
         try:
-            try:
-                st60, st250, st20 = longterm.strong()           # 1년 넘는 시세로 주도 테마 이력을 다시 계산
-            except Exception as e:                              # 실패하면 화면용 시세로 계산한 최근 60일만
-                print("  장기 칸: 1년 주도 테마 이력을 만들지 못했습니다:", type(e).__name__)
-                st60, st250, st20 = export.ST60, None, None
-            result["long"] = longterm.update(m, fin, st60, result["themes"], st250=st250, st20=st20)
+            result["long"] = longterm.update(m, fin, result["themes"], rank=rank)
         except (KeyError, ValueError, IndexError) as e:                 # 장기 칸이 실패해도 나머지 추천은 그대로 게시
             print("  장기 칸을 계산하지 못했습니다:", type(e).__name__, e)
             result["long"] = longterm.read()
@@ -247,6 +276,8 @@ def run(live=False, final=False):
     print("  오버나잇:", "새 순서, 예전 순서라면 " + (", ".join(n[c] for c in result["night0"]) or "쉬기") if result["nby"] == 2 else "예전 순서")
     if result["luck"]:
         print(f"  스윙 유리함: 최근 1년에서 아래로부터 {(result['luck']['p'] or 0) * 100:.0f}%", "→ 쉬는 날, 쉬지 않았다면 " + ", ".join(n[c] for c in result["swing0"]) if result["luck"]["low"] else "")
+    if result["surge"]:
+        print("  급등 후보:", result["surge"]["day"], ", ".join(f"{x['n']}({x['nw'][0][0] if x['nw'] else '호재'}, {x['mix']})" for x in result["surge"]["rows"]))
     for k, name in export.KINDS.items():
         print(f"  {name}: " + (", ".join(n[c] for c in result["gate"][k]) or "추천 안 함"))
     return result
@@ -599,7 +630,7 @@ def watch(seconds=30):
 def send_long(r):
     """장기 칸에서 그날 사고판 것이 있으면 한 번만 알립니다. 장기 추천방(TELEGRAM_LONG_ID)이 있으면 그곳으로만."""
     p, room = r.get("long"), telegram.channel_id(os.getenv("TELEGRAM_LONG_ID")) or None
-    key = p and f"{p['day']} {sorted(p.get('bought', []))} {sorted(n for n, _ in p.get('out', []))} {sorted(n for n, _ in p.get('trim', []))}"
+    key = p and f"{p['day']} {sorted(p.get('bought', []))} {sorted(x[0] for x in p.get('out', []))} {sorted(n for n, _ in p.get('trim', []))}"
     if p and p.get("v") == 2 and p.get("new") and mark("long3_sent").get("key") != key and telegram.send(longterm.message(p, os.getenv("SITE_URL", "")), chat=room):
         mark("long3_sent", dict(day=p["day"], key=key))          # 같은 날이라도 사고팔 내용이 바뀌면 다시 알림
         print("장기 칸 알림 전송")

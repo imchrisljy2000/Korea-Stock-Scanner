@@ -41,11 +41,11 @@ def flows(m: data.Market) -> tuple[dict, np.ndarray, dict[str, np.ndarray]]:
     return *raw, shadow.flow_table(root, m, 1, raw)
 
 
-def prepare(K: dict, wide: data.Market) -> dict:
-    """K: shadow.known()이 만든 변수. 모델과, 종목별 공시·재무·수급 칸."""
+def prepare(K: dict, wide: data.Market, flow: tuple | None = None) -> dict:
+    """K: shadow.known()이 만든 변수, flow: 이미 받아 둔 flows(). 모델과, 종목별 공시·재무·수급 칸."""
     v, F = shadow.models(["outcome"])["outcome"], K["F"]
     seen = K["ok"] & K["common"] & (F["lam"] >= np.log10(3e9))      # 하루 거래대금 30억이 안 되는 종목은 배울 때도 공시·재무 칸이 비어 있었음
-    G, A, S = flows(wide)
+    G, A, S = flow or flows(wide)
     x = {k: np.where(seen, F[k[2:]], np.nan) if k[:2] == "p_" else S[k[2:]] for k in v["cols"] if k[:2] in ("p_", "s_")}
     return dict(v=v, x=pd.DataFrame(x, K["codes"]), flow=(G, A, S))
 

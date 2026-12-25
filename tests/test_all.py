@@ -848,75 +848,131 @@ def test_event_calendar_parsing():
     assert all(x["g"] == "all" or x["g"] in events.GROUPS for x in events.known()) and {f[1] for f in events.FIRMS.values()} <= set(events.GROUPS)
 
 
-def test_long_term_holds_leaders_and_sells_on_rules(monkeypatch, tmp_path):
+def long_world(tmp_path, monkeypatch, n_=80, extra=60):
+    """장기 칸 시험용 시장: 종목 80개, 앞의 40개가 대형(시가총액 순). 점수는 each로 직접 줌."""
     from types import SimpleNamespace
     monkeypatch.setattr(longterm, "FILE", tmp_path / "long.json")
-    days = pd.bdate_range("2025-09-01", periods=320).strftime("%Y-%m-%d")
-    days = [d for d in days if d not in config.HOLIDAYS]
-    n_ = 45
+    monkeypatch.setattr(longterm, "earn_next", lambda codes, day: {})
+    days = [d for d in pd.bdate_range("2026-01-05", periods=200 + extra).strftime("%Y-%m-%d") if d not in config.HOLIDAYS]
     g, codes = np.random.default_rng(3), [f"{j + 1:05d}0" for j in range(n_)]
-    drift = np.where(np.arange(n_) % 3 == 0, -.001, .003)               # 셋 중 둘은 꾸준히 오름
-    c = pd.DataFrame(20000 * np.exp(np.cumsum(drift + g.normal(0, .004, (len(days), n_)), 0)), days, codes)
-    info = pd.DataFrame(dict(Name=[f"종목{j}" for j in range(n_)], Marcap=np.geomspace(8e12, 4e11, n_), Halted=False, Industry=[f"업종{j}" for j in range(n_)]), index=codes)
+    c = pd.DataFrame(20000 * np.exp(np.cumsum(g.normal(0, .004, (len(days), n_)), 0)), days, codes)
+    o = c.shift().fillna(20000.) * 1.01                                  # 시가는 전날 종가보다 1% 위
+    info = pd.DataFrame(dict(Name=[f"종목{j}" for j in range(n_)], Marcap=np.geomspace(2e13, 3.2e11, n_), Halted=False, Industry=[f"업종{j // 2}" for j in range(n_)]), index=codes)
     fin = {x: [["2025-01-01", 100.0, 1000.0, 50.0]] for x in codes}
-    st = pd.Series(np.linspace(.9, .05, n_), codes)
-    th = [["로봇(산업용)", codes[31:36]], ["보안(정보)", codes[36:41]], ["반도체 장비", codes[:6]]]
-    up = pd.Series(np.linspace(1, 2, len(days)), days); down = pd.Series(np.linspace(2, 1, len(days)), days)
-    def run(n, market):
-        monkeypatch.setattr(longterm, "etf_close", lambda code: market)
-        m = SimpleNamespace(dates=list(c.index[:n]), info=info, px={"Close": c.iloc[:n]})
-        return longterm.update(m, fin, st, th, hist=c.iloc[:n], log=lambda *a: None)
-    v = run(300, up)                                                     # 대형 주도주 2(15%) + 테마 대표주 4(17.5%)
-    big = [x for x in v["pos"] if x["g"] == "big"]; mid = [x for x in v["pos"] if x["g"] == "mid"]
-    assert sum(x["k"] == "issue" for x in mid) == 1                     # 테마 칸 하나는 2~6주짜리 이슈 칸
-    assert v["up"] and v["new"] and len(big) == 2 and len(mid) == 4 and all(abs(x["w"] - .15) < .002 for x in big) and all(abs(x["w"] - .175) < .002 for x in mid)
-    assert v["etf"][2] < .01 and all(codes.index(x["c"]) < 31 for x in big) and all(codes.index(x["c"]) >= 31 for x in mid)
-    assert len({x["th"] for x in mid if x["th"]}) == len([x for x in mid if x["th"]])                # 같은 테마는 1종목
-    again = run(300, up); assert [p["c"] for p in again["pos"]] == [p["c"] for p in v["pos"]]      # 같은 날 다시 돌면 그대로
-    x = mid[0]["c"]; c.loc[c.index[300]:, x] *= .8; c.loc[c.index[301]:, x] *= .8      # 이틀에 걸쳐 크게 빠지면 팔고 그날 채움
-    w = run(302, up)
-    assert x not in {p["c"] for p in w["pos"]} and w["out"] and w["sold"][0][0] == x and w["sold"][0][4] < -.3 and len(w["pos"]) == 6
-    t = longterm.message(w, "https://x")
-    assert "매도" in t and "#" + info.Name[x] in t and "매수" in t and ("테마 대표주" in t or "이슈 칸" in t)
-    y = big[0]["c"]; c.loc[c.index[302]:, y] *= 1.25 ** np.minimum(np.arange(len(c) - 302) + 1, 4)[:, None].ravel()   # 크게 올라 20%를 넘으면 덜어냄
-    z = run(308, up)
-    assert z["trim"] and z["trim"][0][0] == info.Name[y] and max(p["w"] for p in z["pos"]) <= .2 + 1e-3 and "덜어내기" in longterm.message(z)
-    monkeypatch.setattr(longterm, "FILE", tmp_path / "long2.json")        # 내림세에도 6종목(1년 주도주)
-    d = run(300, down)
-    assert not d["up"] and len(d["pos"]) == 6 and all(p["k"] == "flead" for p in d["pos"] if p["k"] != "issue") and sum(p["k"] == "issue" for p in d["pos"]) == 1 and d["etf"][0] == "153130"
-    b = longterm.message(d); assert "매수" in b and "📊 비중 : 17.5%" in b and "지난 1년 주도주" in b
-    assert v["live"]["start"] == c.index[299] and len(w["live"]["pts"]) >= 2 and w["live"]["k2"] is not None
-    assert abs(sum(p["w"] for p in d["pos"]) + d["etf"][2] - 1) < 1e-3 and len(d["wait"]) <= 5
-    st_ = json.loads(longterm.FILE.read_text(encoding="utf-8")); st_["ver"] = 2; longterm.FILE.write_text(json.dumps(st_))   # 기준이 바뀌면 같은 날이라도 다시 고름
-    e = run(300, down); assert not e["out"] and len(e["pos"]) == 6     # 다시 뽑힌 종목은 사고팔지 않음
+    k2 = pd.Series(np.linspace(1, 2, len(days)), days)
+    W = SimpleNamespace(c=c, o=o, info=info, fin=fin, codes=codes, days=days, score=pd.Series(np.arange(n_, 0, -1.), codes), themes=[["로봇(산업용)", codes[60:66]], ["반도체 장비", codes[:6]]], seen=[])
+
+    def run(n, score="same", **kw):
+        s = W.score if isinstance(score, str) else score
+        rank = None if s is None else dict(each=pd.DataFrame(dict(a=s.rank(pct=True), b=s.rank(pct=True))), why=lambda cs: {x: [["한 달 동안 외국인이 샀다", .31], ["거래가 줄었다", -.1]] for x in cs})
+        m = SimpleNamespace(dates=days[:n], info=info, px={"Close": c.iloc[:n], "Open": o.iloc[:n]})
+        return longterm.update(m, fin, W.themes, hist=c.iloc[:n], log=lambda *a: None, etfs={"069500": k2, "153130": k2 * 0 + 1}, rank=rank)
+    W.run = run
+    monkeypatch.setattr(longterm, "play", lambda day: None)
+    monkeypatch.setattr(longterm, "issues", lambda day, news: {})
+    return W
+
+
+def test_long_term_repicks_every_four_weeks(monkeypatch, tmp_path):
+    """대형 2(15%)·테마 4(17.5%)를 점수 순서로. 4주 동안은 순위가 바뀌어도 그대로 들고 가고, 다시 고르는 날 또 뽑힌 종목은 팔지 않습니다."""
+    w = long_world(tmp_path, monkeypatch); c, codes = w.c, w.codes
+    v = w.run(200); names = lambda v: [x["c"] for x in v["pos"]]
+    big, mid = [x for x in v["pos"] if x["g"] == "big"], [x for x in v["pos"] if x["g"] == "mid"]
+    assert [x["c"] for x in big] == codes[:2] and [x["c"] for x in mid] == [codes[31], codes[32], codes[34], codes[36]]       # 테마는 32위부터, 같은 업종(둘씩)은 하나만
+    assert all(abs(x["w"] - .15) < .002 for x in big) and all(abs(x["w"] - .175) < .002 for x in mid) and v["etf"][2] < .01 and all(x["new"] for x in v["pos"])
+    assert v["new"] and v["next"] == longterm.after(w.days[199], 20) and v["left"] == 20 and v["pos"][0]["ws"] == [["한 달 동안 외국인이 샀다", .31]] and not any(x["ln"] for x in v["pos"])
+    t = longterm.message(v, "https://x"); assert t.count("🎯") == 6 and "아침 시가" in t and "📊 비중 : 17.5%" in t and "다시 고르는 날" in t and "정리선" not in t
+    assert names(w.run(200)) == names(v)                                  # 같은 날 다시 돌면 그대로
+    x = w.run(201); p = x["pos"][0]                                       # 다음 거래일 시가에 산 것으로
+    assert p["d"] == w.days[200] and p["e"] == round(w.o[p["c"]].iloc[200]) and not p["new"] and abs(p["r"] - (c[p["c"]].iloc[200] / w.o[p["c"]].iloc[200] - 1)) < 2e-3 and not x["new"]
+    f = lambda q, k: float(w.c[q].iloc[k] / w.o[q].iloc[200]); want = sum(z * (1 - longterm.COST) * f(q, 200) for q, z in zip(names(v), [.15] * 2 + [.175] * 4))
+    assert abs(x["live"]["ret"] - (want - 1)) < 2e-3 and x["live"]["now"]["start"] == w.days[199]
+    flip = pd.Series(np.arange(1., 81.), codes)                           # 순위가 뒤집혀도 4주 안에는 그대로
+    c.loc[w.days[205]:, codes[31]] *= .7                                  # 크게 빠져도 값으로는 팔지 않고 알리기만
+    y = w.run(210, flip); q = next(z for z in y["pos"] if z["c"] == codes[31])
+    assert names(y) == names(v) and not y["new"] and q["st"] == 1 and "다시 고르는 날까지" in q["one"] and [z["c"] for z in y["wait"]][:2] == [codes[30], codes[29]]
+    assert names(w.run(219, None)) == names(v)                            # 점수를 못 만든 날은 그대로
+    half = flip.copy(); half[codes[32]] = 99.; z = w.run(220, half)       # 20거래일째: 다시 고름. 또 뽑힌 종목은 그대로
+    k = next(a for a in z["pos"] if a["c"] == codes[32]); assert not k["new"] and k["d"] == w.days[200] and z["next"] == longterm.after(w.days[219], 20)
+    assert len(z["pos"]) == 6 and len(z["out"]) == 5 and all(a[1] == "4주마다 다시 고르기" for a in z["out"]) and abs(sum(a["w"] for a in z["pos"]) + z["etf"][2] - 1) < 1e-3
+    assert "매도" in longterm.message(z) and "산 뒤 -3" in longterm.message(z)
+    s = w.run(221, half); assert s["sold"][0][3] == w.days[220] and len(s["sold"]) == 5 and any(abs(a[4] - (w.o[a[0]].iloc[220] / w.o[a[0]].iloc[200] - 1)) < 1e-3 for a in s["sold"])
+
+
+def test_long_term_pool_and_missing_scores(monkeypatch, tmp_path):
+    """삼성전자·SK하이닉스, 우선주, 영업적자, 2천 원 미만, 거래정지는 뽑지 않고, 점수가 없는 날 처음 시작하면 아무것도 사지 않습니다."""
+    w = long_world(tmp_path, monkeypatch); a = w.codes
+    w.info.loc[a[0], "Halted"] = True; w.fin[a[1]] = [["2025-01-01", -5., 1000., 50.]]; w.c[a[31]] = 1500.; w.fin.pop(a[2])      # 재무를 모르는 회사는 넣음(배울 때와 같음)
+    assert not w.run(200, None)["pos"]; v = w.run(200); assert [x["c"] for x in v["pos"]][:3] == [a[2], a[3], a[32]]
+    assert {"005930", "000660"} == longterm.EXCLUDE
+
+
+def test_long_term_issue_slot(monkeypatch, tmp_path):
+    """확인된 행사가 있으면 그 테마의 가장 큰 종목을 행사까지만, -10%면 정리하고 그 자리를 채웁니다. 행사가 없으면 뉴스가 몰린 테마에서 점수 순서로."""
+    w = long_world(tmp_path, monkeypatch); a = w.codes
+    monkeypatch.setattr(longterm, "play", lambda day: dict(name="CES", keys=["로봇"], out=w.days[208], why="CES(1/6) 앞두고") if day < w.days[208] else None)
+    v = w.run(200); x = next(p for p in v["pos"] if p["ev"]); assert x["c"] == a[60] and x["ln"][0][0].startswith("산 값에서 10%") and len(v["pos"]) == 6 and "정리 예정" in longterm.message(v)
+    w.run(201); w.c.loc[w.days[203]:, a[60]] *= .85; z = w.run(204); assert [o[0] for o in z["out"]] == ["종목60"] and "10%" in z["out"][0][1] and len(z["pos"]) == 6 and len(z["bought"]) == 1
+    monkeypatch.setattr(longterm, "FILE", tmp_path / "b.json"); w.run(200); w.run(201); e = w.run(209); assert e["out"] and "CES 끝나 정리" in e["out"][0][1] or "10%" in e["out"][0][1]
+    monkeypatch.setattr(longterm, "FILE", tmp_path / "c.json"); monkeypatch.setattr(longterm, "play", lambda day: None); monkeypatch.setattr(longterm, "issues", lambda day, news: {"로봇": "최근 5일 관련 뉴스 4건"})
+    h = next(p for p in w.run(200)["pos"] if p["iss"]); assert h["c"] in a[60:66] and h["why"].startswith("최근 5일") and not h["ln"]
+
+
+def test_long_term_moves_from_the_old_method(monkeypatch, tmp_path):
+    """예전 방식(ver 6)으로 들고 있던 것: 행사 종목과 또 뽑힌 종목은 산 날 그대로 두고 나머지만 바꿉니다. 실전 기록은 이어 갑니다."""
+    w = long_world(tmp_path, monkeypatch); a, d = w.codes, w.days
+    pos = {q: dict({"in": d[195]}, pkd=d[195], e=20000., k=k, g=g, dip=True, w=ww, **x) for q, k, g, ww, x in ((a[0], "flead", "big", .15, {}), (a[9], "flead", "big", .15, {}), (a[60], "issue", "mid", .175, dict(ev="CES", out="2099-01-08", why="CES")), (a[50], "flead", "mid", .175, {}))}
+    longterm.FILE.write_text(json.dumps(dict(ver=6, day=d[199], up=True, pos=pos, book=dict(cash=.35, hold={a[0]: .15, a[9]: .15, a[60]: .175, a[50]: .175}, etf="153130"), nav=[[d[195], 1., 1.], [d[199], 1.0, 1.02]], left={a[7]: d[190]}, trades=[[a[7], "종목7", d[180], d[190], .1, "x"]])))
+    v = w.run(200); got = {x["c"]: x for x in v["pos"]}
+    assert v["by"] == 7 and len(got) == 6 and got[a[0]]["d"] == d[195] and got[a[60]]["ev"] == "CES" and not got[a[60]]["new"] and {x[0] for x in v["out"]} == {"종목9", "종목50"} and v["out"][0][1] == "새 방식으로 다시 고름"
+    assert [x[0] for x in v["live"]["pts"]] == [d[195], d[199]] and v["live"]["now"]["start"] == d[199]
+    x = w.run(201); assert len(x["live"]["pts"]) == 3 and {q[0] for q in x["sold"]} == {a[9], a[50], a[7]}
+
+
+def test_long_term_never_counts_a_day_twice(monkeypatch, tmp_path):
+    """저녁 자료가 어제 것으로 되돌아가면 그대로 두고, 예전 판이 두 번 센 기록은 산 값부터 한 번씩만 다시 굴립니다."""
+    w = long_world(tmp_path, monkeypatch); a, d = w.codes, w.days
+    w.run(200); x = w.run(201); y = w.run(200); assert y["day"] == x["day"] == d[200] and len(w.run(201)["live"]["pts"]) == 2       # 하루 되돌아갔다 와도 그대로
+    monkeypatch.setattr(longterm, "FILE", tmp_path / "old.json"); six = [a[0], a[9], a[60], a[50], a[40], a[45]]; W_ = [.15, .15, .175, .175, .175, .175]
+    pos = {q: dict({"in": d[196]}, e=20000., k="flead", g="big" if k < 2 else "mid", w=W_[k]) for k, q in enumerate(six)}
+    nav = [[d[196], .998, 1.], [d[196], .996, 1.], [d[197], 1.03, 1.], [d[196], 1.03, 9.], [d[197], 1.06, 1.], [d[199], 1.1, 1.]]
+    longterm.FILE.write_text(json.dumps(dict(ver=6, day=d[199], up=True, pos=pos, trades=[], book=dict(cash=.02, hold=dict.fromkeys(six, .18), etf="153130"), nav=nav)))
+    v = w.run(200); g = lambda n: sum(.996 * z * float(w.c[q].loc[n] / w.c[q].loc[d[196]]) for q, z in zip(six, W_))
+    assert [p[0] for p in v["live"]["pts"]] == [d[196], d[197], d[199]] and abs(v["live"]["ret"] - (g(d[199]) / .996 - 1)) < 1e-3
+
+
+def test_long_term_trims_over_twenty_percent(monkeypatch, tmp_path):
+    """한 종목이 20%를 넘으면 20%로 덜어내라고 알리고, 다음 날 시가에 덜어낸 것으로 적습니다."""
+    w = long_world(tmp_path, monkeypatch); a = w.codes; w.run(200); w.run(201)
+    w.c.loc[w.days[202]:, a[31]] *= 1.25; w.o.loc[w.days[203]:, a[31]] *= 1.25; v = w.run(203); assert v["trim"][0][0] == "종목31" and v["trim"][0][1] > .2 and "덜어내기" in longterm.message(v) and max(x["w"] for x in v["pos"]) <= .201
+    z = w.run(204); assert not z["trim"] or z["trim"][0][1] < .21; assert max(x["w"] for x in z["pos"]) < .21 and z["etf"][2] > .005
+
+
+def test_long_term_words_and_dates(monkeypatch, tmp_path):
+    from datetime import date
     ev = longterm.play("2026-12-21"); assert ev["name"] == "CES" and ev["out"] == "2027-01-08" and longterm.play("2026-12-01") is None   # CES 15거래일쯤 전부터 끝날 때까지
     assert longterm.play("2027-01-08") is None and longterm.play("2027-01-04")["name"] in ("CES", "JP모건 헬스케어")
     iss = longterm.issues("2026-12-18", dict(market=[dict(t=f"대형 해킹 사고 {i}", w="2026-12-17 09:00") for i in range(3)], stocks=[]))
     assert iss["로봇"].startswith("CES(1/6)") and iss["보안"].startswith("최근 5일") and "방산" not in iss
-    hot = longterm.issue_map(th, iss); assert hot[codes[36]].startswith("최근 5일") and codes[0] not in hot
+    th = [["로봇(산업용)", ["a"]], ["보안(정보)", ["b"]], ["반도체 장비", ["c"]]]
+    hot = longterm.issue_map(th, iss); assert hot["b"].startswith("최근 5일") and "c" not in hot
     assert longterm.black_friday(2027) == date(2027, 11, 26) and longterm.issues("2027-02-01", None)["반도체"] == "세미콘코리아(2/17) 앞두고"
     assert "서울 ADEX" not in [e[2] for e in longterm.events(2028)] and longterm.issues("2028-05-20", None)["반도체"].endswith("쯤) 앞두고")
     assert longterm.issue_map([("방위산업", ["x"]), ("반도체/반도체장비", ["y"])], {"방산": "뉴스", "반도체": "행사"}) == {"x": "뉴스 방위산업", "y": "행사 반도체/반도체장비"}
-    assert longterm.short("2차전지(LEP,리튬인산철)") == "2차전지" and longterm.month_end("2026-12-30")
-    monkeypatch.setattr(data, "CACHE", tmp_path / "c"); sent = []; monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append(t) or True)
-    scan.send_long(dict(long=w)); scan.send_long(dict(long=w)); assert len(sent) == 1
+    assert longterm.short("2차전지(LEP,리튬인산철)") == "2차전지" and longterm.after("2026-12-24") == "2026-12-28" and longterm.after("2026-12-24", 20) == "2027-01-26" and longterm.day_gap("2026-12-24", "2027-01-26") == 20
     assert longterm.guess_earn(["2025-10-29", "2026-01-28", "2026-10-28"], "2026-12-19") == ("2027-01-27", True)
-    assert longterm.guess_earn([], "2026-12-19") == ("2027-03-31", False) and longterm.earn_next(["005380"], "2026-12-19") == {}   # 키 없으면 비움
-    e2 = dict(w, pos=[dict(w["pos"][0], ed=["2026-12-21", True]), dict(w["pos"][1], ed=["2026-12-21", False])], day="2026-12-18")
-    assert [x["c"] for x in longterm.earn_soon(e2, "2026-12-18")] == [w["pos"][0]["c"]] and "내일 실적 발표" in longterm.earn_alert(longterm.earn_soon(e2, "2026-12-18"))
+    assert longterm.guess_earn([], "2026-12-19") == ("2027-03-31", False); monkeypatch.setattr(data, "CACHE", tmp_path / "c"); monkeypatch.setattr(longterm, "EARN_FILE", tmp_path / "e.json"); assert longterm.earn_next(["005380"], "2026-12-19") == {}   # 키 없으면 비움
+
+
+def test_long_term_alerts_go_out_once(monkeypatch, tmp_path):
+    w = long_world(tmp_path, monkeypatch); v = w.run(200)
+    monkeypatch.setattr(data, "CACHE", tmp_path / "c"); sent = []; monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append(t) or True)
+    scan.send_long(dict(long=v)); scan.send_long(dict(long=v)); assert len(sent) == 1
+    e2 = dict(v, pos=[dict(v["pos"][0], ed=["2026-12-21", True]), dict(v["pos"][1], ed=["2026-12-21", False])], day="2026-12-18", new=False)
+    assert [x["c"] for x in longterm.earn_soon(e2, "2026-12-18")] == [v["pos"][0]["c"]] and "내일 실적 발표" in longterm.earn_alert(longterm.earn_soon(e2, "2026-12-18"))
     scan.send_long(dict(long=e2)); scan.send_long(dict(long=e2)); assert sum("내일 실적" in x for x in sent) == 1
     monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append((chat, t)) or True); monkeypatch.setenv("TELEGRAM_LONG_ID", "-1001234567890")
-    monkeypatch.setenv("TELEGRAM_TOKEN", "x"); sent.clear(); scan.send_long(dict(long=z)); assert sent[0][0] == "-1001234567890"      # 장기 추천방이 있으면 그곳으로
-
-
-def test_long_term_sell_and_trim_on_the_same_day():
-    """한 종목을 파는 날 다른 종목이 20%를 넘어도 멈추지 않고, 넘은 종목만 20%로 덜어냅니다."""
-    from types import SimpleNamespace
-    from scanner import longterm as LT
-    c = ["000010", "000020"]; one = pd.Series(1., c); no = pd.Series(False, c); none = pd.Series(dtype=float)
-    b = SimpleNamespace(day="2026-12-24", a=one, at=lambda *a: 1., peak=lambda *a: 1., ma200=one * .9, op=pd.Series([-5., 5.], c), big=no, mid=no, mc=one, ind=pd.Series("", c), close=one, leaders=lambda *a: none, dips=lambda *a: none)
-    p = dict(pkd="2026-12-01", e=1., k="lead", g="mid", w=.175); s = dict(pos={k: dict(p, **{"in": "2026-12-01"}) for k in c}, book=dict(cash=0., hold={c[0]: .5, c[1]: .5}))
-    r = LT.step(b, s, True, True, pd.Series(c, c)); assert [x[0] for x in r["sold"]] == [c[0]] and r["trim"] == [(c[1], .5)] and s["pos"][c[1]]["w"] == LT.CAP and c[0] not in s["pos"]
+    monkeypatch.setenv("TELEGRAM_TOKEN", "x"); sent.clear(); (tmp_path / "c" / "marks" / "long3_sent.json").unlink(); scan.send_long(dict(long=v)); assert sent[0][0] == "-1001234567890"      # 장기 추천방이 있으면 그곳으로
 
 
 def test_long_room_brief(monkeypatch, tmp_path):
@@ -924,11 +980,11 @@ def test_long_room_brief(monkeypatch, tmp_path):
     r = dict(mode="live", asof="2026-12-18", market=dict(up=900, down=1500), us=[["2026-12-16", 100], ["2026-12-17", 102]],
              stocks=[["000010", "가", "P", 10000, .02], ["000020", "나", "P", 8000, -.01], *[[f"1{j:05d}", f"x{j}", "Q", 5000, .03] for j in range(5)]],
              themes=[["반도체(메모리,파운드리,장비)", [f"1{j:05d}" for j in range(5)]]],
-             long=dict(up=False, gap=-.2, pos=[dict(c="000010", n="가", e=9500, ln=[["최고점에서 20% 빠지면", 9000, -.1]]), dict(c="000020", n="나", e=9000, ln=[["산 값에서 15% 빠지면", 8500, -.06]])],
-                       wait=[dict(c="000010", n="가", cond="200일선 회복")]))
+             long=dict(up=False, gap=-.2, next="2027-01-26", pos=[dict(c="000010", n="가", e=9500, ln=[]), dict(c="000020", n="나", e=9000, ev="CES", out="2027-01-08", ln=[["산 값에서 10% 빠지면", 8100, -.06]])],
+                       wait=[dict(c="000010", n="가", cond="대형")]))
     q = lambda s: (2500.0, -.01)
     t = longterm.brief(r, ("15:00", "3시"), dt(2026, 12, 18, 15, 5), quotes=q)
-    assert "코스피 2,500.00 (-1.00%)" in t and "⚠️ <b>나</b>" in t and "정리선(8,500원) 아래" in t and "반도체" in t and "오늘 밤 예상" in t and "빈 자리는 오늘 밤 바로 채웁니다" in t
+    assert "코스피 2,500.00 (-1.00%)" in t and "⚠️ <b>나</b>" in t and "정리선(8,100원) 아래" in t and "반도체" in t and "오늘 밤 예상" in t and "빈 자리는 다음 날 아침에 채웁니다" in t and "산 뒤 +5.3%" in t and "다시 고르는 날은 01/26" in t
     assert "나스닥" not in t and "나스닥 +2.00%" in longterm.brief(r, ("09:00", "장 시작"), dt(2026, 12, 18, 9, 25), quotes=q)
     assert longterm.slot(dt(2026, 12, 18, 10, 52)) == ("10:30", "10시 반") and longterm.slot(dt(2026, 12, 18, 11, 25)) is None
     (tmp_path / "data.json").write_text(json.dumps(r)); monkeypatch.setattr(export, "SITE", tmp_path); monkeypatch.setattr(scan, "BRIEF", tmp_path / "b" / "s.json")
@@ -1175,11 +1231,11 @@ def test_overnight_rest_message(market):
 
 
 def test_record_deals_cover_everything():
-    """성적 합계용 목록은 최근 40건이 아니라 산 것 전부. 미체결·대기는 빠지고, 보유 중은 매도가가 없음."""
+    """성적 합계용 목록은 최근 60건이 아니라 산 것 전부. 미체결·대기는 빠지고, 보유 중은 매도가가 없음."""
     base = dict(d="2026-01-02", k="swing", c="000010", n="가")
     rows = [dict(base, st="목표", b=100, x=110, ret=.09) for _ in range(60)] + [dict(base, st="미체결"), dict(base, st="대기"), dict(base, st="보유", b=50, ret=-.01)]
     v = record.view(dict(days=["2026-01-02"], rows=rows))
-    assert len(v["rows"]) == 40 and len(v["deals"]) == 61 and v["deals"][0][5] is None and v["deals"][-1][4:6] == [100, 110]
+    assert len(v["rows"]) == 60 and len(v["deals"]) == 61 and v["deals"][0][5] is None and v["deals"][-1][4:6] == [100, 110]
 
 
 def test_filing_hist_resumes(tmp_path, monkeypatch):
@@ -1582,20 +1638,56 @@ def test_swing_rests_on_low_edge_days(market, monkeypatch):
     assert not [x for x in p1.get("recent", []) if x[0] == day] and p1["n"] <= p0["n"]
 
 
-def test_surge_candidates_are_recorded_and_judged(market):
-    """급등 후보는 하루 3종목만 적고, 시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽으로 채점합니다. 앱 성적과 섞지 않습니다."""
-    from types import SimpleNamespace
+def fake_surge(market):
+    """급등 후보용 가짜 자료: 호재는 n_on60, 차트는 무리 강도, 수급은 n_cgo가 클수록 좋게 봄. 뒤쪽 30종목에만 호재 공시."""
+    a = fake_night(market); v = a["v"]; codes = list(a["W"].index); W = a["W"].assign(n_cgo=np.linspace(-.4, .4, len(codes))[::-1])
+    m = v["models"]; m["c"] = dict(m["a"], cols=["n_cgo", "n_on60"])
+    v = dict(models=m, edges=v["edges"], parts={"호재": dict(w=.5, use=["a"]), "차트": dict(w=.3, use=["b"]), "수급": dict(w=.2, use=["c"])})
+    gate = pd.Series([k >= 30 for k in range(len(codes))], codes)
+    said = {c: [["ear", "20261220", "20261220000001", "잠정실적"], ["con", "20261222", "20261222000001", "단일판매ㆍ공급계약체결"]] for c in codes}
+    return dict(v=v, old=dict(models=dict(a=m["a"]), edges=v["edges"]), W=W, gate=gate, said=said)
+
+
+def test_surge_candidates_need_good_news_and_are_kept(market):
+    """급등 후보: 호재 공시가 있는 종목만, 호재 50·차트 30·수급 20으로 3종목. 저녁에 한 번 정하면 다시 계산해도 그대로이고, 호재 조건 없이 골랐을 종목도 따로 적습니다."""
     from scanner import surge
-    up = fake_night(market); r = export.scan(market, up20=dict(v=up["v"], W=up["W"])); assert len(r["surge"]) == 3 and all(isinstance(v, list) for v in r["surge"].values()) and export.scan(market)["surge"] == {}
-    top = list(r["surge"])[0]; assert top not in export.scan(market, up20=dict(v=up["v"], W=up["W"]), warnings={top: "투자경고"})["surge"]
-    rec, day = dict(days=[], rows=[]), datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16); record.add(rec, r, day); assert [x["c"] for x in rec["rows"] if x["k"] == "surge"] == list(r["surge"]) and "surge" not in record.view(rec)["sum"]
-    n, one = 15, np.ones((15, 1)) * 100.; O, H, L, C = one.copy(), one * 1.05, one * .95, one.copy()
+    up = fake_surge(market); codes = list(up["W"].index); r = export.scan(market, up20=up); got = [x["c"] for x in r["surge"]]
+    assert len(got) == 3 and all(codes.index(c) >= 30 for c in got) and r["gate"]["surge"] == got and r["picks"]["surge"][:3] == got and len(r["surge0"]) == 3 and export.scan(market)["surge"] == []
+    assert all(set(x["mix"]) == {"호재", "차트", "수급"} and 98 <= sum(x["mix"].values()) <= 102 for x in r["surge"]) and got[0] not in [x["c"] for x in export.scan(market, up20=fake_surge(market), warnings={got[0]: "투자경고"})["surge"]]
+    names = {s[0]: s[1] for s in r["stocks"]}; read = lambda nos, titles, nm: {no: dict(e=["가나와 3,690억 원 규모의 계약을 맺었습니다."]) for no in nos if titles[no].startswith("단일")}
+    surge.news(r["surge"], names, read); assert r["surge"][0]["nw"] == [["공급계약 3,690억", "2026-12-22", "가나와 3,690억 원 규모의 계약을 맺었습니다.", "20261222000001"], ["실적 발표", "2026-12-20", "", "20261220000001"]]      # 뚜렷한 호재를 먼저
+    rec, day = dict(days=[], rows=[]), datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=19); record.add(rec, r, day); assert [x["c"] for x in record.last(rec)] == got and [x["c"] for x in record.last(rec, "surge0")] == r["surge0"]
+    later = export.scan(market); record.add(rec, later, day.replace(hour=23)); assert [x["c"] for x in record.last(rec)] == got and record.view(rec)["sum"]["surge"]["wait"] == 3
+    v = surge.view(record.last(rec), market); assert v["day"] == r["asof"] and v["buy"] == surge.next_open(r["asof"]) and [x["c"] for x in v["rows"]] == got and len(v["rows"][0]["k"]) == surge.BARS and "b" not in v["rows"][0] and surge.view([], market) is None
+    assert surge.ready("2026-12-24", datetime(2026, 12, 25, 9)) and not surge.ready("2026-12-24", datetime(2026, 12, 24, 15, 43)) and surge.ready("2026-12-24", datetime(2026, 12, 24, 19, 7)) and surge.next_open("2026-12-24") == "2026-12-28"
+
+
+def test_surge_deals_are_judged_by_the_first_touch(market):
+    """시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가. 성적에도 들어갑니다."""
+    from scanner import surge
+    one = np.ones((15, 1)) * 100.; O, H, L, C = one.copy(), one * 1.05, one * .95, one.copy()
     assert surge.result(O, H, L, C, 0, 1, 14) == (0., "기간", 10) and surge.result(O, H, L, C, 0, 6, 14) is None                      # 열흘째 종가 / 아직
     H[4] = 121; assert surge.result(O, H, L, C, 0, 1, 14) == (.20, "목표", 4)
     L[4] = 89; assert surge.result(O, H, L, C, 0, 1, 14) == (-.10, "손절", 4)                                                          # 같은 날 둘 다 닿으면 손절로
     O[3] = 125; assert surge.result(O, H, L, C, 0, 1, 14) == (.25, "목표", 3)                                                          # 갭으로 넘으면 시가에
-    d = market.dates[-12]; k = market.px["Close"].iloc[-12:].notna().all().idxmax(); x = dict(d=str(d)[:10], at="", k="surge", r=1, c=k, n="", px=float(market.px["Close"][k].iloc[-12]), st="대기"); rec = dict(days=[x["d"]], rows=[x]); record.score(rec, market)
-    assert x["st"] in ("목표", "손절", "기간") and abs(x["b"] - market.px["Open"][k].iloc[-11]) <= 1 and not record.view(rec)["deals"]
+    d = market.dates[-12]; k = market.px["Close"].iloc[-12:].notna().all().idxmax(); y = dict(mix={"호재": 60, "차트": 30, "수급": 10}, nw=[["특허", "2026-12-01", "", ""]], w=[])
+    x = dict(d=str(d)[:10], at="", k="surge", r=1, c=k, n="", px=float(market.px["Close"][k].iloc[-12]), st="대기", y=y); rec = dict(days=[x["d"]], rows=[x, dict(x, k="surge0")]); record.score(rec, market); buy = round(market.px["Open"][k].iloc[-11])
+    assert x["st"] in ("목표", "손절", "기간") and abs(x["b"] - buy) <= 1 and rec["rows"][1]["st"] == x["st"]
+    v = record.view(rec); assert len(v["deals"]) == 1 and v["deals"][0][1] == "surge" and v["deals"][0][9]["y"] == y and v["sum"]["surge"]["n"] == 1
+    z = surge.view([x], market)["rows"][0]; assert abs(z["b"] - buy) <= 1 and z["st"] == x["st"] and z["mix"] == y["mix"]
+
+
+def test_good_news_features():
+    """호재 변수: 정정 공시는 빼고, 쉬는 날 공시는 앞 거래일 것으로, 좁은 호재가 20거래일 안에 있어야 후보가 됩니다."""
+    from scanner import good
+    days = [d.strftime("%Y%m%d") for d in pd.bdate_range("2026-06-01", periods=100)]; codes = ["000010", "000020", "000030", "000040"]
+    c = np.full((100, 4), 1000.); c[95:, 0] *= 1.1
+    f = pd.DataFrame([[days[95], codes[0], "단일판매ㆍ공급계약체결", "1"], [days[60], codes[1], "주요사항보고서(자기주식취득결정)", "2"], [days[98], codes[2], "[기재정정]단일판매ㆍ공급계약체결", "3"], [days[99], codes[3], "연결재무제표기준영업(잠정)실적(공정공시)", "4"]], columns=["d", "c", "t", "no"])
+    X, gate, said = good.features(f, days, codes, c)
+    assert list(gate) == [True, False, False, False] and X.loc[codes[0], "h_con5"] == 1 and X.loc[codes[0], "h_con1"] == 0 and X.loc[codes[0], "hn_age"] == 4 and abs(X.loc[codes[0], "hn_react"] - .1) < 1e-9 and X.loc[codes[1], "hn_age"] == 39
+    assert X.loc[codes[2], "h_con20"] == 0 and np.isnan(X.loc[codes[2], "hn_age"]) and X.loc[codes[3], "h_age"] == 0 and np.isnan(X.loc[codes[3], "hn_age"]) and said[codes[0]] == [["con", days[95], "1", "단일판매ㆍ공급계약체결"]]
+    sat = pd.DataFrame([["20261017", codes[0], "무상증자결정", "9"]], columns=list("dct") + ["no"]); last = [d for d in days if d <= "20261016"]
+    X, gate, _ = good.features(sat, last, codes, c[:len(last)]); assert gate[codes[0]] and X.loc[codes[0], "h_free1"] == 1      # 토요일 공시는 금요일 저녁 것으로
 
 
 def test_locked_limit_up_cannot_be_bought(market):

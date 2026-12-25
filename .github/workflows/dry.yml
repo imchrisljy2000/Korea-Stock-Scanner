@@ -2,7 +2,7 @@ name: 시험 스캔(게시하지 않음)
 on:
   workflow_dispatch:
     inputs: {lead: {description: "새 순서(주도 테마·오버나잇·쉬는 날·급등 후보)를 날짜와 상관없이 써 보기(1)", default: ""}}
-permissions: {contents: read}
+permissions: {contents: write}
 concurrency: {group: dry, cancel-in-progress: true}
 jobs:
   dry:
@@ -39,7 +39,14 @@ jobs:
           for c in new["gate"]["lead"]: print("  ", nm.get(c), new["detail"][c]["lead"].get("pr"), new["detail"][c]["lead"]["why"])
           name = lambda L: [nm.get(c, c) for c in L]
           print("오버나잇 순서", new.get("nby"), name(new["gate"]["overnight"]), "예전 순서라면", name(new.get("night0", [])), "| 후보", [(c, nm.get(c), new["detail"][c]["overnight"].get("why", [])[:3]) for c in new["picks"]["overnight"][:4]])
-          print("스윙 유리함", new.get("luck"), "쉬지 않았다면", name(new.get("swing0", [])), "| 급등 후보", {nm.get(c, c): w[:3] for c, w in (new.get("surge") or {}).items()})
+          print("스윙 유리함", new.get("luck"), "쉬지 않았다면", name(new.get("swing0", [])))
+          g = new.get("surge") or {}
+          print("급등 후보", g.get("day"), g.get("buy"))
+          for x in g.get("rows", []): print("  ", x["c"], x["n"], x["px"], x["mix"], x["nw"], [w[0] for w in x["w"]], "봉", len(x["k"]), (new["detail"].get(x["c"]) or {}).get("surge"))
+          L = new.get("long") or {}
+          print("장기", L.get("day"), "다시 고르는 날", L.get("next"), "빈 자리", L.get("etf"), "산 것", L.get("bought"), "판 것", L.get("out"))
+          for x in L.get("pos", []): print("  ", x["n"], x["g"], x["k"], x["th"], x["w"], x["e"], x["d"], x["r"], "새로" if x.get("new") else "", x.get("ev"), x.get("why"), [w[0] for w in x.get("ws") or []])
+          print("  다음 후보", [(x["n"], x["cond"], x["th"]) for x in L.get("wait", [])])
           for k in ("lead", "swing", "overnight"):
               a, b = (d["perf"].get(k, {}) for d in (new, old)); print("성적", k, {x: (a.get(x), b.get(x)) for x in ("n", "win", "avg")})
           for k in ("lead", "swing", "overnight"):                  # 최근 거래 가운데 달라진 것만
@@ -51,3 +58,10 @@ jobs:
           for c in ("005930", "000660", "012330", "035420", "196170"): print(nm.get(c), e.get(c))
           print("소식 반영", len(new.get("read") or {}))
           PY
+      - name: 화면을 미리 볼 수 있게 결과를 dryout 가지에 올리기(게시와 상관없음)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" && cp site/*.json "$RUNNER_TEMP/out/" && cd "$RUNNER_TEMP/out" && git init -q -b dryout && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "시험 결과"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dryout

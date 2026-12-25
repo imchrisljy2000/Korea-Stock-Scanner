@@ -16,6 +16,8 @@ from .model import SCORED
 
 FILE = CACHE / "record.json"
 KINDS = ("lead", "swing", "overnight")
+SHOWN = ("surge", *KINDS)                                   # 앱의 성적에 넣는 매매
+JUMP = ("surge", "surge0")                                  # 다음 거래일 시가에 사서 +20% 또는 -10%에 파는 것(surge0은 예전 방법, 견주려고 채점만)
 NIGHT = ("overnight", "night0")                             # 종가에 사서 다음 날 시가에 파는 것
 DONE = ("목표", "손절", "기간", "시가")
 
@@ -74,8 +76,8 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
     if r["mode"] != "close" or now >= deadline(r["asof"]):
         return False
     names, step = {s[0]: s for s in r["stocks"]}, dict(w=list(config.SWING_STEPS))      # 추천할 때의 팔 가격 일정도 함께 적어, 규칙이 바뀌어도 그때 규칙으로 채점
-    if r["asof"] in rec["days"]:
-        rec["rows"] = [x for x in rec["rows"] if x["d"] != r["asof"]]
+    if r["asof"] in rec["days"]:                              # 급등 후보는 저녁에 한 번 정한 것을 그대로 둠
+        rec["rows"] = [x for x in rec["rows"] if x["d"] != r["asof"] or (x["k"] in JUMP and not r.get("surge"))]
     else:
         rec["days"].append(r["asof"])
     sent = [x for x in (late or {}).get("rows", []) if x[0] in names] if late and late["day"] == r["asof"] else []
@@ -107,9 +109,12 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
         if "swing" in r["detail"].get(c, {}):
             e, s, t = r["detail"][c]["swing"]["p"]
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="swing0", r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, st="대기", **step))
-    # 급등 후보 3종목: 아직 화면에 없고 채점만 함. 다음 거래일 시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가
-    for rank, c in enumerate(r.get("surge") or {}, 1):
-        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="surge", r=rank, c=c, n=names[c][1], px=names[c][3], st="대기"))
+    # 급등 후보 3종목(저녁 계산에서만): 다음 거래일 시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가. 호재 조건 없이 골랐을 3종목도 나란히
+    for rank, x in enumerate(r.get("surge") or [], 1):
+        c, y = x["c"], {k: x[k] for k in ("mix", "nw") if x.get(k)} | dict(w=[[t, v] for t, v in x.get("w") or [] if v > 0][:4])
+        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="surge", r=rank, c=c, n=names[c][1], px=names[c][3], st="대기", y=y))
+    for rank, c in enumerate(r.get("surge0") or [], 1):
+        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="surge0", r=rank, c=c, n=names[c][1], px=names[c][3], st="대기"))
     # 오버나잇도 예전 순서로 골랐을 종목(2026-12-28부터). 알림을 보낸 날은 보낸 때의 것으로
     src = late if told else r
     for rank, c in enumerate(src.get("night0", []) if src.get("by" if told else "nby") == 2 else [], 1):
@@ -124,7 +129,7 @@ def score(rec: dict, m: Market) -> None:
     O, H, L, C = (m.px[k].to_numpy() for k in ("Open", "High", "Low", "Close"))
     col, day, last = {c: j for j, c in enumerate(m.px["Close"].columns)}, {d: i for i, d in enumerate(m.dates)}, len(m.dates) - 1
     for x in rec["rows"]:
-        zone = x["st"] == "미체결" and x["k"] not in (*NIGHT, "surge") and (x.get("z") is None or (x["z"] and x["z"]["st"] == "보유"))
+        zone = x["st"] == "미체결" and x["k"] not in (*NIGHT, *JUMP) and (x.get("z") is None or (x["z"] and x["z"]["st"] == "보유"))
         if x["st"] in DONE or (x["st"] == "미체결" and not zone) or x["c"] not in col or x["d"] not in day:
             continue
         i, j, n = day[x["d"]], col[x["c"]], day[x["d"]] + 1
@@ -132,7 +137,7 @@ def score(rec: dict, m: Market) -> None:
             continue
         f = C[i, j] / x["px"] if np.isfinite(C[i, j]) else 1.
         f = f if abs(f - 1) > .15 else 1.                   # 액면분할 등으로 과거 시세가 크게 조정된 경우만 맞춤
-        if x["k"] == "surge":
+        if x["k"] in JUMP:
             if not np.isfinite(O[n, j]):
                 x["st"] = "미체결"
                 continue
@@ -193,21 +198,28 @@ def noted(rec: dict, r: dict) -> None:
     """오늘 적은 추천에 그 무렵(5일 안)의 호재를 덧붙임. 순위에는 쓰지 않은 참고용입니다."""
     news, since = (r.get("news") or {}).get("stocks") or [], str(datetime.strptime(r["asof"], "%Y-%m-%d") - timedelta(days=5))[:10]
     for x in rec["rows"]:
-        if x["d"] == r["asof"] and x.get("y"):
+        if x["d"] == r["asof"] and x.get("y") and x["k"] in KINDS:
             good = [z["t"] for z in news if z["c"] == x["c"] and z["d"] > 0 and since <= z["w"][:10] <= x["d"]]
             if good:
                 x["y"]["nw"] = good[:2]
 
 
-def view(rec: dict, recent: int = 40) -> dict:
+def last(rec: dict, k: str = "surge") -> list[dict]:
+    """가장 최근 날에 적은 k 추천(순위 순서)."""
+    a = [x for x in rec["rows"] if x["k"] == k]
+    day = max((x["d"] for x in a), default="")
+    return sorted((x for x in a if x["d"] == day), key=lambda x: x["r"])
+
+
+def view(rec: dict, recent: int = 60) -> dict:
     """앱이 보여 줄 요약."""
-    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[{k: v for k, v in x.items() if k not in ("y", "z", "w")} for x in rec["rows"] if x["k"] in KINDS][-recent:][::-1])
-    for k in (*KINDS, "spare"):
+    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[{k: v for k, v in x.items() if k not in ("y", "z", "w")} for x in rec["rows"] if x["k"] in SHOWN][-recent:][::-1])
+    for k in (*SHOWN, "spare"):
         a = [x for x in rec["rows"] if x["k"] == k]
         v = np.array([x["ret"] for x in a if x["st"] in DONE])
         out["sum"][k] = dict(picks=len(a), wait=sum(x["st"] == "대기" for x in a), hold=sum(x["st"] == "보유" for x in a), miss=sum(x["st"] == "미체결" for x in a), n=len(v),
                              win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
-                             rest=len(rec["days"]) - len({x["d"] for x in a}))
+                             rest=sum(d >= min((x["d"] for x in a), default="9") for d in rec["days"]) - len({x["d"] for x in a}) if k == "surge" else len(rec["days"]) - len({x["d"] for x in a}))
     # 변동 구간(살 가격 위 1% 안)에서 산 셈 치고 채점한 것. 추천 성적에는 넣지 않음
     z = [(x, x["z"]) for x in rec["rows"] if x["k"] in KINDS and x.get("z")]
     v = np.array([y["ret"] for _, y in z if y["st"] in DONE])
@@ -215,5 +227,5 @@ def view(rec: dict, recent: int = 40) -> dict:
                        rows=[[x["d"], x["k"], x["c"], x["n"], y["b"], y.get("x"), y["ret"], y["st"]] for x, y in z][::-1])
     # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익, 판 날, 상태, 자세한 것
     more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by") if x.get(k) is not None}
-    out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"], x.get("xd"), x["st"], more(x)] for x in rec["rows"] if x["k"] in KINDS and x.get("b") and x.get("ret") is not None][::-1]
+    out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"], x.get("xd"), x["st"], more(x)] for x in rec["rows"] if x["k"] in SHOWN and x.get("b") and x.get("ret") is not None][::-1]
     return out

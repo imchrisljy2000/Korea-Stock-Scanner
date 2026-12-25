@@ -300,8 +300,8 @@ def known(m: data.Market, fin: dict | None = None) -> dict:
     except (RuntimeError, requests.RequestException) as e:
         f, fresh = None, False
         print("  오늘 공시를 받지 못해 어젯밤 목록을 씁니다:", str(e) if isinstance(e, RuntimeError) else type(e).__name__)
-    f = pd.read_csv(root / "filings.csv", dtype=str) if f is None else f
-    f = f[f.d <= day.replace("-", "")]
+    filed_all = pd.read_csv(root / "filings.csv", dtype=str) if f is None else f
+    f = filed_all[filed_all.d <= day.replace("-", "")]
     q = json.loads((root / "quarter.json").read_text(encoding="utf-8"))["rows"]
     if fin is None:
         fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
@@ -309,7 +309,7 @@ def known(m: data.Market, fin: dict | None = None) -> dict:
     codes, days = list(m.px["Close"].columns), [str(d)[:10] for d in m.dates[:-1]]      # late: 전 거래일까지 나온 공시와 재무만 아는 셈
     late = {k: v for k, v in filed(f, [d.replace("-", "") for d in days], codes).items() if k[:2] == "d_"}
     late |= {k: v for k, v in money(fin, codes, m.info.Marcap.reindex(codes).values.astype(float), days[-1], q).items() if k != "시총"}
-    return dict(day=day, codes=codes, F=F, ok=ok, common=common, fresh=fresh, late=late)
+    return dict(day=day, codes=codes, F=F, ok=ok, common=common, fresh=fresh, late=late, filed=filed_all)
 
 
 CALM = 2 / 3                                             # 그날 볼 만한 종목 가운데 위험이 낮은 쪽 3분의 1

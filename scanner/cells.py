@@ -1,19 +1,20 @@
-"""새로 배운 순위(오버나잇·스윙·급등)가 함께 쓰는 변수 표, 모델 읽기, 점수, 고른 이유.
+"""새로 배운 순위(오버나잇·스윙·급등·장기)가 함께 쓰는 변수 표, 모델 읽기, 점수, 고른 이유.
 
 연구 자료(lab/gbrows.py)와 같은 식으로 마지막 날의 표를 만들고, 배울 때처럼 값을 255칸 번호로 바꿔 모델에 넣습니다.
-t 차트 / g 무리 강도 / p 공시·재무 모델의 차트와 전날까지 나온 공시 / q 하루 늦게 안 셈 친 공시·재무 / s 하루 늦은 수급 / l 60일 수급 / n 새 시세 변수.
+t 차트 / g 무리 강도 / p 공시·재무 모델의 차트와 전날까지 나온 공시 / q 하루 늦게 안 셈 친 공시·재무 / s 하루 늦은 수급 / l 60일 수급 / n 새 시세 변수 / h 호재(good.py).
 q를 하루 늦추는 것은 장이 끝난 뒤 나온 공시를 미리 본 것처럼 배우지 않게 하려는 것입니다.
 """
 from __future__ import annotations
 
 import gzip
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from . import data, lead, model, peers, plus, technical
+from . import data, good, lead, model, peers, plus, technical
 
 HERE = Path(__file__).resolve().parent / "assets" / "new"
 FIN = ("마진", "부채", "이익성장", "매출성장", "익수익률", "순자산비")
@@ -51,7 +52,7 @@ def encode(X: pd.DataFrame, edges: dict) -> pd.DataFrame:
 
 
 def load(kind: str) -> dict:
-    """kind(night, swing, surge)의 모델들과 칸 경계. models: {이름: dict(cols, files, mid, sd, m=[모델...])}"""
+    """kind(night, swing, surge, surge0, long)의 모델들과 칸 경계. models: {이름: dict(cols, files, mid, sd, m=[모델...])}"""
     import lightgbm as lgb
     meta = json.loads((HERE / "meta.json").read_text(encoding="utf-8"))[kind]
     meta["models"] = {k: dict(x, m=[lgb.Booster(model_str=gzip.decompress((HERE / f).read_bytes()).decode()) for f in x["files"]]) for k, x in meta["models"].items()}
@@ -90,12 +91,22 @@ SAY = {"n_on60": ("석 달 동안 밤사이 잘 올랐다", "석 달 동안 밤�
 for _k, _n in {"fr": "외국인이", "org": "기관이", "ind": "개인이", "pen": "연기금이", "tr": "투신이", "pe": "사모펀드가"}.items():
     SAY[f"l_{_k}60"] = (f"석 달 동안 {_n} 샀다", f"석 달 동안 {_n} 팔았다", 0)
 SAY["l_prog60"] = ("석 달 동안 프로그램 매수가 많았다", "석 달 동안 프로그램 매도가 많았다", 0)
+# 호재 변수: 공시 종류는 한 달 안에 나온 적이 있을 때만, 나머지는 마지막 호재가 나온 날을 기준으로 한 것
+for _k, _n in (good.NAME | good.OTHER).items():
+    SAY[f"h_{_k}{good.SPAN}"] = (f"한 달 안에 {_n} 공시가 있었다", None, 0)
+SAY |= {"h_kinds": ("한 달 안에 여러 가지 호재가 나왔다", "한 달 안에 나온 호재의 종류가 적다"), "h_n": ("한 달 안에 뚜렷한 호재가 여러 번 나왔다", "한 달 안에 뚜렷한 호재가 한 번 나왔다"),
+        "h_age": ("호재가 나온 지 조금 지났다", "호재가 나온 지 얼마 안 됐다"), "h_react": ("호재가 나온 날 시장보다 더 올랐다", "호재가 나온 날 시장보다 덜 올랐다", 0),
+        "h_since": ("호재가 나온 뒤에도 시장보다 더 올랐다", "호재가 나온 뒤로는 시장보다 덜 올랐다", 0), "h_pre5": ("호재가 나오기 전 닷새 동안 먼저 올랐다", "호재가 나오기 전 닷새 동안 오르지 않았다", 0)}
 # 뜻이 같은 칸은 한데 묶음
 SAME = {"n_skew60": "n_skew120", "n_hi250d": "p_hi250", "n_mom6": "p_ret120", "n_yh250": "n_ys250", "n_clv5": "clv", "n_turn20": "turnover"}
 
 
 def key(c: str):
     """변수 이름 → 이유를 묶을 이름. 공시는 종류 번호."""
+    if c[:2] == "h_" or c[:3] == "hn_":                       # 호재: 1·5·20일 칸은 20일 칸으로, 좁은 호재와 넓은 호재는 한데 묶음
+        k = c.split("_", 1)[1]
+        name = re.sub(r"\d+$", "", k)
+        return f"h_{name}{good.SPAN}" if name in good.KINDS else f"h_{k}" if k == "pre5" else f"h_{name}"
     k = c.replace("q_", "p_", 1) if c[:2] == "q_" else c
     if k in lead.GROUP:
         return lead.GROUP[k]
@@ -104,16 +115,17 @@ def key(c: str):
     return k[2:].removeprefix("r_") if k[:2] in ("t_", "g_") else k
 
 
-def reasons(v: dict, X: pd.DataFrame, E: pd.DataFrame, codes: list[str], n: int = 6, models: list[str] | None = None) -> dict[str, list]:
-    """예측을 가장 많이 움직인 특징(단위: %p). X: 값 표, E: 칸 번호 표. models: 수익률을 맞히도록 배운 모델만 씀(이길지 여부로 배운 것은 단위가 다름)."""
+def reasons(v: dict, X: pd.DataFrame, E: pd.DataFrame, codes: list[str], n: int = 6, share: dict[str, float] | None = None) -> dict[str, list]:
+    """예측을 가장 많이 움직인 특징(단위: %p). X: 값 표, E: 칸 번호 표. 수익률을 맞히도록 배운 모델만 씀(이길지 여부로 배운 것은 단위가 다름).
+    share: 모델마다의 몫(합 1). 없으면 같은 몫."""
     codes = [c for c in codes if c in X.index]
-    use = models or [k for k, x in v["models"].items() if x.get("unit") == "ret"]
+    use = [k for k, x in v["models"].items() if x.get("unit") == "ret" and (share is None or share.get(k))]
     if not codes or not use:
         return {}
     part: list[dict] = [{} for _ in codes]
     for k in use:
         x = v["models"][k]
-        p = np.mean([b.predict(E.loc[codes, x["cols"]].to_numpy("float64"), pred_contrib=True)[:, :-1] for b in x["m"]], 0) * 100 / len(use)
+        p = np.mean([b.predict(E.loc[codes, x["cols"]].to_numpy("float64"), pred_contrib=True)[:, :-1] for b in x["m"]], 0) * 100 * (share[k] if share else 1 / len(use))
         for r, d in enumerate(part):
             for c, a in zip(x["cols"], p[r]):
                 d[key(c)] = d.get(key(c), 0.) + a
