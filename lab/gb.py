@@ -10,8 +10,8 @@ if len(sys.argv) > 3 and sys.argv[3]: BL = [tuple(int(y) for y in b.split('-')) 
 D = os.getenv('GB', '.'); X = np.load(f'{D}/gb_X.npy', mmap_mode='r'); names = json.load(open(f'{D}/gb_cols.json')); M = np.load(f'{D}/gb_meta.npz'); i, yr = M['i'], M['idx'][M['i']]; yr = np.array([int(x[:4]) for x in M['idx']])[i]
 lock, atr, amt = M['lock'], M['atr'], M['amt']; COST = .0043; Y0 = int(os.getenv('FROM', 2014)); TH = int(os.getenv('TH', os.cpu_count() or 2))
 MK = [c for c in names if c.startswith('t_m_')] + ['t_dow', 't_long_gap']
-use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11)
-fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b'); rng = np.random.default_rng(5)
+use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
+fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw'); rng = np.random.default_rng(5)
 
 
 def groups(z):
@@ -31,9 +31,12 @@ def target():
         v = M['y_' + ('on' if tg == 'on' else tg[:3])].astype(np.float64); c = .1 if tg == 'on' else .2; v = np.clip(v, -c, c); return (v - pd.Series(v).groupby(i).transform('mean').values).astype(np.float32)
     if tg in ('onb', 'co5b'):
         v = M['y_' + ('on' if tg == 'onb' else 'co5')]; med = pd.Series(v).groupby(i).transform('median').values; return np.where(np.isfinite(v), (v > np.maximum(med, COST)).astype(np.float32), np.nan)
-    k = {'onm': 'on', 'idm': 'id', 'co10m': 'co10', 'co20m': 'co20', 'ym': 'y', 'yf': 'y', 'fp15m': 'fp15', 'fp20m': 'fp20', 'up10m': 'up10', 'fp20b': 'fp20'}[tg]; v = M['y_' + k]
+    k = {'onm': 'on', 'idm': 'id', 'co10m': 'co10', 'co20m': 'co20', 'ym': 'y', 'yf': 'y', 'fp15m': 'fp15', 'fp20m': 'fp20', 'up10m': 'up10', 'fp20b': 'fp20', 'yrm': 'y', 'ywb': 'y', 'ybl': 'y', 'yfr': 'y', 'yfw': 'y', 'onr': 'on'}[tg]; v = M['y_' + k]
+    if tg in ('ywb', 'ybl', 'yfw'):      # 비용을 빼고 이겼는지 / 10% 넘게 잃었는지 / 실제로 사게 된 것만 이겼는지
+        w = np.where(np.isfinite(v), ((v > COST) if tg != 'ybl' else (v <= -.10)).astype(np.float32), np.nan); return np.where(M['y_fill'] > 0, w, np.nan) if tg == 'yfw' else w
+    if tg in ('yrm', 'onr', 'yfr'): v = v / np.clip(atr, .015, .12)      # 하루 평균 움직임으로 나눈 결과(위험을 같게 맞춘 수익)
     if tg == 'fp20b': return np.where(np.isfinite(v), (v >= .199).astype(np.float32), np.nan)
-    ok = np.isfinite(v) & ~lock & (yr >= Y0); return matched(v, ok, M['y_fill'] > 0 if tg == 'yf' else None)
+    ok = np.isfinite(v) & ~lock & (yr >= Y0); return matched(v, ok, M['y_fill'] > 0 if tg in ('yf', 'yfr') else None)
 
 
 T = target(); ok = np.isfinite(T) & ~lock & (yr >= Y0); print(spec, '변수', len(use), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
