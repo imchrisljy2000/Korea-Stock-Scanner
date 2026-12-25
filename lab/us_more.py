@@ -327,24 +327,6 @@ def xlong(out: Path) -> None:
             if "jkp_" + w in got:
                 break
     lock(out, "xlong", json.dumps(got).encode())
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openassetpricing"], check=False)
-    try:
-        import openassetpricing as oap
-        a = oap.OpenAP()
-        print(a.list_port(), flush=True)
-        lock(out, "oap_doc", table(a.dl_signal_doc("pandas").astype(str)))
-        for nm in ("op", "deciles_vw", "ex_nyse_p20_me", "quintiles_vw"):
-            try:
-                d = a.dl_port(nm, "pandas")
-                print(nm, d.shape, d.columns.tolist(), flush=True)
-                for c in d.columns:
-                    if d[c].dtype == object or str(d[c].dtype).startswith("str"):
-                        d[c] = d[c].astype(str).astype("category")
-                lock(out, "oap_" + nm, table(d))
-            except Exception as e:  # noqa: BLE001
-                print(nm, repr(e)[:300], flush=True)
-    except Exception as e:  # noqa: BLE001
-        print("oap", repr(e)[:300], flush=True)
     fr = []
     for y in "^GSPC ^SP500TR ^IXIC ^NDX ^XNDX ^DJI ^RUT ^VIX ^TNX ^IRX SPY QQQ RSP IWM MDY DIA VTI VOO IVV XLK XLF XLE XLV XLI XLY XLP XLU XLB XLRE XLC SMH SOXX IGV IBB XBI MTUM QUAL USMV VLUE SIZE SPHQ SPLV SPMO SPHB COWZ MOAT SCHD VIG VYM NOBL DVY DGRO PKW SYLD PRF CALF QMOM IMTM TLT IEF SHY AGG LQD HYG GLD VEA EEM EFA VNQ VFINX VTSMX KRW=X BRK-A BRK-B".split():
         for k in range(4):
@@ -360,6 +342,23 @@ def xlong(out: Path) -> None:
     d = pd.concat(fr, ignore_index=True)
     print("시세", d.s.nunique(), len(d), flush=True)
     lock(out, "xlongpx", table(d))
+    # 이 꾸러미가 판다스를 옛 판으로 바꾸므로 맨 끝에, 따로 띄운 프로그램에서
+    subprocess.run([sys.executable, "-m", "venv", "/tmp/v"], check=False)
+    subprocess.run(["/tmp/v/bin/pip", "install", "-q", "openassetpricing", "pyarrow"], check=False)
+    code = """
+import openassetpricing as oap
+a = oap.OpenAP()
+a.dl_signal_doc('pandas').to_csv('/tmp/oap_doc.csv.gz', index=False)
+for nm in ('op', 'deciles_vw', 'vw_force', 'holdper3', 'holdper6', 'ex_nyse_p20_me'):
+    try:
+        d = a.dl_port(nm, 'pandas'); print(nm, d.shape, d.columns.tolist(), flush=True)
+        d.to_csv(f'/tmp/oap_{nm}.csv.gz', index=False, float_format='%.5g')
+    except Exception as e:
+        print(nm, repr(e)[:300], flush=True)
+"""
+    subprocess.run(["/tmp/v/bin/python", "-c", code], check=False)
+    for f in sorted(Path("/tmp").glob("oap_*.csv.gz")):
+        lock(out, f.name.split(".")[0], f.read_bytes())
 
 
 if __name__ == "__main__":
