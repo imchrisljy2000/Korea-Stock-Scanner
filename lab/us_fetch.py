@@ -93,6 +93,14 @@ def px(out: Path) -> None:
     lock(out, "pxinfo", json.dumps(dict(miss=miss, info={s: w for s, d, w in got if d is not None})).encode())
 
 
+def px2(out: Path) -> None:
+    """지수에서 빠진 뒤 이름이 바뀌어 명단의 기호로는 못 찾던 종목"""
+    got = [bars(s) for s in "VIAV LDOS DXC GAP TNL EXE ATGE CCEP BTU NE DNB".split()]
+    print({s: (len(d) if d is not None else w) for s, d, w in got}, flush=True)
+    lock(out, "px2", table(pd.concat([d for _, d, _ in got if d is not None], ignore_index=True)))
+    lock(out, "px2info", json.dumps({s: w for s, d, w in got if d is not None}).encode())
+
+
 def sget(u: str, tries: int = 5):
     for k in range(tries):
         try:
@@ -341,7 +349,7 @@ def finsaber(out: Path) -> None:
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
-    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber", "fsample")]:
+    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "px2", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber", "fsample")]:
         t = time.time()
         globals()[kind](o)
         print(kind, f"{time.time() - t:.0f}초", flush=True)

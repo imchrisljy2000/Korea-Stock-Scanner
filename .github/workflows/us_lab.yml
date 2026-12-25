@@ -2,7 +2,7 @@ name: 미장 연구용 과거 자료
 on:
   workflow_dispatch:
     inputs:
-      kind: {description: "px / sec / facts / insider / nasdaq / finra / macro / finsaber (쉼표로 여러 개, 따로따로 동시에 받음)", default: "px,sec"}
+      kind: {description: "px / px2 / finra / macro / finsaber / news / filings (쉼표로 여러 개, 따로따로 동시에 받음)", default: "px,sec"}
 permissions: {contents: write}
 jobs:
   plan:
@@ -24,7 +24,11 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: 모으기
         env: {KIND: "${{ matrix.kind }}"}
-        run: python -u lab/us_fetch.py "$KIND" "$RUNNER_TEMP/o"
+        run: |
+          case "$KIND" in
+            news|filings) python -u lab/us_text.py "$KIND" "$RUNNER_TEMP/o" ;;
+            *) python -u lab/us_fetch.py "$KIND" "$RUNNER_TEMP/o" ;;
+          esac
       - name: uslab 브랜치에 저장(기록을 쌓지 않고 바뀐 파일만 갈아 끼움)
         env: {TOKEN: "${{ github.token }}"}
         run: |
