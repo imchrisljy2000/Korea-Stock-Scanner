@@ -1219,9 +1219,13 @@ def test_shadow_models_match_columns():
     F.update(shadow.money({}, list("abcd"), np.ones(m) * 1e12, "2026-12-18", {}))
     F.update(has_dart=np.ones(m), dow=np.ones(m), crank=np.ones(m))       # crank는 급락 점수의 순위로 build에서 넣음
     from scanner import model
-    assert set(meta) == {"crash", "surge", "good", "target", "read", "trade", "safe", "risk"}
+    assert set(meta) == {"crash", "surge", "good", "target", "read", "trade", "safe", "risk", "outcome"}
     for k, v in meta.items():
-        assert set(v["cols"]) <= set(model.FEATURES if k == "trade" else F) and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
+        have = set(model.FEATURES if k == "trade" else F)
+        if k == "outcome":                                               # 차트(이름 그대로) + 공시·재무(p_) + 수급(s_)
+            have = set(model.FEATURES) | {"p_" + c for c in F} | {"s_" + w + d for w in shadow.WHO for d in ("1", "5", "20")} | {"s_" + x for x in ("fo5", "fo20", "both5", "both20", "acc", "ss5", "ssd")}
+            assert v["lag"] == 1                                         # 15시 43분에도 아는 전날까지의 수급만
+        assert set(v["cols"]) <= have and all((shadow.HERE / f).exists() for fs in v["files"].values() for f in fs)
 
 
 def test_shadow_filings_ranges(tmp_path, monkeypatch):
@@ -1346,6 +1350,42 @@ def test_shadow_tries_are_recorded_apart():
     assert D["gate"]["swing"] == ["000010", "000020"] and shadow.tries(dict(gate={}, picks={}), {}) == dict(order=dict(now=[], new=[], hot=[]), read={})
 
 
+def test_flow_table_matches_research(tmp_path):
+    """수급 변수는 연구 코드(fl6.py)와 같은 식이어야 하고, lag=1이면 하루 전에 알던 값과 같아야 합니다."""
+    from types import SimpleNamespace
+    from scanner import shadow
+    g = np.random.default_rng(1)
+    days = pd.bdate_range("2026-07-01", periods=70).strftime("%Y-%m-%d")
+    codes = ["000010", "000020", "000030"]
+    A = pd.DataFrame(g.uniform(1e9, 9e9, (70, 3)), days, codes)
+    t = pd.DataFrame([(d.replace("-", ""), c, *g.integers(-900, 900, 7), g.normal() * 1e8, 1., g.uniform(0, 9)) for d in days for c in codes],
+                     columns=["d", "c", "fr", "org", "ind", "tr", "pe", "pen", "corp", "prog", "ss", "ssr"])
+    t = t[~((t.c == codes[1]) & (t.d >= days[-3].replace("-", "")))]                    # 두 번째 종목은 마지막 사흘 자료가 없음
+    t.loc[t.c == codes[2], ["fr", "org", "ind"]] = np.where(np.arange((t.c == codes[2]).sum())[:, None] == 68, 0, t.loc[t.c == codes[2], ["fr", "org", "ind"]])     # 거래가 없던 날
+    (tmp_path / "d").mkdir(); (tmp_path / "hist").mkdir()
+    old = days[30].replace("-", "")
+    t[t.d < old].to_csv(tmp_path / "hist" / "b1.csv.gz", index=False)
+    for d, x in t[t.d >= old].groupby("d"):
+        x.to_csv(tmp_path / "d" / f"{d}.csv.gz", index=False)
+    m = SimpleNamespace(px=dict(Close=A, Amount=A), dates=list(days))
+    G = {k: t.pivot(index="d", columns="c", values=k).reindex([d.replace("-", "") for d in days]).values * (1 if k in ("prog", "ssr") else 1e6) for k in ("fr", "org", "ind", "pen", "prog", "ssr")}
+    dead = (G["fr"] == 0) & (G["org"] == 0) & (G["ind"] == 0)
+    for v in G.values(): v[dead] = np.nan
+    R = lambda a, w: pd.DataFrame(a).rolling(w, min_periods=max(3, w * 3 // 5)).sum().values
+    for lag in (0, 1):
+        S, k = shadow.flow_table(tmp_path, m, lag), -1 - lag
+        for w in (5, 20):
+            for who in ("fr", "pen", "prog"):
+                np.testing.assert_allclose(S[f"{who}{w}"], (R(G[who], w) / R(A.values, w))[k], rtol=1e-9)
+        np.testing.assert_allclose(S["org1"], (G["org"] / A.values)[k])
+        np.testing.assert_allclose(S["acc"], (R(G["fr"] + G["org"], 5) / R(A.values, 5) - R(G["fr"] + G["org"], 20) / R(A.values, 20))[k], rtol=1e-9)
+        both = np.where(np.isfinite(G["fr"]), (G["fr"] > 0) & (G["org"] > 0), np.nan)
+        np.testing.assert_allclose(S["both20"], R(both, 20)[k])
+        q = pd.DataFrame(G["ssr"])
+        np.testing.assert_allclose(S["ssd"], (q.rolling(5, min_periods=3).mean() - q.rolling(60, min_periods=30).mean()).values[k], rtol=1e-9)
+    assert np.isnan(shadow.flow_table(tmp_path, m)["fr1"][1]) and np.isnan(shadow.flow_table(tmp_path, m)["fr5"][1])
+
+
 def test_calm_label_only_for_low_risk_leads(monkeypatch, tmp_path):
     """'급락 위험 낮음'은 그날 볼 만한 종목 중 위험이 낮은 3분의 1에 든 주도 테마 추천에만 붙고, 날짜가 다르면 붙지 않습니다."""
     from types import SimpleNamespace
@@ -1386,6 +1426,13 @@ def test_trade_outcome_order_is_only_recorded(monkeypatch):
     r = shadow.traded(None, D, fin, dict(trade=dict(cols=["a"], m=dict(p=[up]))))
     assert codes[0] not in r["swing"] + r["lead"] and codes[7] not in r["swing"] and len(r["swing"]) == 4 and len(r["lead"]) == 3
     assert r["now"] == dict(swing=codes[:2] + codes[5:7], lead=codes[2:5]) and D["gate"]["swing"] == codes[:2] and shadow.traded(None, D, fin, {}) == {}
+    # 매매 결과로 배운 순위 2: 지금 순위(now), 반씩 더한 것(new), 새 모델만(only)을 나란히 남김
+    m = SimpleNamespace(px=dict(Close=pd.DataFrame([[1.] * 8], columns=codes)), dates=["2026-12-24"])
+    pick = SimpleNamespace(predict=lambda x: x[:, 1])
+    v = dict(outcome=dict(cols=["a", "p_x"], m=dict(p=[pick, pick])))
+    r = shadow.outcome(m, D, dict(x=np.array([0, 9, 1, 2, 3, 4, 5, 8.])), None, fin, v)
+    assert r["now"]["swing"] == codes[1:7] and r["only"]["swing"] == [codes[1], *codes[6:1:-1]] and r["new"]["swing"][0] == codes[1]
+    assert set(r["new"]["swing"]) == set(codes[1:7]) and len(r["new"]["lead"]) == 6 and shadow.outcome(m, D, {}, None, fin, {}) == {}
     s = pd.DataFrame(dict(c=codes[:6], safe=[9., 1, 2, 5, 4, 3]))                   # 급락 위험이 낮은 스윙: 점수가 없는 종목은 0점, 적자·경고는 뺌
     r = shadow.safest(None, D, fin, s)
     assert r["pick"] == [codes[3], codes[4]] and dict(r["pool"])[codes[6]] == 0 and codes[0] not in dict(r["pool"]) and codes[7] not in dict(r["pool"]) and shadow.safest(None, D, fin, s[["c"]]) == {}

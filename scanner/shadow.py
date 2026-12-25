@@ -415,6 +415,67 @@ def safest(m: data.Market, D: dict, fin: dict, s: pd.DataFrame, n: int = 20) -> 
     return dict(pick=[c for c, _ in sorted(top, key=lambda x: -x[1])[:2]], pool=top)
 
 
+WHO = ("fr", "org", "ind", "pen", "tr", "pe", "prog")      # 외국인·기관·개인·연기금·투신·사모(백만 원), 프로그램(원)
+
+
+def flow_table(fdir: Path, m: data.Market, lag: int = 0) -> dict[str, np.ndarray]:
+    """마지막 날(lag=1이면 그 전 거래일)까지 알던 수급 변수: 순매수/거래대금 1·5·20일, 함께 산 날, 공매도 비중. 연구 코드(fl6.py)와 같은 식."""
+    codes, days = list(m.px["Close"].columns), [str(d)[:10].replace("-", "") for d in m.dates]
+    days = days[:len(days) - lag][-60:]
+    use = ["d", "c", "fr", "org", "ind", "pen", "tr", "pe", "prog", "ssr"]
+    read = lambda f: pd.read_csv(f, usecols=use, dtype={"d": str, "c": str})
+    got = [read(f) for f in (fdir / "d" / f"{d}.csv.gz" for d in days) if f.exists()]
+    if len(got) < len(days):                             # 하루 파일이 없는 옛날은 과거치 묶음에서
+        got = [x[x.d.isin(days)] for x in map(read, sorted((fdir / "hist").glob("*.csv.gz")))] + got
+    t = pd.concat(got, ignore_index=True).drop_duplicates(["d", "c"], keep="last")
+    t = t[t.d.isin(days) & t.c.isin(codes)]
+    G = {k: t.pivot(index="d", columns="c", values=k).reindex(index=days, columns=codes).to_numpy("float64") * (1 if k in ("prog", "ssr") else 1e6) for k in use[2:]}
+    dead = (G["fr"] == 0) & (G["org"] == 0) & (G["ind"] == 0)
+    for g in G.values():
+        g[dead] = np.nan
+    A = m.px["Amount"].to_numpy("float64")[:len(m.dates) - lag][-60:]
+
+    def add(a, w, least=None, mean=False):               # 끝에서 w일 합(또는 평균). 빈 날이 많으면 빈칸
+        x, n = a[-w:], np.isfinite(a[-w:]).sum(0)
+        v = np.nansum(x, 0) / (np.maximum(n, 1) if mean else 1)
+        return np.where(n >= (least or max(3, w * 3 // 5)), v, np.nan)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        S = {}
+        for k in WHO:
+            S[k + "1"], S[k + "5"], S[k + "20"] = G[k][-1] / A[-1], add(G[k], 5) / add(A, 5), add(G[k], 20) / add(A, 20)
+        S["fo5"], S["fo20"] = S["fr5"] + S["org5"], S["fr20"] + S["org20"]
+    both = np.where(np.isfinite(G["fr"]), (G["fr"] > 0) & (G["org"] > 0), np.nan)
+    S["both5"], S["both20"], S["acc"] = add(both, 5), add(both, 20), S["fo5"] - S["fo20"]
+    S["ss5"] = add(G["ssr"], 5, 3, True)
+    S["ssd"] = S["ss5"] - add(G["ssr"], 60, 30, True)
+    return {k: np.where(np.isfinite(v), v, np.nan) for k, v in S.items()}
+
+
+def outcome(m: data.Market, D: dict, F: dict, fdir: Path, fin: dict, meta: dict) -> dict:
+    """매매 결과로 배운 순위 2(연구용, 2026-12-28부터): 다음 날 시가에 사서 앱 규칙으로 판 결과가 '같은 날 비슷하게 출렁이는 종목들의 평균'보다 얼마나 나은지를 배운 모델.
+
+    지금 순위와 반씩 더합니다. 과거 시험(실제로 사는 꼴)에서 스윙 2종목 평균 1.04→1.20%(2020~23)·1.14→1.22%(2024~26), 주도 3종목 0.81→1.14%·1.04→1.20%,
+    승률은 73~76%로 비슷했습니다. 실전에서도 같은지 보려고 스윙 10·주도 6종목을 지금 순위의 것과 나란히 적습니다."""
+    from . import export, model
+    v = meta.get("outcome")
+    if not v:
+        return {}
+    f, tech = export.features(m), model.features(m)
+    group, _ = model.Peers(m, tech, export.universe(m, f)).at(-1)
+    t = model.score(tech, export.allowed(m, f)["swing"].iloc[-1], "swing", -1, group)
+    at = {c: k for k, c in enumerate(m.px["Close"].columns)}
+    rows = np.array([at[c] for c in t.index], int)
+    S = flow_table(fdir, m, v.get("lag", 0)) if any(k.startswith("s_") for k in v["cols"]) else {}
+    X = np.column_stack([F[k[2:]][rows] if k[:2] == "p_" else S[k[2:]][rows] if k[:2] == "s_" else model.matrix(tech, t.index, -1, [k])[:, 0] for k in v["cols"]])
+    pr = sum(pd.Series(b.predict(X), t.index).rank(pct=True) for b in v["m"]["p"]).rank(pct=True)
+    out, loss = {}, finance.losses(fin, D["asof"])
+    bad = [s[0] for s in D["stocks"] if s[15] and s[0] in t.index]
+    for nm, score in (("now", t.s.rank(pct=True)), ("new", t.s.rank(pct=True) + pr), ("only", pr)):
+        r = t.assign(s=score).sort_values("s", ascending=False).drop(index=bad)
+        out[nm] = dict(swing=[c for c in r.index if c not in loss][:10], lead=list(model.leaders(r, group, loss).index[:6]))
+    return out
+
+
 def run(fb: Path, site: Path) -> None:
     D = json.loads((site / "data.json").read_text(encoding="utf-8"))
     root, now = fb / "shadow", datetime.now(KST)
@@ -462,6 +523,13 @@ def run(fb: Path, site: Path) -> None:
         print("급락 위험이 낮은 스윙:", rec["try"]["safe"].get("pick"))
     except Exception as e:
         print("급락 위험이 낮은 스윙을 만들지 못함:", type(e).__name__, str(e)[:120])
+    try:
+        F, ok, common = today(m, D, f, fin, q)
+        seen = ok & common & (F["lam"] >= np.log10(3e9))         # 하루 거래대금 30억이 안 되는 종목은 배울 때도 공시·재무 칸이 비어 있었음
+        rec["try"]["outcome"] = outcome(m, D, {k: np.where(seen, v, np.nan) for k, v in F.items()}, fb, fin, models(["outcome"]))
+        print("매매 결과로 배운 순위 2:", {k: x["swing"][:2] + x["lead"][:3] for k, x in rec["try"]["outcome"].items()})
+    except Exception as e:
+        print("매매 결과로 배운 순위 2를 만들지 못함:", type(e).__name__, str(e)[:120])
     if check:
         out = root / "check.json"
     s.round(5).to_csv(out.with_suffix(".csv.gz"), index=False)
