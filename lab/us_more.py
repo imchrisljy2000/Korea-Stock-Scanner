@@ -94,6 +94,44 @@ def xpeek2(out: Path) -> None:
     lock(out, "xpeek2", json.dumps(got).encode())
 
 
+def xfinra(out: Path) -> None:
+    """날마다 장외 공매도 거래량, 지금은 없는 종목까지 모두(장외 거래 2만 주 이상)"""
+    import io
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    import pandas as pd
+
+    from us_fetch import table
+
+    def one(d):
+        fr = []
+        for f in (["CNMS"] if d >= "20180801" else ["FNSQ", "FNYX", "FNQC"]):
+            for k in range(3):
+                try:
+                    r = requests.get(f"https://cdn.finra.org/equity/regsho/daily/{f}shvol{d}.txt", headers=UA, timeout=40)
+                    if r.ok:
+                        x = pd.read_csv(io.StringIO(r.text), sep="|", dtype=str, on_bad_lines="skip")
+                        fr.append(pd.DataFrame(dict(s=x.Symbol, sv=pd.to_numeric(x.ShortVolume, errors="coerce"), se=pd.to_numeric(x.get("ShortExemptVolume"), errors="coerce"), tv=pd.to_numeric(x.TotalVolume, errors="coerce"))))
+                    break
+                except (requests.RequestException, ValueError, AttributeError, KeyError, TypeError):
+                    time.sleep(3 * (k + 1))
+        if not fr:
+            return None
+        g = pd.concat(fr).groupby("s", as_index=False).sum()
+        g = g[(g.tv >= 20000)]
+        g.insert(0, "d", int(d))
+        return g.astype({"sv": "float32", "se": "float32", "tv": "float32", "d": "int32"})
+    for a, b in (("2009-08-03", "2013-12-31"), ("2014-01-01", "2018-07-31"), ("2018-08-01", "2021-12-31"), ("2022-01-01", "2023-12-31"), ("2024-01-01", str(pd.Timestamp.now().date()))):
+        days = [d.strftime("%Y%m%d") for d in pd.bdate_range(a, b)]
+        with ThreadPoolExecutor(6) as ex:
+            got = [g for g in ex.map(one, days) if g is not None]
+        d = pd.concat(got, ignore_index=True)
+        d["s"] = d.s.astype("category")
+        print(a, len(got), len(d), d.s.nunique(), flush=True)
+        lock(out, f"xfin_{a[:4]}", table(d))
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
