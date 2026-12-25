@@ -26,6 +26,13 @@ def roll(a, w, q, f="mean"):
     return getattr(pd.DataFrame(a).rolling(w, min_periods=q), f)().to_numpy(np.float32, copy=True)
 
 
+def skew(a, w, q):
+    """치우침. 판다스의 rolling skew는 긴 표에서 값이 비는 종목이 생겨 직접 계산(짧은 표를 쓰는 앱과 긴 표를 쓰는 연구의 값이 같게)."""
+    m1, m2, m3 = (pd.DataFrame(np.asarray(a, np.float64) ** k).rolling(w, min_periods=q).mean().to_numpy() for k in (1, 2, 3))
+    v = m2 - m1 * m1
+    return np.where(v > 1e-10, (m3 - 3 * m1 * m2 + 2 * m1 ** 3) / np.maximum(v, 1e-10) ** 1.5, np.nan).astype(np.float32)
+
+
 def outcome(O, H, L, atr):
     """그날 고른 종목을 다음 날 시가에 사서 앱 규칙대로 판 결과(비용 전). 마지막 며칠은 빈칸."""
     e = sh(O, -1)
@@ -88,8 +95,8 @@ def price(px: dict, mc: np.ndarray):
     vm = pd.Series(mk).rolling(120, min_periods=90).var(ddof=0).to_numpy()
     yield "beta", (roll(r1 * mr, 120, 90) - roll(r1, 120, 90) * roll(mr, 120, 90)) / vm[:, None]
     yield "idvol", roll(xr, 60, 45, "std")
-    yield "skew60", roll(xr, 60, 45, "skew")
-    yield "skew120", roll(xr, 120, 90, "skew")
+    yield "skew60", skew(xr, 60, 45)
+    yield "skew120", skew(xr, 120, 90)
     s1 = roll(xr, 120, 90, "std")
     yield "rev120", roll(xr * sh(xr, 1), 120, 90) / (s1 * s1)
     yield "illiq", np.log(np.maximum(roll(np.abs(r1) / np.maximum(AM / 1e8, .01), 20, 15), 1e-6))

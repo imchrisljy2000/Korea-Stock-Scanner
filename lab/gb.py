@@ -93,10 +93,25 @@ def learn(A, y, B, sd):
         with torch.no_grad(): return np.concatenate([net(f(B[a:a + 50000])).numpy() for a in range(0, len(B), 50000)])
 
 
+def slim(b):
+    """모델 글에서 예측에 쓰지 않는 칸(나눌 때의 이득, 무게)을 0으로 줄이고, 칸 번호라 늘 .5인 경계값을 짧게. 예측이 같은지 부르는 쪽에서 확인"""
+    out = []
+    for x in b.model_to_string().split('\n'):
+        k, eq, v = x.partition('=')
+        if k == 'tree_sizes': continue
+        if k in ('split_gain', 'leaf_weight', 'internal_weight', 'internal_value'): x = k + '=' + ' '.join(['0'] * len(v.split()))
+        if k == 'threshold': x = k + '=' + ' '.join(f'{float(q):g}' if abs(float(q)) < 1e6 else q for q in v.split())
+        if k == 'leaf_value': x = k + '=' + ' '.join(f'{float(q):.6g}' for q in v.split())
+        out.append(x)
+    return '\n'.join(out)
+
+
 if os.getenv('FINAL'):      # 앱에 넣을 모델: 끝난 자료 전부로 배워 파일로 저장(나무 모델만)
-    import gzip
+    import gzip, lightgbm
     tr = np.flatnonzero(ok & (i <= i.max() - H)); A, y = mat(tr), T[tr].astype(np.float32); learn.D = None
-    for s in SD: learn(A, y, None, s); open(f'm_{spec}_{s}.txt.gz', 'wb').write(gzip.compress(learn.m.model_to_string().encode(), 9)); print('저장', s, round(time.time() - t0), flush=True)
+    for s in SD:
+        learn(A, y, None, s); txt = slim(learn.m); gap = np.abs(lightgbm.Booster(model_str=txt).predict(A[-20000:]) - learn.m.predict(A[-20000:])).max(); assert gap < 1e-6, gap
+        open(f'm_{spec}_{s}.txt.gz', 'wb').write(gzip.compress(txt.encode(), 9)); print('저장', s, round(time.time() - t0), '초', os.path.getsize(f'm_{spec}_{s}.txt.gz') // 1000, 'KB, 줄이기 전후 차이', gap, flush=True)
     json.dump(dict(spec=spec, cols=[names[q] for q in use], until=str(M['idx'][i[tr].max()]), rows=len(tr), mean=float(y.mean())), open(f'm_{spec}.json', 'w'), ensure_ascii=False); sys.exit()
 OUT, Z = {str(s): [] for s in SD}, []
 for a, b, c in BL:

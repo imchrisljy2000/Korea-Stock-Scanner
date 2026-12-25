@@ -26,8 +26,8 @@ def due(day: str) -> bool:
     return str(day)[:10] >= config.LEAD_FROM or bool(os.getenv("LEAD_NOW"))
 
 
-def flows(m: data.Market) -> dict[str, np.ndarray]:
-    """하루 전까지의 투자자별 순매수·프로그램·공매도 변수. 최근 자료가 많이 비면 오류를 냅니다."""
+def flows(m: data.Market) -> tuple[dict, np.ndarray, dict[str, np.ndarray]]:
+    """하루 전까지의 투자자별 순매수·프로그램·공매도: (날짜별 표, 거래대금, 변수). 최근 자료가 많이 비면 오류를 냅니다."""
     root, days = data.CACHE / "shadow" / "flow", [str(d)[:10].replace("-", "") for d in m.dates][:-1][-60:]
     if days[0] < FIRST and not shadow.pull("shadow/flow_base.csv.gz", root / "hist" / "base.csv.gz", keep=True):
         raise RuntimeError("옛 수급 묶음 없음")
@@ -37,16 +37,17 @@ def flows(m: data.Market) -> dict[str, np.ndarray]:
     lost = [d for d, ok in zip(new, got) if not ok]
     if len(lost) > 12 or sum(d in lost for d in days[-5:]) > 2:
         raise RuntimeError(f"수급이 {len(lost)}일 비어 있음")
-    return shadow.flow_table(root, m, 1)
+    raw = shadow.flow_raw(root, m, 1)
+    return *raw, shadow.flow_table(root, m, 1, raw)
 
 
 def prepare(K: dict, wide: data.Market) -> dict:
     """K: shadow.known()이 만든 변수. 모델과, 종목별 공시·재무·수급 칸."""
     v, F = shadow.models(["outcome"])["outcome"], K["F"]
     seen = K["ok"] & K["common"] & (F["lam"] >= np.log10(3e9))      # 하루 거래대금 30억이 안 되는 종목은 배울 때도 공시·재무 칸이 비어 있었음
-    S = flows(wide)
+    G, A, S = flows(wide)
     x = {k: np.where(seen, F[k[2:]], np.nan) if k[:2] == "p_" else S[k[2:]] for k in v["cols"] if k[:2] in ("p_", "s_")}
-    return dict(v=v, x=pd.DataFrame(x, K["codes"]))
+    return dict(v=v, x=pd.DataFrame(x, K["codes"]), flow=(G, A, S))
 
 
 def order(more: dict, tech, ok: pd.Series, group: pd.DataFrame, loss=frozenset(), out=()) -> tuple[pd.DataFrame, pd.DataFrame]:

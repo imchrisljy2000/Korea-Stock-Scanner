@@ -306,7 +306,10 @@ def known(m: data.Market, fin: dict | None = None) -> dict:
     if fin is None:
         fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
     F, ok, common = today(m, dict(themes=[]), f, fin, q)      # 테마 구성은 변수에 쓰지 않음
-    return dict(day=day, codes=list(m.px["Close"].columns), F=F, ok=ok, common=common, fresh=fresh)
+    codes, days = list(m.px["Close"].columns), [str(d)[:10] for d in m.dates[:-1]]      # late: 전 거래일까지 나온 공시와 재무만 아는 셈
+    late = {k: v for k, v in filed(f, [d.replace("-", "") for d in days], codes).items() if k[:2] == "d_"}
+    late |= {k: v for k, v in money(fin, codes, m.info.Marcap.reindex(codes).values.astype(float), days[-1], q).items() if k != "시총"}
+    return dict(day=day, codes=codes, F=F, ok=ok, common=common, fresh=fresh, late=late)
 
 
 CALM = 2 / 3                                             # 그날 볼 만한 종목 가운데 위험이 낮은 쪽 3분의 1
@@ -449,8 +452,8 @@ def safest(m: data.Market, D: dict, fin: dict, s: pd.DataFrame, n: int = 20) -> 
 WHO = ("fr", "org", "ind", "pen", "tr", "pe", "prog")      # 외국인·기관·개인·연기금·투신·사모(백만 원), 프로그램(원)
 
 
-def flow_table(fdir: Path, m: data.Market, lag: int = 0) -> dict[str, np.ndarray]:
-    """마지막 날(lag=1이면 그 전 거래일)까지 알던 수급 변수: 순매수/거래대금 1·5·20일, 함께 산 날, 공매도 비중. 연구 코드(fl6.py)와 같은 식."""
+def flow_raw(fdir: Path, m: data.Market, lag: int = 0) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    """(투자자별 순매수(원)와 공매도 비중 [60일 × 종목], 같은 날들의 거래대금). 마지막 날(lag=1이면 그 전 거래일)까지."""
     codes, days = list(m.px["Close"].columns), [str(d)[:10].replace("-", "") for d in m.dates]
     days = days[:len(days) - lag][-60:]
     use = ["d", "c", "fr", "org", "ind", "pen", "tr", "pe", "prog", "ssr"]
@@ -464,7 +467,12 @@ def flow_table(fdir: Path, m: data.Market, lag: int = 0) -> dict[str, np.ndarray
     dead = (G["fr"] == 0) & (G["org"] == 0) & (G["ind"] == 0)
     for g in G.values():
         g[dead] = np.nan
-    A = m.px["Amount"].to_numpy("float64")[:len(m.dates) - lag][-60:]
+    return G, m.px["Amount"].to_numpy("float64")[:len(m.dates) - lag][-60:]
+
+
+def flow_table(fdir: Path, m: data.Market, lag: int = 0, raw: tuple | None = None) -> dict[str, np.ndarray]:
+    """마지막 날(lag=1이면 그 전 거래일)까지 알던 수급 변수: 순매수/거래대금 1·5·20일, 함께 산 날, 공매도 비중. 연구 코드(fl6.py)와 같은 식. raw: flow_raw()의 결과."""
+    G, A = raw or flow_raw(fdir, m, lag)
 
     def add(a, w, least=None, mean=False):               # 끝에서 w일 합(또는 평균). 빈 날이 많으면 빈칸
         x, n = a[-w:], np.isfinite(a[-w:]).sum(0)
