@@ -2,6 +2,12 @@
 
 px : S&P 500·나스닥 100에 2005년 뒤 한 번이라도 있었던 종목, 앱의 미장 테마 종목, 지수·ETF의 일봉(야후 차트)
 sec: 미국 증권거래위원회(SEC) 공시 목록 — 실적 발표(8-K 2.02)를 비롯한 8-K와 10-Q·10-K의 접수 시각, 업종 번호
+facts: SEC 재무제표 숫자(처음 제출된 값과 제출일)
+insider: SEC 내부자 매매 신고(폼 4) 중 시장에서 사고판 것
+nasdaq: 나스닥 실적 달력의 지난 날짜들 — 실제 이익과 예상치
+finra: 미국 금융산업규제국(FINRA)의 날마다 공매도 거래량
+macro: 연준 FRED 지표, 시카고옵션거래소 변동성 지수, 켄 프렌치 교수의 요인 수익률
+finsaber: 야후에 없는(상장폐지) 종목을 메울 공개 연구용 일봉(허깅페이스 finsaber-team)
 명단은 lab/us_syms.json(github.com/fja05680/sp500, github.com/jmccarrell/n100tickers의 날짜별 편입 기록에서 만듦).
 결과는 연구하는 곳에서만 열 수 있게 공개 열쇠(lab/us_pub.pem)로 잠가 uslab 브랜치에 둡니다.
 
@@ -134,10 +140,174 @@ def sec(out: Path) -> None:
     lock(out, "secinfo", json.dumps([i for _, i in got if i]).encode())
 
 
+TAGS = """EarningsPerShareDiluted EarningsPerShareBasic Revenues RevenueFromContractWithCustomerExcludingAssessedTax RevenueFromContractWithCustomerIncludingAssessedTax
+SalesRevenueNet SalesRevenueGoodsNet NetIncomeLoss GrossProfit OperatingIncomeLoss CostOfRevenue CostOfGoodsAndServicesSold NetCashProvidedByUsedInOperatingActivities
+PaymentsToAcquirePropertyPlantAndEquipment Assets Liabilities StockholdersEquity AssetsCurrent LiabilitiesCurrent LongTermDebtNoncurrent LongTermDebt PaymentsForRepurchaseOfCommonStock
+PaymentsOfDividendsCommonStock PaymentsOfDividends EntityCommonStockSharesOutstanding WeightedAverageNumberOfDilutedSharesOutstanding ResearchAndDevelopmentExpense ShareBasedCompensation
+InventoryNet AccountsReceivableNetCurrent CashAndCashEquivalentsAtCarryingValue InterestExpense IncomeTaxExpenseBenefit DeferredRevenueCurrent ContractWithCustomerLiabilityCurrent
+RevenueRemainingPerformanceObligation""".split()
+
+
+def facts(out: Path) -> None:
+    def one(t):
+        s, c = t
+        r = sget(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c:010d}.json")
+        if not r:
+            return []
+        got = {}
+        for g in r.json().get("facts", {}).values():
+            for tag in TAGS:
+                for u, L in (g.get(tag, {}).get("units") or {}).items():
+                    for x in L:
+                        k = (tag, u, x.get("start") or "", x["end"])
+                        v = (x["filed"], x["val"], x.get("form"), x.get("fy"), x.get("fp"))
+                        if k not in got or v[0] < got[k][0]:
+                            got[k] = v
+        time.sleep(.2)
+        return [(s, *k, *v) for k, v in got.items()]
+    with ThreadPoolExecutor(3) as ex:
+        rows = [r for x in ex.map(one, ciks().items()) for r in x]
+    df = pd.DataFrame(rows, columns=["s", "tag", "unit", "start", "end", "filed", "val", "form", "fy", "fp"])
+    df["val"], df["fy"] = pd.to_numeric(df.val, errors="coerce").astype("float64"), pd.to_numeric(df.fy, errors="coerce")
+    print("재무", df.s.nunique(), "개 회사", len(df), "줄", flush=True)
+    lock(out, "facts", table(df.astype({k: "category" for k in ("s", "tag", "unit", "form", "fp")})))
+
+
+def insider(out: Path) -> None:
+    import zipfile
+    want, got = {str(c): s for s, c in ciks().items()}, []
+    for y in range(2006, 2027):
+        for q in range(1, 5):
+            z = None
+            for d in ("structureddata", "datastandardsinnovation"):
+                r = sget(f"https://www.sec.gov/files/{d}/data/insider-transactions-data-sets/{y}q{q}_form345.zip", 3)
+                if r:
+                    z = zipfile.ZipFile(io.BytesIO(r.content))
+                    break
+            if not z:
+                print("없음", y, q, flush=True)
+                continue
+            n = {Path(k).stem.upper(): k for k in z.namelist()}
+            rd = lambda k, c: pd.read_csv(z.open(n[k]), sep="\t", dtype=str, usecols=lambda x: x in c, on_bad_lines="skip")
+            a = rd("SUBMISSION", ["ACCESSION_NUMBER", "FILING_DATE", "ISSUERCIK", "DOCUMENT_TYPE"])
+            a["s"] = a.ISSUERCIK.str.lstrip("0").map(want)
+            a = a[a.s.notna()]
+            t = rd("NONDERIV_TRANS", ["ACCESSION_NUMBER", "TRANS_DATE", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE", "TRANS_ACQUIRED_DISP_CD", "SHRS_OWND_FOLWNG_TRANS"])
+            t = t[t.TRANS_CODE.isin(["P", "S"])]
+            o = rd("REPORTINGOWNER", ["ACCESSION_NUMBER", "RPTOWNERCIK", "RPTOWNER_RELATIONSHIP", "RPTOWNER_TITLE"]).drop_duplicates("ACCESSION_NUMBER")
+            got.append(a.merge(t, on="ACCESSION_NUMBER").merge(o, on="ACCESSION_NUMBER", how="left").drop(columns=["ISSUERCIK"]))
+            print(y, q, len(got[-1]), flush=True)
+    lock(out, "insider", table(pd.concat(got, ignore_index=True)))
+
+
+def nasdaq(out: Path) -> None:
+    H = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+
+    def one(d):
+        for k in range(4):
+            try:
+                r = requests.get("https://api.nasdaq.com/api/calendar/earnings", params=dict(date=d), headers=H, timeout=30)
+                rows = ((r.json() or {}).get("data") or {}).get("rows") or []
+                time.sleep(.25)
+                return [dict(x, d=d) for x in rows]
+            except (requests.RequestException, ValueError, AttributeError):
+                time.sleep(5 * (k + 1))
+        return None
+    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2007-01-01", pd.Timestamp.now())]
+    with ThreadPoolExecutor(2) as ex:
+        got = list(ex.map(one, days))
+    print("못 받은 날", sum(g is None for g in got), "빈 날", sum(g == [] for g in got), flush=True)
+    df = pd.DataFrame([r for g in got if g for r in g]).drop(columns=["name"], errors="ignore").astype(str)
+    print(len(df), list(df.columns), df.groupby(df.d.str[:4]).size().to_dict(), flush=True)
+    lock(out, "nasdaq", table(df))
+
+
+def finra(out: Path) -> None:
+    want = set(J["syms"]) | set(J["etf"]) | {s.replace(".", "/") for s in J["syms"]}
+
+    def one(d):
+        fr = []
+        for f in (["CNMS"] if d >= "20180801" else ["FNSQ", "FNYX", "FNQC"]):
+            for k in range(3):
+                try:
+                    r = requests.get(f"https://cdn.finra.org/equity/regsho/daily/{f}shvol{d}.txt", headers=UA, timeout=40)
+                    if r.ok:
+                        x = pd.read_csv(io.StringIO(r.text), sep="|", dtype=str, on_bad_lines="skip")
+                        x = x[x.Symbol.isin(want)]
+                        fr.append(pd.DataFrame(dict(s=x.Symbol, sv=pd.to_numeric(x.ShortVolume, errors="coerce"), tv=pd.to_numeric(x.TotalVolume, errors="coerce"))))
+                    break
+                except (requests.RequestException, ValueError, AttributeError, KeyError):
+                    time.sleep(3 * (k + 1))
+        if not fr:
+            return None
+        g = pd.concat(fr).groupby("s", as_index=False).sum()
+        g.insert(0, "d", int(d))
+        return g
+    days = [d.strftime("%Y%m%d") for d in pd.bdate_range("2009-08-03", pd.Timestamp.now())]
+    with ThreadPoolExecutor(6) as ex:
+        got = list(ex.map(one, days))
+    df = pd.concat([g for g in got if g is not None], ignore_index=True)
+    print("날", df.d.nunique(), len(df), df.groupby(df.d // 10000).d.nunique().to_dict(), flush=True)
+    df["s"] = df.s.astype("category")
+    lock(out, "finra", table(df))
+
+
+def macro(out: Path) -> None:
+    import zipfile
+    got = {}
+
+    def grab(name, u):
+        for k in range(3):
+            try:
+                r = requests.get(u, headers=UA, timeout=60)
+                if r.ok:
+                    got[name] = zipfile.ZipFile(io.BytesIO(r.content)) if u.endswith(".zip") else r.text
+                    if u.endswith(".zip"):
+                        got[name] = got[name].read(got[name].namelist()[0]).decode("latin1")
+                    print(name, len(got[name]), flush=True)
+                    return
+                print(name, r.status_code, flush=True)
+                return
+            except (requests.RequestException, ValueError) as e:
+                print(name, type(e).__name__, flush=True)
+                time.sleep(4)
+    for i in "DGS10 DGS2 DGS3MO T10Y2Y DFF BAMLH0A0HYM2 BAMLC0A0CM DBAA DAAA NFCI STLFSI4 ICSA DTWEXBGS DCOILWTICO T5YIE T10YIE USEPUINDXD WEI".split():
+        grab("fred_" + i, f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={i}&cosd=2000-01-01")
+    for i in "VIX VIX9D VIX3M VIX6M VVIX SKEW".split():
+        grab("cboe_" + i, f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{i}_History.csv")
+    for i in "equitypc totalpc indexpc".split():
+        grab("pc_" + i, f"https://cdn.cboe.com/resources/options/volume_and_call_put_ratios/{i}.csv")
+    ff = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
+    for n, f in dict(ff5="F-F_Research_Data_5_Factors_2x3_daily_CSV", mom="F-F_Momentum_Factor_daily_CSV", strev="F-F_ST_Reversal_Factor_daily_CSV", ind49="49_Industry_Portfolios_daily_CSV").items():
+        grab("ff_" + n, ff + f + ".zip")
+    lock(out, "macro", json.dumps(got).encode())
+
+
+def finsaber(out: Path) -> None:
+    fr = []
+    for y in range(2004, 2026):
+        for k in range(3):
+            try:
+                r = requests.get(f"https://huggingface.co/datasets/finsaber-team/FINSABER-V2-Data/resolve/main/price_daily/year={y}/part-000.parquet", headers=UA, timeout=180)
+                r.raise_for_status()
+                d = pd.read_parquet(io.BytesIO(r.content))
+                fr.append(d)
+                print(y, len(d), d.symbol.nunique(), flush=True)
+                break
+            except Exception as e:
+                print(y, type(e).__name__, flush=True)
+                time.sleep(5)
+    d = pd.concat(fr, ignore_index=True)
+    print(list(d.columns), len(d), d.symbol.nunique(), flush=True)
+    d["d"] = pd.to_datetime(d.date).dt.strftime("%Y%m%d").astype(int)
+    d = d.drop(columns=["date"]).astype({k: "float32" for k in ("open", "high", "low", "close", "adjusted_close")} | {"symbol": "category"})
+    lock(out, "finsaber", table(d))
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
-    for kind in sys.argv[1].split(","):
+    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber")]:
         t = time.time()
-        {"px": px, "sec": sec}[kind](o)
+        globals()[kind](o)
         print(kind, f"{time.time() - t:.0f}초", flush=True)
