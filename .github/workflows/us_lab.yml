@@ -1,0 +1,35 @@
+name: 미장 연구용 과거 자료
+on:
+  workflow_dispatch:
+    inputs:
+      kind: {description: "px(일봉) / sec(공시 시각)", default: "px,sec"}
+permissions: {contents: write}
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - name: 모으기
+        env: {KIND: "${{ github.event.inputs.kind }}"}
+        run: python -u lab/us_fetch.py "$KIND" "$RUNNER_TEMP/o"
+      - name: uslab 브랜치에 저장(기록을 쌓지 않고 바뀐 파일만 갈아 끼움)
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for n in 1 2 3 4 5; do
+            rm -rf "$RUNNER_TEMP/b"
+            if git clone -q --depth 1 -b uslab "$url" "$RUNNER_TEMP/b" 2>/dev/null; then cd "$RUNNER_TEMP/b"; old=$(git rev-parse HEAD)
+            else mkdir "$RUNNER_TEMP/b"; cd "$RUNNER_TEMP/b"; git init -q -b uslab; git remote add origin "$url"; old=""; fi
+            for f in "$RUNNER_TEMP"/o/*.00; do rm -f "$(basename "${f%.00}")".[0-9][0-9]; done
+            cp "$RUNNER_TEMP"/o/* .
+            git checkout -q --orphan next && git add -A && git commit -qm "미장 연구용 자료(잠금)"
+            git push -q --force-with-lease="uslab:${old}" origin next:uslab && exit 0
+            cd /; sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
