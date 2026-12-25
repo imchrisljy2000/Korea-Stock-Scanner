@@ -1675,6 +1675,18 @@ def test_surge_candidates_need_good_news_and_are_kept(market):
     assert surge.ready("2026-12-24", datetime(2026, 12, 25, 9)) and not surge.ready("2026-12-24", datetime(2026, 12, 24, 15, 43)) and surge.ready("2026-12-24", datetime(2026, 12, 24, 19, 7)) and surge.next_open("2026-12-24") == "2026-12-28"
 
 
+def test_surge_skips_stocks_with_fresh_big_bad_filings(monkeypatch):
+    """고르는 날까지 사흘 안에 큰 악재 공시가 나온 종목은 처음부터 뺍니다. 오래된 것, 정정, 가벼운 악재, 다음 거래일 공시는 그대로 둡니다."""
+    from types import SimpleNamespace
+    from scanner import surge
+    f = pd.DataFrame([["20261224", "A", "주요사항보고서(유상증자결정)", "1"], ["20261221", "B", "주요사항보고서(전환사채권발행결정)", "2"], ["20261220", "C", "주요사항보고서(유상증자결정)", "3"], ["20261224", "D", "[기재정정]주요사항보고서(유상증자결정)", "4"],
+                      ["20261223", "E", "최대주주변경", "5"], ["20261223", "F", "단일판매ㆍ공급계약체결", "6"], ["20261225", "G", "횡령ㆍ배임혐의발생", "7"], ["20261228", "H", "주요사항보고서(유상증자결정)", "8"]], columns=["d", "c", "t", "no"])
+    codes = list("ABCDEFGH"); days = pd.bdate_range("2026-05-01", "2026-12-24")
+    monkeypatch.setattr(surge.cells, "load", lambda n: dict(models={})); monkeypatch.setattr(surge.good, "features", lambda f, d, c, x: (pd.DataFrame(index=c), pd.Series(True, c), {}))
+    g = surge.prepare(pd.DataFrame(index=codes), f, SimpleNamespace(dates=[f"{d:%Y-%m-%d}" for d in days], px=dict(Close=pd.DataFrame(1., days, codes))))["gate"]
+    assert list(g.index[g]) == list("CDEFH") and surge.hurt(f, "2026-12-24") >= {"A", "B", "G"}
+
+
 def test_evening_surge_message_goes_out_once(monkeypatch, tmp_path):
     """저녁 급등 후보 알림: 새로 고른 저녁에 한 번만, 살 시간이 지나면 안 보내고, 그 뒤 큰 악재가 나온 종목만 다시 알립니다."""
     from datetime import datetime as dt

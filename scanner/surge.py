@@ -1,6 +1,8 @@
 """급등 후보(하루 3종목): 최근 한 달 안에 뚜렷한 호재 공시가 나온 종목 가운데, 10거래일 안에 +20%가 -10%보다 먼저 올 만한 것.
 
 - 후보: 공급계약·자사주 취득·무상증자·소각·특허·시설투자·기업가치 제고 공시가 20거래일 안에 나온 종목만.
+  고르는 날까지 사흘(달력) 안에 큰 악재 공시(유상증자·전환사채·횡령 등, 앱이 '사지 마세요'로 표시하는 것)가 나온 종목은 처음부터 뺌.
+  과거 추천의 1~2%가 그런 종목이었고(회당 +0.36%·+0.66%, 나머지는 +0.80%·+1.07%), 빼고 다음 순위로 채워도 전체 성적은 같았음.
 - 점수: 호재 50(공시의 종류, 나온 지 며칠인지, 발표한 날과 그 뒤 시장의 반응) + 차트 30(시세, 함께 움직이는 무리) + 수급 20(외국인·기관·연기금·공매도).
   갈래마다 모델 넷(+20%가 -10%보다 먼저, +15%가 -8%보다 먼저, 앱의 파는 규칙으로 닮은 종목보다 더 번 몫, 먼저 올지 여부)의 순위를 더함.
 - 과거: 하루 3종목 중 +20%가 먼저 온 것 22%(2020~23)·26%(2024~26), -10%가 먼저 온 것 38%·42%, 회당 +0.79%·+1.06%. 일곱 해 중 여섯 해가 플러스(2021년은 -0.1%).
@@ -16,10 +18,11 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import cells, config, good
+from . import cells, config, good, news as wire
 
 N, UP, DOWN, HOLD, BARS, LOOK = 3, .20, .10, 10, 44, 130
 OPEN = "18:30"                                           # 이 시각부터 그날 공시가 다 나온 것으로 봄
+HURT = 3                                                 # 이 날수(달력) 안에 나온 큰 악재 공시. 앱의 소식이 보여 주는 기간과 같음
 
 
 def next_open(day: str) -> str:
@@ -34,6 +37,12 @@ def ready(day: str, now) -> bool:
     return now.strftime("%Y-%m-%d") > day or now.strftime("%H:%M") >= OPEN
 
 
+def hurt(filed: pd.DataFrame, day: str) -> set[str]:
+    """고르는 날(day)까지 사흘 안에 큰 악재 공시가 나온 종목. 기준은 소식 칸(news.filed)과 같음."""
+    f = filed[filed.d >= (date.fromisoformat(day) - timedelta(HURT)).strftime("%Y%m%d")]
+    return {c for c, t in zip(f.c, f.t) if (k := wire.filed(t)) and k[0] < 0 and k[1] == 2}
+
+
 def prepare(W: pd.DataFrame, filed: pd.DataFrame, wide) -> dict:
     """W: cells.base()의 표, filed: 최근 공시 목록(d, c, t, no), wide: 1년 반 넘는 시세."""
     v, old = cells.load("surge"), cells.load("surge0")
@@ -45,7 +54,7 @@ def prepare(W: pd.DataFrame, filed: pd.DataFrame, wide) -> dict:
     lost = [c for m in (v, old) for x in m["models"].values() for c in x["cols"] if c[:2] not in ("t_", "g_") and c not in W]
     if lost:
         raise RuntimeError(f"변수 없음: {lost[:3]}")
-    return dict(v=v, old=old, W=W, gate=gate, said=said)
+    return dict(v=v, old=old, W=W, gate=gate & ~gate.index.isin(list(hurt(f, day))), said=said)
 
 
 def pick(more: dict, tech, ok: pd.Series, group: pd.DataFrame, out=()) -> tuple[list[dict], list[str]]:
