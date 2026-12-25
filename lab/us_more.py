@@ -132,6 +132,28 @@ def xfinra(out: Path) -> None:
         lock(out, f"xfin_{a[:4]}", table(d))
 
 
+def xins(out: Path) -> None:
+    """내부자 매매 신고(폼 4) 가운데 시장에서 사고판 것. ZipLime/insider-trading(Apache-2.0, 원자료는 SEC EDGAR), 접수 시각 기준"""
+    import duckdb
+    from huggingface_hub import snapshot_download
+
+    from us_fetch import table
+    p = snapshot_download("ZipLime/insider-trading", repo_type="dataset", allow_patterns=["data/transactions/*", "data/transactions/**"], local_dir="/tmp/zl", max_workers=8)
+    con = duckdb.connect()
+    src = f"read_parquet('{p}/data/transactions/*/*/*.parquet', union_by_name=true, hive_partitioning=true)"
+    c = con.sql(f"describe select * from {src}").df()
+    print(c[["column_name", "column_type"]].astype(str).values.tolist(), flush=True)
+    print(con.sql(f"select transaction_code, table_number, count(*) n from {src} group by 1,2 order by 3 desc limit 12").df(), flush=True)
+    have = set(c.column_name)
+    want = [k for k in "ticker ticker_raw issuer_cik insider_cik transaction_code transaction_date knowledge_date shares price transaction_value shares_owned_after primary_role officer_title is_10b5_1 price_quality quality_flags amendment_status form_type revision is_director is_officer is_ten_percent_owner is_ceo is_cfo knowledge_estimated".split() if k in have]
+    d = con.sql(f"select {','.join(want)} from {src} where transaction_code in ('P','S') and cast(table_number as varchar)='1'").df()
+    print(len(d), d.head(3).astype(str).to_dict("list"), flush=True)
+    for k in d.columns:
+        if d[k].dtype == object or str(d[k].dtype).startswith("str"):
+            d[k] = d[k].astype(str).astype("category")
+    lock(out, "xins", table(d))
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
