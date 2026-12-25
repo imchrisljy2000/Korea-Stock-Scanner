@@ -121,6 +121,8 @@ if CFG.startswith("lgb"):
         ok &= hot[i] > 0
     if "w" in md:
         w = np.where(hot[i] > 0, 3., 1.)
+    if "c" in md:
+        w = .5 ** ((i.max() - i) / 1008.)
     if "g" in md:
         ok &= load("amt") >= np.log10(5e7)
     if "m" in md:
@@ -152,8 +154,6 @@ if CFG.startswith("lgb"):
             u &= i >= hi - 252 * 7
         k = np.flatnonzero(u)
         d = D.subset(k)
-        if "c" in md:
-            d.set_weight(.5 ** ((hi - i[k]) / 1008.))
         m = lgb.train(P | dict(seed=q + 100 * SEED), d, n)
         te = np.flatnonzero(yr == q)
         p[te] = m.predict(X[te])
