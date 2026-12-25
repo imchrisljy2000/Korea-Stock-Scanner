@@ -2,7 +2,7 @@
 
 probe   : 각 자료를 받을 수 있는지, 언제까지 거슬러 올라가는지 확인
 small   : 증시 자금, 증권사 목표가, 넥스트레이드 아침 가격, 늘어난 주식, 의무보유, 추정 실적
-big     : 대차 거래, 뉴스 제목, 신용 잔고 (수급 과거치가 끝난 뒤에 시작)
+big     : 대차 거래, 신용 잔고, 뉴스 제목 (수급 과거치가 끝난 뒤에 시작)
 insider : 임원·대주주 매매, 5% 지분 변동(전자공시)
 결과는 xdata 브랜치에 종류마다 폴더 하나로 쌓입니다. 증권사에서 받은 것은 잠가서(.box) 올립니다.
 
@@ -334,7 +334,7 @@ def more() -> None:
             o.write("more=1\n")
 
 
-GROUP = dict(small=["opinion", "nxt", "listing", "deposit", "estimate"], big=["loan", "titles", "credit"])
+GROUP = dict(small=["opinion", "nxt", "listing", "deposit", "estimate"], big=["loan", "credit", "titles"])      # 신용은 2018년부터 있어 두 기간을 모두 시험할 수 있으므로, 2022년 6월부터뿐인 제목보다 먼저
 
 
 def main(kind: str, fb: Path) -> None:
