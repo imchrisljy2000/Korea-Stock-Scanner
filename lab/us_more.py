@@ -183,6 +183,42 @@ def xpeek3(out: Path) -> None:
     lock(out, "xpeek3", json.dumps(got).encode())
 
 
+def xzip(out: Path) -> None:
+    """ZipLime(Apache-2.0, 원자료는 SEC EDGAR)의 시점별 자료: 회사 번호와 기호의 짝, 8-K 항목별 접수 시각, 보고된 그대로의 재무, 기관 보유(13F) 요약"""
+    import duckdb
+    from huggingface_hub import snapshot_download
+
+    from us_fetch import table
+    con = duckdb.connect()
+
+    def get(ds, pat):
+        return snapshot_download(f"ZipLime/{ds}", repo_type="dataset", allow_patterns=[pat], local_dir=f"/tmp/{ds}", max_workers=8)
+
+    def cat(d):
+        for k in d.columns:
+            if d[k].dtype == object or str(d[k].dtype).startswith("str"):
+                d[k] = d[k].astype(str).astype("category")
+            elif str(d[k].dtype) == "float64":
+                d[k] = d[k].astype("float32")
+        return d
+    p = get("security-master", "data/*/*.parquet")
+    lock(out, "zid", table(cat(con.sql(f"select cik, value ticker, valid_from a, valid_to b, observations n, sources from '{p}/data/identifiers/*.parquet' where kind='ticker'").df())))
+    lock(out, "zcus", table(cat(con.sql(f"select cusip, ticker, cik, first_seen a, last_seen b, looks_like_fund fund, issuer_name nm from '{p}/data/cusip_map/*.parquet'").df())))
+    p = get("sec-8k-events", "data/items/*.parquet")
+    d = con.sql(f"select cik, item_code item, knowledge_date k, knowledge_estimated est from '{p}/data/items/*.parquet' where not is_amendment and item_code<>'9.01'").df()
+    print("8-K 항목", len(d), flush=True)
+    lock(out, "z8k", table(cat(d)))
+    p = get("company-fundamentals", "data/fundamentals_wide/**")
+    c = [x for x in con.sql(f"describe select * from read_parquet('{p}/data/fundamentals_wide/*/*.parquet', hive_partitioning=true)").df().column_name if x not in ("period_kind", "currency", "period_year", "shares_outstanding_quality", "filed_date", "comprehensive_income", "temporary_equity", "noncontrolling_interest", "net_income_to_noncontrolling")]
+    d = con.sql(f"select {','.join(c)} from read_parquet('{p}/data/fundamentals_wide/*/*.parquet', hive_partitioning=true) where currency='USD'").df()
+    print("재무", d.shape, flush=True)
+    lock(out, "zfun", table(cat(d)))
+    p = get("institutional-portfolio-13f", "data/features/**")
+    d = con.sql(f"select knowledge_date k, ticker, issuer_cik cik, period_of_report q, n_managers nm, n_new nn, n_exits nx, n_increased ni, n_decreased nd, pct_reported pr, shares_total sh, shares_change_qoq dq from read_parquet('{p}/data/features/*/*.parquet', hive_partitioning=true) where pct_reported>=0.6").df()
+    print("13F", d.shape, flush=True)
+    lock(out, "z13f", table(cat(d)))
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
