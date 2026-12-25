@@ -283,6 +283,23 @@ def macro(out: Path) -> None:
     lock(out, "macro", json.dumps(got).encode())
 
 
+def probe(out: Path) -> None:
+    """주소마다 응답이 오는지와 걸리는 시간만 봄"""
+    for n, u, h in [("야후", "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5d&interval=1d", UA), ("SEC 목록", "https://www.sec.gov/files/company_tickers.json", SEC),
+                    ("SEC 공시", "https://data.sec.gov/submissions/CIK0000320193.json", SEC), ("SEC 재무", "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json", SEC),
+                    ("SEC 내부자", "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/2012q1_form345.zip", SEC),
+                    ("FRED", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2024-01-01", UA), ("CBOE", "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv", UA),
+                    ("프렌치", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_daily_CSV.zip", UA),
+                    ("나스닥", "https://api.nasdaq.com/api/calendar/earnings?date=2012-01-24", UA)]:
+        t = time.time()
+        try:
+            r = requests.get(u, headers=h, timeout=30)
+            print(n, r.status_code, len(r.content), f"{time.time() - t:.1f}초", r.content[:150] if len(r.content) < 3000 or n == "나스닥" else "", flush=True)
+        except requests.RequestException as e:
+            print(n, type(e).__name__, f"{time.time() - t:.1f}초", flush=True)
+    (out / "probe.00").write_bytes(b"0")
+
+
 def finsaber(out: Path) -> None:
     fr = []
     for y in range(2004, 2026):
@@ -307,7 +324,7 @@ def finsaber(out: Path) -> None:
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
-    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber")]:
+    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber", "probe")]:
         t = time.time()
         globals()[kind](o)
         print(kind, f"{time.time() - t:.0f}초", flush=True)
