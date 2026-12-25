@@ -60,7 +60,7 @@ if CFG.startswith("fin:"):
         v[m < 50] = np.nan
         o[ii] = v
         return o
-    y, h = (frk(np.mean([frk(load(gl[0] + k)) for k in ("10", "20", "40")], 0)), 40) if gl in ("ZM", "YM") else (frk(load(gl)), int(gl[1:]))
+    y, h = (frk(np.mean([frk(load(gl[0] + k)) for k in ("10", "20", "40")], 0)), 40) if gl in ("ZM", "YM") else (frk(np.mean([frk(load(gl[0] + k)) for k in ("20", "40", "60")], 0)), 60) if gl in ("ZL", "YL") else (frk(load(gl)), int(gl[1:]))
     B = dict(objective="regression", learning_rate=.05, num_leaves=16, min_data_in_leaf=4000, feature_fraction=.2, bagging_fraction=.5, bagging_freq=1, lambda_l2=100, verbose=-1, num_threads=4, max_bin=63)
     P, n = dict(l=(B | dict(num_leaves=64, learning_rate=.02, min_data_in_leaf=1500, feature_fraction=.1), 900), X=(B | dict(extra_trees=True, num_leaves=128, learning_rate=.03, min_data_in_leaf=1500, feature_fraction=.15), 1200), L=(B | dict(num_leaves=192, learning_rate=.015, min_data_in_leaf=800, feature_fraction=.08), 1500))[tr]
     X = load("X")
