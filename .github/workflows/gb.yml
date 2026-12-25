@@ -8,7 +8,7 @@ on:
       rows: {description: "자료를 만들어 둔 실행 번호(비우면 새로 만듦)", default: ""}
       old: {description: "1이면 2001~2013년 시세만", default: ""}
       par: {description: "한꺼번에 돌릴 수", default: "14"}
-      final: {description: "1이면 끝난 자료 전부로 배워 모델 파일을 남김", default: ""}
+      final: {description: "1이면 끝난 자료 전부로, 해(예: 2025)를 적으면 그해까지로 배워 모델 파일을 남김", default: ""}
 permissions: {contents: read, actions: read}
 concurrency: {group: "gb-${{ github.run_id }}", cancel-in-progress: false}
 jobs:

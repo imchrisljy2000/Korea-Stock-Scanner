@@ -108,7 +108,9 @@ def slim(b):
 
 if os.getenv('FINAL'):      # 앱에 넣을 모델: 끝난 자료 전부로 배워 파일로 저장(나무 모델만)
     import gzip, lightgbm
-    tr = np.flatnonzero(ok & (i <= i.max() - H)); A, y = mat(tr), T[tr].astype(np.float32); learn.D = None
+    assert ln in ('lgb', 'ext')
+    last = i.max() if os.environ['FINAL'] == '1' else i[yr == int(os.environ['FINAL'])].max()      # 해를 적으면 그해까지만(검사한 모델과 똑같은 것을 앱에 넣을 때)
+    tr = np.flatnonzero(ok & (i <= last - H)); A, y = mat(tr), T[tr].astype(np.float32); learn.D = None
     for s in SD:
         learn(A, y, None, s); txt = slim(learn.m); gap = np.abs(lightgbm.Booster(model_str=txt).predict(A[-20000:]) - learn.m.predict(A[-20000:])).max(); assert gap < 1e-6, gap
         open(f'm_{spec}_{s}.txt.gz', 'wb').write(gzip.compress(txt.encode(), 9)); print('저장', s, round(time.time() - t0), '초', os.path.getsize(f'm_{spec}_{s}.txt.gz') // 1000, 'KB, 줄이기 전후 차이', gap, flush=True)
