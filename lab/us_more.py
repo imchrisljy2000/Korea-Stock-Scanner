@@ -156,6 +156,33 @@ def xins(out: Path) -> None:
     lock(out, "xins", table(d))
 
 
+def xpeek3(out: Path) -> None:
+    """ZipLime의 시점별 자료(8-K 항목, 재무, 13F, 종목 대조표)가 어떻게 생겼는지"""
+    import collections
+
+    import duckdb
+    con, got = duckdb.connect(), {}
+    con.sql("install httpfs; load httpfs;")
+    for ds in ("ZipLime/security-master", "ZipLime/sec-8k-events", "ZipLime/company-fundamentals", "ZipLime/institutional-portfolio-13f", "ZipLime/sec-fundamentals-pit"):
+        g = got[ds] = {}
+        t = tree(ds)
+        by = collections.defaultdict(list)
+        for x in t:
+            if x["path"].endswith(".parquet"):
+                by["/".join(x["path"].split("/")[:2])].append(x)
+        g["dirs"] = {k: (len(v), round(sum(x["size"] for x in v) / 1e6, 1), v[0]["path"], v[-1]["path"]) for k, v in by.items()}
+        print(ds, g["dirs"], flush=True)
+        for k, v in by.items():
+            u = f"{HF}/datasets/{ds}/resolve/main/{v[len(v) // 2]['path']}"
+            try:
+                g[k] = dict(cols=con.sql(f"describe select * from read_parquet('{u}')").df()[["column_name", "column_type"]].astype(str).values.tolist(), n=int(con.sql(f"select count(*) n from read_parquet('{u}')").df().n[0]), head=con.sql(f"select * from read_parquet('{u}') limit 3").df().astype(str).to_dict("list"))
+            except Exception as e:
+                g[k] = repr(e)[:300]
+        r = requests.get(f"{HF}/datasets/{ds}/resolve/main/README.md", headers=UA, timeout=60)
+        g["readme"] = r.text[:60000] if r.ok else str(r.status_code)
+    lock(out, "xpeek3", json.dumps(got).encode())
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
