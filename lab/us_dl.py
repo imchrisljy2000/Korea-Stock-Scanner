@@ -68,8 +68,10 @@ if CFG.startswith("fin:"):
     k = np.flatnonzero(np.isfinite(y) & ~etf & (gd < hi) & (gd % 4 == (q + SEED) % 2 * 2))
     te = np.flatnonzero(cal[gd] // 10000 == q)
     m = lgb.train(P | dict(seed=q + 100 * SEED), lgb.Dataset(X[k], y[k], params=dict(max_bin=63)), n)
-    np.savez_compressed(f"p_fin_{gl}_{tr}_{q}_{SEED}.npz", idx=te.astype(np.int32), p=m.predict(X[te]).astype(np.float32))
-    m.save_model(f"p_model_{gl}_{tr}_{q}_{SEED}.txt")
+    np.savez_compressed(f"p_fin_{gl}_{tr}_{q}_{SEED}.npz", idx=te.astype(np.int32), p=m.predict(X[te]).astype(np.float32) if len(te) else np.zeros(0, np.float32))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    from scanner.ustree import pack
+    np.savez_compressed(f"p_model_{gl}_{tr}_{q}.npz", **pack(m.model_to_string()))
     say("저장", CFG, q, "배움", len(k), "예측", len(te))
     sys.exit()
 CFG, KIND = CFG.split("@") if "@" in CFG else (CFG, "Y")          # 예: gru@Z → Z 정답으로
