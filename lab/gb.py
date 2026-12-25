@@ -11,12 +11,16 @@ D = os.getenv('GB', '.'); X = np.load(f'{D}/gb_X.npy', mmap_mode='r'); names = j
 lock, atr, amt = M['lock'], M['atr'], M['amt']; COST = .0043; Y0 = int(os.getenv('FROM', 2014)); TH = int(os.getenv('TH', os.cpu_count() or 2))
 MK = [c for c in names if c.startswith('t_m_')] + ['t_dow', 't_long_gap']
 FIN = ('마진', '부채', '익수익률', '순자산비', '이익성장', '매출성장')
-use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK) or ('q' in fs and c[0] == 'p' and c[2:4] != 'd_' and c[2:] not in FIN)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
+use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK) or ('q' in fs and c[0] == 'p' and c[2:4] != 'd_' and c[2:] not in FIN)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, co25m=25, co30m=30, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
 HX, HN = None, []
 if 'h' in fs:      # 호재 변수(2018년부터). 줄 순서는 gb_meta와 같고, 뒤에 더 있는 며칠은 빈칸
     HX = np.load(f'{D}/gbin/gf_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gf_cols.json')); HX[yr[:len(HX)] < 2018] = 255
     if fs == 'h': Y0 = max(Y0, 2018)
     if 'T' in TAG: k = [q for q, n in enumerate(HN) if not n.startswith(('h_fl_', 'h_ctcap'))]; HX, HN = HX[:, k], [HN[q] for q in k]      # 꼬리표 T: 공시 제목과 발표 뒤 반응만(원문 숫자 뺌)
+GATE, EXTRA, WG = None, {}, next((float(k[1:]) for k in TAG if k[0] == 'W'), 0.)
+if 'G' in TAG or WG or tg.rstrip('X') in ('co25m', 'co30m'):      # 꼬리표 G: 좁은 호재 공시가 20거래일 안에 있는 줄만 배움, W10: 그런 줄에 무게 10배. 25·30거래일 뒤 정답도 같은 파일에
+    e = np.load(f'{D}/gbin/y_extra.npz'); g = np.unpackbits(e['gate']).astype(bool); GATE = np.zeros(len(i), bool); n = min(len(g), len(i)); GATE[:n] = g[:n]
+    for k in ('co25', 'co30'): EXTRA['y_' + k] = np.r_[e[k], np.full(max(0, len(i) - len(e[k])), np.nan, np.float32)][:len(i)]
 fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw'); rng = np.random.default_rng(5)
 
 
@@ -37,18 +41,18 @@ def target():
         v = M['y_' + ('on' if tg == 'on' else tg[:3])].astype(np.float64); c = .1 if tg == 'on' else .2; v = np.clip(v, -c, c); return (v - pd.Series(v).groupby(i).transform('mean').values).astype(np.float32)
     if tg in ('onb', 'co5b'):
         v = M['y_' + ('on' if tg == 'onb' else 'co5')]; med = pd.Series(v).groupby(i).transform('median').values; return np.where(np.isfinite(v), (v > np.maximum(med, COST)).astype(np.float32), np.nan)
-    k = {'onm': 'on', 'idm': 'id', 'co10m': 'co10', 'co20m': 'co20', 'ym': 'y', 'yf': 'y', 'fp15m': 'fp15', 'fp20m': 'fp20', 'up10m': 'up10', 'fp20b': 'fp20', 'yrm': 'y', 'ywb': 'y', 'ybl': 'y', 'yfr': 'y', 'yfw': 'y', 'onr': 'on'}[tg]; v = M['y_' + k]
+    k = {'onm': 'on', 'idm': 'id', 'co10m': 'co10', 'co20m': 'co20', 'co25m': 'co25', 'co30m': 'co30', 'ym': 'y', 'yf': 'y', 'fp15m': 'fp15', 'fp20m': 'fp20', 'up10m': 'up10', 'fp20b': 'fp20', 'yrm': 'y', 'ywb': 'y', 'ybl': 'y', 'yfr': 'y', 'yfw': 'y', 'onr': 'on'}[tg]; v = EXTRA['y_' + k] if 'y_' + k in EXTRA else M['y_' + k]
     if tg in ('ywb', 'ybl', 'yfw'):      # 비용을 빼고 이겼는지 / 10% 넘게 잃었는지 / 실제로 사게 된 것만 이겼는지
         w = np.where(np.isfinite(v), ((v > COST) if tg != 'ybl' else (v <= -.10)).astype(np.float32), np.nan); return np.where(M['y_fill'] > 0, w, np.nan) if tg == 'yfw' else w
     if tg in ('yrm', 'onr', 'yfr'): v = v / np.clip(atr, .015, .12)      # 하루 평균 움직임으로 나눈 결과(위험을 같게 맞춘 수익)
     if tg == 'fp20b': return np.where(np.isfinite(v), (v >= .199).astype(np.float32), np.nan)
-    ok = np.isfinite(v) & ~lock & (yr >= Y0); return matched(v, ok, M['y_fill'] > 0 if tg in ('yf', 'yfr') else None)
+    ok = np.isfinite(v) & ~lock & (yr >= Y0) & (GATE if 'G' in TAG else True); return matched(v, ok, M['y_fill'] > 0 if tg in ('yf', 'yfr') else None)
 
 
 T = target()
 if fake and tg in ('on', 'co3dm', 'co5dm', 'onb', 'co5b', 'ywb', 'ybl', 'yfw', 'fp20b'):      # 무리 평균을 빼지 않는 정답의 가짜: 같은 날 닮은 종목끼리 섞음
-    z = np.flatnonzero(np.isfinite(T) & ~lock & (yr >= Y0)); G = groups(z); o1 = np.lexsort((rng.random(len(G)), G)); o0 = np.lexsort((np.arange(len(G)), G)); f = np.empty(len(G), np.float32); f[o0] = T[z][o1]; T = np.full(len(i), np.nan, np.float32); T[z] = f
-ok = np.isfinite(T) & ~lock & (yr >= Y0); print(spec, '변수', len(use) + len(HN), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
+    z = np.flatnonzero(np.isfinite(T) & ~lock & (yr >= Y0) & (GATE if 'G' in TAG else True)); G = groups(z); o1 = np.lexsort((rng.random(len(G)), G)); o0 = np.lexsort((np.arange(len(G)), G)); f = np.empty(len(G), np.float32); f[o0] = T[z][o1]; T = np.full(len(i), np.nan, np.float32); T[z] = f
+ok = np.isfinite(T) & ~lock & (yr >= Y0) & (GATE if 'G' in TAG else True); print(spec, '변수', len(use) + len(HN), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
 def mat(z):
     A = np.empty((len(z), len(use) + len(HN)), np.float32)
     for a in range(0, len(z), 200000):
@@ -68,7 +72,7 @@ def learn(A, y, B, sd):
             if k[0] == 'M': P['min_data_in_leaf'] = int(k[1:])
             if k[0] == 'B': P['lambda_l2'] = float(k[1:])
             if k[0] == 'E': P['learning_rate'] = float(k[1:]) / 1000
-        if learn.D is None: learn.D = lgb.Dataset(A, y, free_raw_data=False, params=dict(max_bin=63, min_data_in_leaf=P['min_data_in_leaf'], num_threads=TH))
+        if learn.D is None: learn.D = lgb.Dataset(A, y, weight=learn.w, free_raw_data=False, params=dict(max_bin=63, min_data_in_leaf=P['min_data_in_leaf'], num_threads=TH))
         m = lgb.train(P, learn.D, r); learn.m = m; return m.predict(B, num_threads=TH) if B is not None else None
     if ln == 'xgb':
         import xgboost as xgb
@@ -116,7 +120,7 @@ if os.getenv('FINAL'):      # 앱에 넣을 모델: 끝난 자료 전부로 배�
     import gzip, lightgbm
     assert ln in ('lgb', 'ext')
     last = i.max() if os.environ['FINAL'] == '1' else i[yr == int(os.environ['FINAL'])].max()      # 해를 적으면 그해까지만(검사한 모델과 똑같은 것을 앱에 넣을 때)
-    tr = np.flatnonzero(ok & (i <= last - H)); A, y = mat(tr), T[tr].astype(np.float32); learn.D = None
+    tr = np.flatnonzero(ok & (i <= last - H)); A, y = mat(tr), T[tr].astype(np.float32); learn.D = None; learn.w = np.where(GATE[tr], WG, 1.).astype(np.float32) if WG else None
     for s in SD:
         learn(A, y, None, s); txt = slim(learn.m); gap = np.abs(lightgbm.Booster(model_str=txt).predict(A[-20000:]) - learn.m.predict(A[-20000:])).max(); assert gap < 1e-6, gap
         open(f'm_{spec}_{s}.txt.gz', 'wb').write(gzip.compress(txt.encode(), 9)); print('저장', s, round(time.time() - t0), '초', os.path.getsize(f'm_{spec}_{s}.txt.gz') // 1000, 'KB, 줄이기 전후 차이', gap, flush=True)
@@ -124,9 +128,9 @@ if os.getenv('FINAL'):      # 앱에 넣을 모델: 끝난 자료 전부로 배�
 OUT, Z = {str(s): [] for s in SD}, []
 for a, b, c in BL:
     last = i[yr == a].max() if (yr == a).any() else -1; tr = np.flatnonzero(ok & (i <= last - H)); te = np.flatnonzero((yr >= b) & (yr <= c) & ~lock)
-    if len(tr) < 50000 or not len(te): continue
+    if len(tr) < (20000 if 'G' in TAG else 50000) or not len(te): continue
     if ln in ('cat', 'mlp') and len(tr) > 1500000: tr = np.sort(rng.choice(tr, 1500000, replace=False))
-    A, B, y = mat(tr), mat(te), T[tr].astype(np.float32); learn.D = None; Z.append(te)
+    A, B, y = mat(tr), mat(te), T[tr].astype(np.float32); learn.D = None; learn.w = np.where(GATE[tr], WG, 1.).astype(np.float32) if WG else None; Z.append(te)
     for s in SD: OUT[str(s)].append(np.asarray(learn(A, y, B, s), np.float32)); print(a, s, round(time.time() - t0), '초', '날마다 순위상관', round(float(pd.DataFrame(dict(i=i[te], p=OUT[str(s)][-1], t=T[te])).dropna().groupby('i').apply(lambda d: d.p.rank().corr(d.t.rank())).mean()), 4), flush=True)
     del A, B; learn.D = None; gc.collect()
 np.savez_compressed(f'p_{spec}.npz', z=np.concatenate(Z).astype(np.int32), **{k: np.concatenate(v) for k, v in OUT.items()}); print('끝', round(time.time() - t0))
