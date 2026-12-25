@@ -1399,12 +1399,107 @@ def test_calm_label_only_for_low_risk_leads(monkeypatch, tmp_path):
     monkeypatch.setattr(shadow, "today", lambda *a: (F, np.ones(9, bool), np.ones(9, bool)))
     monkeypatch.setattr(shadow, "models", lambda only: dict(risk=dict(cols=["a"], m=dict(p=[SimpleNamespace(predict=lambda x: x[:, 0])] * 5))))
     monkeypatch.delenv("DART_API_KEY", raising=False)
-    monkeypatch.setattr(shadow.requests, "get", lambda u, timeout: SimpleNamespace(content=b"d,c,t,no\n20261224,000010,x,1\n" if u.endswith("csv") else b'{"rows": {}}', raise_for_status=lambda: None))
+    monkeypatch.setattr(shadow.requests, "get", lambda u, timeout: SimpleNamespace(content=b"d,c,t,no\n20261224,000010,x,1\n" if u.endswith("csv") else b'{"rows": {}}', status_code=200, raise_for_status=lambda: None))
     D = dict(asof="2026-12-24", gate=dict(lead=[codes[0], codes[5]]), picks=dict(lead=[codes[0], codes[2], codes[3], codes[8]]))
     assert shadow.calm(D) == [codes[0], codes[2]]
     assert shadow.calm(D | dict(asof="2026-12-23")) == []
-    src = Path(scan.__file__).read_text(encoding="utf-8")
-    assert src.index('result["themes"] =') < src.index("shadow.calm(result)")                               # 위험 계산은 테마 표가 있어야 함
+    # 오늘 공시를 받지 못하면(오늘 악재를 모름) 표시하지 않음. 변수 자체는 어젯밤 목록으로 만들어짐
+    monkeypatch.setenv("DART_API_KEY", "x")
+    def fail(*a): raise RuntimeError("공시 목록 800")
+    monkeypatch.setattr(shadow, "filings", fail)
+    K = shadow.known(m, {}); assert K["day"] == "2026-12-24" and K["fresh"] is False
+    with pytest.raises(RuntimeError):
+        shadow.calm(D, K)
+
+
+def test_research_files_are_checked_before_saving(monkeypatch, tmp_path):
+    """받다가 깨진 파일은 저장하지 않고, 없는 파일은 False, 받아 둔 것은 다시 받지 않습니다."""
+    import gzip
+    from types import SimpleNamespace
+    from scanner import shadow
+    asked = []
+    def get(u, timeout):
+        asked.append(u); return SimpleNamespace(status_code=404 if "none" in u else 200, content=gzip.compress(b"d,c") if "good" in u else b"broken", raise_for_status=lambda: None)
+    monkeypatch.setattr(shadow.requests, "get", get)
+    assert shadow.pull("d/good.csv.gz", tmp_path / "a" / "g.gz") and (tmp_path / "a" / "g.gz").exists()
+    assert shadow.pull("d/good.csv.gz", tmp_path / "a" / "g.gz", keep=True) and len(asked) == 1
+    assert shadow.pull("d/none.csv.gz", tmp_path / "n.gz") is False
+    with pytest.raises(OSError):
+        shadow.pull("d/bad.csv.gz", tmp_path / "b.gz")
+    assert not (tmp_path / "b.gz").exists() and len(asked) == 5
+
+
+def fake_more(market, names=("ret5", "p_ret5", "s_fr5")):
+    """주도 테마 새 순서용 가짜 자료: 모델은 수급 칸이 클수록 좋게 봄."""
+    from types import SimpleNamespace
+    codes = list(market.px["Close"].columns); x = pd.DataFrame(dict(p_ret5=np.nan, s_fr5=np.arange(len(codes))[::-1] / 100.), codes)
+    def predict(X, pred_contrib=False):
+        X = np.nan_to_num(X); return np.column_stack([X * [0, 0, 1], np.zeros(len(X))]) if pred_contrib else X[:, 2]
+    return dict(v=dict(cols=list(names), m=dict(p=[SimpleNamespace(predict=predict)] * 5)), x=x)
+
+
+def test_new_theme_order_mixes_both_ranks(market, monkeypatch):
+    """새 순서는 스윙 순위와 새 모델 순위를 반씩 더하고, 후보 조건과 3종목은 그대로이며, 경고 종목은 먼저 빼고 채웁니다."""
+    from scanner import lead
+    monkeypatch.setitem(model.CAL["lead"], "rank20", .3); monkeypatch.setitem(model.CAL["lead"], "rank5", .2)
+    old, new = export.scan(market), export.scan(market, more=fake_more(market), past={})
+    assert old["by"] == 1 and new["by"] == 2 and old["lead0"] == [] and new["lead0"] == old["gate"]["lead"] and len(old["gate"]["lead"]) == 3
+    f, tech = export.features(market), model.features(market); group, _ = model.Peers(market, tech, export.universe(market, f)).at(-1)
+    t = model.score(tech, export.allowed(market, f)["swing"].iloc[-1], "swing", -1, group); s = t.s.rank(pct=True) + fake_more(market)["x"].s_fr5.reindex(t.index).rank(pct=True)
+    want = [c for c in s.sort_values(ascending=False).index if group.p_rank20[c] > .3 and group.p_rank5[c] > .2]
+    assert new["picks"]["lead"] == want[:config.RESERVE_N] and new["gate"]["lead"] == want[:3] and new["gate"]["swing"] == old["gate"]["swing"] and new["gate"]["overnight"] == old["gate"]["overnight"]
+    assert [new["detail"][c]["lead"]["pr"] for c in want[:4]] == [round(100 * model.CAL["lead2"]["win"][k], 1) for k in (0, 0, 0, 1)]
+    assert new["valid"]["lead"] == model.CAL["valid"]["lead2"] and old["valid"]["lead"] == model.CAL["valid"]["lead"] and "lead2" not in new["valid"] and "lead2" not in old["valid"]
+    warned = export.scan(market, warnings={want[1]: "투자경고"}, more=fake_more(market), past={})
+    assert warned["gate"]["lead"] == [want[0], want[2], want[3]]
+    why = new["detail"][want[0]]["lead"]["why"]; assert 0 < len(why) <= 6 and all(isinstance(a, str) and isinstance(b, float) for a, b in why)
+    assert any("외국인이" in a for a, _ in why)                 # 수급 칸도 이유에 나옴
+    day = str(market.dates[-20])[:10]; past = {day: [want[0]]}      # 지난 성적은 그날 고른 종목 그대로 채점
+    n = export.scan(market, more=fake_more(market), past=past)["perf"]["lead"]; assert n["n"] <= 1 and all(r[0] == day and r[1] == want[0] for r in n["recent"])
+    json.dumps(new, allow_nan=False)
+    assert not lead.due("2026-12-24") and lead.due("2026-12-28") and lead.due("2027-01-04")
+
+
+def test_every_model_column_has_a_plain_reason():
+    from scanner import lead
+    cols = json.loads((Path(model.__file__).parent / "assets" / "shadow" / "meta.json").read_text(encoding="utf-8"))["outcome"]["cols"]
+    assert not [k for k in cols if not (k in lead.SAME or k in lead.GROUP or k in lead.SAY or k.removeprefix("r_") in model.SAY)]
+    assert all(k in model.SAY for k in lead.SAME.values()) and all(ks[1] in cols for ks in lead.FILED)
+
+
+def test_flows_for_the_new_order(monkeypatch, tmp_path):
+    """하루 수급은 어제까지만 보고, 최근 자료가 많이 비면 예전 순서로 돌아가도록 오류를 냅니다."""
+    from types import SimpleNamespace
+    from scanner import lead
+    days = [str(d)[:10] for d in pd.bdate_range("2026-10-01", "2027-01-08")]; m, asked, lost = SimpleNamespace(dates=days), [], set()
+    monkeypatch.setattr(lead.data, "CACHE", tmp_path); monkeypatch.setattr(lead.shadow, "flow_table", lambda root, mm, lag: dict(lag=lag))
+    monkeypatch.setattr(lead.shadow, "pull", lambda n, to, keep=False: (asked.append((n, keep)), n not in lost)[1])
+    assert lead.flows(m) == dict(lag=1)
+    names = [n for n, _ in asked]; assert "shadow/flow_base.csv.gz" in names and "d/20270107.csv.gz" in names and "d/20270108.csv.gz" not in names and "d/20261210.csv.gz" not in names
+    assert not dict(asked)["d/20270107.csv.gz"] and dict(asked)["d/20261214.csv.gz"]                         # 최근 이틀 것만 다시 받음
+    lost |= {"d/20270107.csv.gz", "d/20270106.csv.gz"}; assert lead.flows(m)
+    lost |= {"d/20270105.csv.gz"}
+    with pytest.raises(RuntimeError):
+        lead.flows(m)
+
+
+def test_old_theme_order_is_kept_beside_the_new_one(market, monkeypatch):
+    """새 순서로 고른 날은 예전 순서의 3종목도 적어 채점하되, 앱 성적과 화면에는 넣지 않습니다. 밤에 다시 계산해도 보낸 때의 것을 지킵니다."""
+    monkeypatch.setitem(model.CAL["lead"], "rank20", .3); monkeypatch.setitem(model.CAL["lead"], "rank5", .2)
+    r = export.scan(market, more=fake_more(market), past={}); rec = dict(days=[], rows=[]); day = datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16)
+    keep = r["picks"]["lead"][3:6]; scan.pin(r, dict(day=r["asof"], lead=keep, swing=[], lead0=keep[:1], by=2))
+    assert r["gate"]["lead"] == keep and r["lead0"] == keep[:1] and r["by"] == 2
+    assert record.add(rec, r, day)
+    a, b = ([x for x in rec["rows"] if x["k"] == k] for k in ("lead", "lead0"))
+    assert [x["c"] for x in a] == keep and all(x["by"] == 2 for x in a) and [x["c"] for x in b] == keep[:1] and (b[0]["e"], b[0]["s"], b[0]["t"]) == (a[0]["e"], a[0]["s"], a[0]["t"])
+    b[0].update(st="목표", ret=.5, b=100); v = record.view(rec)
+    assert not [x for x in v["rows"] if x["k"] == "lead0"] and "lead0" not in v["sum"] and not v["deals"] and v["zone"]["n"] == 0
+    record.explain(rec, r, lambda *a: dict(w=[["x", 1.]])); assert "y" not in b[0] and all("y" in x for x in a)
+    assert record.adjust(rec, r)["lead"] == 0
+    from scanner import lead
+    monkeypatch.setattr(config, "LEAD_FROM", r["asof"]); assert lead.past(rec)[r["asof"]] == keep
+    scan.pin(r, dict(day=r["asof"], lead=keep, swing=[], by=1)); rec = dict(days=[], rows=[]); record.add(rec, r, day)      # 예전 순서로 보낸 날은 나란히 적지 않음
+    assert not [x for x in rec["rows"] if x["k"] == "lead0"] and not any("by" in x for x in rec["rows"])
 
 
 def test_trade_outcome_order_is_only_recorded(monkeypatch):

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import backtest, config, finance, model, risk
+from . import backtest, config, finance, lead, model, risk
 from .data import ROOT, Market
 from .model import CAL, KINDS, PARTS, SCORED
 from .strategies import allowed, close_type, exclusions, features, market_return, overheated, plans, universe
@@ -66,8 +66,9 @@ def improved(earn: dict, fin: dict, dates) -> set[str]:
     return out
 
 
-def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None, earn: dict | None = None) -> dict:
-    """마지막 날 기준으로 전 종목 확률과 추천을 계산하고, 같은 방식으로 과거를 검증."""
+def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None, earn: dict | None = None, more: dict | None = None, past: dict | None = None) -> dict:
+    """마지막 날 기준으로 전 종목 확률과 추천을 계산하고, 같은 방식으로 과거를 검증.
+    more: 주도 테마 새 순서에 쓸 자료(lead.prepare). 없으면 예전 순서. past: 새 순서로 고른 지난 종목들."""
     warnings = warnings or {}
     f = features(m)
     pl, ok, ex, hot = plans(m, f), allowed(m, f), exclusions(m, f), overheated(m, f)
@@ -81,8 +82,13 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         strong60(m, near)
     up = improved(earn or {}, fin or {}, m.dates)
     table = {k: model.score(tech, ok[k].iloc[-1], k, -1, group, up if k == "swing" else ()) for k in PARTS}
-    table["lead"] = model.leaders(table["swing"], group, finance.losses(fin or {}, m.dates[-1]))
     loss = finance.losses(fin or {}, m.dates[-1])
+    table["lead"], lead0 = model.leaders(table["swing"], group, loss), []
+    if more:                                                  # 예전 순서로 골랐을 종목도 남겨 나중에 견줌
+        t = table["swing"]
+        t = model.leaders(t[~t.index.isin(list(warnings))], group, loss)
+        lead0 = list(t.index[t.gate])
+        table["lead"], grid = lead.order(more, tech, ok["swing"].iloc[-1], group, loss, warnings)
     exp = finance.expect(fin or {}, m.info.Marcap, f["amt20"].iloc[-1], m.dates[-1])
     for k in ("swing", "overnight"):                          # 투자경고 등은 먼저 빼고 그날의 추천을 정함
         if k in table:
@@ -129,7 +135,8 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         gate[k] = [x for x in picks[k] if t.gate[x]]          # 오늘의 추천
         if k == "swing" and "spare" in t:
             spare[k] = sorted((x for x in picks[k] if t.spare[x] > 0), key=lambda x: t.spare[x])      # 예비 후보(3·4등)
-        for code, why in (model.reasons(tech, picks[k], "swing" if k == "lead" else k, group=group) if k in table else {}).items():
+        said = {} if k not in table else lead.reasons(more, grid, tech, picks[k], group) if k == "lead" and more else model.reasons(tech, picks[k], "swing" if k == "lead" else k, group=group)
+        for code, why in said.items():
             detail[code][k]["why"] = why
         for w in warnings:
             detail.get(w, {}).pop(k, None)
@@ -143,15 +150,16 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
     g = g[(g.n >= 4) & (g.a > 3e10)].sort_values("r", ascending=False)
     return dict(
         asof=m.dates[i], mode=mode, generated=datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
-        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, steps=list(config.SWING_STEPS), zone=config.SWING_ZONE, size=config.SWING_SIZE, pick=config.PICK_N, lead=CAL["lead"]["pick"], off=config.HOLIDAYS, fin=len(fin or {})),
+        cfg=dict(fee=config.FEE, tax=config.TAX, slip=config.SLIPPAGE, hold=config.SWING_HOLD, steps=list(config.SWING_STEPS), zone=config.SWING_ZONE, size=config.SWING_SIZE, pick=config.PICK_N, lead=CAL["lead"]["pick"], lead2=int(bool(more)), off=config.HOLIDAYS, fin=len(fin or {})),
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, valid=CAL["valid"], perf=_perf(m, tech, pl, ok, partial, near, fin or {}))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, by=2 if more else 1, lead0=lead0, valid={k: CAL["valid"]["lead2" if k == "lead" and more else k] for k in CAL["valid"] if k != "lead2"}, perf=_perf(m, tech, pl, ok, partial, near, fin or {}, past=past if more else None))
 
 
-def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:
-    """최근 추천의 실제 결과. 모델은 2025년까지만 학습했으므로 2026년 결과는 모두 처음 보는 자료입니다."""
+def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40, past: dict | None = None) -> dict:
+    """최근 추천의 실제 결과. 모델은 2025년까지만 학습했으므로 2026년 결과는 모두 처음 보는 자료입니다.
+    past: 주도 테마를 새 순서로 고른 날짜별 종목(lead.past). 있으면 다시 고르지 않고 그대로 채점."""
     n = len(m.dates) - (1 if partial else 0)                  # 끝나지 않은 오늘은 성적에서 제외
     out = {}
     for k in KINDS:
@@ -161,6 +169,9 @@ def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40) -> dict:
         base = "swing" if k == "lead" else k
         chosen = []
         for i in range(max(config.MIN_HISTORY + 5, n - days), n):
+            if k == "lead" and past is not None:
+                chosen += [(i, c, 0.) for c in past.get(str(m.dates[i])[:10], []) if c in m.px["Close"].columns]
+                continue
             g = near.at(i)[0]
             t = model.score(tech, ok[base].iloc[i], base, i, g)
             lost = finance.losses(fin, m.dates[i])

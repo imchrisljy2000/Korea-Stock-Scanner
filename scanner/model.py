@@ -155,14 +155,15 @@ def daily(t: pd.DataFrame, kind: str, loss=frozenset()) -> pd.DataFrame:
     return t
 
 
-def leaders(swing: pd.DataFrame, group: pd.DataFrame, loss=frozenset()) -> pd.DataFrame:
+def leaders(swing: pd.DataFrame, group: pd.DataFrame, loss=frozenset(), win=None) -> pd.DataFrame:
     """주도 테마: 한 달 강도 상위 20%이면서 5일 강도도 평균 이상인 무리 안에서, 스윙 순위가 높은 종목.
-    loss: 최근 1년 영업적자 기업. 빼면 두 기간 모두 성적이 나아졌습니다."""
+    loss: 최근 1년 영업적자 기업. 빼면 두 기간 모두 성적이 나아졌습니다. win: 1~3위·4~6위·그 아래의 실제 승률(순서를 정한 방법마다 다름)."""
     c = CAL["lead"]
+    win = win or c["win"]
     g = group.reindex(swing.index)
     t = swing[(g.p_rank20 > c["rank20"]) & (g.p_rank5 > c["rank5"]) & ~swing.index.isin(list(loss))].copy()
     r = np.arange(1, len(t) + 1)
-    t["prob"] = np.where(r <= 3, c["win"][0], np.where(r <= 6, c["win"][1], c["win"][2]))
+    t["prob"] = np.where(r <= 3, win[0], np.where(r <= 6, win[1], win[2]))
     t["gate"] = r <= c["pick"]                             # 검증한 것은 상위 3종목
     return t
 

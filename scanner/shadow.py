@@ -266,42 +266,72 @@ def today(m: data.Market, D: dict, f: pd.DataFrame, fin: dict, quarter: dict | N
     return F, ok, common
 
 
+def pull(name: str, to: Path, keep: bool = False) -> bool:
+    """밤마다 쌓는 연구 자료(flows 브랜치) 한 파일을 받습니다. 없는 파일이면 False. keep이면 받아 둔 것을 그대로 씁니다."""
+    if keep and to.exists():
+        return True
+    repo = os.getenv("GITHUB_REPOSITORY") or "imchrisljy2000/Korea-Stock-Scanner"
+    for left in (2, 1, 0):                               # 받다가 끊기면 두 번 더
+        try:
+            r = requests.get(f"https://raw.githubusercontent.com/{repo}/flows/{name}", timeout=30)
+            if r.status_code == 404:
+                return False
+            r.raise_for_status()
+            if name.endswith(".gz"):
+                gzip.decompress(r.content)               # 깨진 파일은 저장하지 않음
+            to.parent.mkdir(parents=True, exist_ok=True)
+            to.write_bytes(r.content)
+            return True
+        except (requests.RequestException, OSError, EOFError):
+            if not left:
+                raise
+    return False
+
+
+def known(m: data.Market, fin: dict | None = None) -> dict:
+    """그날까지 나온 공시·재무까지 넣은 마지막 날의 변수. '급락 위험 낮음'과 주도 테마 순서가 함께 씁니다. m은 1년 반 넘는 시세(data.load(620))."""
+    root, day = data.CACHE / "shadow", str(m.dates[-1])[:10]
+    for n in ("filings.csv", "quarter.json"):
+        if not pull(f"shadow/{n}", root / n):
+            raise RuntimeError(f"{n} 없음")
+    fresh = bool(os.getenv("DART_API_KEY"))
+    try:                                                 # 어젯밤 목록에 오늘 새로 나온 공시만 더함
+        f = filings(root / "filings.csv", datetime.now(KST)) if fresh else None
+    except (RuntimeError, requests.RequestException) as e:
+        f, fresh = None, False
+        print("  오늘 공시를 받지 못해 어젯밤 목록을 씁니다:", str(e) if isinstance(e, RuntimeError) else type(e).__name__)
+    f = pd.read_csv(root / "filings.csv", dtype=str) if f is None else f
+    f = f[f.d <= day.replace("-", "")]
+    q = json.loads((root / "quarter.json").read_text(encoding="utf-8"))["rows"]
+    if fin is None:
+        fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
+    F, ok, common = today(m, dict(themes=[]), f, fin, q)      # 테마 구성은 변수에 쓰지 않음
+    return dict(day=day, codes=list(m.px["Close"].columns), F=F, ok=ok, common=common, fresh=fresh)
+
+
 CALM = 2 / 3                                             # 그날 볼 만한 종목 가운데 위험이 낮은 쪽 3분의 1
 
 
-def calm(D: dict) -> list[str]:
-    """주도 테마 추천·예비 가운데 급락 위험이 낮은 종목. 화면의 '급락 위험 낮음' 표시에 쓰고, 추천 순서는 바꾸지 않습니다.
+def calm(D: dict, K: dict | None = None) -> list[str]:
+    """주도 테마 추천·예비 가운데 급락 위험이 낮은 종목. 화면의 '급락 위험 낮음' 표시에 쓰고, 추천 순서는 바꾸지 않습니다. K: known()이 만든 변수.
 
     비슷한 종목(같은 날, 비슷한 변동성·거래대금)보다 -10%에 먼저 닿을 위험을 모델 다섯 개로 봅니다.
     과거 주도 테마 추천에서 10% 넘게 잃은 매매: 낮음 4.3%(2021~23)·6.5%(2024~26), 나머지 12.3%·11.2%. 스윙은 최근 기간에 갈리지 않아 표시하지 않습니다.
     테마 구성과 수정 주가 값은 지금 아는 것이 과거 시험에 섞일 수 있어 변수에서 뺐습니다(2026-12-25)."""
     want = list(dict.fromkeys([*(D["gate"].get("lead") or []), *(D["picks"].get("lead") or [])]))
-    m = data.load(620)
-    if not want or str(m.dates[-1])[:10] != D["asof"]:
+    if not want:
         return []
-    root = data.CACHE / "shadow"
-    root.mkdir(parents=True, exist_ok=True)
-    repo = os.getenv("GITHUB_REPOSITORY") or "imchrisljy2000/Korea-Stock-Scanner"
-    for n in ("filings.csv", "quarter.json"):            # 밤마다 쌓는 연구 자료를 받아 새 공시만 더함
-        for left in (2, 1, 0):                           # 받다가 끊기면 두 번 더
-            try:
-                r = requests.get(f"https://raw.githubusercontent.com/{repo}/flows/shadow/{n}", timeout=30)
-                r.raise_for_status()
-                (root / n).write_bytes(r.content)
-                break
-            except requests.RequestException:
-                if not left:
-                    raise
-    f = filings(root / "filings.csv", datetime.now(KST)) if os.getenv("DART_API_KEY") else pd.read_csv(root / "filings.csv", dtype=str)
-    f = f[f.d <= D["asof"].replace("-", "")]
-    q = json.loads((root / "quarter.json").read_text(encoding="utf-8"))["rows"]
-    fin = json.loads(finance.FILE.read_text(encoding="utf-8"))["rows"] if finance.FILE.exists() else {}
-    F, ok, common = today(m, D, f, fin, q)
+    K = K or known(data.load(620))
+    if K["day"] != D["asof"]:
+        return []
+    if os.getenv("DART_API_KEY") and not K["fresh"]:     # 오늘 나온 악재를 모르면 표시하지 않음
+        raise RuntimeError("오늘 공시를 모름")
+    F = K["F"]
     v = models(["risk"])["risk"]
-    rows = np.flatnonzero(ok & common & (F["lam"] >= np.log10(3e9)) & (F["d_bad"] == 0) & (np.abs(F["ret1"]) < .15))
+    rows = np.flatnonzero(K["ok"] & K["common"] & (F["lam"] >= np.log10(3e9)) & (F["d_bad"] == 0) & (np.abs(F["ret1"]) < .15))
     x = np.stack([F[c][rows] for c in v["cols"]], 1)
     s = sum(pd.Series(-b.predict(x)).rank(pct=True) for b in v["m"]["p"])
-    p = pd.Series(s.rank(pct=True).values, [m.px["Close"].columns[k] for k in rows])
+    p = pd.Series(s.rank(pct=True).values, [K["codes"][k] for k in rows])
     return [c for c in want if p.get(c, 0) >= CALM]
 
 
