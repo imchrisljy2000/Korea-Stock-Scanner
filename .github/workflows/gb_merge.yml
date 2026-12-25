@@ -5,6 +5,7 @@ on:
       runs: {description: "실행 번호", default: ""}
       tag: {description: "이름", default: "a"}
       only: {description: "이 글자가 든 결과만(비우면 전부)", default: ""}
+      rows: {description: "자료를 만든 실행 번호(다르면)", default: ""}
 permissions: {contents: write, actions: read}
 concurrency: {group: gb-merge, cancel-in-progress: false}
 jobs:
@@ -19,7 +20,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "p-*${{ inputs.only }}*", path: got, run-id: "${{ inputs.runs }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
-        with: {name: gbrows, path: got, run-id: "${{ inputs.runs }}", github-token: "${{ github.token }}"}
+        with: {name: gbrows, path: got, run-id: "${{ inputs.rows || inputs.runs }}", github-token: "${{ github.token }}"}
       - run: rm -f got/gb_X.npy && mkdir out && cd out && python -u ../lab/gbmerge.py ../got "${{ inputs.tag }}" && ls -la
       - name: 결과 가지에 올리기(지난 것은 지움)
         env: {TOKEN: "${{ github.token }}"}
