@@ -283,21 +283,38 @@ def macro(out: Path) -> None:
     lock(out, "macro", json.dumps(got).encode())
 
 
-def probe(out: Path) -> None:
-    """주소마다 응답이 오는지와, 거절하면 그 까닭을 봄"""
-    import re
-    J_ = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
-    for n, u, h in [("SEC 목록", "https://www.sec.gov/files/company_tickers.json", SEC), ("SEC 공시", "https://data.sec.gov/submissions/CIK0000320193.json", SEC),
-                    ("FRED 기본", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2024-01-01", {}),
-                    ("나스닥 2012", "https://api.nasdaq.com/api/calendar/earnings?date=2012-01-24", J_), ("나스닥 2024", "https://api.nasdaq.com/api/calendar/earnings?date=2024-01-25", J_)]:
-        t = time.time()
+HF = "https://huggingface.co/datasets/finsaber-team/FINSABER-V2-Data/resolve/main"
+
+
+def hf(part: str, y: int, columns=None) -> pd.DataFrame:
+    for k in range(4):
         try:
-            r = requests.get(u, headers=h, timeout=30)
-            x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>|<!--.*?-->", " ", r.text))
-            print("검사", n, r.status_code, len(r.content), f"{time.time() - t:.1f}초", x[:900] if r.status_code != 200 or "나스닥" in n else "", flush=True)
-        except requests.RequestException as e:
-            print("검사", n, type(e).__name__, f"{time.time() - t:.1f}초", flush=True)
-    (out / "probe.00").write_bytes(b"0")
+            r = requests.get(f"{HF}/{part}/year={y}/part-000.parquet", headers=UA, timeout=600)
+            r.raise_for_status()
+            return pd.read_parquet(io.BytesIO(r.content), columns=columns)
+        except Exception as e:
+            print(part, y, type(e).__name__, flush=True)
+            time.sleep(8 * (k + 1))
+    raise SystemExit(f"{part} {y}년을 받지 못했습니다")
+
+
+def fsample(out: Path) -> None:
+    """뉴스·공시 자료의 모양을 보려고 조금만 받음 + 공시 접수일 전체 + 야후 실적 표시 시험"""
+    got = {}
+    for y in (2012, 2017, 2021, 2024):
+        n = hf("news_items", y)
+        got[f"news{y}"] = n.sample(1500, random_state=1).astype(str).to_dict("list")
+        got[f"newsn{y}"] = [int(len(n)), int(n.symbol.nunique()), n.date.astype(str).str[:10].value_counts().describe().to_dict(), n.date.astype(str).str[10:].value_counts().head(20).to_dict()]
+        q = hf("filingq", y)
+        got[f"q{y}"] = q.sample(6, random_state=2).astype(str).to_dict("list")
+        print(y, len(n), len(q), flush=True)
+    fr = [hf(p_, y, ["date", "symbol", "cik", "text_len", "accession"]).assign(kind=p_[-1]) for p_ in ("filingk", "filingq") for y in range(2000, 2026)]
+    d = pd.concat(fr, ignore_index=True)
+    lock(out, "fdates", table(d.astype({"date": str, "symbol": str, "cik": str, "accession": str})))
+    for s in ("AAPL", "F"):
+        r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{s}", headers=UA, timeout=30, params=dict(period1=T0, period2=int(time.time()), interval="1d", events="div|split|earn"))
+        got["ev" + s] = r.json()["chart"]["result"][0].get("events")
+    lock(out, "fsample", json.dumps(got).encode())
 
 
 def finsaber(out: Path) -> None:
@@ -324,7 +341,7 @@ def finsaber(out: Path) -> None:
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
-    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber", "probe")]:
+    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber", "fsample")]:
         t = time.time()
         globals()[kind](o)
         print(kind, f"{time.time() - t:.0f}초", flush=True)
