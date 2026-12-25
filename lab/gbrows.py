@@ -1,7 +1,7 @@
 """나무 모델 실험용 자료 만들기(연구용). 공개된 일별 시세, 공시 목록, 재무 바뀐 날 표, 하루 수급, 미국 지수로 [행 × 변수] 표를 만들고 1바이트로 줄여 저장합니다.
 
 환경값: Y0, Y1(시세 해), OLD=1이면 공시·재무·수급 없이(2001~2013년 검사용). 결과: gb_X.npy(uint8, 255=빈칸), gb_meta.npz, gb_cols.json
-묶음: t 차트 71 / g 무리 강도 11 / p 공시·재무·차트 / s 하루 늦은 수급 / n 새로 만든 시세 변수 / u 미국과의 관계(전날까지) / m 그날 밤 미장을 안 뒤(아침)
+묶음: t 차트 71 / g 무리 강도 11 / p 공시·재무·차트 / s 하루 늦은 수급 / n 새로 만든 시세 변수 / u 미국과의 관계(전날까지) / m 그날 밤 미장을 안 뒤(아침) / o 다음 날 시가까지 안 뒤(동시호가 예상가)
 """
 import gc, glob, io, json, os, sys, time, warnings
 from datetime import date
@@ -79,11 +79,11 @@ col = {k: np.concatenate([x[:, T.ALL.index(k)] for x in XS]) for k in ('atr', 'a
 O, H, L, C, V, AM = (np.asarray(px[k], np.float32) for k in ('Open', 'High', 'Low', 'Close', 'Volume', 'Amount')); nd, nc = C.shape; MCv = np.asarray(mc, np.float32); del mc
 dn = np.array([x.replace('-', '') for x in idx]); at_ = lambda a: a[i, j]
 # ── g 무리 강도(날마다)
-cf = px['Close'].ffill(limit=5).to_numpy('float64'); G11 = np.full((R, len(peers.NAMES)), np.nan, np.float32); b_ = np.searchsorted(i, np.arange(nd + 1))
+cf = px['Close'].ffill(limit=5).to_numpy('float64'); G11 = np.full((R, len(peers.NAMES)), np.nan, np.float32); TOP = np.full((R, peers.K), -1, np.int16); b_ = np.searchsorted(i, np.arange(nd + 1))
 for d in range(peers.W, nd):
     r = slice(b_[d], b_[d + 1])
     if r.stop - r.start >= 50:
-        G11[r] = peers.day(cf, amt_r20[d], d, j[r])[0]
+        G11[r], TOP[r] = peers.day(cf, amt_r20[d], d, j[r])
 for q, k in enumerate(peers.NAMES): put('g_' + k, G11[:, q])
 prank = G11[:, [peers.NAMES.index('p_rank20'), peers.NAMES.index('p_rank5')]].copy(); del G11, amt_r20; gc.collect(); lap('무리 강도')
 
@@ -186,10 +186,17 @@ try:
         if k == '^VIX': continue
         nm = {'^IXIC': 'nq', '^SOX': 'sox', 'KRW=X': 'krw'}[k]; x = np.repeat(last[:, q:q + 1].astype(np.float32), nc, 1); y_ = np.clip(on, -.3, .3) - mko[:, None]; vx = roll(x, 250, 150, 'var'); b = (roll(x * y_, 250, 150) - roll(x, 250, 150) * roll(y_, 250, 150)) / vx; put('u_b' + nm, at_(b))
         put('m_g' + nm, at_(b) * lead_[i, q]); put('m_r' + nm, lead_[i, q])
+        if nm == 'nq': BQ, NQ = b, q
     lap('미국')
 except SystemExit:
     print('미국 자료 없음')
-lock = (col['ret1'] > np.where(idx.values[i] < '2015-06-15', .14, .285)) & (col['clv'] > .97)
+# ── o 다음 날 시가까지 안 뒤: 갭, 시장보다 얼마나, 함께 움직이는 여덟 종목의 갭, 미장으로 설명되는 몫을 뺀 갭
+gp = np.clip(Y['on'], -.3, .3); mg = np.r_[mko[1:], np.nan][i]; pg = np.full(R, np.nan, np.float32); i2 = np.minimum(i + 1, nd - 1); q = np.flatnonzero(TOP[:, 0] >= 0)
+for a in range(0, len(q), 300000): z = q[a:a + 300000]; pg[z] = np.nanmean(np.clip(on, -.3, .3)[i2[z][:, None], TOP[z]], 1)
+for k, v in (('gap', gp), ('gapa', gp / atr), ('gapm', (gp - mg) / atr), ('gapp', (gp - pg) / atr), ('pgap', pg), ('mgap', mg), ('gapr', (gp + col['ret1']) / atr)): put('o_' + k, v)
+if 'u_bnq' in NAMES: put('o_gapu', (gp - mg - at_(BQ) * lead_[i, NQ]) / atr)
+lap('아침 변수')
+lock = (col['ret1'] > np.where(idx.values[i] < '2015-06-15', .14, .285)) & (c0 >= at_(H) * .9985)      # 상한가 마감(하루 종일 한 값이었던 날도). 종가에 살 수 없음
 X = np.stack(OUT, 1); np.save('gb_X.npy', X); json.dump(NAMES, open('gb_cols.json', 'w'), ensure_ascii=False)
 np.savez_compressed('gb_meta.npz', i=i, j=j, idx=np.array(idx, dtype='U10'), codes=np.array(C_, dtype='U6'), atr=col['atr'], amt=col['amt'], lock=lock, prank=prank, **{'y_' + k: np.asarray(v, np.float32) for k, v in Y.items()})
 lap('끝', X.shape, round(X.nbytes / 1e6), 'MB', {k: round(float(np.nanmean(v)), 4) for k, v in Y.items()})

@@ -1,6 +1,6 @@
 """나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들]
 정답: on onb onm / co3dm co5dm co5b co10m / ym yf / fp20m fp20b fp15m up10m / idm, 뒤에 X를 붙이면 가짜(같은 무리 안에서 섞음)
-묶음 글자: t 차트 g 무리 p 공시·재무 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침 c 시장 상태 / 학습기: lgb ext xgb cat mlp
+묶음 글자: t 차트 g 무리 p 공시·재무 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 / 학습기: lgb ext xgb cat mlp
 해마다 그 전 자료로만 배우고 다음 두 해를 예측. 결과 p_<이름>.npz (시드마다 float32, 시험 행 순서는 meta의 행 번호 z)"""
 import gc, json, os, sys, time
 import numpy as np, pandas as pd
@@ -53,6 +53,8 @@ def learn(A, y, B, sd):
             if k[0] == 'r': r = int(k[1:])
             if k[0] == 'L': P['num_leaves'] = int(k[1:])
             if k[0] == 'M': P['min_data_in_leaf'] = int(k[1:])
+            if k[0] == 'B': P['lambda_l2'] = float(k[1:])
+            if k[0] == 'E': P['learning_rate'] = float(k[1:]) / 1000
         if learn.D is None: learn.D = lgb.Dataset(A, y, free_raw_data=False, params=dict(max_bin=63, min_data_in_leaf=P['min_data_in_leaf'], num_threads=TH))
         return lgb.train(P, learn.D, r).predict(B, num_threads=TH)
     if ln == 'xgb':
@@ -63,7 +65,7 @@ def learn(A, y, B, sd):
     if ln == 'cat':
         from catboost import CatBoostClassifier, CatBoostRegressor, Pool
         if learn.D is None: learn.D = Pool(A, y, thread_count=TH)
-        K = dict(depth=6, learning_rate=.06, iterations=350, l2_leaf_reg=50, rsm=.4, bootstrap_type='Bernoulli', subsample=.5, border_count=64, thread_count=TH, random_seed=sd, verbose=0, allow_writing_files=False)
+        K = dict(depth=next((int(k[1:]) for k in TAG if k[0] == 'D'), 6), learning_rate=.06, iterations=next((int(k[1:]) for k in TAG if k[0] == 'I'), 350), l2_leaf_reg=next((float(k[1:]) for k in TAG if k[0] == 'B'), 50.), rsm=.4, bootstrap_type='Bernoulli', subsample=.5, border_count=64, thread_count=TH, random_seed=sd, verbose=0, allow_writing_files=False)
         m = (CatBoostClassifier if bi else CatBoostRegressor)(**K).fit(learn.D); return m.predict_proba(B)[:, 1] if bi else m.predict(B)
     if ln == 'mlp':
         import torch, torch.nn as nn
