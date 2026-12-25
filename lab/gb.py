@@ -1,6 +1,6 @@
 """나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들]
 정답: on onb onm / co3dm co5dm co5b co10m / ym yf / fp20m fp20b fp15m up10m / idm, 뒤에 X를 붙이면 가짜(같은 무리 안에서 섞음)
-묶음 글자: t 차트 g 무리 p 공시·재무 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 / 학습기: lgb ext xgb cat mlp
+묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 / 학습기: lgb ext xgb cat mlp
 해마다 그 전 자료로만 배우고 다음 두 해를 예측. 결과 p_<이름>.npz (시드마다 float32, 시험 행 순서는 meta의 행 번호 z)"""
 import gc, json, os, sys, time
 import numpy as np, pandas as pd
@@ -10,7 +10,8 @@ if len(sys.argv) > 3 and sys.argv[3]: BL = [tuple(int(y) for y in b.split('-')) 
 D = os.getenv('GB', '.'); X = np.load(f'{D}/gb_X.npy', mmap_mode='r'); names = json.load(open(f'{D}/gb_cols.json')); M = np.load(f'{D}/gb_meta.npz'); i, yr = M['i'], M['idx'][M['i']]; yr = np.array([int(x[:4]) for x in M['idx']])[i]
 lock, atr, amt = M['lock'], M['atr'], M['amt']; COST = .0043; Y0 = int(os.getenv('FROM', 2014)); TH = int(os.getenv('TH', os.cpu_count() or 2))
 MK = [c for c in names if c.startswith('t_m_')] + ['t_dow', 't_long_gap']
-use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
+FIN = ('마진', '부채', '익수익률', '순자산비', '이익성장', '매출성장')
+use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK) or ('q' in fs and c[0] == 'p' and c[2:4] != 'd_' and c[2:] not in FIN)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
 fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw'); rng = np.random.default_rng(5)
 
 
@@ -39,7 +40,10 @@ def target():
     ok = np.isfinite(v) & ~lock & (yr >= Y0); return matched(v, ok, M['y_fill'] > 0 if tg in ('yf', 'yfr') else None)
 
 
-T = target(); ok = np.isfinite(T) & ~lock & (yr >= Y0); print(spec, '변수', len(use), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
+T = target()
+if fake and tg in ('on', 'co3dm', 'co5dm', 'onb', 'co5b', 'ywb', 'ybl', 'yfw', 'fp20b'):      # 무리 평균을 빼지 않는 정답의 가짜: 같은 날 닮은 종목끼리 섞음
+    z = np.flatnonzero(np.isfinite(T) & ~lock & (yr >= Y0)); G = groups(z); o1 = np.lexsort((rng.random(len(G)), G)); o0 = np.lexsort((np.arange(len(G)), G)); f = np.empty(len(G), np.float32); f[o0] = T[z][o1]; T = np.full(len(i), np.nan, np.float32); T[z] = f
+ok = np.isfinite(T) & ~lock & (yr >= Y0); print(spec, '변수', len(use), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
 def mat(z):
     A = np.empty((len(z), len(use)), np.float32)
     for a in range(0, len(z), 200000):

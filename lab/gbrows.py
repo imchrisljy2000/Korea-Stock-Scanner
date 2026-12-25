@@ -95,6 +95,7 @@ def rm(a, w): return roll(a, w, int(w * .8))
 pc = sh(C, 1); r1 = C / pc - 1; on, idr = O / pc - 1, C / O - 1; lam = np.log10(np.maximum(sh(rm(AM, 20), 1), 1))
 seen = (at_(lam) >= np.log10(3e9)) & np.array([x[-1] == '0' and x not in ('005930', '000660') for x in C_])[j]
 def pp(k, a): put('p_' + k, np.where(seen, at_(a), np.nan))
+def pq(k, a): put('q_' + k, np.where(seen, at_(a), np.nan))      # q: 공시·재무를 하루 늦게 안 셈(그날 장이 끝난 뒤 나온 공시가 섞이지 않게)
 # ── p 공시·재무 모델의 차트 변수(테마 구성·주가 수준은 뺀 엄격한 묶음)
 for k in (1, 3, 5, 10, 20, 60, 120): pp(f'ret{k}', C / sh(C, k) - 1)
 for w in (5, 20, 60, 120): pp(f'ma{w}', C / rm(C, w) - 1)
@@ -110,12 +111,14 @@ if not OLD:
     for k, pt in WINDOWS.items():
         z = np.zeros(S, np.float32); q = Fd.x.str.contains(pt, regex=True).values & (Fd.i.values < nd - 1); np.add.at(z, (Fd.i.values[q] + 1, Fd.j.values[q]), 1); pp(f'f_{k}5', cnt(z, 5)); pp(f'f_{k}20', cnt(z, 20))
     for k, pt in KINDS.items():
-        z = np.zeros(S, np.float32); q = Fd.x.str.contains(pt, regex=True).values; z[Fd.i.values[q], Fd.j.values[q]] = 1; pp(k, z); pp(k + '60', cnt(z, 60))
+        z = np.zeros(S, np.float32); q = Fd.x.str.contains(pt, regex=True).values; z[Fd.i.values[q], Fd.j.values[q]] = 1; w6 = cnt(z, 60); pp(k, z); pp(k + '60', w6); pq(k, sh(z, 1)); pq(k + '60', sh(w6, 1))
     del Fd; E = pd.read_csv('fin_ev.csv.gz' if Path('fin_ev.csv.gz').exists() else io.BytesIO(got(RAW.format('lab/fin_ev.csv.gz'))), dtype=dict(c=str, d=str), compression='gzip'); E = E[E.c.isin(cj)]; ei, ej = np.searchsorted(idx, E.d.values), E.c.map(cj).values
     FN = {}
     for k in ('mar', 'debt', 'ey', 'bp', 'g_op', 'g_rev'):      # 바뀐 날의 값(빈칸으로 바뀐 것도)을 다음 바뀔 때까지 이어 씀
         z = np.full(S, np.nan, np.float32); z[ei, ej] = E[k].fillna(-9e30).values; z = pd.DataFrame(z).ffill().to_numpy(copy=True); z[z < -8e30] = np.nan; FN[k] = z
     for a, k in (('마진', FN['mar']), ('부채', FN['debt']), ('익수익률', FN['ey'] / MCv), ('순자산비', FN['bp'] / MCv), ('이익성장', FN['g_op']), ('매출성장', FN['g_rev']), ('시총', np.log10(np.maximum(MCv, 1)))): pp(a, k)
+    for a, k in (('마진', FN['mar']), ('부채', FN['debt']), ('이익성장', FN['g_op']), ('매출성장', FN['g_rev'])): pq(a, sh(k, 1))
+    for a, k in (('익수익률', 'ey'), ('순자산비', 'bp')): pq(a, sh(FN[k], 1) / MCv)
     del FN; gc.collect(); lap('공시·재무')
     # ── s 수급(하루 늦게)
     root = Path(os.getenv('FL', 'fl')); fl = sorted(glob.glob(f'{root}/hist/*.csv.gz')) + sorted(glob.glob(f'{root}/d/*.csv.gz'))
