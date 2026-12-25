@@ -59,7 +59,7 @@ def learn(A, y, B, sd):
             if k[0] == 'B': P['lambda_l2'] = float(k[1:])
             if k[0] == 'E': P['learning_rate'] = float(k[1:]) / 1000
         if learn.D is None: learn.D = lgb.Dataset(A, y, free_raw_data=False, params=dict(max_bin=63, min_data_in_leaf=P['min_data_in_leaf'], num_threads=TH))
-        return lgb.train(P, learn.D, r).predict(B, num_threads=TH)
+        m = lgb.train(P, learn.D, r); learn.m = m; return m.predict(B, num_threads=TH) if B is not None else None
     if ln == 'xgb':
         import xgboost as xgb
         if learn.D is None: learn.D = xgb.QuantileDMatrix(A, y, max_bin=128, nthread=TH)
@@ -89,6 +89,11 @@ def learn(A, y, B, sd):
         with torch.no_grad(): return np.concatenate([net(f(B[a:a + 50000])).numpy() for a in range(0, len(B), 50000)])
 
 
+if os.getenv('FINAL'):      # 앱에 넣을 모델: 끝난 자료 전부로 배워 파일로 저장(나무 모델만)
+    import gzip
+    tr = np.flatnonzero(ok & (i <= i.max() - H)); A, y = mat(tr), T[tr].astype(np.float32); learn.D = None
+    for s in SD: learn(A, y, None, s); open(f'm_{spec}_{s}.txt.gz', 'wb').write(gzip.compress(learn.m.model_to_string().encode(), 9)); print('저장', s, round(time.time() - t0), flush=True)
+    json.dump(dict(spec=spec, cols=[names[q] for q in use], until=str(M['idx'][i[tr].max()]), rows=len(tr), mean=float(y.mean())), open(f'm_{spec}.json', 'w'), ensure_ascii=False); sys.exit()
 OUT, Z = {str(s): [] for s in SD}, []
 for a, b, c in BL:
     last = i[yr == a].max() if (yr == a).any() else -1; tr = np.flatnonzero(ok & (i <= last - H)); te = np.flatnonzero((yr >= b) & (yr <= c) & ~lock)

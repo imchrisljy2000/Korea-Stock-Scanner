@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 import numpy as np, pandas as pd, requests
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from scanner import peers, technical as T
+from scanner import peers, plus, technical as T
 from scanner.shadow import KINDS, WINDOWS
 warnings.filterwarnings('ignore'); t0 = time.time(); lap = lambda *a: print(f'[{time.time()-t0:.0f}초]', *a, flush=True)
 Y0, Y1, OLD = int(os.getenv('Y0', 2013)), int(os.getenv('Y1', date.today().year)), bool(os.getenv('OLD'))
@@ -65,11 +65,11 @@ i, j = np.concatenate(I).astype(np.int32), np.concatenate(J).astype(np.int32); R
 
 
 # ── 1바이트로 줄이기: 전체 행의 순위 칸(최대 254). 나무 모델은 순서만 보므로 값의 순서만 남으면 같음
-OUT, NAMES = [], []
+OUT, NAMES, EDGE = [], [], {}
 def put(name, v):
     v = np.asarray(v, np.float32); f = np.isfinite(v); q = np.full(R, 255, np.uint8)
     if f.any():
-        s = v[f]; e = np.unique(np.quantile(s[::max(1, len(s) // 400000)], np.linspace(0, 1, 255)[1:-1])); q[f] = np.searchsorted(e, s, side='left').clip(0, 254).astype(np.uint8)
+        s = v[f]; e = np.unique(np.quantile(s[::max(1, len(s) // 400000)], np.linspace(0, 1, 255)[1:-1])); q[f] = np.searchsorted(e, s, side='left').clip(0, 254).astype(np.uint8); EDGE[name] = e.astype(np.float32)
     OUT.append(q); NAMES.append(name)
 
 
@@ -127,32 +127,17 @@ if not OLD:
         del g; dead = (Gf['fr'] == 0) & (Gf['org'] == 0) & (Gf['ind'] == 0)
         for k in Gf: Gf[k][dead] = np.nan
         def rs(a, w): return pd.DataFrame(a).rolling(w, min_periods=max(3, w * 3 // 5)).sum().values.astype(np.float32)
-        i1 = np.maximum(i - 1, 0); ps = lambda k, a: put('s_' + k, a[i1, j]); A5, A20, A60 = rs(AM, 5), rs(AM, 20), rs(AM, 60); K5 = {}
+        i1 = np.maximum(i - 1, 0); ps = lambda k, a: put('s_' + k, a[i1, j]); A5, A20 = rs(AM, 5), rs(AM, 20); K5 = {}
         for k in ('fr', 'org', 'ind', 'pen', 'tr', 'pe', 'prog'):
             a5, a2 = rs(Gf[k], 5) / A5, rs(Gf[k], 20) / A20; ps(k + '1', Gf[k] / AM); ps(k + '5', a5); ps(k + '20', a2); K5[k] = (a5, a2) if k in ('fr', 'org') else None
-            put('l_' + k + '60', (rs(Gf[k], 60) / A60)[i1, j])                       # l: 60일 수급(새 묶음)
         f5, f20 = K5['fr'][0] + K5['org'][0], K5['fr'][1] + K5['org'][1]; ps('fo5', f5); ps('fo20', f20); bo = np.where(np.isfinite(Gf['fr']), (Gf['fr'] > 0) & (Gf['org'] > 0), np.nan).astype(np.float32); ps('both5', rs(bo, 5)); ps('both20', rs(bo, 20)); ps('acc', f5 - f20)
         m5 = pd.DataFrame(Gf['ssr']).rolling(5, min_periods=3).mean().values; ps('ss5', m5); ps('ssd', m5 - pd.DataFrame(Gf['ssr']).rolling(60, min_periods=30).mean().values)
-        put('l_frmc20', (rs(Gf['fr'], 20) / MCv)[i1, j]); put('l_orgmc20', (rs(Gf['org'], 20) / MCv)[i1, j])      # 시가총액 대비
-        del Gf, A5, A20, A60, K5, f5, f20, bo, m5; gc.collect(); lap('수급', len(fl), '파일')
-# ── n 새로 만든 시세 변수
-mk = np.nanmedian(r1, 1); mko = np.nanmedian(on, 1); mki = np.nanmedian(idr, 1); xr, xo, xi = (np.clip(a - b[:, None], -.3, .3) for a, b in ((r1, mk), (on, mko), (idr, mki))); pn = lambda k, a: put('n_' + k, at_(a))
-for w in (60, 120, 250):
-    a, b = roll(xo, w, w * 3 // 4), roll(xi, w, w * 3 // 4); pn(f'on{w}', a); pn(f'id{w}', b)
-    if w == 120: pn('tug120', a - b)
-pn('onhit60', roll((xo > 0).astype(np.float32), 60, 45)); pn('onvol60', roll(xo, 60, 45, 'std')); del xo, xi
-to = np.nan_to_num(np.clip(AM / np.maximum(MCv, 1), 0, .5)); ref = np.full(S, np.nan, np.float32); z = np.where(np.isfinite(C[0]), C[0], np.nan); Cn = np.asarray(cf, np.float32)
-for d in range(nd):                                      # 거래대금 회전으로 갱신되는 평균 매입가 → 지금 가격이 그 위인지(평가이익)
-    x = Cn[d]; z = np.where(np.isfinite(z), z * (1 - to[d]) + np.where(np.isfinite(x), x, z) * to[d], x); ref[d] = z
-pn('cgo', C / ref - 1); del ref
-for w in (20, 60):                                       # 최근 w일 거래 가운데 지금보다 비싸게 산 몫(머리 위 매물)
-    hi = np.zeros(S, np.float32); al = np.zeros(S, np.float32)
-    for k in range(1, w + 1): a = np.nan_to_num(sh(AM, k)); hi += a * (sh(C, k) > C * 1.02); al += a
-    pn(f'over{w}', hi / np.maximum(al, 1))
-vm = pd.Series(mk).rolling(120, min_periods=90).var().values; mr = np.repeat(mk[:, None], nc, 1); be = (roll(r1 * mr, 120, 90) - roll(r1, 120, 90) * roll(mr, 120, 90)) / vm[:, None]; pn('beta', be); pn('idvol', roll(xr, 60, 45, 'std')); pn('skew60', roll(xr, 60, 45, 'skew')); pn('skew120', roll(xr, 120, 90, 'skew'))
-xl = sh(xr, 1); s1 = roll(xr, 120, 90, 'std'); pn('rev120', roll(xr * xl, 120, 90) / (s1 * s1)); del xl, s1, mr
-pn('illiq', np.log(np.maximum(roll(np.abs(r1) / np.maximum(AM / 1e8, .01), 20, 15), 1e-6))); cl = (C - L) / np.maximum(H - L, 1e-6); pn('clv5', roll(cl, 5, 4)); pn('clv20', roll(cl, 20, 15)); pn('turn20', roll(to, 20, 15)); pn('turnv', roll(to, 20, 15) / roll(to, 120, 90)); del cl, to
-pn('dn20', roll(np.minimum(xr, 0) ** 2, 20, 15)); pn('min20', roll(xr, 20, 15, 'min')); pn('hi250d', C / roll(H, 250, 200, 'max') - 1); pn('lo250', C / roll(L, 250, 200, 'min') - 1); pn('mom12', sh(C, 21) / sh(C, 250) - 1); pn('mom6', sh(C, 21) / sh(C, 120) - 1); pn('r3to20', sh(C, 3) / sh(C, 20) - 1); lap('새 시세 변수')
+        for k, a in plus.flows(Gf, AM, MCv): put('l_' + k, a[i1, j])      # 60일 수급과 시가총액 대비
+        del Gf, A5, A20, K5, f5, f20, bo, m5; gc.collect(); lap('수급', len(fl), '파일')
+# ── n 새로 만든 시세 변수(앱과 같은 식: scanner/plus.py)
+mko = np.nanmedian(on, 1)
+for k, a in plus.price(px, MCv): put('n_' + k, at_(a))
+lap('새 시세 변수')
 # ── 정답: 종가→시가(on, co3, co5, co10, co20), 시가→종가(id), 앱 규칙대로 판 결과(y), 위아래 먼저 닿기(fp), 10일 안 최고(up)
 fw = lambda a, k: np.where(i + k < nd, a[np.minimum(i + k, nd - 1), j], np.nan); Of = pd.DataFrame(O).bfill(limit=5).values; c0 = at_(C); o1 = fw(O, 1); Y = {'on': o1 / c0 - 1, 'id': fw(C, 1) / o1 - 1}
 for k in (3, 5, 10, 20): Y[f'co{k}'] = fw(Of, k) / c0 - 1
@@ -175,8 +160,7 @@ def first(tg, sp, hold):
     return out
 Y['fp15'], Y['fp20'] = first(.15, .08, 5), first(.20, .10, 10); mh = np.full(R, np.nan)
 for d in range(1, 11): mh = np.fmax(mh, fw(H, d))
-Y['up10'] = mh / o1 - 1; ys = np.full(S, np.nan, np.float32); ys[i, j] = Y['y'] - .0043; ys = sh(ys, 8)      # 이 종목에서 앱 규칙이 최근에 통했는지(끝난 것만)
-pn('ys60', roll(ys, 60, 10)); pn('ys250', roll(ys, 250, 40)); pn('yh250', roll(np.where(np.isfinite(ys), (ys > 0).astype(np.float32), np.nan), 250, 40)); del ys; lap('정답')
+Y['up10'] = mh / o1 - 1; lap('정답')
 # ── u·m 미국과의 관계: 간밤 나스닥·반도체 지수가 오를 때 이 종목 시가가 얼마나 따라가는지(최근 250일)
 try:
     u = pd.read_csv('us_daily.csv.gz' if Path('us_daily.csv.gz').exists() else io.BytesIO(got(RAW.format('us/daily.csv.gz'))), dtype={'d': str}, compression='gzip'); U = u[u.s.isin(['^IXIC', '^SOX', '^VIX', 'KRW=X'])].pivot_table(index='d', columns='s', values='c').ffill(); ur = np.log(U).diff()
@@ -197,6 +181,6 @@ for k, v in (('gap', gp), ('gapa', gp / atr), ('gapm', (gp - mg) / atr), ('gapp'
 if 'u_bnq' in NAMES: put('o_gapu', (gp - mg - at_(BQ) * lead_[i, NQ]) / atr)
 lap('아침 변수')
 lock = (col['ret1'] > np.where(idx.values[i] < '2015-06-15', .14, .285)) & (c0 >= at_(H) * .9985)      # 상한가 마감(하루 종일 한 값이었던 날도). 종가에 살 수 없음
-X = np.stack(OUT, 1); np.save('gb_X.npy', X); json.dump(NAMES, open('gb_cols.json', 'w'), ensure_ascii=False)
+X = np.stack(OUT, 1); np.save('gb_X.npy', X); json.dump(NAMES, open('gb_cols.json', 'w'), ensure_ascii=False); np.savez_compressed('gb_edges.npz', **EDGE)
 np.savez_compressed('gb_meta.npz', i=i, j=j, idx=np.array(idx, dtype='U10'), codes=np.array(C_, dtype='U6'), atr=col['atr'], amt=col['amt'], lock=lock, prank=prank, **{'y_' + k: np.asarray(v, np.float32) for k, v in Y.items()})
 lap('끝', X.shape, round(X.nbytes / 1e6), 'MB', {k: round(float(np.nanmean(v)), 4) for k, v in Y.items()})
