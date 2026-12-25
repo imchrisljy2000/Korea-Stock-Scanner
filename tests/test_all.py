@@ -1363,6 +1363,8 @@ def test_calm_label_only_for_low_risk_leads(monkeypatch, tmp_path):
     D = dict(asof="2026-12-24", gate=dict(lead=[codes[0], codes[5]]), picks=dict(lead=[codes[0], codes[2], codes[3], codes[8]]))
     assert shadow.calm(D) == [codes[0], codes[2]]
     assert shadow.calm(D | dict(asof="2026-12-23")) == []
+    src = Path(scan.__file__).read_text(encoding="utf-8")
+    assert src.index('result["themes"] =') < src.index("shadow.calm(result)")                               # 위험 계산은 테마 표가 있어야 함
 
 
 def test_trade_outcome_order_is_only_recorded(monkeypatch):

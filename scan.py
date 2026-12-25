@@ -153,13 +153,14 @@ def run(live=False, final=False):
     if kw:
         add_flows(result, kw, m.dates[-1])
     step("투자경고와 수급")
+    result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     if mode == "close":
         try:                                                  # 주도 테마 카드의 '급락 위험 낮음'. 실패하면 표시만 빠짐
             from scanner import shadow
             result["calm"] = shadow.calm(result)
             print("급락 위험 낮음:", ", ".join(s[1] for s in result["stocks"] if s[0] in result["calm"]) or "없음")
         except Exception as e:
-            print("  급락 위험을 계산하지 못했습니다:", type(e).__name__)
+            print("  급락 위험을 계산하지 못했습니다:", type(e).__name__, str(e)[:60] if isinstance(e, KeyError) else "")
         step("급락 위험")
     rec = record.load()
     if mode == "close":                                       # 장중 시세로는 채점하지 않음
@@ -172,7 +173,6 @@ def run(live=False, final=False):
     for c, v in finance.insiders(sorted(top_codes(result)), **(dict(limit=0) if live else {})).items():
         if c in result["detail"]:
             result["detail"][c]["ins"] = v
-    result["themes"] = themes.grouped([s[0] for s in result["stocks"]])
     if mode == "live":
         result["long"] = longterm.read()
     else:
