@@ -21,7 +21,10 @@ jobs:
         with: {pattern: "p-*${{ inputs.only }}*", path: got, run-id: "${{ inputs.runs }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
         with: {name: gbrows, path: got, run-id: "${{ inputs.rows || inputs.runs }}", github-token: "${{ github.token }}"}
-      - run: rm -f got/gb_X.npy && mkdir out && cd out && python -u ../lab/gbmerge.py ../got "${{ inputs.tag }}" && ls -la
+      - run: |
+          rm -f got/gb_X.npy && mkdir out && cd out
+          if ls ../got/*/m_* >/dev/null 2>&1; then cp ../got/*/m_* ../got/gb_edges.npz ../got/gb_cols.json .; else python -u ../lab/gbmerge.py ../got "${{ inputs.tag }}"; fi
+          ls -la
       - name: 결과 가지에 올리기(지난 것은 지움)
         env: {TOKEN: "${{ github.token }}"}
         run: |
