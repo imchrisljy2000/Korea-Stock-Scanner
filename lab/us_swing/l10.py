@@ -1,0 +1,15 @@
+"""장기 마지막 규칙 다듬기: H5 + 느린 점수 .35, 손절·업종·비용·종목 수·최대 보유"""
+from l5 import *
+o=[];z=zm(mdl.H5);v=z+.35*slow_+TL;S=smat(v,5e7)
+def a(nm,S=S,K=15,br=30,ex=100,mn=20,**k):o.append(dict(방식=nm)|ltacc(S,K,br,ex,mn,n=12,**({'sc':4}|k)))
+a('기준(15종목·100위·최소20·최대126·업종4)')
+for x in(.15,.2,.25,.3):a(f'손절 {x}',st=x)
+for x in(3,5,15):a(f'업종 {x}',sc=x)
+for x in(63,90,189):a(f'최대 {x}일',mx=x)
+for x in(60,80,150,200):a(f'매도 {x}위밖',ex=x)
+for K in(8,10,12,20,25):a(f'{K}종목',K=K,br=2*K,sc=max(2,round(K*.27)))
+a('비용 .6%',c=.003);a('최소 15일',mn=15);a('최소 30일',mn=30)
+for w in((0,0),(.15,.1),(.3,.1),(.5,.25)):a(f'기울이기 변-{w[0]} 셋+{w[1]}',smat(z+.35*slow_-w[0]*vol+w[1]*(mom+im+lv),5e7))
+for w in(0,.2,.5,.8):a(f'느린 점수 {w}',smat(z+w*slow_+TL,5e7))
+for l in(1e7,1e8,2e8):a(f'거래대금 {l/1e6:.0f}M',smat(v,l),ex=100 if l<9e7 else 80)
+pd.set_option('display.width',250);print(pd.DataFrame(o).drop(columns=['비중']).to_string(index=False))

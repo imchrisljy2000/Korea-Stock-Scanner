@@ -1,7 +1,7 @@
 """봉인용으로 다시 만든 신호가 개발용과 같은지: 2023년(개발 구간)만 견줌"""
-import numpy as np,pandas as pd
+import numpy as np,pandas as pd,sys
 a=np.load('v_idx.npz');b=np.load('vs_idx.npz');ka=pd.DataFrame(dict(d=a['cal'][a['i']],s=a['tick'][a['j']]));ka['r']=np.arange(len(ka));ka=ka[ka.d>=20230101];kb=pd.DataFrame(dict(d=b['cal'][b['i']],s=b['tick'][b['j']]));kb['q']=np.arange(len(kb));kb=kb[kb.d<20240101];m=ka.merge(kb,on=['d','s']);print('2023년 줄 개발',len(ka),'봉인용',len(kb),'겹침',len(m));m=m.sample(200000,random_state=0) if len(m)>200000 else m
-for g in '123456A':
+for g in (sys.argv[1] if len(sys.argv)>1 else '123456A'):
     try:x=np.load(f'v_X{g}.npy',mmap_mode='r')[np.sort(m.r)];y=np.load(f'vs_X{g}.npy',mmap_mode='r')
     except FileNotFoundError:print(g,'없음');continue
     m2=m.sort_values('r');y=y[m2.q.to_numpy()];c=np.load(f'v_X{g}_c.npy').astype(str);c2=np.load(f'vs_X{g}_c.npy').astype(str);assert list(c)==list(c2),g

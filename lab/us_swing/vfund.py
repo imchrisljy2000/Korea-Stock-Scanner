@@ -38,7 +38,7 @@ def fund(D,M,R,K):
     f=pd.read_parquet('dat/zfun.parquet');f['cik']=f.cik.astype(str).str.zfill(10);f=f[f.cik.isin(M)&f.form.astype(str).str.startswith(('10-K','10-Q','20-F','40-F','10-KT'))];f['t']=when(D,f.accepted_at);f=f[f.t<D.T];f['pe']=DAY(f.period_end);f['quarters']=f.quarters.astype(int);f=f[f.quarters.isin([0,1,2,3,4])];f=f.sort_values(['cik','t','accession_number'],kind='stable');say=lambda *a:print(*a,flush=True);say('재무 줄',len(f),'회사',f.cik.nunique())
     A={c:f[c].to_numpy(np.float64) for c in FL+IN};pe,qn,tt=f.pe.to_numpy(),f.quarters.to_numpy(),f.t.to_numpy();acc=f.accession_number.astype(str).to_numpy();ck=f.cik.to_numpy();cut=np.flatnonzero(np.r_[True,ck[1:]!=ck[:-1],True]);raw=D.Praw;keep=[]
     for u,v in zip(cut[:-1],cut[1:]):
-        L=M[ck[u]];S={};ref=np.median(pe[u:v][qn[u:v]==1]) if (qn[u:v]==1).any() else pe[u];ix=np.round((pe[u:v]-ref)/91.3125).astype(int);ts=[];vals=[];b=np.flatnonzero(np.r_[True,acc[u+1:v]!=acc[u:v-1],True])+u
+        L=M[ck[u]];S={};ref=np.sort(pe[u:v][qn[u:v]==1])[(qn[u:v]==1).sum()//2] if (qn[u:v]==1).any() else pe[u];ix=np.round((pe[u:v]-ref)/91.3125).astype(int);ts=[];vals=[];b=np.flatnonzero(np.r_[True,acc[u+1:v]!=acc[u:v-1],True])+u
         def q1(c,p):
             """p분기의 석 달 값"""
             x=S.get((c,p,1))
