@@ -909,6 +909,16 @@ def test_long_term_holds_leaders_and_sells_on_rules(monkeypatch, tmp_path):
     monkeypatch.setenv("TELEGRAM_TOKEN", "x"); sent.clear(); scan.send_long(dict(long=z)); assert sent[0][0] == "-1001234567890"      # 장기 추천방이 있으면 그곳으로
 
 
+def test_long_term_sell_and_trim_on_the_same_day():
+    """한 종목을 파는 날 다른 종목이 20%를 넘어도 멈추지 않고, 넘은 종목만 20%로 덜어냅니다."""
+    from types import SimpleNamespace
+    from scanner import longterm as LT
+    c = ["000010", "000020"]; one = pd.Series(1., c); no = pd.Series(False, c); none = pd.Series(dtype=float)
+    b = SimpleNamespace(day="2026-12-24", a=one, at=lambda *a: 1., peak=lambda *a: 1., ma200=one * .9, op=pd.Series([-5., 5.], c), big=no, mid=no, mc=one, ind=pd.Series("", c), close=one, leaders=lambda *a: none, dips=lambda *a: none)
+    p = dict(pkd="2026-12-01", e=1., k="lead", g="mid", w=.175); s = dict(pos={k: dict(p, **{"in": "2026-12-01"}) for k in c}, book=dict(cash=0., hold={c[0]: .5, c[1]: .5}))
+    r = LT.step(b, s, True, True, pd.Series(c, c)); assert [x[0] for x in r["sold"]] == [c[0]] and r["trim"] == [(c[1], .5)] and s["pos"][c[1]]["w"] == LT.CAP and c[0] not in s["pos"]
+
+
 def test_long_room_brief(monkeypatch, tmp_path):
     from datetime import datetime as dt
     r = dict(mode="live", asof="2026-12-18", market=dict(up=900, down=1500), us=[["2026-12-16", 100], ["2026-12-17", 102]],
@@ -1391,7 +1401,7 @@ def test_calm_label_only_for_low_risk_leads(monkeypatch, tmp_path):
     from types import SimpleNamespace
     from scanner import shadow
     codes = [f"{k:06d}" for k in range(10, 100, 10)]
-    m = SimpleNamespace(dates=["2026-12-24"], px=dict(Close=pd.DataFrame([[1.] * 9], columns=codes)))
+    m = SimpleNamespace(dates=["2026-12-23", "2026-12-24"], px=dict(Close=pd.DataFrame([[1.] * 9] * 2, columns=codes)), info=pd.DataFrame(dict(Marcap=1e12), codes))
     n = np.arange(9.)
     F = dict(lam=np.full(9, 10.), d_bad=np.where(n == 8, 1, 0), ret1=np.zeros(9), a=n)                     # a가 클수록 위험. 끝 종목은 악재 공시
     monkeypatch.setattr(shadow.data, "load", lambda d: m)
@@ -1408,6 +1418,7 @@ def test_calm_label_only_for_low_risk_leads(monkeypatch, tmp_path):
     def fail(*a): raise RuntimeError("공시 목록 800")
     monkeypatch.setattr(shadow, "filings", fail)
     K = shadow.known(m, {}); assert K["day"] == "2026-12-24" and K["fresh"] is False
+    assert K["late"]["d_con"].sum() == 0 and set(K["late"]) >= {"d_con", "d_con60", "마진", "이익성장"} and "시총" not in K["late"]      # 새 모델용: 하루 늦게 안 셈 친 공시와 재무
     with pytest.raises(RuntimeError):
         shadow.calm(D, K)
 
@@ -1472,9 +1483,9 @@ def test_flows_for_the_new_order(monkeypatch, tmp_path):
     from types import SimpleNamespace
     from scanner import lead
     days = [str(d)[:10] for d in pd.bdate_range("2026-10-01", "2027-01-08")]; m, asked, lost = SimpleNamespace(dates=days), [], set()
-    monkeypatch.setattr(lead.data, "CACHE", tmp_path); monkeypatch.setattr(lead.shadow, "flow_table", lambda root, mm, lag: dict(lag=lag))
+    monkeypatch.setattr(lead.data, "CACHE", tmp_path); monkeypatch.setattr(lead.shadow, "flow_raw", lambda root, mm, lag: ("G", "A", lag)[:2]); monkeypatch.setattr(lead.shadow, "flow_table", lambda root, mm, lag, raw: dict(lag=lag, raw=raw))
     monkeypatch.setattr(lead.shadow, "pull", lambda n, to, keep=False: (asked.append((n, keep)), n not in lost)[1])
-    assert lead.flows(m) == dict(lag=1)
+    assert lead.flows(m) == ("G", "A", dict(lag=1, raw=("G", "A")))
     names = [n for n, _ in asked]; assert "shadow/flow_base.csv.gz" in names and "d/20270107.csv.gz" in names and "d/20270108.csv.gz" not in names and "d/20261210.csv.gz" not in names
     assert not dict(asked)["d/20270107.csv.gz"] and dict(asked)["d/20261214.csv.gz"]                         # 최근 이틀 것만 다시 받음
     lost |= {"d/20270107.csv.gz", "d/20270106.csv.gz"}; assert lead.flows(m)
@@ -1500,6 +1511,121 @@ def test_old_theme_order_is_kept_beside_the_new_one(market, monkeypatch):
     monkeypatch.setattr(config, "LEAD_FROM", r["asof"]); assert lead.past(rec)[r["asof"]] == keep
     scan.pin(r, dict(day=r["asof"], lead=keep, swing=[], by=1)); rec = dict(days=[], rows=[]); record.add(rec, r, day)      # 예전 순서로 보낸 날은 나란히 적지 않음
     assert not [x for x in rec["rows"] if x["k"] == "lead0"] and not any("by" in x for x in rec["rows"])
+
+
+def fake_night(market, gate=-9.):
+    """오버나잇 새 순서용 가짜 자료: 모델 둘. 하나는 밤사이 버릇(n_on60), 하나는 무리 강도(g_p_ret1)가 클수록 좋게 봄."""
+    from types import SimpleNamespace
+    codes = list(market.px["Close"].columns); W = pd.DataFrame(dict(n_on60=np.arange(len(codes)) / 1000., n_cgo=np.nan), codes)
+    def one(k, unit):
+        def predict(X, pred_contrib=False):
+            X = np.nan_to_num(X); return np.column_stack([X * .01, np.zeros(len(X))]) if pred_contrib else X[:, 0] * .01
+        return dict(cols=[k, "n_cgo"], unit=unit, mid=1., sd=.5, m=[SimpleNamespace(predict=predict)] * 2)
+    e = np.linspace(-.5, .5, 253)
+    return dict(v=dict(models=dict(a=one("n_on60", "ret"), b=one("g_p_ret1", "win")), edges=dict(n_on60=np.linspace(0, len(codes) / 1000., 253), g_p_ret1=e, n_cgo=e), gate=gate, gate_win=.6, pct=[0., 1.], win=[.2, .5]), W=W)
+
+
+def test_new_overnight_order(market, monkeypatch):
+    """오버나잇 새 순서: 두 모델 순위의 합으로 하루 최대 2종목, 확신이 모자라면 쉬고, 경고 종목은 먼저 뺍니다. 다른 매매의 추천은 그대로입니다."""
+    from scanner import night
+    old, new = export.scan(market), export.scan(market, nite=fake_night(market), npast={})
+    assert old["nby"] == 1 and old["night0"] == [] and new["nby"] == 2 and new["night0"] == old["gate"]["overnight"]
+    f, tech = export.features(market), model.features(market); group, _ = model.Peers(market, tech, export.universe(market, f)).at(-1); ok = export.allowed(market, f)["overnight"].iloc[-1]
+    more = fake_night(market); t, (X, E) = night.order(more, tech, ok, group)
+    assert list(t.index[:2]) == new["gate"]["overnight"] and list(t.index[:5]) == new["picks"]["overnight"][:5] and new["gate"]["swing"] == old["gate"]["swing"] and new["gate"]["lead"] == old["gate"]["lead"]
+    want = E.n_on60.rank(pct=True) + E.g_p_ret1.fillna(0).rank(pct=True); assert t.s.reindex(want.index).corr(want) > .999 and E.max().max() <= 254 and set(E) == {"n_on60", "g_p_ret1", "n_cgo"}
+    assert export.scan(market, nite=fake_night(market, 1e9), npast={})["gate"]["overnight"] == []                       # 확신이 모자라면 쉼
+    warned = export.scan(market, warnings={t.index[0]: "투자경고"}, nite=fake_night(market), npast={}); assert warned["gate"]["overnight"] == list(t.index[1:3])
+    why = new["detail"][t.index[0]]["overnight"]["why"]; assert why and all("밤사이" in a or "무리" in a for a, _ in why)      # 이유는 수익률을 맞히도록 배운 모델에서만
+    day = str(market.dates[-5])[:10]; n = export.scan(market, nite=fake_night(market), npast={day: [t.index[0]]})["perf"]["overnight"]; assert n["n"] == 1 and n["recent"][0][0] == day
+    json.dumps(new, allow_nan=False); assert not night.due("2026-12-24") and night.due(config.NIGHT_FROM); monkeypatch.setattr(config, "NIGHT_FROM", ""); assert not night.due("2027-01-04")
+
+
+def test_old_overnight_order_is_kept_beside(market, monkeypatch):
+    """알림을 보낸 날은 보낸 목록과 그때의 예전 순서 목록을 적고, 예전 것은 채점만 하고 앱 성적에는 넣지 않습니다."""
+    from scanner import night
+    r = export.scan(market, nite=fake_night(market), npast={}); day = datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16); a, b = r["picks"]["overnight"][:2]; x = r["picks"]["overnight"][2]
+    late = dict(day=r["asof"], at=r["asof"] + " 14:50", by=2, night0=[x], rows=[[a, 60., 1, 2]]); rec = dict(days=[], rows=[]); assert record.add(rec, r, day, late)
+    L, Z = ([y for y in rec["rows"] if y["k"] == k] for k in ("overnight", "night0")); assert [y["c"] for y in L] == [a] and L[0]["by"] == 2 and [y["c"] for y in Z] == [x]
+    rec["rows"] = L + Z; m2 = market; rec["rows"][0]["d"] = rec["rows"][1]["d"] = str(m2.dates[-3])[:10]
+    for y in rec["rows"]: y["px"] = float(m2.px["Close"][y["c"]].iloc[-3])
+    record.score(rec, m2); assert all(y["st"] == "시가" for y in rec["rows"]) and record.view(rec)["sum"]["overnight"]["n"] == 1 and "night0" not in record.view(rec)["sum"] and record.view(rec)["zone"]["n"] == 0
+    monkeypatch.setattr(config, "NIGHT_FROM", "2020-01-01"); d = rec["rows"][0]["d"]; p = night.past(dict(days=[d, "2020-01-02"], rows=rec["rows"])); assert p[d] == [a] and p["2020-01-02"] == []      # 쉰 날은 빈 목록
+    rec = dict(days=[], rows=[]); record.add(rec, r, day, late | dict(by=1)); assert not [y for y in rec["rows"] if y["k"] == "night0" or y.get("by") and y["k"] == "overnight"]
+
+
+def fake_odds(market, low):
+    """스윙 유리함용 가짜 자료: 지난 값이 모두 오늘보다 높거나(쉬는 날) 낮음."""
+    v = fake_night(market)["v"]; v["models"] = dict(a=dict(v["models"]["a"], sd=.01))
+    return dict(v=v, W=fake_night(market)["W"], old={f"2020-{m:02d}-{d:02d}": (9999. if low else -9999.) for m in range(1, 5) for d in range(1, 21)})
+
+
+def test_swing_rests_on_low_edge_days(market, monkeypatch):
+    """유리함이 최근 1년의 아래쪽 3분의 1이면 스윙만 쉬고, 쉬지 않았다면 골랐을 종목을 남깁니다. 비교할 날이 모자라면 쉬지 않습니다."""
+    from scanner import odds, telegram
+    old, a, b = export.scan(market), export.scan(market, odd=fake_odds(market, True)), export.scan(market, odd=fake_odds(market, False))
+    assert old["luck"] is None and a["luck"]["low"] == 1 and a["luck"]["p"] == 0 and b["luck"]["low"] == 0 and b["luck"]["p"] == 1
+    assert a["gate"]["swing"] == [] and a["spare"]["swing"] == [] and a["swing0"] == old["gate"]["swing"] and a["gate"]["lead"] == old["gate"]["lead"] and a["gate"]["overnight"] == old["gate"]["overnight"]
+    assert b["gate"]["swing"] == old["gate"]["swing"] and b["swing0"] == [] and a["valid"]["swing"]["seal"]["low"]["avg"] < a["valid"]["swing"]["seal"]["pick"]["avg"] and "low" not in old["valid"]["swing"]["seal"]
+    few = fake_odds(market, True); few["old"] = dict(list(few["old"].items())[:30]); assert export.scan(market, odd=few)["luck"]["low"] == 0
+    raw = pd.DataFrame(dict(a=[.05, .04, .03, .02, .01, -9.]), list("abcdef")); assert abs(odds.edge(raw, dict(a=dict(sd=.01))) - 3) < 1e-9 and abs(odds.edge(raw, dict(a=dict(sd=.01)), {"a", "f"}) - 2.5) < 1e-9
+    assert odds.place(1., "2026-01-02", {"2026-01-05": 0.}) is None and odds.low_days({f"2025-{m:02d}-{d:02d}": float(m) for m in range(1, 9) for d in range(1, 11)}) == set()
+    assert "오늘은 스윙 쉬기" in telegram.message(a, "", ["swing"]) and "오늘은 스윙 쉬기" not in telegram.message(b, "", ["swing"])
+    # 적어 두기: 쉰 날의 종목은 채점만 하고 성적에는 넣지 않음
+    rec, day = dict(days=[], rows=[]), datetime.strptime(a["asof"], "%Y-%m-%d").replace(hour=16); assert record.add(rec, a, day)
+    assert [x["c"] for x in rec["rows"] if x["k"] == "swing0"] == a["swing0"] and not [x for x in rec["rows"] if x["k"] == "swing"] and rec["odds"][a["asof"]] == a["luck"]["e"] and "swing0" not in record.view(rec)["sum"]
+    # 보낸 뒤 밤에 다시 계산해도 쉬는 날은 쉬는 날, 아닌 날은 아닌 날
+    pins = dict(day=b["asof"], lead=[], swing=[], spare=[], luck=a["luck"], swing0=a["swing0"]); scan.pin(b, pins); assert b["gate"]["swing"] == [] and b["luck"]["low"] == 1 and b["swing0"] == a["swing0"] and b["spare"]["swing"] == []
+    c = export.scan(market, odd=fake_odds(market, True)); scan.pin(c, dict(day=c["asof"], lead=[], swing=old["gate"]["swing"], spare=[], luck=dict(e=1., p=.5, low=0))); assert c["gate"]["swing"] == old["gate"]["swing"] and c["luck"]["low"] == 0 and c["swing0"] == []
+    assert not odds.due("2026-12-24") and odds.due(config.ODDS_FROM)
+    day = str(market.dates[-8])[:10]; late = fake_odds(market, False); late["old"] |= {day: -99999.}; p0, p1 = export.scan(market)["perf"]["swing"], export.scan(market, odd=late)["perf"]["swing"]      # 지난 성적도 쉬었을 날은 빼고 셈
+    assert not [x for x in p1.get("recent", []) if x[0] == day] and p1["n"] <= p0["n"]
+
+
+def test_surge_candidates_are_recorded_and_judged(market):
+    """급등 후보는 하루 3종목만 적고, 시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽으로 채점합니다. 앱 성적과 섞지 않습니다."""
+    from types import SimpleNamespace
+    from scanner import surge
+    up = fake_night(market); r = export.scan(market, up20=dict(v=up["v"], W=up["W"])); assert len(r["surge"]) == 3 and all(isinstance(v, list) for v in r["surge"].values()) and export.scan(market)["surge"] == {}
+    top = list(r["surge"])[0]; assert top not in export.scan(market, up20=dict(v=up["v"], W=up["W"]), warnings={top: "투자경고"})["surge"]
+    rec, day = dict(days=[], rows=[]), datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16); record.add(rec, r, day); assert [x["c"] for x in rec["rows"] if x["k"] == "surge"] == list(r["surge"]) and "surge" not in record.view(rec)["sum"]
+    n, one = 15, np.ones((15, 1)) * 100.; O, H, L, C = one.copy(), one * 1.05, one * .95, one.copy()
+    assert surge.result(O, H, L, C, 0, 1, 14) == (0., "기간", 10) and surge.result(O, H, L, C, 0, 6, 14) is None                      # 열흘째 종가 / 아직
+    H[4] = 121; assert surge.result(O, H, L, C, 0, 1, 14) == (.20, "목표", 4)
+    L[4] = 89; assert surge.result(O, H, L, C, 0, 1, 14) == (-.10, "손절", 4)                                                          # 같은 날 둘 다 닿으면 손절로
+    O[3] = 125; assert surge.result(O, H, L, C, 0, 1, 14) == (.25, "목표", 3)                                                          # 갭으로 넘으면 시가에
+    d = market.dates[-12]; k = market.px["Close"].iloc[-12:].notna().all().idxmax(); x = dict(d=str(d)[:10], at="", k="surge", r=1, c=k, n="", px=float(market.px["Close"][k].iloc[-12]), st="대기"); rec = dict(days=[x["d"]], rows=[x]); record.score(rec, market)
+    assert x["st"] in ("목표", "손절", "기간") and abs(x["b"] - market.px["Open"][k].iloc[-11]) <= 1 and not record.view(rec)["deals"]
+
+
+def test_locked_limit_up_cannot_be_bought(market):
+    """상한가로 마감한 종목은 살 수 없어 뺍니다. 하루 종일 한 값이었던 날(고가=저가)도 같습니다."""
+    from scanner import strategies
+    m = data.Market({k: v.copy() for k, v in market.px.items()}, market.info, 1.); c = strategies.allowed(m, export.features(m))["swing"].iloc[-1]; c = c.index[c][0]; p = m.px["Close"][c].iloc[-2]
+    for k in ("Open", "High", "Low", "Close"): m.px[k].loc[m.px[k].index[-1], c] = p * 1.299
+    assert not strategies.allowed(m, export.features(m))["swing"].iloc[-1][c]
+    m.px["High"].loc[m.px["High"].index[-1], c] = p * 1.3; m.px["Low"].loc[m.px["Low"].index[-1], c] = p; m.px["Close"].loc[m.px["Close"].index[-1], c] = p * 1.29      # 상한가에서 밀린 채 마감하면 살 수 있음
+    f = export.features(m); assert strategies.allowed(m, f)["swing"].iloc[-1][c] == bool(strategies.universe(m, f).iloc[-1][c])
+
+
+def test_new_feature_table_is_on_the_right_day(market):
+    """새 시세 변수는 마지막 날까지만, 수급은 하루 전까지만 보고, 자료가 없으면 그 칸이 없습니다."""
+    from scanner import cells, plus
+    n, m_ = market.px["Close"].shape; W = cells.base(market); assert {c[0] for c in W} == {"n"} and len(W) == m_
+    r = np.random.default_rng(1); G = {k: r.normal(0, 1e8, (60, m_)) for k in ("fr", "org", "ind", "pen", "tr", "pe", "prog")}; A = market.px["Amount"].to_numpy()[-61:-1]; W = cells.base(market, None, (G, A, dict(fr1=np.arange(m_))))
+    x = np.nansum(G["fr"][-20:], 0) / market.px["Marcap"].to_numpy(np.float32)[-2]; assert np.allclose(W["l_frmc20"], x, rtol=1e-4, equal_nan=True) and list(W["s_fr1"]) == list(range(m_))
+    e = dict(a=np.array([1., 2., 3.])); assert list(cells.encode(pd.DataFrame(dict(a=[.5, 1., 1.5, 9., np.nan])), e)["a"].fillna(-1)) == [0, 0, 1, 3, -1]
+    a = np.clip(r.standard_t(4, (300, 6)) * .03, -.3, .3).astype(np.float32); assert np.allclose(plus.skew(a, 60, 45)[80:], pd.DataFrame(a).rolling(60, min_periods=45).skew().to_numpy()[80:] / (60 * 59) ** .5 * 58, atol=.02)
+
+
+def test_every_new_model_column_has_a_plain_reason():
+    from scanner import cells, lead
+    f = cells.HERE / "meta.json"
+    if not f.exists():
+        pytest.skip("새 모델 파일이 아직 없음")
+    cols = {c for v in json.loads(f.read_text(encoding="utf-8")).values() for x in v["models"].values() for c in x["cols"]}
+    lost = [c for c in cols if not isinstance(cells.key(c), int) and not (cells.key(c) in cells.SAY or cells.key(c) in lead.SAY or cells.key(c) in model.SAY)]
+    assert set(lost) <= {f"t_{k}" for k in ("m_b20", "m_b60", "m_ret1", "m_ret5", "m_ret20", "m_vol", "m_adv", "m_limit", "dow", "long_gap")}, lost      # 시장 상태는 그날 모든 종목이 같아 이유로 말하지 않음
 
 
 def test_trade_outcome_order_is_only_recorded(monkeypatch):

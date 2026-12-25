@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import backtest, config, finance, lead, model, risk
+from . import backtest, config, finance, lead, model, night, odds, risk, surge
 from .data import ROOT, Market
 from .model import CAL, KINDS, PARTS, SCORED
 from .strategies import allowed, close_type, exclusions, features, market_return, overheated, plans, universe
@@ -66,9 +66,9 @@ def improved(earn: dict, fin: dict, dates) -> set[str]:
     return out
 
 
-def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None, earn: dict | None = None, more: dict | None = None, past: dict | None = None) -> dict:
+def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None, partial: bool | None = None, fin: dict | None = None, earn: dict | None = None, more: dict | None = None, past: dict | None = None, nite: dict | None = None, npast: dict | None = None, odd: dict | None = None, up20: dict | None = None) -> dict:
     """마지막 날 기준으로 전 종목 확률과 추천을 계산하고, 같은 방식으로 과거를 검증.
-    more: 주도 테마 새 순서에 쓸 자료(lead.prepare). 없으면 예전 순서. past: 새 순서로 고른 지난 종목들."""
+    more: 주도 테마 새 순서에 쓸 자료(lead.prepare). 없으면 예전 순서. past: 새 순서로 고른 지난 종목들. nite·npast: 오버나잇도 같음(night.prepare). odd: 스윙이 유리한 날인지 볼 자료(odds.prepare). up20: 급등 후보(surge.prepare)."""
     warnings = warnings or {}
     f = features(m)
     pl, ok, ex, hot = plans(m, f), allowed(m, f), exclusions(m, f), overheated(m, f)
@@ -89,10 +89,23 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         t = model.leaders(t[~t.index.isin(list(warnings))], group, loss)
         lead0 = list(t.index[t.gate])
         table["lead"], grid = lead.order(more, tech, ok["swing"].iloc[-1], group, loss, warnings)
+    night0 = []
+    if nite:                                                  # 오버나잇도 예전 순서로 골랐을 종목을 남김
+        t = table["overnight"]
+        t = model.daily(t.drop(index=[x for x in warnings if x in t.index]), "overnight", loss)
+        night0 = list(t.index[t.gate])
+        table["overnight"], ngrid = night.order(nite, tech, ok["overnight"].iloc[-1], group, warnings)
     exp = finance.expect(fin or {}, m.info.Marcap, f["amt20"].iloc[-1], m.dates[-1])
     for k in ("swing", "overnight"):                          # 투자경고 등은 먼저 빼고 그날의 추천을 정함
         if k in table:
             table[k] = model.daily(table[k].drop(index=[x for x in warnings if x in table[k].index]), k, loss)
+    luck, swing0 = None, []
+    if odd:                                                   # 유리함이 낮은 날은 스윙을 쉼. 쉬지 않았다면 골랐을 종목은 남겨 나중에 견줌
+        luck = odds.today(odd, tech, ok["swing"].iloc[-1], group, str(m.dates[-1])[:10], loss)
+        if luck["low"]:
+            t = table["swing"]
+            swing0 = list(t.index[t.gate])
+            t["gate"], t["spare"] = False, 0
     names, i, strong, mret = list(ex), -1, close_type(tech), market_return(tech)
     c = m.px["Close"].ffill().iloc[i].copy()
     last = {k: f[k].iloc[i] for k in ("ret1", "ret5", "ret20", "atr", "amt_ratio", "amt20", "sector")}
@@ -135,7 +148,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         gate[k] = [x for x in picks[k] if t.gate[x]]          # 오늘의 추천
         if k == "swing" and "spare" in t:
             spare[k] = sorted((x for x in picks[k] if t.spare[x] > 0), key=lambda x: t.spare[x])      # 예비 후보(3·4등)
-        said = {} if k not in table else lead.reasons(more, grid, tech, picks[k], group) if k == "lead" and more else model.reasons(tech, picks[k], "swing" if k == "lead" else k, group=group)
+        said = {} if k not in table else lead.reasons(more, grid, tech, picks[k], group) if k == "lead" and more else night.reasons(nite, ngrid, picks[k]) if k == "overnight" and nite else model.reasons(tech, picks[k], "swing" if k == "lead" else k, group=group)
         for code, why in said.items():
             detail[code][k]["why"] = why
         for w in warnings:
@@ -154,12 +167,14 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, by=2 if more else 1, lead0=lead0, valid={k: CAL["valid"]["lead2" if k == "lead" and more else k] for k in CAL["valid"] if k != "lead2"}, perf=_perf(m, tech, pl, ok, partial, near, fin or {}, past=past if more else None))
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, by=2 if more else 1, lead0=lead0, nby=2 if nite else 1, night0=night0, luck=luck, swing0=swing0, surge=surge.pick(up20, tech, ok["swing"].iloc[-1], group, warnings) if up20 else {},
+        valid={k: CAL["valid"]["lead2" if k == "lead" and more else "night" if k == "overnight" and nite else "swing2" if k == "swing" and odd else k] for k in CAL["valid"] if k not in ("lead2", "night", "swing2")},
+        perf=_perf(m, tech, pl, ok, partial, near, fin or {}, past={k: v for k, v, on in (("lead", past, more), ("overnight", npast, nite)) if on and v is not None}, rest=odds.low_days(odd["old"]) if odd else ()))
 
 
-def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40, past: dict | None = None) -> dict:
+def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40, past: dict | None = None, rest=()) -> dict:
     """최근 추천의 실제 결과. 모델은 2025년까지만 학습했으므로 2026년 결과는 모두 처음 보는 자료입니다.
-    past: 주도 테마를 새 순서로 고른 날짜별 종목(lead.past). 있으면 다시 고르지 않고 그대로 채점."""
+    past: {매매: 새 순서로 고른 날짜별 종목}(lead.past, night.past). 있으면 다시 고르지 않고 그대로 채점. rest: 스윙을 쉬었을 날."""
     n = len(m.dates) - (1 if partial else 0)                  # 끝나지 않은 오늘은 성적에서 제외
     out = {}
     for k in KINDS:
@@ -169,8 +184,10 @@ def _perf(m: Market, tech, pl, ok, partial, near, fin, days: int = 40, past: dic
         base = "swing" if k == "lead" else k
         chosen = []
         for i in range(max(config.MIN_HISTORY + 5, n - days), n):
-            if k == "lead" and past is not None:
-                chosen += [(i, c, 0.) for c in past.get(str(m.dates[i])[:10], []) if c in m.px["Close"].columns]
+            if k == "swing" and str(m.dates[i])[:10] in rest:
+                continue
+            if k in (past or {}):
+                chosen += [(i, c, 0.) for c in past[k].get(str(m.dates[i])[:10], []) if c in m.px["Close"].columns]
                 continue
             g = near.at(i)[0]
             t = model.score(tech, ok[base].iloc[i], base, i, g)

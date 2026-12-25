@@ -1,7 +1,7 @@
 name: 시험 스캔(게시하지 않음)
 on:
   workflow_dispatch:
-    inputs: {lead: {description: "주도 테마 새 순서를 날짜와 상관없이 써 보기(1)", default: ""}}
+    inputs: {lead: {description: "새 순서(주도 테마·오버나잇·쉬는 날·급등 후보)를 날짜와 상관없이 써 보기(1)", default: ""}}
 permissions: {contents: read}
 concurrency: {group: dry, cancel-in-progress: true}
 jobs:
@@ -19,6 +19,8 @@ jobs:
         timeout-minutes: 18
         env:
           LEAD_NOW: ${{ inputs.lead }}
+          NIGHT_NOW: ${{ inputs.lead }}
+          ODDS_NOW: ${{ inputs.lead }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
@@ -35,6 +37,9 @@ jobs:
               print(k, "새", show(new), "| 게시본", show(old))
           print("주도 테마 순서", new.get("by"), "예전 순서라면", [nm.get(c, c) for c in new.get("lead0", [])], "| 후보", [(c, nm.get(c)) for c in new["picks"]["lead"]])
           for c in new["gate"]["lead"]: print("  ", nm.get(c), new["detail"][c]["lead"].get("pr"), new["detail"][c]["lead"]["why"])
+          name = lambda L: [nm.get(c, c) for c in L]
+          print("오버나잇 순서", new.get("nby"), name(new["gate"]["overnight"]), "예전 순서라면", name(new.get("night0", [])), "| 후보", [(c, nm.get(c), new["detail"][c]["overnight"].get("why", [])[:3]) for c in new["picks"]["overnight"][:4]])
+          print("스윙 유리함", new.get("luck"), "쉬지 않았다면", name(new.get("swing0", [])), "| 급등 후보", {nm.get(c, c): w[:3] for c, w in (new.get("surge") or {}).items()})
           for k in ("lead", "swing", "overnight"):
               a, b = (d["perf"].get(k, {}) for d in (new, old)); print("성적", k, {x: (a.get(x), b.get(x)) for x in ("n", "win", "avg")})
           for k in ("lead", "swing", "overnight"):                  # 최근 거래 가운데 달라진 것만

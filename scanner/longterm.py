@@ -44,8 +44,8 @@ PLAY_LEAD = 21                                              # 달력 21일 ≈ 1
 N, SLOT = CORE["n"] + ACT["n"], ACT["w"]
 BIG, CAPMIN, ENTRY_GAP, COST = 150, 1e12, 10, .00215
 ETFS = {"069500": "KODEX 200", "153130": "KODEX 단기채권"}
-RESULT = dict(dev=dict(cagr=-4.2, mdd=-64, k200=3.7, k200mdd=-38, n=135, win=31, avg=2.2, hold=49),
-              seal=dict(cagr=50.4, mdd=-51, k200=36.0, k200mdd=-51, n=63, win=30, avg=15.1, hold=51))  # 해마다 %, 최대 낙폭 %. 비용·배당 포함(DART 주당 배당금)
+RESULT = dict(dev=dict(cagr=-8.8, mdd=-69, k200=3.8, k200mdd=-38, n=194, win=30, avg=-.9, hold=44),
+              seal=dict(cagr=18.9, mdd=-54, k200=35.7, k200mdd=-51, n=102, win=34, avg=5.7, hold=40))  # 해마다 %, 최대 낙폭 %. 이 파일의 규칙 그대로 시작 날을 여덟 가지로 바꿔 돌린 평균(2026-12-25). 비용은 빼고 종목 배당은 넣지 않음
 
 
 # 이슈 묶음 → 그 묶음에 드는 테마 이름(정규식). 테마 이름은 data.json의 테마 목록과 같은 표기
@@ -440,7 +440,7 @@ def step(b: Board, state: dict, up: bool, check: bool, names: pd.Series, hot: di
         ret = b.a.get(c, np.nan) / b.at(c, p["in"]) - 1 if "거래정지" not in why else -.5
         state.setdefault("trades", []).append([c, str(names.get(c, c)), p["in"], day, round(float(ret), 4), why])
     state["trades"] = state.get("trades", [])[-40:]
-    now, trim = book_shares(state) or shares(b, pos), []
+    now, trim = {c: v for c, v in (book_shares(state) or shares(b, pos)).items() if c in pos}, []      # 장부에는 오늘 판 종목이 아직 남아 있음
     if any(v > CAP for v in now.values()):                   # 한 종목이 20%를 넘으면 20%로 덜어내고 모두 오늘 비중으로 다시 맞춤
         for c, v in now.items():
             if v > CAP:

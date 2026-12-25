@@ -78,7 +78,8 @@ def universe(m: Market, f) -> pd.DataFrame:
 
 def allowed(m: Market, f) -> dict[str, pd.DataFrame]:
     """추천해도 되는 종목 표. 상한가로 마감한 종목은 살 수 없어 뺍니다. 단타는 검증에서 손실이라 추천하지 않습니다."""
-    ok = universe(m, f) & ~((f["ret1"] > .285) & (f["clv"] > .97))
+    top = (f["clv"] > .97) | (m.px["Close"] >= m.px["High"] * .9985)      # 하루 종일 상한가 한 값이던 날은 고가와 저가가 같아 마감 위치(clv)로는 못 거름
+    ok = universe(m, f) & ~((f["ret1"] > .285) & top)
     return {"swing": ok, "overnight": ok}
 
 

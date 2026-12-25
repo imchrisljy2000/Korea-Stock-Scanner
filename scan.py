@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, config, data, digest, events, export, finance, hold, lead, longterm, news, pace, record, telegram, themes, us, usmarket, years
+from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, news, night, odds, pace, record, surge, telegram, themes, us, usmarket, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -84,6 +84,14 @@ def pin(result, pins):
         if want:
             result["picks"][k] = (want + [c for c in result["picks"][k] if c not in want])[:config.RESERVE_N]
             result["gate"][k] = want
+    if pins.get("luck"):                                     # 스윙을 쉬라고 보낸 날은 밤에 다시 계산해도 쉼(쉬지 않는다고 보낸 날도 그대로)
+        result["luck"] = pins["luck"]
+        if pins["luck"]["low"]:
+            result["swing0"] = pins.get("swing0") or result.get("swing0") or result["gate"]["swing"]
+            result["gate"]["swing"], pins = [], pins | {"spare": []}
+            result.setdefault("spare", {})["swing"] = []
+        else:
+            result["swing0"] = []
     if pins.get("lead") and "by" in pins:                    # 보낸 목록이 어느 순서였는지와, 견줄 예전 순서도 보낸 때의 것으로
         result["by"], result["lead0"] = pins["by"], [c for c in pins.get("lead0", []) if "swing" in result["detail"].get(c, {})]
     s = result.get("spare", {})
@@ -139,7 +147,7 @@ def run(live=False, final=False):
     fin = finance.load(m.info.index, **(dict(fresh_hours=24 * 30, limit=5) if live else {}))
     step("재무 자료")
     earn = news.earnings(datetime.now(export.KST)) if os.getenv("DART_API_KEY") else {}
-    seen, more = None, None
+    seen, more, nite, odd, up20 = None, None, None, None, None
     if mode == "close" or lead.due(m.dates[-1]):
         try:                                                  # 공시·재무까지 넣은 그날의 변수('급락 위험 낮음'과 주도 테마 순서가 함께 씀)
             from scanner import shadow
@@ -151,8 +159,18 @@ def run(live=False, final=False):
         except Exception as e:                                # 실패하면 주도 테마는 예전 순서로 고르고 표시는 빠짐. 주소에 키가 있을 수 있어 종류만 적음
             print("  공시·수급 변수를 만들지 못했습니다:", type(e).__name__, str(e)[:60] if isinstance(e, (KeyError, RuntimeError)) else "")
         step("공시와 수급 변수")
-    kept = lead.past(record.load()) if more else None
-    result = export.scan(m, mode, warn, fin=fin, earn=earn, more=more, past=kept)
+    if more and (night.due(m.dates[-1]) or odds.due(m.dates[-1])):
+        try:
+            W = cells.base(wide, seen, more["flow"])
+            nite = night.prepare(W) if night.due(m.dates[-1]) else None
+            odd = odds.prepare(W, record.load()) if odds.due(m.dates[-1]) else None
+            up20 = surge.prepare(W) if mode == "close" else None      # 급등 후보는 종가로만
+        except Exception as e:                                # 실패하면 오버나잇은 예전 순서로 고르고 스윙은 쉬지 않음
+            nite = odd = up20 = None
+            print("  오버나잇 새 순서와 유리함을 준비하지 못했습니다:", type(e).__name__, str(e)[:60])
+        step("오버나잇과 유리함 변수")
+    both = dict(more=more, nite=nite, odd=odd, up20=up20, past=lead.past(record.load()) if more else None, npast=night.past(record.load()) if nite else None)
+    result = export.scan(m, mode, warn, fin=fin, earn=earn, **both)
     step("확률 계산")
     if isinstance(kw, Kis):                                   # 후보만 투자경고를 확인하고, 해당되면 빼고 다시 채움
         try:
@@ -163,7 +181,7 @@ def run(live=False, final=False):
             print("  투자경고 확인 건너뜀:", e)
         if found:
             print(f"  투자경고 등 {len(found)}개 제외")
-            result = export.scan(m, mode, found, fin=fin, earn=earn, more=more, past=kept)
+            result = export.scan(m, mode, found, fin=fin, earn=earn, **both)
     pin(result, mark("close"))
     if kw:
         add_flows(result, kw, m.dates[-1])
@@ -226,6 +244,9 @@ def run(live=False, final=False):
     step("소식")
     n = {s[0]: s[1] for s in result["stocks"]}
     print("  주도 테마:", "새 순서, 예전 순서라면 " + ", ".join(n[c] for c in result["lead0"]) if result["by"] == 2 else "예전 순서")
+    print("  오버나잇:", "새 순서, 예전 순서라면 " + (", ".join(n[c] for c in result["night0"]) or "쉬기") if result["nby"] == 2 else "예전 순서")
+    if result["luck"]:
+        print(f"  스윙 유리함: 최근 1년에서 아래로부터 {(result['luck']['p'] or 0) * 100:.0f}%", "→ 쉬는 날, 쉬지 않았다면 " + ", ".join(n[c] for c in result["swing0"]) if result["luck"]["low"] else "")
     for k, name in export.KINDS.items():
         print(f"  {name}: " + (", ".join(n[c] for c in result["gate"][k]) or "추천 안 함"))
     return result
@@ -353,7 +374,7 @@ def overnight():
     if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["overnight", "swing"])):
         S, N = {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
         told = [c for c in r["gate"]["overnight"][:r["cfg"]["pick"]] if not telegram.bad(N, c, "overnight")]
-        mark("overnight", dict(day=today, at=now_().strftime("%Y-%m-%d %H:%M"), rows=[[c, record.chance(r, S[c], "overnight"), *r["detail"][c]["overnight"]["p"][1:]] for c in told],
+        mark("overnight", dict(day=today, at=now_().strftime("%Y-%m-%d %H:%M"), by=r.get("nby", 1), night0=r.get("night0", []), rows=[[c, record.chance(r, S[c], "overnight"), *r["detail"][c]["overnight"]["p"][1:]] for c in told],
                                pre={k: [[c, S[c][3]] for c in r["gate"][k][:r["cfg"]["pick"]] if not telegram.bad(N, c, k)] for k in ("lead", "swing")}))
         print("장 마감 전 추천을 보냈습니다.")
     return True
@@ -391,7 +412,7 @@ def closing():
         print(e)
         return False
     if telegram.send(telegram.message(r, os.getenv("SITE_URL", ""), ["lead", "swing"])):
-        pins = {k: r["gate"][k][:r["cfg"]["pick"]] for k in ("lead", "swing")} | {"spare": r.get("spare", {}).get("swing", []), "lead0": r.get("lead0", []), "by": r.get("by", 1)}
+        pins = {k: r["gate"][k][:r["cfg"]["pick"]] for k in ("lead", "swing")} | {"spare": r.get("spare", {}).get("swing", []), "lead0": r.get("lead0", []), "by": r.get("by", 1), "luck": r.get("luck"), "swing0": r.get("swing0", [])}
         N = (r.get("news") or {}).get("stocks", [])
         mark("close", dict(day=today, **pins, cut=[c for k in ("lead", "swing") for c in pins[k] if telegram.bad(N, c, k)]))
         mark("daily", dict(day=today))
