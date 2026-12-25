@@ -219,6 +219,67 @@ def xzip(out: Path) -> None:
     lock(out, "z13f", table(cat(d)))
 
 
+def xnow(out: Path) -> None:
+    """공개 분봉이 끝나는 2026년 3월 뒤를 이을 일봉: 요즘 거래되는 모든 기호(FINRA 파일에 나온 것)의 2025년 6월부터 지금까지(야후 차트, 분할만 반영된 값)"""
+    import io
+    import re
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    import numpy as np
+    import pandas as pd
+
+    from us_fetch import table
+
+    seen = {}
+    for d in pd.bdate_range("2026-03-02", pd.Timestamp.now().normalize(), freq="BMS").strftime("%Y%m%d").tolist() + pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=6).strftime("%Y%m%d").tolist():
+        for add in range(3):
+            q = (pd.Timestamp(d) + pd.offsets.BDay(add)).strftime("%Y%m%d")
+            r = requests.get(f"https://cdn.finra.org/equity/regsho/daily/CNMSshvol{q}.txt", headers=UA, timeout=40)
+            if r.ok:
+                x = pd.read_csv(io.StringIO(r.text), sep="|", dtype=str, on_bad_lines="skip")
+                v = pd.to_numeric(x.TotalVolume, errors="coerce")
+                for a, b in zip(x.Symbol.astype(str), v):
+                    seen[a] = max(seen.get(a, 0), b if b == b else 0)
+                break
+    syms = sorted(a for a, b in seen.items() if b >= 60000 and re.fullmatch(r"[A-Z]{1,5}([./][A-Z])?", a))
+    print("기호", len(syms), flush=True)
+    t0 = int(pd.Timestamp("2025-06-01").timestamp())
+
+    def one(s):
+        y, why = re.sub(r"[./]", "-", s), ""
+        for k in range(6):
+            try:
+                r = requests.get(f"https://query{1 + k % 2}.finance.yahoo.com/v8/finance/chart/{y}", timeout=40, headers=UA, params=dict(period1=t0, period2=int(time.time()), interval="1d", events="div,split"))
+                j = r.json()["chart"]
+                if j.get("error"):
+                    why = str(j["error"].get("code"))
+                    if r.status_code == 404 or "Not Found" in why:
+                        return s, None, why
+                    raise ValueError(why)
+                x = j["result"][0]
+                if "timestamp" not in x:
+                    return s, None, "빈 자료"
+                q, m = x["indicators"]["quote"][0], x["meta"]
+                d = pd.DataFrame(dict(d=pd.to_datetime(np.array(x["timestamp"]) + m.get("gmtoffset", 0), unit="s").strftime("%Y%m%d").astype(int), o=q["open"], h=q["high"], l=q["low"], c=q["close"], v=q["volume"]))
+                d = d.dropna(subset=["c"]).drop_duplicates("d", keep="last").astype({k: "float32" for k in "ohlc"} | {"v": "float64"})
+                d.insert(0, "s", s)
+                e = x.get("events", {})
+                return s, d, dict(kind=m.get("instrumentType"), ex=m.get("exchangeName"), first=m.get("firstTradeDate"), split=[[int(v["date"]), v["numerator"], v["denominator"]] for v in (e.get("splits") or {}).values()], div=[[int(v["date"]), v["amount"]] for v in (e.get("dividends") or {}).values()])
+            except Exception as e:  # noqa: BLE001
+                why = why or type(e).__name__
+                time.sleep(4 * (k + 1))
+        return s, None, why
+    with ThreadPoolExecutor(5) as ex:
+        got = list(ex.map(one, syms))
+    ok = [(s, d, w) for s, d, w in got if d is not None]
+    print("받음", len(ok), "못 받음", len(got) - len(ok), flush=True)
+    df = pd.concat([d for _, d, _ in ok], ignore_index=True)
+    df["s"] = df.s.astype("category")
+    lock(out, "xnow", table(df))
+    lock(out, "xnowinfo", json.dumps(dict(miss={s: w for s, d, w in got if d is None}, info={s: w for s, _, w in ok})).encode())
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
