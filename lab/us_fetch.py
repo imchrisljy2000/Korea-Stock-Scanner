@@ -260,6 +260,54 @@ def finra(out: Path) -> None:
     lock(out, "finra", table(df))
 
 
+def nyse(out: Path) -> None:
+    """뉴욕증권거래소 그룹이 무료로 공개하는 거래소 안 공매도 거래량(ftp.nyse.com/ShortData)"""
+    want = set(J["syms"]) | set(J["etf"]) | {s.replace(".", "/") for s in J["syms"]} | {s.replace(".", " ") for s in J["syms"]}
+    seen = {}
+
+    def one(a):
+        m, d = a
+        for k in range(3):
+            try:
+                r = requests.get(f"https://ftp.nyse.com/ShortData/{m}shvol/{m}shvol{d[:4]}/{m}shvol{d[:6]}/{m}shvol{d}.txt", headers=UA, timeout=60)
+                if r.status_code in (403, 404):
+                    return None
+                r.raise_for_status()
+                t = r.text
+                sep = "|" if "|" in t[:400] else "\t" if "\t" in t[:400] else ","
+                x = pd.read_csv(io.StringIO(t), sep=sep, dtype=str, on_bad_lines="skip")
+                x.columns = [c.strip().lower().replace(" ", "").replace("_", "") for c in x.columns]
+                if m not in seen:
+                    seen[m] = (d, t[:300])
+                    print(m, d, repr(t[:300]), flush=True)
+                sy = next(c for c in x.columns if c.startswith("symbol"))
+                sv = next(c for c in x.columns if c.startswith("shortvol"))
+                tv = next(c for c in x.columns if c.startswith("total"))
+                x = x[x[sy].str.strip().isin(want)]
+                g = pd.DataFrame(dict(s=x[sy].str.strip().str.replace("[/ ]", ".", regex=True), sv=pd.to_numeric(x[sv], errors="coerce"), tv=pd.to_numeric(x[tv], errors="coerce")))
+                g.insert(0, "d", int(d))
+                g.insert(0, "m", m)
+                return g
+            except (requests.RequestException, ValueError, StopIteration, KeyError, AttributeError) as e:
+                err = type(e).__name__
+                time.sleep(3 * (k + 1))
+        print(m, d, err, flush=True)
+        return None
+    days = [d.strftime("%Y%m%d") for d in pd.bdate_range("2009-08-03", pd.Timestamp.now())]
+    fr = []
+    for m in ("NYSE", "ARCA", "Amex", "National"):
+        with ThreadPoolExecutor(6) as ex:
+            got = [g for g in ex.map(one, [(m, d) for d in days]) if g is not None]
+        if got:
+            x = pd.concat(got, ignore_index=True)
+            fr.append(x)
+            print(m, x.groupby(x.d // 10000).d.nunique().to_dict(), len(x), flush=True)
+        else:
+            print(m, "없음", flush=True)
+    d = pd.concat(fr, ignore_index=True)
+    lock(out, "nyse", table(d.astype({"m": "category", "s": "category"})))
+
+
 def macro(out: Path) -> None:
     import zipfile
     got = {}
@@ -349,7 +397,7 @@ def finsaber(out: Path) -> None:
 if __name__ == "__main__":
     o = Path(sys.argv[2])
     o.mkdir(parents=True, exist_ok=True)
-    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "px2", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber", "fsample")]:
+    for kind in [k for k in sys.argv[1].split(",") if k in ("px", "px2", "nyse", "sec", "facts", "insider", "nasdaq", "finra", "macro", "finsaber", "fsample")]:
         t = time.time()
         globals()[kind](o)
         print(kind, f"{time.time() - t:.0f}초", flush=True)
