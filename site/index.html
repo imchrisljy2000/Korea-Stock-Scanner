@@ -637,7 +637,7 @@ function usOpenTh(id){const t=UT?.th.find(x=>x.id==id);if(!t)return;const up=t.v
  <section class="uwy"><h3>${up?'상승 배경':t.v<0?'하락 배경':'배경'}</h3>${y&&/^https:\/\//.test(y.u)?`<p>${y.ai?esc(y.t):`<a href="${esc(y.u)}" target="_blank" rel="noopener">${esc(y.t)}</a>`}</p><small>${y.ai?`<a href="${esc(y.u)}" target="_blank" rel="noopener">${esc(y.n)}</a>`:esc(y.n)} · ${esc(String(y.w).slice(5,10).replace('-','/'))}${y.ai?' · AI 요약':' 기사 제목'}</small>`:'<p class="sub">이유를 밝힌 국내 기사를 아직 찾지 못했습니다.</p>'}</section>
  <section class="uim"><h3>국장 영향</h3>${g.join('')}${lv?`<p class="unt"><b>${lv[0]}</b> ${esc(lv[1])}</p>`:''}</section>
  <section class="ust"><h3>미장 종목</h3>${t.s.map(x=>`<div class="ubr"><span>${esc(x[0])}</span><i aria-hidden="true"><u class="${x[1]<0?'m':''}" style="width:${Math.max(3,Math.abs(x[1])/mx*100).toFixed(0)}%"></u></i><b class="${cls(x[1])}">${uP(x[1])}</b></div>`).join('')}</section>
- <p class="sub" style="margin:12px 0 0">테마 값은 가운데 종목의 등락입니다. 국장 종목은 사업 관계로 고르고, 지난 9개월 동안 절반도 맞지 않은 종목은 뺐습니다. 앞으로도 같다는 뜻은 아닙니다.</p>`;
+ <p class="sub" style="margin:12px 0 0">테마 값은 가운데 종목의 등락입니다. 숫자가 붙은 국장 종목은 지난 9개월 동안 절반 넘게 그쪽으로 시작했고, 앞으로도 같다는 뜻은 아닙니다.</p>`;
  const d_=$('#lsh');if(!d_.open)d_.showModal();d_.scrollTop=0}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ut],[data-nm]');if(!b)return;if(b.dataset.nm){nmk=b.dataset.nm;go();scrollTo(0,0)}else if(b.dataset.ut=='all'){nmk='us';go('news')}else usOpenTh(b.dataset.ut)});
 let phL='';setInterval(()=>{if(!D||document.hidden)return;const p=today()+phase();if(phL&&p!=phL&&tab=='home')paint();phL=p},3e4);

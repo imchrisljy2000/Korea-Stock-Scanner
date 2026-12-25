@@ -1694,3 +1694,23 @@ def test_us_tables_match():
     assert set(U.LINK) == set(U.THEMES) and all(len(m) >= 3 for _, _, m in U.THEMES.values())
     html = (Path(__file__).resolve().parent.parent / "site" / "index.html").read_text(encoding="utf-8")
     assert all(f"{ic}:'" in html for ic, _, _ in U.THEMES.values())                                      # 그림이 앱에 있음
+
+
+def test_us_fill_checks_what_claude_found():
+    """아침 예약 작업이 찾은 배경은 날짜·주소·종목 이름·지난 기록을 확인한 것만 들어갑니다."""
+    from scanner import usmarket as U
+    J = lambda: dict(v=1, d="2026-12-24", at="2026-12-25 06:30", ix=[["나스닥", .6]], th=[
+        dict(id="자동차", v=4.5, s=[["GM", 7.4]], r=[dict(c="1", n="기아", w="미국이 가장 큰 시장", d=1, k=[30, 20]), dict(c="2", n="현대차", w="미국이 가장 큰 시장", d=1, k=[30, 16])]),
+        dict(id="방산", v=.2, s=[], r=[]), dict(id="광통신", v=-1.8, s=[], r=[])])
+    rec = dict(n={"기아": "1", "현대차": "2", "만도": "3", "부품": "4", "나쁨": "5"}, r={"자동차": {"3": [30, 21, 9], "5": [30, 10, 20]}})
+    ok = dict(why="GM이 나스닥100에 들어가며 함께 올랐습니다.", u="https://n.com/a", n="한경", w="2026-12-25")
+    j = J(); say = U.fill(j, rec, dict(d="2026-12-24", th={
+        "자동차": dict(ok, rel=[dict(n="만도", w="GM에 부품 공급", d=1), dict(n="기아", w="경쟁 심화", d=-1), dict(n="부품", w="부품 규제 확인", d=0), dict(n="나쁨", w="부품 공급", d=1), dict(n="없는회사", w="아무 이유", d=1)]),
+        "방산": dict(ok, u="javascript:alert(1)"), "광통신": dict(ok, w="2026-12-20"), "없는테마": ok}), datetime_(2026, 12, 25, 7, 20))
+    a = j["th"][0]
+    assert a["y"]["ai"] == 1 and [(x["n"], x["d"], x.get("k")) for x in a["r"]] == [("만도", 1, [30, 21]), ("기아", -1, None), ("부품", 0, None), ("현대차", 1, [30, 16])]
+    assert "y" not in j["th"][1] and "y" not in j["th"][2] and len(say) == 5 and j["at"] == "2026-12-25 07:20"          # 앱은 at이 바뀌어야 새로 읽음
+    with pytest.raises(ValueError):
+        U.fill(J(), rec, dict(d="2026-12-23", th={}), datetime_(2026, 12, 25))
+    U.explain(j["th"], j["d"], datetime_(2026, 12, 25), get=lambda q: "<rss/>")
+    assert a["y"]["t"] == ok["why"] and "찾음" in U.todo(j) and "찾아야 함" in U.todo(j)

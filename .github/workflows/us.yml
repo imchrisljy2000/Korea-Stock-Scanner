@@ -5,7 +5,7 @@ on:
     - cron: "8 22 * * 1-5"           # 한국 07:08
     - cron: "38 22 * * 1-5"          # 한국 07:38
   workflow_dispatch:
-    inputs: {force: {description: "1이면 이미 올린 날도 다시 만들기", default: ""}}
+    inputs: {force: {description: "1이면 이미 올린 날도 다시 만들기", default: ""}, publish: {description: "1이면 계산 없이 us 브랜치에 있는 것을 앱에 올리기만(아침 Claude 예약 작업이 배경을 넣은 뒤 켬)", default: ""}}
 permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: us, cancel-in-progress: false}
 jobs:
@@ -19,6 +19,7 @@ jobs:
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt cryptography
       - name: 지금 올라가 있는 국장 자료 가져오기
+        if: github.event.inputs.publish != '1'
         run: |
           git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
           mkdir -p "$RUNNER_TEMP/kr" && cp "$RUNNER_TEMP"/d/*.json "$RUNNER_TEMP/kr/" && python -m scanner.access unpack "$RUNNER_TEMP/d" "$RUNNER_TEMP/kr"
@@ -26,6 +27,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       - id: m
         name: 미장 테마와 국장 영향 계산
+        if: github.event.inputs.publish != '1'
         run: python -u -m scanner.usmarket make "$RUNNER_TEMP/kr" "$RUNNER_TEMP/us"
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -35,13 +37,14 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
-          cd "$RUNNER_TEMP/us" && git init -q -b us && git add ustheme.json
+          cd "$RUNNER_TEMP/us" && git init -q -b us && git add ustheme.json rec.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미장 테마 $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" us
       - id: b
         name: 앱에 올릴 준비(국장이 열려 있을 때는 실시간 가격 실행이 2분 안에 올리므로 쉼)
-        if: steps.m.outputs.ok == '1'
+        if: steps.m.outputs.ok == '1' || github.event.inputs.publish == '1'
         run: |
+          [ -f "$RUNNER_TEMP/us/ustheme.json" ] || git clone -q --depth 1 -b us "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/us"
           python -c "import sys; from scanner.quotes import market_open; sys.exit(0 if market_open() else 1)" && exit 0
           rm -rf "$RUNNER_TEMP/d" && git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
           python -m scanner.usmarket build site "$RUNNER_TEMP/d" public "$RUNNER_TEMP/us/ustheme.json" && echo ok=1 >> "$GITHUB_OUTPUT"

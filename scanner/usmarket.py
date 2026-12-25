@@ -3,10 +3,13 @@
 - 테마 값은 평균이 아니라 가운데 종목의 등락입니다. 한 종목이 혼자 크게 움직인 테마에는 표시를 붙입니다.
 - 국장 영향은 지난 기록으로 봅니다. 그 테마가 미장 전체보다 1.5%p 넘게 강했던(약했던) 날의 바로 다음 국장에서, 관련 테마와 종목이
   시장(가운데 값)보다 높게(낮게) 시작한 횟수를 그대로 셉니다. 미장 하루는 국장 하루에 한 번만 이어 셉니다.
-- 수혜·부담 종목은 사업 관계를 적어 둔 표(LINK)에서 고르고, 과거에 절반도 그쪽으로 시작하지 않은 종목은 뺍니다. ANTHROPIC_API_KEY가 있으면 그날 기사 제목을 읽어 배경 한 줄과 이유를 새로 씁니다.
-- 결과는 us 브랜치의 ustheme.json 하나이고, 앱을 올릴 때마다 attach가 함께 넣습니다.
+- 수혜·부담 종목은 사업 관계를 적어 둔 표(LINK)에서 고르고, 과거에 절반도 그쪽으로 시작하지 않은 종목은 뺍니다. 배경과 그날의 이유는 아침마다 Claude 예약 작업이 웹에서 찾아 fill로 넣습니다
+  (ANTHROPIC_API_KEY가 있으면 make가 기사 제목만 읽고 직접 쓰기도 합니다).
+- 결과는 us 브랜치에 둡니다: ustheme.json(앱이 읽는 것, 앱을 올릴 때마다 attach가 함께 넣음)과 rec.json(fill이 쓰는 종목 이름과 지난 기록).
 
     python -m scanner.usmarket make <data 브랜치 폴더> <나갈 폴더>
+    python -m scanner.usmarket todo <us 브랜치 폴더>                    배경을 찾아야 할 테마 보기
+    python -m scanner.usmarket fill <us 브랜치 폴더> <why.json>         찾은 배경을 검사해 넣기
     python -m scanner.usmarket build <사이트 폴더> <data 브랜치 폴더> <공개용 폴더> <ustheme.json>
 """
 from __future__ import annotations
@@ -165,8 +168,8 @@ def count(g, y, days, sign) -> dict | None:
     return dict(n=len(a), o=int((a * sign > 0).sum()), a=int((b * sign > 0).sum()))
 
 
-def themes(R, d: str, data: dict, charts: dict | None) -> list[dict]:
-    """그날(d)의 테마 목록. 많이 오른 것부터."""
+def themes(R, d: str, data: dict, charts: dict | None, rec: dict | None = None) -> list[dict]:
+    """그날(d)의 테마 목록. 많이 오른 것부터. rec을 주면 테마마다 {종목: [날 수, 높게 시작, 낮게 시작]}을 채웁니다."""
     names = {s[1]: s[0] for s in data["stocks"]}
     kr = {t[0]: t[1] for t in data.get("themes") or []}
     gap = day = None
@@ -189,6 +192,9 @@ def themes(R, d: str, data: dict, charts: dict | None) -> list[dict]:
         far = []
         if gap is not None:
             far = [k for k, z in align(rel, list(gap.index)).items() if z * sign >= MOVE]
+            if rec is not None and len(far) >= MIN_DAYS:
+                g = gap.reindex(far)
+                rec[name] = {c: [int(n), int(a), int(b)] for c, n, a, b in zip(g, g.notna().sum(), (g > 0).sum(), (g < 0).sum()) if n >= MIN_DAYS}
             cs = [c for c in kr.get(krname, []) if c in gap]
             if len(cs) >= 3:
                 c = count(gap[cs].median(axis=1), day[cs].median(axis=1), far, sign)
@@ -270,6 +276,8 @@ def explain(T: list[dict], d: str, now: datetime, key: str = "", get=None, call=
     if key and call is None:
         from .digest import ask as call
     for t in shown(T):
+        if t.get("y", {}).get("ai"):
+            continue
         H = headlines(t, d, now, get)
         if not H:
             continue
@@ -291,19 +299,68 @@ def explain(T: list[dict], d: str, now: datetime, key: str = "", get=None, call=
         time.sleep(.5 if get is None else 0)
 
 
+def fill(j: dict, rec: dict, o: dict, now: datetime) -> list[str]:
+    """Claude가 찾은 배경(o)을 검사해 j에 넣고, 넣지 않은 까닭을 돌려줍니다.
+    o: {"d": 미국 날짜, "th": {테마: {"why", "u", "n", "w", "rel": [{"n", "w", "d"}]}}}"""
+    if o.get("d") != j["d"]:
+        raise ValueError(f"날짜가 다릅니다: 앱 {j['d']}, 받은 것 {o.get('d')}")
+    say, names, last = [], rec.get("n") or {}, (datetime.fromisoformat(j["d"]) + timedelta(4)).strftime("%Y-%m-%d")
+    one = lambda v, n: re.sub(r"\s+", " ", str(v or "")).strip()[:n + 1]
+    say += [f"{k}: 화면에 나오는 테마가 아니라 넘어감" for k in o.get("th") or {} if k not in {t["id"] for t in shown(j["th"])}]
+    for t in shown(j["th"]):
+        z = (o.get("th") or {}).get(t["id"])
+        if not z:
+            continue
+        why, u, n, w = one(z.get("why"), 160), str(z.get("u") or "").strip(), one(z.get("n"), 30), str(z.get("w") or "")[:10]
+        bad = "배경은 10~160자" if not 10 <= len(why) <= 160 else "기사 주소는 https로 시작" if not re.fullmatch(r"https://[^\s\"'<>]{5,500}", u) else "매체 이름은 1~30자" if not 1 <= len(n) <= 30 else \
+            f"기사 날짜는 {j['d']}~{last}" if not (re.fullmatch(r"\d{4}-\d\d-\d\d", w) and j["d"] <= w <= last) else ""
+        if bad:
+            say.append(f"{t['id']}: 넣지 않음({bad})")
+            continue
+        sign, old, new = 1 if t["v"] > 0 else -1, {x["n"]: x for x in t["r"]}, []
+        for x in (z.get("rel") or [])[:6]:
+            m, r, dr = one(x.get("n"), 30), one(x.get("w"), 60), x.get("d")
+            c, q = names.get(m), None
+            if not c or not 2 <= len(r) <= 60 or dr not in (-1, 0, 1) or m in {y["n"] for y in new}:
+                say.append(f"{t['id']} › {m}: 뺌({'국장 종목 목록에 없는 이름' if not c else '이유는 2~60자, d는 1·0·-1, 이름은 한 번만'})")
+                continue
+            if dr and dr == sign:                                          # 테마와 같은 쪽이면 지난 기록으로 확인
+                v = (rec.get("r") or {}).get(t["id"], {}).get(c)
+                q = v and [v[0], v[1] if dr > 0 else v[2]]
+                if q and q[1] < q[0] / 2:
+                    say.append(f"{t['id']} › {m}: 뺌(비슷한 날 {q[0]}번 중 {q[1]}번만 그쪽으로 시작)")
+                    continue
+            elif dr and m in old and old[m]["d"] == dr:
+                q = old[m].get("k")
+            new.append(dict(c=c, n=m, w=r, d=dr, a=1, **({"k": q} if q else {})))
+        t["y"] = dict(t=why, ai=1, u=u, n=n, w=w)
+        t["r"] = new + [x for x in t["r"] if x["n"] not in {y["n"] for y in new} and x["n"] not in {one(y.get("n"), 30) for y in z.get("rel") or []}]
+    j["at"] = now.astimezone(KST).strftime("%Y-%m-%d %H:%M")
+    return say
+
+
+def todo(j: dict) -> str:
+    out = [f"미장 {j['d']} (계산 {j['at']})", "지수: " + ", ".join(f"{n} {v:+.1f}%" for n, v in j["ix"])]
+    for t in shown(j["th"]):
+        out.append(f"\n[{'찾음' if t.get('y', {}).get('ai') else '찾아야 함'}] {t['id']} {t['v']:+.1f}%{' (한 종목 쏠림)' if t.get('sk') else ''}")
+        out.append("  미장: " + ", ".join(f"{n} {v:+.1f}%" for n, v in t["s"]))
+        out.append("  지금 국장 후보: " + (", ".join(f"{x['n']}({'수혜' if x['d'] > 0 else '부담' if x['d'] else '엇갈림'}, {x['w']})" for x in t["r"]) or "없음"))
+    return "\n".join(out)
+
+
 def shown(T: list[dict]) -> list[dict]:
     return [t for t in T if t["v"] > 0][:5] + [t for t in T[::-1] if t["v"] < 0][:3]
 
 
 # ── 만들기와 올리기 ──
-def make(P, data: dict, charts: dict | None, now: datetime) -> dict:
+def make(P, data: dict, charts: dict | None, now: datetime, rec: dict | None = None) -> dict:
     R = returns(P)
     d = R.index[-1]
     want = {s for _, _, m in THEMES.values() for s in m if s in P}
     if R.loc[d, sorted(want)].notna().mean() < MIN_SHARE:
         raise ValueError(f"{d} 시세를 받은 종목이 적습니다")
     return dict(v=1, d=d, at=now.astimezone(KST).strftime("%Y-%m-%d %H:%M"), ix=[[n, round(float(R.at[d, s]), 1)] for s, n in INDEX.items() if s in R and R.at[d, s] == R.at[d, s]],
-                th=themes(R, d, data, charts))
+                th=themes(R, d, data, charts, rec))
 
 
 def good(j) -> bool:
@@ -348,6 +405,18 @@ def main(argv: list[str]) -> int:
         site, data_, pub, src = map(Path, argv[1:])
         build(site, data_, pub, None)
         return 0 if attach(pub, json.loads(src.read_text(encoding="utf-8"))) else 1
+    if len(argv) == 2 and argv[0] == "todo":
+        print(todo(json.loads((Path(argv[1]) / FILE).read_text(encoding="utf-8"))))
+        return 0
+    if len(argv) == 3 and argv[0] == "fill":
+        us = Path(argv[1])
+        j, rec, o = (json.loads(f.read_text(encoding="utf-8")) for f in (us / FILE, us / "rec.json", Path(argv[2])))
+        for x in fill(j, rec, o, datetime.now(KST)):
+            print("  ", x)
+        attach(us, j)
+        done = [t["id"] for t in shown(j["th"]) if t.get("y", {}).get("ai")]
+        print(f"배경이 있는 테마 {len(done)} / {len(shown(j['th']))}: {', '.join(done)}")
+        return 0 if done else 1
     if len(argv) != 3 or argv[0] != "make":
         print(__doc__)
         return 2
@@ -358,7 +427,13 @@ def main(argv: list[str]) -> int:
         charts = json.loads((kr / "charts.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         charts = None
-    j = make(prices(), data, charts, now)
+    rec = {}
+    j = make(prices(), data, charts, now, rec)
+    if old and old["d"] == j["d"]:                                         # 같은 날을 다시 계산해도 Claude가 넣은 배경과 이유는 남김
+        kept = {t["id"]: t for t in old["th"] if t.get("y", {}).get("ai")}
+        for t in j["th"]:
+            if t["id"] in kept:
+                t.update(y=kept[t["id"]]["y"], r=kept[t["id"]]["r"])
     had = {t["id"]: t["y"] for t in old["th"] if "y" in t} if old and old["d"] == j["d"] else {}
     done = bool(old) and old["d"] == j["d"] and not os.getenv("FORCE")
     if done and len(had) >= len(shown(old["th"])):
@@ -374,6 +449,8 @@ def main(argv: list[str]) -> int:
                 t["y"] = had[t["id"]]
     out.mkdir(parents=True, exist_ok=True)
     attach(out, j)
+    see = {t["id"] for t in shown(j["th"])}
+    (out / "rec.json").write_text(json.dumps(dict(d=j["d"], n={s[1]: s[0] for s in data["stocks"]}, r={k: v for k, v in rec.items() if k in see}), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"미장 {j['d']}: " + ", ".join(f"{t['id']} {t['v']:+.1f}%" for t in shown(j["th"])) + f" · 배경 {sum('y' in t for t in j['th'])}건")
     if os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
