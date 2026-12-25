@@ -1,0 +1,58 @@
+name: 나무 모델 실험(연구용)
+on:
+  workflow_dispatch:
+    inputs:
+      jobs: {description: "실험 이름들(쉼표)", default: "on_tg_lgb"}
+      seeds: {description: "시드들(쉼표)", default: "1,2,3"}
+      blocks: {description: "토막들(비우면 기본). 예: 2005-2006-2007", default: ""}
+      rows: {description: "자료를 만들어 둔 실행 번호(비우면 새로 만듦)", default: ""}
+      old: {description: "1이면 2001~2013년 시세만", default: ""}
+      par: {description: "한꺼번에 돌릴 수", default: "14"}
+permissions: {contents: read, actions: read}
+concurrency: {group: "gb-${{ github.run_id }}", cancel-in-progress: false}
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs: {m: "${{ steps.m.outputs.m }}", par: "${{ steps.m.outputs.par }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - id: m
+        env: {J: "${{ inputs.jobs }}", P: "${{ inputs.par }}"}
+        run: |
+          python3 -c "import json,os;print('m='+json.dumps(dict(job=[x.strip() for x in os.environ['J'].split(',') if x.strip()])))" >> "$GITHUB_OUTPUT"
+          echo "par=${P}" >> "$GITHUB_OUTPUT"
+      - if: inputs.rows == ''
+        run: |
+          pip install -q numpy pandas pyarrow requests
+          mkdir w && cd w
+          if [ "$OLD" != 1 ]; then git clone -q --depth 1 -b flows "https://github.com/${GITHUB_REPOSITORY}.git" fl && rm -rf fl/.git; else export Y0=2001 Y1=2014; fi
+          python -u ../lab/gbrows.py && ls -la
+        env: {OLD: "${{ inputs.old }}"}
+      - if: inputs.rows == ''
+        uses: actions/upload-artifact@v4
+        with: {name: gbrows, path: "w/gb_*", retention-days: 30, compression-level: 1}
+  train:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: {fail-fast: false, max-parallel: "${{ fromJSON(needs.prep.outputs.par) }}", matrix: "${{ fromJSON(needs.prep.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q numpy pandas lightgbm
+          case "${{ matrix.job }}" in *_xgb*) pip install -q xgboost-cpu || pip install -q xgboost;; *_cat*) pip install -q catboost;; *_mlp*) pip install -q torch --index-url https://download.pytorch.org/whl/cpu;; esac
+      - if: inputs.rows == ''
+        uses: actions/download-artifact@v4
+        with: {name: gbrows, path: .}
+      - if: inputs.rows != ''
+        uses: actions/download-artifact@v4
+        with: {name: gbrows, path: ., run-id: "${{ inputs.rows }}", github-token: "${{ github.token }}"}
+      - run: python -u lab/gb.py "${{ matrix.job }}" "${{ inputs.seeds }}" "${{ inputs.blocks }}"
+        env: {FROM: "${{ inputs.old == '1' && '2002' || '2014' }}"}
+      - uses: actions/upload-artifact@v4
+        with: {name: "p-${{ matrix.job }}", path: "p_*.npz", retention-days: 30, compression-level: 0}

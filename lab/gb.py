@@ -1,0 +1,95 @@
+"""나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들]
+정답: on onb onm / co3dm co5dm co5b co10m / ym yf / fp20m fp20b fp15m up10m / idm, 뒤에 X를 붙이면 가짜(같은 무리 안에서 섞음)
+묶음 글자: t 차트 g 무리 p 공시·재무 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침 c 시장 상태 / 학습기: lgb ext xgb cat mlp
+해마다 그 전 자료로만 배우고 다음 두 해를 예측. 결과 p_<이름>.npz (시드마다 float32, 시험 행 순서는 meta의 행 번호 z)"""
+import gc, json, os, sys, time
+import numpy as np, pandas as pd
+t0 = time.time(); spec = sys.argv[1]; SD = [int(x) for x in sys.argv[2].split(',')]; tg, fs, ln = spec.split('_')[:3]; TAG = spec.split('_')[3:]
+BL = [(2017, 2018, 2019), (2019, 2020, 2021), (2021, 2022, 2023), (2023, 2024, 2025), (2025, 2026, 2026)]
+if len(sys.argv) > 3 and sys.argv[3]: BL = [tuple(int(y) for y in b.split('-')) for b in sys.argv[3].split(',')]
+D = os.getenv('GB', '.'); X = np.load(f'{D}/gb_X.npy', mmap_mode='r'); names = json.load(open(f'{D}/gb_cols.json')); M = np.load(f'{D}/gb_meta.npz'); i, yr = M['i'], M['idx'][M['i']]; yr = np.array([int(x[:4]) for x in M['idx']])[i]
+lock, atr, amt = M['lock'], M['atr'], M['amt']; COST = .0043; Y0 = int(os.getenv('FROM', 2014)); TH = int(os.getenv('TH', os.cpu_count() or 2))
+MK = [c for c in names if c.startswith('t_m_')] + ['t_dow', 't_long_gap']
+use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11)
+fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b'); rng = np.random.default_rng(5)
+
+
+def groups(z):
+    g = pd.DataFrame(dict(i=i[z], a=atr[z], m=amt[z])); return i[z].astype(np.int64) * 10 + (g.groupby('i').a.rank(pct=True).fillna(.5) * 5).clip(upper=4.999).astype(int).values * 2 + (g.groupby('i').m.rank(pct=True).fillna(.5) * 2).clip(upper=1.999).astype(int).values
+
+
+def matched(v, ok, sub=None, cut=.01):
+    """같은 날 닮은 종목(출렁임 5칸×거래대금 2칸) 평균보다 더 번 몫. sub: 배울 행(무리는 ok 전체로 나눔)"""
+    za = np.flatnonzero(ok); G = groups(za); z = za if sub is None else np.flatnonzero(ok & sub); G = G if sub is None else G[np.searchsorted(za, z)]
+    w = pd.Series(np.clip(v[z].astype(np.float64), *np.quantile(v[z], [cut, 1 - cut]))); n = w.groupby(G).transform('size').values; e = w.values - np.where(n >= 5, w.groupby(G).transform('mean').values, w.groupby(i[z]).transform('mean').values)
+    if fake: o1 = np.lexsort((rng.random(len(G)), G)); o0 = np.lexsort((np.arange(len(G)), G)); f = np.empty(len(G)); f[o0] = e[o1]; e = f
+    T = np.full(len(i), np.nan, np.float32); T[z] = e; return T
+
+
+def target():
+    if tg in ('on', 'co3dm', 'co5dm'):
+        v = M['y_' + ('on' if tg == 'on' else tg[:3])].astype(np.float64); c = .1 if tg == 'on' else .2; v = np.clip(v, -c, c); return (v - pd.Series(v).groupby(i).transform('mean').values).astype(np.float32)
+    if tg in ('onb', 'co5b'):
+        v = M['y_' + ('on' if tg == 'onb' else 'co5')]; med = pd.Series(v).groupby(i).transform('median').values; return np.where(np.isfinite(v), (v > np.maximum(med, COST)).astype(np.float32), np.nan)
+    k = {'onm': 'on', 'idm': 'id', 'co10m': 'co10', 'co20m': 'co20', 'ym': 'y', 'yf': 'y', 'fp15m': 'fp15', 'fp20m': 'fp20', 'up10m': 'up10', 'fp20b': 'fp20'}[tg]; v = M['y_' + k]
+    if tg == 'fp20b': return np.where(np.isfinite(v), (v >= .199).astype(np.float32), np.nan)
+    ok = np.isfinite(v) & ~lock & (yr >= Y0); return matched(v, ok, M['y_fill'] > 0 if tg == 'yf' else None)
+
+
+T = target(); ok = np.isfinite(T) & ~lock & (yr >= Y0); print(spec, '변수', len(use), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
+def mat(z):
+    A = np.empty((len(z), len(use)), np.float32)
+    for a in range(0, len(z), 200000):
+        B = np.asarray(X[z[a:a + 200000]])[:, use]; q = B.astype(np.float32); q[B == 255] = np.nan; A[a:a + 200000] = q
+    return A
+
+
+def learn(A, y, B, sd):
+    if ln in ('lgb', 'ext'):
+        import lightgbm as lgb
+        P = dict(objective='binary' if bi else 'regression', num_leaves=31, min_data_in_leaf=3000, learning_rate=.04, feature_fraction=.4, bagging_fraction=.5, bagging_freq=1, lambda_l2=50, verbose=-1, num_threads=TH, max_bin=63, seed=sd); r = 220
+        if ln == 'ext': P.update(extra_trees=True, num_leaves=63, min_data_in_leaf=1500, feature_fraction=.3, learning_rate=.05); r = 350
+        for k in TAG:
+            if k[0] == 'r': r = int(k[1:])
+            if k[0] == 'L': P['num_leaves'] = int(k[1:])
+            if k[0] == 'M': P['min_data_in_leaf'] = int(k[1:])
+        if learn.D is None: learn.D = lgb.Dataset(A, y, free_raw_data=False, params=dict(max_bin=63, min_data_in_leaf=P['min_data_in_leaf'], num_threads=TH))
+        return lgb.train(P, learn.D, r).predict(B, num_threads=TH)
+    if ln == 'xgb':
+        import xgboost as xgb
+        if learn.D is None: learn.D = xgb.QuantileDMatrix(A, y, max_bin=128, nthread=TH)
+        P = dict(objective='binary:logistic' if bi else 'reg:squarederror', max_depth=6, min_child_weight=1500 if not bi else 300, eta=.05, subsample=.5, colsample_bytree=.4, reg_lambda=50, tree_method='hist', max_bin=128, nthread=TH, seed=sd, base_score=float(np.mean(y)))
+        return xgb.train(P, learn.D, 250).predict(xgb.DMatrix(B, nthread=TH))
+    if ln == 'cat':
+        from catboost import CatBoostClassifier, CatBoostRegressor, Pool
+        if learn.D is None: learn.D = Pool(A, y, thread_count=TH)
+        K = dict(depth=6, learning_rate=.06, iterations=350, l2_leaf_reg=50, rsm=.4, bootstrap_type='Bernoulli', subsample=.5, border_count=64, thread_count=TH, random_seed=sd, verbose=0, allow_writing_files=False)
+        m = (CatBoostClassifier if bi else CatBoostRegressor)(**K).fit(learn.D); return m.predict_proba(B)[:, 1] if bi else m.predict(B)
+    if ln == 'mlp':
+        import torch, torch.nn as nn
+        torch.manual_seed(sd); torch.set_num_threads(TH); f = lambda a: torch.from_numpy(np.nan_to_num(a / 127. - 1., nan=0.)); W = A.shape[1]
+        class Net(nn.Module):
+            def __init__(s):
+                super().__init__(); s.a = nn.Linear(W, 256); s.b = nn.ModuleList([nn.Sequential(nn.LayerNorm(256), nn.Linear(256, 256), nn.GELU(), nn.Dropout(.3), nn.Linear(256, 256), nn.Dropout(.1)) for _ in range(3)]); s.o = nn.Linear(256, 1)
+            def forward(s, x):
+                x = s.a(x)
+                for b in s.b: x = x + b(x)
+                return s.o(x)[:, 0]
+        net = Net(); op = torch.optim.AdamW(net.parameters(), 1e-3, weight_decay=.05); E, bs = 5, 8192; n = len(A); st = max(1, n // bs); sc = torch.optim.lr_scheduler.OneCycleLR(op, 2e-3, total_steps=E * st + 1); yt = torch.from_numpy(((y - y.mean()) / y.std()).astype(np.float32)); r = np.random.default_rng(sd); net.train()
+        for e in range(E):
+            o = r.permutation(n)
+            for q in range(st):
+                b = np.sort(o[q * bs:(q + 1) * bs]); x = f(A[b]); x = x * (torch.rand_like(x) > .1); l = ((net(x) - yt[b]) ** 2).mean(); op.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.); op.step(); sc.step()
+        net.eval()
+        with torch.no_grad(): return np.concatenate([net(f(B[a:a + 50000])).numpy() for a in range(0, len(B), 50000)])
+
+
+OUT, Z = {str(s): [] for s in SD}, []
+for a, b, c in BL:
+    last = i[yr == a].max() if (yr == a).any() else -1; tr = np.flatnonzero(ok & (i <= last - H)); te = np.flatnonzero((yr >= b) & (yr <= c) & ~lock)
+    if len(tr) < 50000 or not len(te): continue
+    if ln in ('cat', 'mlp') and len(tr) > 1500000: tr = np.sort(rng.choice(tr, 1500000, replace=False))
+    A, B, y = mat(tr), mat(te), T[tr].astype(np.float32); learn.D = None; Z.append(te)
+    for s in SD: OUT[str(s)].append(np.asarray(learn(A, y, B, s), np.float32)); print(a, s, round(time.time() - t0), '초', '날마다 순위상관', round(float(pd.DataFrame(dict(i=i[te], p=OUT[str(s)][-1], t=T[te])).dropna().groupby('i').apply(lambda d: d.p.rank().corr(d.t.rank())).mean()), 4), flush=True)
+    del A, B; learn.D = None; gc.collect()
+np.savez_compressed(f'p_{spec}.npz', z=np.concatenate(Z).astype(np.int32), **{k: np.concatenate(v) for k, v in OUT.items()}); print('끝', round(time.time() - t0))
