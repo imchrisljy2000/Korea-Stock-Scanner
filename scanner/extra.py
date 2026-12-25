@@ -2,7 +2,7 @@
 
 probe   : 각 자료를 받을 수 있는지, 언제까지 거슬러 올라가는지 확인
 small   : 증시 자금, 증권사 목표가, 넥스트레이드 아침 가격, 늘어난 주식, 의무보유, 추정 실적
-big     : 대차 거래, 신용 잔고, 뉴스 제목 (수급 과거치가 끝난 뒤에 시작)
+big     : 대차 거래, 신용 잔고, 5분봉, 뉴스 제목 (수급 과거치가 끝난 뒤에 시작)
 insider : 임원·대주주 매매, 5% 지분 변동(전자공시)
 결과는 xdata 브랜치에 종류마다 폴더 하나로 쌓입니다. 증권사에서 받은 것은 잠가서(.box) 올립니다.
 
@@ -184,6 +184,12 @@ def nxt(kis: Kis, dc: str) -> list[tuple]:
     return [(d, c, x["stck_cntg_hour"][:4], I(x["stck_oprc"]), I(x["stck_hgpr"]), I(x["stck_lwpr"]), I(x["stck_prpr"]), I(x["cntg_vol"])) for x in r if x.get("stck_bsop_date") == d and x.get("stck_cntg_hour", "9") < "0900"]
 
 
+def min5(kis: Kis, dc: str) -> list[tuple]:
+    """추천 다음 날의 5분봉(사는 때 연구용). 이미 받은 1,600건은 빼고 남은 것만"""
+    d, c = dc.split("_")
+    return [(d, c, *b) for b in kis.minutes(c, d)]
+
+
 def listing(kis: Kis, d: str) -> list[tuple]:
     """예탁원 상장 정보(전환사채 행사, 유상증자, 스톡옵션 등으로 늘어난 주식): 그 주의 하루씩"""
     r = _rows(kis.get(KSD + "list-info", dict(T_DT=d, SHT_CD="", F_DT=d, CTS="")))
@@ -228,13 +234,14 @@ BRANCH = "xdata"
 KIND = dict(credit=(credit, ["d", "c", "st", "new", "rep", "bal", "rate", "srate"], 100), loan=(loan, ["d", "c", "new", "rep", "bal"], 200),
             opinion=(opinion, ["d", "c", "br", "op", "op0", "goal", "px"], 400), estimate=(estimate, ["d", "c", "t", "q", "v1", "v2", "v3", "v4", "v5"], 700),
             nxt=(nxt, ["d", "c", "t", "o", "h", "l", "p", "v"], 1200), listing=(listing, ["t", "d", "c", "why", "q", "tot", "px", "full"], 500),
-            deposit=(deposit, ["d", "c", "q", "term", "why", "pct", "full"], 700), titles=(titles, ["d", "t", "src", "c", "title"], 60))
+            deposit=(deposit, ["d", "c", "q", "term", "why", "pct", "full"], 700), titles=(titles, ["d", "t", "src", "c", "title"], 60),
+            min5=(min5, ["d", "c", "t", "o", "h", "l", "p", "v"], 400))
 
 
 def wanted(kind: str) -> list[str]:
     A = Path(__file__).resolve().parent / "assets"
-    if kind == "nxt":
-        w = pd.read_csv(A / "nxt_want.csv.gz", dtype=str)
+    if kind in ("nxt", "min5"):
+        w = pd.read_csv(A / {"nxt": "nxt_want.csv.gz", "min5": "min_left.csv.gz"}[kind], dtype=str)
         return list((w.d + "_" + w.c)[::-1])
     if kind in ("listing", "deposit", "titles"):
         s = {"titles": "2022-06-01"}.get(kind, "2015-01-01")
@@ -334,7 +341,7 @@ def more() -> None:
             o.write("more=1\n")
 
 
-GROUP = dict(small=["opinion", "nxt", "listing", "deposit", "estimate"], big=["loan", "credit", "titles"])      # 신용은 2018년부터 있어 두 기간을 모두 시험할 수 있으므로, 2022년 6월부터뿐인 제목보다 먼저
+GROUP = dict(small=["opinion", "nxt", "listing", "deposit", "estimate"], big=["loan", "credit", "min5", "titles"])      # 신용은 2018년부터 있어 두 기간을 모두 시험할 수 있으므로, 2022년 6월부터뿐인 제목보다 먼저
 
 
 def main(kind: str, fb: Path) -> None:
