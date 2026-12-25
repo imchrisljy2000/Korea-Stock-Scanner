@@ -132,7 +132,7 @@ SEQ = CFG not in ("mlp", "ic")
 hs = (5, 10, 20, 40, 60)
 Q = np.stack([rk(load(f"{KIND}{h}").astype(np.float32)) for h in hs], 1)
 W = torch.tensor([.5, 1., 1.5, 1.5, 1.])
-X, C = groups("12345678")
+X, C = groups("".join(sorted({c[0] for c in COLS})))
 MK = None
 if SEQ or CFG == "regime":
     S, s0 = load("S"), int(load("S0")[0])
