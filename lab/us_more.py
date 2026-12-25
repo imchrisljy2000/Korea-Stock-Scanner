@@ -1,7 +1,7 @@
 """미장 연구: 더 쓸 만한 공개 자료 찾아보기와 모으기.
 
     python lab/us_more.py <종류> <나갈 폴더>
-xpeek: 허깅페이스의 1분봉·과거 시세 묶음, 하버드 데이터버스의 내부자 매매 자료가 어떻게 생겼는지(크기·종목·기간)만 확인
+xpeek, xpeek2: 허깅페이스의 1분봉·과거 시세 묶음, 하버드 데이터버스의 내부자 매매 자료가 어떻게 생겼는지(크기·종목·기간)만 확인
 """
 import json
 import sys
@@ -68,6 +68,30 @@ def xpeek(out: Path) -> None:
             got["dv"] = repr(e)[:400]
         print(str(got["dv"])[:3000], flush=True)
     lock(out, "xpeek", json.dumps(got).encode())
+
+
+def xpeek2(out: Path) -> None:
+    """내부자 매매·공매도 잔고·실적 깜짝·일봉 묶음의 모양"""
+    import duckdb
+    con, got = duckdb.connect(), {}
+    con.sql("install httpfs; load httpfs;")
+    for ds in ("ZipLime/insider-trading", "mikhailmakeev/sec-form4-insider-trading", "CyberMax-tools/sec-form4-insider-transactions", "JohnVeds15/sec-form4-insider-clusters", "THULab/sec_form4_insider_transactions",
+               "clearfeedlabs/sec-form4-insider-open-market-purchases", "bitemporal/sec-form4-insider-buying-clusters", "sovai/earnings_surprise", "FinzData/finra-short-interest", "ZipLime/us-short-interest", "younginpiniti/us-stocks-daily-all", "vessel888/us-stocks-daily-all"):
+        g = got[ds] = {}
+        t = tree(ds)
+        g["tree"] = [(x["path"], round(x["size"] / 1e6, 1)) for x in t][:80]
+        r = requests.get(f"{HF}/datasets/{ds}/resolve/main/README.md", headers=UA, timeout=60)
+        g["readme"] = r.text[:3500] if r.ok else str(r.status_code)
+        fs = sorted((x for x in t if x["path"].endswith((".parquet", ".csv", ".csv.gz"))), key=lambda x: -x["size"])[:3]
+        for x in fs:
+            u = f"{HF}/datasets/{ds}/resolve/main/{x['path']}"
+            rd = f"read_parquet('{u}')" if u.endswith(".parquet") else f"read_csv_auto('{u}', sample_size=2000, ignore_errors=true)"
+            try:
+                g[x["path"]] = dict(cols=con.sql(f"describe select * from {rd}").df()[["column_name", "column_type"]].astype(str).values.tolist(), n=int(con.sql(f"select count(*) from {rd}").fetchone()[0]) if x["size"] < 9e8 else None, head=con.sql(f"select * from {rd} limit 3").df().astype(str).to_dict("list"))
+            except Exception as e:
+                g[x["path"]] = repr(e)[:300]
+        print(ds, json.dumps(g)[:1500], flush=True)
+    lock(out, "xpeek2", json.dumps(got).encode())
 
 
 if __name__ == "__main__":

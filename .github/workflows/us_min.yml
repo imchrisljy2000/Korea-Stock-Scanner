@@ -1,0 +1,49 @@
+name: 미장 연구용 분봉 요약
+on:
+  workflow_dispatch:
+    inputs:
+      years: {description: "해(쉼표)", default: "2015"}
+      month: {description: "한 달만(시험용, 비우면 열두 달)", default: ""}
+permissions: {contents: write}
+concurrency: {group: us-min, cancel-in-progress: false}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {m: "${{ steps.m.outputs.m }}"}
+    steps:
+      - id: m
+        env: {K: "${{ github.event.inputs.years }}"}
+        run: python3 -c "import json,os;print('m='+json.dumps([x.strip() for x in os.environ['K'].split(',') if x.strip()]))" >> "$GITHUB_OUTPUT"
+  day:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, max-parallel: 8, matrix: {y: "${{ fromJSON(needs.plan.outputs.m) }}"}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt polars pyarrow cryptography
+      - env: {Y: "${{ matrix.y }}", M: "${{ github.event.inputs.month }}"}
+        run: python -u lab/us_min.py "$Y" "$RUNNER_TEMP/o" $M
+      - uses: actions/upload-artifact@v4
+        with: {name: "m1-${{ matrix.y }}", path: "${{ runner.temp }}/o/*", retention-days: 2, compression-level: 0}
+  keep:
+    needs: day
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: "${{ runner.temp }}/a", merge-multiple: true}
+      - name: uslab-min 브랜치에 저장(기록을 쌓지 않고 바뀐 파일만 갈아 끼움)
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git clone -q --depth 1 -b uslab-min "$url" "$RUNNER_TEMP/b" 2>/dev/null; then cd "$RUNNER_TEMP/b"; old=$(git rev-parse HEAD)
+          else mkdir "$RUNNER_TEMP/b"; cd "$RUNNER_TEMP/b"; git init -q -b uslab-min; git remote add origin "$url"; old=""; fi
+          for f in "$RUNNER_TEMP"/a/*.00; do rm -f "$(basename "${f%.00}")".[0-9][0-9]; done
+          cp "$RUNNER_TEMP"/a/* . && du -sh . && git checkout -q --orphan next && git add -A && git commit -qm "미장 연구용 분봉 요약(잠금)"
+          git push -q --force-with-lease="uslab-min:${old}" origin next:uslab-min
