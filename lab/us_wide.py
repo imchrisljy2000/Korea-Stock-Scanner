@@ -61,12 +61,12 @@ def wmeta(out: Path) -> None:
     import duckdb
     f = lambda t: f"'{get(t)}'"
     df = lambda q: duckdb.sql(q).df()
-    d = df(f"select symbol s, form_type form, acceptance_date_time at, report_date rd from {f('stock_sec_filing')} where form_type in ('8-K','10-Q','10-K','10-K405','20-F','40-F','S-4','SC 13D','SCHEDULE 13D','25-NSE','15-12B','NT 10-Q','NT 10-K','144') and filing_date>='2005-01-01'")
+    d = df(f"select symbol s, form_type form, acceptance_date_time as ts, report_date as rd from {f('stock_sec_filing')} where form_type in ('8-K','10-Q','10-K','10-K405','20-F','40-F','S-4','SC 13D','SCHEDULE 13D','25-NSE','15-12B','NT 10-Q','NT 10-K','144') and filing_date>='2005-01-01'")
     print("공시", len(d), flush=True)
     lock(out, "wfil", table(d.astype({"s": "category", "form": "category"})))
-    d = df(f"select symbol s, form_type form, cast(acceptance_date_time as varchar)[1:10] d, count(*) n from {f('stock_sec_filing')} where form_type in ('4','6-K') and filing_date>='2005-01-01' group by 1,2,3")
+    d = df(f"select symbol s, form_type form, substr(cast(acceptance_date_time as varchar),1,10) as d, count(*) as n from {f('stock_sec_filing')} where form_type in ('4','6-K') and filing_date>='2005-01-01' group by 1,2,3")
     lock(out, "wform4", table(d.astype({"s": "category", "form": "category", "n": "int16"})))
-    a = dict(cal=df(f"select symbol s, report_date d, time t, fiscal_quarter_ending q from {f('stock_earning_calendar')}"),
+    a = dict(cal=df(f"select symbol as s, report_date as d, "time" as t, fiscal_quarter_ending as q from {f('stock_earning_calendar')}"),
              sh=df(f"select symbol s, report_date d, shares_outstanding n from {f('stock_shares_outstanding')}"),
              eps=df(f"select symbol s, report_date d, cast(eps as double) e from {f('stock_tailing_eps')}"),
              prof=df(f"select symbol s, industry, sector, country, full_time_employees emp from {f('stock_profile')}"),
