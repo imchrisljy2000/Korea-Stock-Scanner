@@ -112,6 +112,7 @@ if CFG.startswith("lgb"):
     base, md = tr[0], set(tr[1:])
     B = dict(objective="regression", learning_rate=.05, num_leaves=16, min_data_in_leaf=4000, feature_fraction=.2, bagging_fraction=.5, bagging_freq=1, lambda_l2=100, verbose=-1, num_threads=4, max_bin=63)
     P, n = dict(b=(B, 300), d=(B | dict(num_leaves=40, learning_rate=.03, min_data_in_leaf=2500), 500), s=(B | dict(num_leaves=6), 400), x=(B | dict(extra_trees=True, num_leaves=32), 400), l=(B | dict(num_leaves=64, learning_rate=.02, min_data_in_leaf=1500, feature_fraction=.1), 900),
+                L=(B | dict(num_leaves=192, learning_rate=.015, min_data_in_leaf=800, feature_fraction=.08), 1500), X=(B | dict(extra_trees=True, num_leaves=128, learning_rate=.03, min_data_in_leaf=1500, feature_fraction=.15), 1200),
                 f=(B | dict(boosting="rf", num_leaves=128, min_data_in_leaf=1000, feature_fraction=.1, bagging_fraction=.3, lambda_l2=0), 300))[base]
     hot = load("hot") if md & {"h", "w"} else None
     ok = np.isfinite(y)
