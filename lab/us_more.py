@@ -145,12 +145,14 @@ def xins(out: Path) -> None:
     print(c[["column_name", "column_type"]].astype(str).values.tolist(), flush=True)
     print(con.sql(f"select transaction_code, table_number, count(*) n from {src} group by 1,2 order by 3 desc limit 12").df(), flush=True)
     have = set(c.column_name)
-    want = [k for k in "ticker ticker_raw issuer_cik insider_cik transaction_code transaction_date knowledge_date shares price transaction_value shares_owned_after primary_role officer_title is_10b5_1 price_quality quality_flags amendment_status form_type revision is_director is_officer is_ten_percent_owner is_ceo is_cfo knowledge_estimated".split() if k in have]
-    d = con.sql(f"select {','.join(want)} from {src} where transaction_code in ('P','S') and cast(table_number as varchar)='1'").df()
+    want = [k for k in "ticker issuer_cik insider_cik transaction_code transaction_date knowledge_date shares price shares_owned_after primary_role is_10b5_1 price_quality amendment_status form_type is_director is_officer is_ten_percent_owner".split() if k in have]
+    d = con.sql(f"select {','.join(want)} from {src} where transaction_code in ('P','S') and cast(table_number as varchar) in ('I','1')").df()
     print(len(d), d.head(3).astype(str).to_dict("list"), flush=True)
     for k in d.columns:
         if d[k].dtype == object or str(d[k].dtype).startswith("str"):
             d[k] = d[k].astype(str).astype("category")
+    for k in ("shares", "price", "shares_owned_after"):
+        d[k] = d[k].astype("float64").astype("float32")
     lock(out, "xins", table(d))
 
 
