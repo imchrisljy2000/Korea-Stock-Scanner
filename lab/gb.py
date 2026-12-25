@@ -1,6 +1,6 @@
 """나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들]
 정답: on onb onm / co3dm co5dm co5b co10m / ym yf / fp20m fp20b fp15m up10m / idm, 뒤에 X를 붙이면 가짜(같은 무리 안에서 섞음)
-묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 / 학습기: lgb ext xgb cat mlp
+묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 h 호재(공시·계약 크기·발표 뒤 반응, gbin 가지) / 학습기: lgb ext xgb cat mlp
 해마다 그 전 자료로만 배우고 다음 두 해를 예측. 결과 p_<이름>.npz (시드마다 float32, 시험 행 순서는 meta의 행 번호 z)"""
 import gc, json, os, sys, time
 import numpy as np, pandas as pd
@@ -12,6 +12,10 @@ lock, atr, amt = M['lock'], M['atr'], M['amt']; COST = .0043; Y0 = int(os.getenv
 MK = [c for c in names if c.startswith('t_m_')] + ['t_dow', 't_long_gap']
 FIN = ('마진', '부채', '익수익률', '순자산비', '이익성장', '매출성장')
 use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK) or ('q' in fs and c[0] == 'p' and c[2:4] != 'd_' and c[2:] not in FIN)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
+HX, HN = None, []
+if 'h' in fs:      # 호재 변수(2018년부터). 줄 순서는 gb_meta와 같고, 뒤에 더 있는 며칠은 빈칸
+    HX = np.load(f'{D}/gbin/gf_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gf_cols.json')); HX[yr[:len(HX)] < 2018] = 255
+    if fs == 'h': Y0 = max(Y0, 2018)
 fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw'); rng = np.random.default_rng(5)
 
 
@@ -43,11 +47,12 @@ def target():
 T = target()
 if fake and tg in ('on', 'co3dm', 'co5dm', 'onb', 'co5b', 'ywb', 'ybl', 'yfw', 'fp20b'):      # 무리 평균을 빼지 않는 정답의 가짜: 같은 날 닮은 종목끼리 섞음
     z = np.flatnonzero(np.isfinite(T) & ~lock & (yr >= Y0)); G = groups(z); o1 = np.lexsort((rng.random(len(G)), G)); o0 = np.lexsort((np.arange(len(G)), G)); f = np.empty(len(G), np.float32); f[o0] = T[z][o1]; T = np.full(len(i), np.nan, np.float32); T[z] = f
-ok = np.isfinite(T) & ~lock & (yr >= Y0); print(spec, '변수', len(use), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
+ok = np.isfinite(T) & ~lock & (yr >= Y0); print(spec, '변수', len(use) + len(HN), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
 def mat(z):
-    A = np.empty((len(z), len(use)), np.float32)
+    A = np.empty((len(z), len(use) + len(HN)), np.float32)
     for a in range(0, len(z), 200000):
-        B = np.asarray(X[z[a:a + 200000]])[:, use]; q = B.astype(np.float32); q[B == 255] = np.nan; A[a:a + 200000] = q
+        if use: B = np.asarray(X[z[a:a + 200000]])[:, use]; q = B.astype(np.float32); q[B == 255] = np.nan; A[a:a + 200000, :len(use)] = q
+        if HN: k = z[a:a + 200000]; B = np.full((len(k), len(HN)), 255, np.uint8); g = k < len(HX); B[g] = HX[k[g]]; q = B.astype(np.float32); q[B == 255] = np.nan; A[a:a + 200000, len(use):] = q
     return A
 
 
@@ -114,7 +119,7 @@ if os.getenv('FINAL'):      # 앱에 넣을 모델: 끝난 자료 전부로 배�
     for s in SD:
         learn(A, y, None, s); txt = slim(learn.m); gap = np.abs(lightgbm.Booster(model_str=txt).predict(A[-20000:]) - learn.m.predict(A[-20000:])).max(); assert gap < 1e-6, gap
         open(f'm_{spec}_{s}.txt.gz', 'wb').write(gzip.compress(txt.encode(), 9)); print('저장', s, round(time.time() - t0), '초', os.path.getsize(f'm_{spec}_{s}.txt.gz') // 1000, 'KB, 줄이기 전후 차이', gap, flush=True)
-    json.dump(dict(spec=spec, cols=[names[q] for q in use], until=str(M['idx'][i[tr].max()]), rows=len(tr), mean=float(y.mean())), open(f'm_{spec}.json', 'w'), ensure_ascii=False); sys.exit()
+    json.dump(dict(spec=spec, cols=[names[q] for q in use] + HN, until=str(M['idx'][i[tr].max()]), rows=len(tr), mean=float(y.mean())), open(f'm_{spec}.json', 'w'), ensure_ascii=False); sys.exit()
 OUT, Z = {str(s): [] for s in SD}, []
 for a, b, c in BL:
     last = i[yr == a].max() if (yr == a).any() else -1; tr = np.flatnonzero(ok & (i <= last - H)); te = np.flatnonzero((yr >= b) & (yr <= c) & ~lock)

@@ -53,6 +53,8 @@ jobs:
       - if: inputs.rows != ''
         uses: actions/download-artifact@v4
         with: {name: gbrows, path: ., run-id: "${{ inputs.rows }}", github-token: "${{ github.token }}"}
+      - name: 호재 변수(이름에 h가 있을 때만)
+        run: case "$(echo "${{ matrix.job }}" | cut -d_ -f2)" in *h*) git clone -q --depth 1 -b gbin "https://github.com/${GITHUB_REPOSITORY}.git" gbin;; esac
       - run: python -u lab/gb.py "${{ matrix.job }}" "${{ inputs.seeds }}" "${{ inputs.blocks }}"
         env: {FROM: "${{ inputs.old == '1' && '2002' || '2014' }}", FINAL: "${{ inputs.final }}"}
       - uses: actions/upload-artifact@v4
