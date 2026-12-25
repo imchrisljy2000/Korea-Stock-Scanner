@@ -1,0 +1,16 @@
+E1='lgb_123456A_Y20_b_s0+lgb_123456A_Y20_b_s0+lgb_12345678_Y20_b_s0+lgb_1234569AB_Y20_b_s0+lgb_1234569AB_YM_b_s0+lgb_1234569AB_ZM_b_s0+lgb_12345678_ZM_b_s0'
+F='lgb_123456A'
+E2='+'.join(f'{F}_{k}_s0' for k in('Y20_b','Y20_l','Y20_x','ZM_b','YM_b','Y10_b'))
+E3='+'.join(f'{F}_{k}_s0' for k in('Y20_l','Y20_x','ZM_b'))
+E4=E2+'+lgb_1234568A_Y20_b_s0+lgb_12345678A_Y20_b_s0+lgb_1234568A_ZM_b_s0'
+E5=E1+'+'+E2
+B4='+'.join(f'{F}_Y20_b_s{k}' for k in range(4))
+E6=E3+'+'+B4
+_=lambda *k:'+'.join(f'{F}_{x}' for x in k)
+G1=_('Y20_X_s0','Y20_L_s0','ZM_L_s0','Z20_l_s0','YM_l_s0')
+G2=_('Y20_l_s0','Y20_l_s1','Y20_l_s2','Y20_l_s3','Y20_L_s0','Y20_X_s0','ZM_l_s0','ZM_L_s0','ZM_X_s0','YM_l_s0','Z20_l_s0')
+G3=G2+'+'+_('Y20_x_s0','Y20_x_s1','Y20_x_s2','ZM_b_s0','ZM_b_s1','ZM_b_s2','Y20_b_s0','Y20_b_s1')
+G4=_('Y20_X_s0','ZM_X_s0','ZM_L_s0','Z20_l_s0')
+G5=_('Y20_l_s0','Y20_X_s0','ZM_l_s0','ZM_X_s0')
+G6=_('ZM_l_s0','ZM_L_s0','ZM_X_s0','Z20_l_s0','YM_l_s0')
+G7=_('Y20_l_s0','Y20_X_s0','Y20_L_s0','ZM_l_s0','ZM_X_s0','ZM_L_s0','YM_l_s0','Z20_l_s0')
