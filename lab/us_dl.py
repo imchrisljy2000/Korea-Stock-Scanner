@@ -1,7 +1,7 @@
 """미장 연구용 학습(앱에는 쓰지 않음). 그해 전까지의 자료로만 배우고 뒤를 예측합니다.
 
     python lab/us_dl.py <설정> <예측할 해들, 예 2013-2015> <시드>
-설정: lgb:<신호 묶음>:<정답>:<나무> 또는 mlp / ic / gru / trans / pre / img / cross / graph / regime / recent / dist
+설정: lgb:<신호 묶음>:<정답>:<나무> 또는(뒤에 @Z·@V로 정답을 바꿈) mlp / ic / gru / trans / pre / img / cross / graph / regime / recent / dist
 자료는 연구하는 곳에서 만든 꾸러미(uslab-pack 브랜치, 잠금)를 실행 때 받은 열쇠로 풉니다.
 """
 import glob
@@ -29,7 +29,7 @@ def key() -> bytes:
 def load(name: str) -> np.ndarray:
     import zstandard as zs
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    t, s, _ = open(f"{PK}/{name}.meta").read().split("|")
+    t, s, _ = open(f"{PK}/{name}.meta").read().rsplit("|", 2)
     shape = tuple(int(x) for x in s.split(",") if x)
     o = np.empty(shape, np.dtype(t))
     b, at, k = memoryview(o).cast("B"), 0, AESGCM(key())
@@ -42,6 +42,8 @@ def load(name: str) -> np.ndarray:
 
 
 CFG, YRS, SEED = sys.argv[1], sys.argv[2], int(sys.argv[3])
+NAME = CFG
+CFG, KIND = CFG.split("@") if "@" in CFG else (CFG, "Y")          # 예: gru@Z → Z 정답으로
 Y0, Y1 = (int(x) for x in YRS.split("-")) if "-" in YRS else (int(YRS), int(YRS))
 i, j, cal = load("i").astype(np.int64), load("j").astype(np.int64), load("cal")
 yr = cal[i] // 10000
@@ -75,16 +77,17 @@ def groups(gs: str):
 
 
 def goal(name: str) -> tuple[np.ndarray, int]:
-    """정답과 구멍(거래일): Y20 고유 수익, R20 실제 수익, M 고유 10·20·40일 평균, L 고유 20·40·60일 평균"""
-    if name in ("M", "L", "F"):
-        hs = dict(M=(10, 20, 40), L=(20, 40, 60), F=(5, 10, 20))[name]
-        return rk(np.mean([rk(load(f"Y{h}").astype(np.float32)) for h in hs], 0)), max(hs)
-    return rk(load(name).astype(np.float32)), int(name[1:])
+    """정답과 구멍(거래일). 첫 글자 Y 고유 수익, R 실제 수익, Z 베타·변동성·업종만 뺀 수익, V 그것을 변동성으로 나눈 값. 뒤는 며칠 뒤인지(20) 또는 M(10·20·40일 평균), L(20·40·60일), F(5·10·20일)"""
+    a, b = name[0], name[1:]
+    if b in ("M", "L", "F"):
+        hs = dict(M=(10, 20, 40), L=(20, 40, 60), F=(5, 10, 20))[b]
+        return rk(np.mean([rk(load(f"{a}{h}").astype(np.float32)) for h in hs], 0)), max(hs)
+    return rk(load(name).astype(np.float32)), int(b)
 
 
 def out(p: np.ndarray, extra=None):
     te = np.flatnonzero(np.isfinite(p))
-    nm = CFG.replace(":", "_")
+    nm = NAME.replace(":", "_").replace("@", "_")
     np.savez_compressed(f"p_{nm}_{YRS}_{SEED}.npz", idx=te.astype(np.int32), p=p[te].astype(np.float32), **(extra or {}))
     say("저장", nm, len(te))
 
@@ -127,7 +130,7 @@ torch.set_num_threads(4)
 LEN = dict(trans=120, pre=120, img=60).get(CFG, 60)
 SEQ = CFG not in ("mlp", "ic")
 hs = (5, 10, 20, 40, 60)
-Q = np.stack([rk(load(f"Y{h}").astype(np.float32)) for h in hs], 1)
+Q = np.stack([rk(load(f"{KIND}{h}").astype(np.float32)) for h in hs], 1)
 W = torch.tensor([.5, 1., 1.5, 1.5, 1.])
 X, C = groups("12345678")
 MK = None
@@ -342,5 +345,4 @@ net.load_state_dict(keep)
 p = np.full(len(i), np.nan, np.float32)
 p[te] = final(predict(te))
 say("예측 순위상관", round(ic(p, y20, te), 4))
-torch.save(keep, f"m_{CFG}_{YRS}_{SEED}.pt")
 out(p, dict(best=best))
