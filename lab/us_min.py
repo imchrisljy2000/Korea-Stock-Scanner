@@ -85,7 +85,7 @@ def main(y: int, out: Path, months) -> None:
         Bs.append(B)
         Fs.append(F)
         print(y, mo, len(B), B["ticker"].n_unique(), f"{time.time() - t0:.0f}초", flush=True)
-    for nm, L in (("m1b", Bs), ("m1f", Fs)):
+    for nm, L in (("m1b", Bs), ("m1f", Fs))[:2 if y >= 2008 else 1]:          # 장중 모양은 2008년부터만 담음(크기)
         d = pl.concat(L).to_pandas()
         d["ticker"] = d.ticker.astype("category")
         lock(out, f"{nm}_{y}", table(d))
