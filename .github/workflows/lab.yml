@@ -5,6 +5,7 @@ on:
       conf: {description: "설정 이름들(쉼표)", default: "trans,pre,img,all,dist,graph,regime,recent"}
       years: {description: "예측할 해(쉼표)", default: "2021,2022,2023,2024,2025,2026"}
       seeds: {description: "시드(쉼표)", default: "0"}
+      quick: {description: "1이면 잠깐만 돌려 고장만 확인", default: ""}
 permissions: {contents: read}
 concurrency: {group: lab, cancel-in-progress: false}
 jobs:
@@ -25,6 +26,7 @@ jobs:
           mkdir w && cd w
           curl -sSfL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/flows/lab/dart.csv.gz" -o dart.csv.gz
           curl -sSfL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/data/data.json" -o data.json
+          git clone -q --depth 1 -b flows "https://github.com/${GITHUB_REPOSITORY}.git" fl && rm -rf fl/.git
           python -u ../lab/prep.py && ls -la
       - uses: actions/upload-artifact@v4
         with: {name: rows, path: "w/*.npz", retention-days: 5, compression-level: 0}
@@ -32,7 +34,7 @@ jobs:
     needs: prep
     runs-on: ubuntu-latest
     timeout-minutes: 170
-    strategy: {fail-fast: false, max-parallel: 14, matrix: "${{ fromJSON(needs.prep.outputs.m) }}"}
+    strategy: {fail-fast: false, max-parallel: 12, matrix: "${{ fromJSON(needs.prep.outputs.m) }}"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -41,5 +43,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: rows, path: .}
       - run: python -u lab/dl.py "${{ matrix.conf }}" "${{ matrix.year }}" "${{ matrix.seed }}"
+        env: {EP: "${{ github.event.inputs.quick && '1' || '' }}", PER: "${{ github.event.inputs.quick && '20000' || '' }}"}
       - uses: actions/upload-artifact@v4
         with: {name: "p-${{ matrix.conf }}-${{ matrix.year }}-${{ matrix.seed }}", path: "p_*.npz", retention-days: 14, compression-level: 0}

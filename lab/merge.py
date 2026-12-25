@@ -14,6 +14,7 @@ lam = Z["M"][:, cols.index("lam")].astype(np.float32)
 NAMES = {"base": ["p10", "p15", "pup", "r5", "r10"], "peer": ["p20", "pdn", "k5", "k10", "k20"], "night": ["pwin", "pbad", "r", "k"],
          "swing": ["pwin", "pbad", "r", "k"], "crash": ["p10", "p15", "k"], "surge": ["p20", "p25", "pdn", "k"]}
 NAMES.update(peer120=NAMES["peer"], tab=NAMES["peer"], cross=NAMES["peer"], crossnight=NAMES["night"], **{k: NAMES["peer"] for k in ("trans", "pre", "img", "graph", "regime", "recent")})
+NAMES.update(tr=["pwin", "pbad", "ex", "k"], trx=["pwin", "pbad", "ex", "k"])
 NAMES.update(all=["p20", "pdn", "pcrash", "pswing", "pnight", "k5", "k10", "k20", "kfp", "knight", "kswing"], dist=["p20", "pdn", "q10", "q25", "q50", "q75", "q90"])
 F = {}
 for f in glob.glob("**/p_*.npz", recursive=True):
@@ -21,7 +22,7 @@ for f in glob.glob("**/p_*.npz", recursive=True):
     F.setdefault(m[1], {}).setdefault(int(m[2]), []).append(f)
 U = lam >= np.log10(3e9)
 Y = np.array([int(x[:4]) for x in dn])[ii]
-i0 = int(np.searchsorted(dn, "20210101"))
+i0 = int(np.searchsorted(dn, "20200101"))
 out = {"dn": dn[i0:], "codes": codes}
 COST = .0025
 

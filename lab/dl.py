@@ -39,6 +39,9 @@ CONF = {
     "graph": ("peer", 60, True, "graph"),     # 그날까지 함께 움직인 종목 10개의 상태를 함께 봄
     "regime": ("peer", 60, True, False),      # 장세마다 다른 전문가 넷
     "recent": ("peer", 60, True, False),      # 최근 자료에 더 무게
+    # 2026-12-25 오후에 더한 것: 앱 규칙으로 사고판 결과가 비슷한 종목들의 평균보다 얼마나 나은지(수급 흐름까지)
+    "tr": ("trade", 60, True, False),
+    "trx": ("trade", 60, True, True),
 }
 GOAL, LEN, SEQ, CROSS = CONF[CFG]
 
@@ -57,7 +60,7 @@ def peer(v):
     return o
 
 
-hurt = {"night": 1, "swing": 7, "crash": 6}.get(GOAL, 11)
+hurt = {"night": 1, "swing": 7, "crash": 6, "trade": 7}.get(GOAL, 11)
 if GOAL == "multi":
     B = np.stack([T["fp10_5"] >= .095, T["fp15_5"] >= .145, T["up10"] >= .15], 1).astype(np.float32)
     Q = np.stack([np.clip(T["r5o"], -.3, .3), np.clip(T["r10o"], -.4, .4)], 1) * 5
@@ -84,6 +87,13 @@ elif GOAL == "dist":
     B = np.stack([T["fp20_10"] >= .195, T["fp20_10"] <= -.0995], 1).astype(np.float32)
     ex = T["r10o"] - pd.Series(np.where(ok, T["r10o"], np.nan)).groupby(grp).transform("median").values.astype(np.float32)
     Q = np.repeat((np.clip(ex, -.4, .4) * 5)[:, None], 5, 1)
+elif GOAL == "trade":
+    import pandas as pd
+    y = np.where(ok, T["trd"], np.nan)
+    w = np.clip(y, *np.nanquantile(y, [.01, .99]))
+    EX = (w - pd.Series(w).groupby(grp).transform("mean").values).astype(np.float32)       # 무리 '평균'을 뺌(가운데를 빼면 덜 출렁이는 종목이 거저 유리해짐)
+    B = np.stack([y > .0043, y <= -.10], 1).astype(np.float32)
+    Q = np.stack([EX * 12, peer(T["trd"])], 1)
 TAU = torch.tensor([.1, .25, .5, .75, .9])
 use = ok & np.isfinite(Q).all(1) & (ii >= LEN)
 last = np.searchsorted(dn, f"{YR}0101") - 1
@@ -205,7 +215,7 @@ nb, nq = B.shape[1], Q.shape[1]
 net = Net(M.shape[1], nb + nq, S.shape[2])
 opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=3e-4)
 import os
-EP, PER, BS = int(os.environ.get('EP', 6 if CFG == 'img' else 7)), int(os.environ.get('PER', 250_000 if CFG == 'img' else 600_000)), 1024      # 그림은 느려서 덜 봄
+EP, PER, BS = int(os.environ.get('EP') or (6 if CFG == 'img' else 7)), int(os.environ.get('PER') or (250_000 if CFG == 'img' else 600_000)), 1024      # 그림은 느려서 덜 봄
 tri, vai, tei = np.flatnonzero(tr), np.flatnonzero(va), np.flatnonzero(te)
 bce, hub = nn.BCEWithLogitsLoss(), nn.SmoothL1Loss(beta=.3)
 days = np.unique(ii[tri])
@@ -231,6 +241,8 @@ def predict(idx):
 
 
 def loss_q(o, y):
+    if GOAL == "trade":                       # 평균을 배워야 하므로 첫 칸은 제곱 오차
+        return .5 * ((o[:, 0] - y[:, 0]) ** 2).mean() + hub(o[:, 1], y[:, 1])
     if GOAL != "dist":
         return hub(o, y)
     e = y - o
@@ -240,7 +252,7 @@ def loss_q(o, y):
 def score(P):
     """검증 점수: 날마다 예상과 실제의 순위가 얼마나 맞는지(순위 상관의 날짜 평균)"""
     import pandas as pd
-    real = {"night": T["on"], "swing": T["swo"], "crash": T["dn5"], "surge": T["up10"]}.get(GOAL, T["r10o"])[vai]
+    real = {"night": T["on"], "swing": T["swo"], "crash": T["dn5"], "surge": T["up10"], "trade": EX if GOAL == "trade" else None}.get(GOAL, T["r10o"])[vai]
     pred = P[:, nb] if GOAL not in ("peer", "all", "dist") else P[:, nb + (2 if GOAL == "dist" else 1)]
     if GOAL == "multi":
         pred = P[:, nb + 1]

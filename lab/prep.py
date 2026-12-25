@@ -86,6 +86,22 @@ ii,jj=np.nonzero(ok); print('rows',len(ii),'sec',int(time.time()-t0),flush=True)
 cols=list(F); M=np.empty((len(ii),len(cols)),np.float32)
 for q,k in enumerate(cols): M[:,q]=F[k][ii,jj]
 best1r=np.nan_to_num(np.clip(best1,-.3,.3)); del F,best1,best5,bhot; import gc; gc.collect()
+# 수급(2017~, 날마다의 순매수/거래대금). 흐름 칸에는 다섯 가지, 숫자 칸에는 앱 연구(fl6.py)와 같은 스물여덟 가지
+import glob
+FLOW=sorted(glob.glob('fl/hist/*.csv.gz'))+sorted(glob.glob('fl/d/*.csv.gz')); FX=[]
+if FLOW:
+    g=pd.concat([pd.read_csv(f,usecols=['d','c','fr','org','ind','pen','tr','pe','prog','ssr'],dtype={'d':str,'c':str}) for f in FLOW]).drop_duplicates(['d','c'],keep='last'); g=g[g.d.isin(set(dn))&g.c.isin(cj)]; I_=np.searchsorted(dn,g.d.values); J_=g.c.map(cj).values; G={}
+    for k in ('fr','org','ind','pen','tr','pe','prog','ssr'):
+        z=np.full((nd,nc),np.nan,np.float32); z[I_,J_]=g[k].values; G[k]=z*(1e6 if k not in('prog','ssr') else 1)
+    del g; dead=(G['fr']==0)&(G['org']==0)&(G['ind']==0)
+    for k in G: G[k][dead]=np.nan
+    rs=lambda a,w:pd.DataFrame(a).rolling(w,min_periods=max(3,w*3//5)).sum().values.astype(np.float32); A5,A20=rs(AM,5),rs(AM,20); S_={}
+    for k in ('fr','org','ind','pen','tr','pe','prog'): S_[k+'1'],S_[k+'5'],S_[k+'20']=G[k]/AM,rs(G[k],5)/A5,rs(G[k],20)/A20
+    S_['fo5'],S_['fo20']=S_['fr5']+S_['org5'],S_['fr20']+S_['org20']; bo=np.where(np.isfinite(G['fr']),((G['fr']>0)&(G['org']>0)),np.nan).astype(np.float32); S_['both5'],S_['both20'],S_['acc']=rs(bo,5),rs(bo,20),S_['fo5']-S_['fo20']
+    m5=pd.DataFrame(G['ssr']).rolling(5,min_periods=3).mean().values; S_['ss5']=m5; S_['ssd']=m5-pd.DataFrame(G['ssr']).rolling(60,min_periods=30).mean().values; S_['has']=np.isfinite(G['fr']).astype(np.float32)
+    M=np.concatenate([M,np.stack([v[ii,jj].astype(np.float32) for v in S_.values()],1)],1); cols+=['s_'+k for k in S_]
+    FX=[np.nan_to_num(np.clip(G[k]/AM,-1,1)*3).astype(np.float16) for k in ('fr','org','ind','prog')]+[np.nan_to_num(np.clip(G['ssr'],0,30)/10).astype(np.float16)]
+    print('수급',len(FLOW),'파일, 채워진 비율',float(S_['has'][ii,jj].mean().round(3)),flush=True); del G,S_,A5,A20,bo,m5; gc.collect()
 o1=sh(O,-1); e1=o1[ii,jj]
 def fp(tg,sp,Hd):
     T=e1*(1+tg); S=e1*(1-sp); out=np.full(len(ii),np.nan,np.float32); live=np.isfinite(e1)
@@ -106,7 +122,8 @@ TG['up10']=mh/e1-1
 ROWS=dict(ii=ii,jj=jj,M=M,cols=np.array(cols),dn=dn,**{k:np.asarray(v,np.float32) for k,v in TG.items()})
 # 날마다 쌓을 시계열 특징 [날, 종목, 특징]
 lg=lambda a:np.log(np.clip(a,1e-4,1e4))
-S3=np.zeros((nd,nc,13),np.float16)
+S3=np.zeros((nd,nc,13+len(FX)),np.float16)
+for q_,v_ in enumerate(FX): S3[:,:,13+q_]=v_
 S3[:,:,0]=np.nan_to_num(np.clip(lg(C/pc),-.4,.4)).astype(np.float16)
 S3[:,:,1]=np.nan_to_num(np.clip(lg(O/pc),-.4,.4)).astype(np.float16)
 S3[:,:,2]=np.nan_to_num(np.clip(lg(H/C),0,.4)).astype(np.float16)
@@ -140,6 +157,15 @@ def sw(g):
         z=ok&(h>=t); out[z]=t[z]; live&=~z
     return out/e-1
 T['swo']=sw(-9); T['swl']=sw(.1)
+def rule():      # 앱의 지금 규칙(2026-12-24~): 시가에 사서 손절 4배·최대 25%, 팔 값은 날마다 1→.7→.5→.3→.2배
+    e=O[q,jj]; live=np.isfinite(e)&(ii+8<nd); s=e*(1-np.minimum(4*at,.25)); out=np.full(len(ii),np.nan,np.float32); step=[1.,.7,.5,.3,.2,0.]
+    for d in range(1,7):
+        a=np.minimum(ii+d,nd-1); o,h,l=O[a,jj],H[a,jj],L[a,jj]; ok=live&np.isfinite(o); t=e*(1+step[d-1]*at)
+        if d>1: z=ok&((o<=s)|(o>=t)|(d==6)); out[z]=o[z]; live&=~z; ok&=~z
+        z=ok&(l<=s); out[z]=s[z]; live&=~z; ok&=~z
+        z=ok&(h>=t); out[z]=t[z]; live&=~z
+    return out/e-1
+T['trd']=rule()
 mn=np.full(len(ii),np.nan,np.float32)
 for k in range(1,6): mn=np.fmin(mn,L[np.minimum(ii+k,nd-1),jj])
 T['dn5']=mn/O[q,jj]-1
