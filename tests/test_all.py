@@ -1657,11 +1657,11 @@ def test_us_background_only_from_real_headlines():
     from scanner import usmarket as U
     item = lambda t, w: f"<item><title>{t}</title><link>https://n/{hash(t) % 99}</link><pubDate>{w}</pubDate><source>한경</source></item>"
     ok, early = "Mon, 21 Dec 2026 21:30:00 GMT", "Mon, 21 Dec 2026 09:00:00 GMT"
-    xml = "<rss><channel>" + item("GM 나스닥100 편입에 급등 - 한경", ok) + item("GM 급등 예고 - 한경", early) + item("오늘의 추천주 GM 급등 - 한경", ok) + item("금리 동결 - 한경", ok) + "</channel></rss>"
+    xml = "<rss><channel>" + item("GM 나스닥100 편입에 급등 - 한경", ok) + item("GM 급등 예고 - 한경", early) + item("오늘의 추천주 GM 급등 - 한경", ok) + item("금리 동결 - 한경", ok) + item("GM, 뉴욕증시서 7.44% 상승 마감 - 한경", ok) + "</channel></rss>"
     T = lambda: [dict(id="자동차", v=4.5, s=[["GM", 7.4], ["포드", 5.4]], r=[dict(c="1", n="기아", w="가", d=1, k=[30, 20]), dict(c="2", n="현대차", w="나", d=1, k=[30, 19])])]
     now = datetime_(2026, 12, 22, 7)
     H = U.headlines(T()[0], "2026-12-21", now, lambda q: xml)
-    assert [h["t"] for h in H] == ["GM 나스닥100 편입에 급등"]
+    assert [h["t"] for h in H] == ["GM 나스닥100 편입에 급등", "GM, 뉴욕증시서 7.44% 상승 마감"] and H[1]["g"] < 3          # 등락만 알리는 제목은 배경으로 쓰지 않음
     a = T(); U.explain(a, "2026-12-21", now, get=lambda q: xml)
     assert a[0]["y"]["t"] == "GM 나스닥100 편입에 급등" and "ai" not in a[0]["y"]
     b = T(); U.explain(b, "2026-12-21", now, "키", lambda q: xml, lambda p, k: dict(why="GM이 지수에 새로 들어갔습니다.", i=0, rel=[dict(n="기아", w="경쟁", d=-1), dict(n="없는회사", w="x", d=1)]))

@@ -211,31 +211,36 @@ def themes(R, d: str, data: dict, charts: dict | None) -> list[dict]:
 
 
 # ── 배경 ──
-SKIP = r"추천주|리딩방|무료|이벤트|부고|인사\]|포토|영상|\[표\]|순매수|서학개미|코스피|코스닥|국내\s*증시|ETF\s*출시"
+SKIP = r"추천주|리딩방|무료|이벤트|부고|인사\]|포토|영상|\[표\]|순매수|서학개미|코스피|코스닥|국내\s*증시|ETF\s*출시|상장지수"
+FLAT = r"마감$|마감\s*$|거래\s*마쳐$|\d%\s*(상승|하락|올라|내려|↑|↓)$"          # 이유 없이 등락만 알리는 제목
+WORD = {"AI 반도체": ["반도체"], "메모리·저장장치": ["메모리"], "반도체 장비": ["반도체 장비", "장비주"], "2차전지·리튬": ["2차전지", "배터리", "리튬"], "정유·에너지": ["유가", "에너지주", "정유"],
+        "소프트웨어·보안": ["소프트웨어", "보안주"], "산업·기계": ["산업재", "기계"], "항공·여행": ["항공주", "여행주"], "가상자산·핀테크": ["비트코인", "가상자산", "핀테크"], "철강·금속": ["철강", "구리"]}
 
 
 def headlines(t: dict, d: str, now: datetime, get=None) -> list[dict]:
     """그 테마의 대표 종목이 제목에 나오는 국내 기사. 미국 장이 열린 뒤부터 지금까지 나온 것만."""
-    who = [n for n, _ in t["s"][:3]]
-    ask = " OR ".join(f'"{n}"' for n in who)
-    try:
-        raw = (get or fetch)(f"({ask}) 주가 when:2d")
-        rows = list(ET.fromstring(raw).iter("item"))
-    except (requests.RequestException, ET.ParseError):
-        return []
+    who, word_ = [n for n, _ in t["s"][:3]], WORD.get(t["id"], t["id"].split("·"))
+    rows, q1, q2 = [], " OR ".join(f'"{n}"' for n in who), " OR ".join(f'"{w}"' for w in word_)
+    for q in (f"({q1}) 주가 when:2d", f"(뉴욕증시 OR 미국증시) ({q2}) when:2d"):                  # 종목 기사 → 업종 기사
+        try:
+            rows += [(x, who if q.startswith(f"({q1}") else word_) for x in ET.fromstring((get or fetch)(q)).iter("item")]
+        except (requests.RequestException, ET.ParseError):
+            continue
     begin = datetime.strptime(d + " 09:30", "%Y-%m-%d %H:%M").replace(tzinfo=NY)
     out, word = [], (r"강세|급등|상승|올라|올랐|뛰|껑충|반등|신고가|랠리|질주|↑" if t["v"] > 0 else r"약세|급락|하락|내려|내렸|떨어|빠져|미끄|털썩|주르륵|↓")
-    for x in rows:
+    for x, keys in rows:
         title, link, pub, src = ((x.findtext(k) or "").strip() for k in ("title", "link", "pubDate", "source"))
         try:
             when = parsedate_to_datetime(pub)
         except (TypeError, ValueError):
             continue
         title = re.sub(r"\s+-\s+[^-]{1,30}$", "", title).strip()
-        hit = [n for n in who if n in title]
-        if not (hit and link.startswith("http")) or not begin <= when <= now + timedelta(minutes=10) or re.search(SKIP, title):
+        hit = [n for n in keys if n in title]
+        if keys is word_ and not re.search(r"美|미국|뉴욕|나스닥|월가|필라델피아", title):          # 업종 기사는 미국 이야기만
             continue
-        out.append(dict(t=title if len(title) <= 70 else title[:69] + "…", u=link, n=src, w=when.astimezone(KST).strftime("%Y-%m-%d %H:%M"), g=len(hit) + 2 * bool(re.search(word, title))))
+        if not (hit and link.startswith("http")) or not begin <= when <= now + timedelta(minutes=10) or re.search(SKIP, title) or any(title[:30] == z["t"][:30] for z in out):
+            continue
+        out.append(dict(t=title if len(title) <= 70 else title[:69] + "…", u=link, n=src, w=when.astimezone(KST).strftime("%Y-%m-%d %H:%M"), g=len(hit) + 2 * bool(re.search(word, title)) - 3 * bool(re.search(FLAT, title))))
     return sorted(out, key=lambda z: -z["g"])[:6]
 
 
