@@ -1,0 +1,76 @@
+"""미장 연구: 더 쓸 만한 공개 자료 찾아보기와 모으기.
+
+    python lab/us_more.py <종류> <나갈 폴더>
+xpeek: 허깅페이스의 1분봉·과거 시세 묶음, 하버드 데이터버스의 내부자 매매 자료가 어떻게 생겼는지(크기·종목·기간)만 확인
+"""
+import json
+import sys
+from pathlib import Path
+
+import requests
+
+from us_fetch import UA, lock
+
+HF = "https://huggingface.co"
+GONE = "TWTR YHOO EMC SIVB BBBY FRC LNKD MON TWX CELG AGN RHT XLNX ATVI ANSS VMW PXD SPLK HZNP SGEN ABMD CTXS MXIM ALXN TIF WCG STI BBT DNKN GRUB SBNY SAVE WE NKLA HTZ CHK PCG AMR".split()
+
+
+def tree(ds: str, path: str = "") -> list:
+    u, got = f"{HF}/api/datasets/{ds}/tree/main{'/' + path if path else ''}?recursive=true&limit=1000", []
+    while u and len(got) < 5000:
+        r = requests.get(u, headers=UA, timeout=60)
+        if not r.ok:
+            return got + [dict(path=f"오류 {r.status_code} {r.text[:200]}", size=0)]
+        got += [dict(path=x["path"], size=x.get("size", 0)) for x in r.json() if x["type"] == "file"]
+        u = r.links.get("next", {}).get("url")
+    return got
+
+
+def xpeek(out: Path) -> None:
+    import duckdb
+    got = {}
+    con = duckdb.connect()
+    con.sql("install httpfs; load httpfs;")
+
+    def q(name, s):
+        try:
+            got[name] = con.sql(s).df().astype(str).to_dict("list")
+        except Exception as e:
+            got[name] = repr(e)[:400]
+        print(name, str(got[name])[:600], flush=True)
+    t = tree("mito0o852/OHLCV-1m")
+    got["m1_tree"] = [(x["path"], round(x["size"] / 1e6)) for x in t]
+    print(got["m1_tree"][:5], got["m1_tree"][-5:], flush=True)
+    m1 = f"{HF}/datasets/mito0o852/OHLCV-1m/resolve/main/data/ohlcv_"
+    for m in ("2010-06", "2015-06", "2019-06", "2022-06", "2025-06"):
+        u = next((x["path"] for x in t if m in x["path"]), None)
+        if not u:
+            continue
+        f = f"'{HF}/datasets/mito0o852/OHLCV-1m/resolve/main/{u}'"
+        q(f"m1_{m}", f"select count(*) n, count(distinct ticker) s, min(timestamp) a, max(timestamp) b from {f}")
+        q(f"m1_{m}_gone", f"select ticker, count(*) n, min(close) lo, max(close) hi, sum(volume) v from {f} where ticker in ({','.join(repr(x) for x in GONE)}) group by 1 order by 1")
+        q(f"m1_{m}_aapl", f"select substr(cast(timestamp as varchar),1,10) d, count(*) n, min(timestamp) a, max(timestamp) b, first(open order by timestamp) o, last(close order by timestamp) c, sum(volume) v from {f} where ticker='AAPL' group by 1 order by 1 limit 6")
+    got["fnspid"] = [(x["path"], round(x["size"] / 1e6, 1)) for x in tree("Zihan1004/FNSPID")][:60]
+    print(got["fnspid"], flush=True)
+    for w in ("delisted stocks", "survivorship", "us stocks daily", "stock prices daily", "insider trading", "form 4", "short interest", "analyst estimates", "earnings surprise", "options implied volatility"):
+        try:
+            r = requests.get(f"{HF}/api/datasets", params=dict(search=w, limit=40, sort="downloads", direction=-1), headers=UA, timeout=60).json()
+            got["hf_" + w] = [(x["id"], x.get("downloads"), x.get("gated"), str(x.get("lastModified"))[:10]) for x in r]
+        except Exception as e:
+            got["hf_" + w] = repr(e)[:200]
+        print(w, got["hf_" + w], flush=True)
+    for doi in ("doi:10.7910/DVN/VH6GVH",):
+        try:
+            r = requests.get("https://dataverse.harvard.edu/api/datasets/:persistentId/", params=dict(persistentId=doi), headers=UA, timeout=90)
+            j = r.json()["data"]["latestVersion"]
+            got["dv"] = dict(v=str(j.get("versionNumber")), date=j.get("releaseTime"), lic=str(j.get("license")), files=[(f["dataFile"]["id"], f["dataFile"]["filename"], round(f["dataFile"]["filesize"] / 1e6, 1)) for f in j["files"]])
+        except Exception as e:
+            got["dv"] = repr(e)[:400]
+        print(str(got["dv"])[:3000], flush=True)
+    lock(out, "xpeek", json.dumps(got).encode())
+
+
+if __name__ == "__main__":
+    o = Path(sys.argv[2])
+    o.mkdir(parents=True, exist_ok=True)
+    globals()[sys.argv[1]](o)
