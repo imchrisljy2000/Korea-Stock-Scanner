@@ -640,6 +640,26 @@ def send_long(r):
         print("장기 칸 실적 알림 전송")
 
 
+SURGE_FROM = "2026-12-28"                             # 이날 저녁에 고른 급등 후보부터 알림
+
+
+def send_surge(r, now=None):
+    """저녁에 새로 고른 급등 후보를 한 번 알립니다. 그 뒤에 큰 악재가 나오면 그 종목만 다시 알리고, 살 시간(다음 거래일 9시)이 지나면 보내지 않습니다."""
+    g, now = r.get("surge") or {}, now or now_()
+    if not g.get("rows") or g["day"] != r["asof"] or g["day"] < SURGE_FROM or now.strftime("%Y-%m-%d %H:%M") >= g["buy"] + " 09:00":
+        return
+    old, quiet = mark("surge_sent"), not 7 <= now.hour < 23                      # 계산이 늦어져 한밤중이면 소리 없이
+    if old.get("day") == g["day"]:
+        text, gone = telegram.late_news(r, old)
+        if text and telegram.send(text, quiet=quiet):
+            mark("surge_sent", old | dict(cut=old["cut"] + gone))
+            print("급등 후보에 새로 나온 악재를 알렸습니다.")
+    elif telegram.send(telegram.evening(r, os.getenv("SITE_URL", "")), quiet=quiet):
+        codes, N = [x["c"] for x in g["rows"]], (r.get("news") or {}).get("stocks", [])
+        mark("surge_sent", dict(day=g["day"], surge=codes, cut=[c for c in codes if telegram.bad(N, c, "surge")]))
+        print("급등 후보 알림 전송")
+
+
 BRIEF = data.CACHE / "brief" / "sent.json"            # 다른 표시와 따로 보관(장중 실행끼리만 주고받음)
 
 
@@ -704,6 +724,7 @@ def send_daily():
         print("텔레그램 전송 완료")
     else:
         print("텔레그램 설정이 없어 전송을 건너뜁니다.")
+    send_surge(r)
     send_long(r)
 
 

@@ -5,11 +5,11 @@ import html
 import os
 import re
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import requests
 
-from . import config, risk
+from . import config, risk, surge
 from .model import KINDS
 
 
@@ -42,15 +42,15 @@ def _theme(r: dict, code: str, S: dict) -> str:
 
 
 def bad(news: list, c: str, k: str) -> dict | None:
-    """추천에서 빼야 할 악재(앱과 같은 기준). 없으면 None."""
-    return next((x for x in news if x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True))), None)
+    """추천에서 빼야 할 악재(앱과 같은 기준). 없으면 None. 급등 후보는 앱에서 '사지 마세요'로 보이는 큰 악재만."""
+    return next((x for x in news if x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (k != "surge" and (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True)))), None)
 
 
 def late_news(r: dict, pins: dict) -> tuple[str, list]:
-    """오후 4시쯤 보낸 추천에 그 뒤 나온 악재. (보낼 글, 새로 빠진 종목)"""
-    S, out, gone = {s[0]: s for s in r["stocks"]}, [], []
-    for c in dict.fromkeys([*pins["lead"], *pins["swing"]]):
-        x = next((y for k in LIMIT if c in pins[k] and (y := bad((r.get("news") or {}).get("stocks", []), c, k))), None)
+    """먼저 보낸 추천(오후 4시쯤의 주도 테마·스윙, 저녁의 급등 후보)에 그 뒤 나온 악재. (보낼 글, 새로 빠진 종목)"""
+    S, out, gone, kinds = {s[0]: s for s in r["stocks"]}, [], [], [k for k in (*LIMIT, "surge") if pins.get(k)]
+    for c in dict.fromkeys(c for k in kinds for c in pins[k]):
+        x = next((y for k in kinds if c in pins[k] and (y := bad((r.get("news") or {}).get("stocks", []), c, k))), None)
         if x and c in S and c not in pins.get("cut", []):
             gone.append(c)
             out += ["", f"🚫 <b>【 {html.escape(S[c][1])} 】</b>", f"<blockquote>{html.escape((x.get('f') or {}).get('e', [x['t']])[0])}</blockquote>"]
@@ -168,6 +168,38 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
     return "\n".join(out)
 
 
+def evening(r: dict, site: str = "") -> str:
+    """저녁에 새로 고른 급등 후보. 다음 거래일 시가에 사는 방식이라, 팔 값은 그날 종가로 어림해 적고 실제로 산 값에 맞추라고 알립니다."""
+    esc, g, S, N = html.escape, r["surge"], {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
+    md = lambda d: f"{int(d[5:7])}/{int(d[8:10])}"
+    day = lambda d: f"{md(d)}({'월화수목금토일'[date.fromisoformat(d).weekday()]})"
+    told = lambda x: esc((x.get("f") or {}).get("e", [x["t"]])[0])
+    end = g["buy"]
+    for _ in range(surge.HOLD - 1):                          # 산 날을 하루째로 세어 열흘째 되는 거래일
+        end = surge.next_open(end)
+    out, count = [], 0
+    for q, x in enumerate(g["rows"]):
+        c, name, b = x["c"], f"<b>【 {esc(x['n'])} 】</b>", bad(N, x["c"], "surge")
+        if b:
+            out += ["", f"🚫 {name} 사지 마세요", f"<blockquote>{told(b)}</blockquote>"]
+            continue
+        count += 1
+        fin, theme, low = (r["detail"].get(c) or {}).get("fin"), _theme(r, c, S), next((y for y in N if y["c"] == c and y["d"] < 0), None)
+        tags = ([f"🏷 {esc(theme)}"] if theme else []) + (["💪 영업흑자" if fin[1] > 0 else "⚠️ 영업적자"] if fin and fin[1] else [])
+        box = [*(["  ".join(tags)] if tags else []), *[f"📣 {esc(w[0])} ({md(w[1])} 공시)" for w in x["nw"][:1]], f"🟢 살 때  <b>아침 시가</b> (종가 {x['px']:,}원)",
+               f"🎯 팔 가격  약 <b>{risk.to_tick(x['px'] * (1 + surge.UP)):,}</b>원 (+{surge.UP:.0%})", f"🛑 손절  약 <b>{risk.to_tick(x['px'] * (1 - surge.DOWN)):,}</b>원 (-{surge.DOWN:.0%})"]
+        out += ["", f"{NUM[q]} {name}", "<blockquote>" + "\n".join(box + ([f"⚠️ {told(low)}"] if low else [])) + "</blockquote>"]
+    head = ["🚀 <b>KOSCAN 급등 후보</b> 🚀", f"📅 {day(g['day'])} 저녁에 고른 종목", ""]
+    if not count:
+        return "\n".join(head + ["😴 고른 종목에 모두 큰 악재가 나와 이번에는 쉽니다.", *out])
+    out = head + [f"⏰ <b>{day(g['buy'])} 아침 시가</b>에 사기", "8:30~9:00에 시장가로 주문을 넣으세요", "", "➖➖➖➖➖➖➖➖➖", *out, "", "➖➖➖➖➖➖➖➖➖",
+                  "💡 <b>파는 방법</b>", "① 🎯와 🛑 가운데 먼저 닿는 쪽에서 팔기", f"② 둘 다 안 닿으면 <b>{day(end)} 종가</b>에 팔기", "두 값은 실제로 산 가격에 맞춰 다시 계산하세요.",
+                  "", "⚠️ 크게 빠지는 일도 잦으니 한 종목에 많이 넣지 마세요. 수익을 보장하지 않습니다."]
+    if site:
+        out += ["", f'📱 <a href="{esc(site)}">앱에서 고른 이유 보기</a>']
+    return "\n".join(out)
+
+
 def clip(text: str, n: int = 4000) -> str:
     """텔레그램은 4096자까지. 태그가 안 닫히면 전송이 거절되므로 빈 줄에서 자릅니다."""
     if len(text) <= n:
@@ -207,8 +239,8 @@ def channel_id(v: str | None) -> str:
     return "-" + n if n.startswith("100") and len(n) >= 13 else "-100" + n if len(n) == 10 else v
 
 
-def send(text: str, token=None, chat=None) -> bool:
-    """chat을 정하지 않으면 내 톡방과 채널(있으면) 모두에 보냅니다."""
+def send(text: str, token=None, chat=None, quiet=False) -> bool:
+    """chat을 정하지 않으면 내 톡방과 채널(있으면) 모두에 보냅니다. quiet: 소리 없이."""
     token = token or os.getenv("TELEGRAM_TOKEN")
     to = [chat] if chat else [x for x in ((os.getenv("TELEGRAM_CHAT_ID") or "").strip(), channel_id(os.getenv("TELEGRAM_CHANNEL_ID"))) if x]
     if not (token and to):
@@ -217,7 +249,7 @@ def send(text: str, token=None, chat=None) -> bool:
     for n, who in enumerate(to):
         try:
             r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=15,
-                              json=dict(chat_id=who, text=clip(text), parse_mode="HTML", disable_web_page_preview=True))
+                              json=dict(chat_id=who, text=clip(text), parse_mode="HTML", disable_web_page_preview=True, disable_notification=quiet))
             if not r.ok:
                 failed.append(f"{'채널' if n else '톡방'} {r.status_code} {r.json().get('description', '')}")
         except requests.RequestException:                   # 오류 문구에 토큰이 섞이지 않게

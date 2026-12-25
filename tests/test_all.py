@@ -1662,6 +1662,25 @@ def test_surge_candidates_need_good_news_and_are_kept(market):
     assert surge.ready("2026-12-24", datetime(2026, 12, 25, 9)) and not surge.ready("2026-12-24", datetime(2026, 12, 24, 15, 43)) and surge.ready("2026-12-24", datetime(2026, 12, 24, 19, 7)) and surge.next_open("2026-12-24") == "2026-12-28"
 
 
+def test_evening_surge_message_goes_out_once(monkeypatch, tmp_path):
+    """저녁 급등 후보 알림: 새로 고른 저녁에 한 번만, 살 시간이 지나면 안 보내고, 그 뒤 큰 악재가 나온 종목만 다시 알립니다."""
+    from datetime import datetime as dt
+    row = lambda c, n, px: dict(c=c, n=n, px=px, mix={}, w=[], k=[], nw=[["공급계약 39억", "2026-12-21", "", "1"]])
+    r = dict(asof="2026-12-28", mode="close", themes=[["수소", ["000010", "000020", "000030"]]], detail={"000010": dict(fin=[1, 5]), "000020": dict(fin=[1, -5])}, news=dict(stocks=[]),
+             stocks=[[c, n, "P", px, 0., 0., .2, 0.] for c, n, px in (("000010", "가&나", 735000), ("000020", "다라", 16600), ("000030", "마바", 16070))],
+             surge=dict(day="2026-12-28", buy="2026-12-29", rows=[row("000010", "가&나", 735000), row("000020", "다라", 16600), row("000030", "마바", 16070)]))
+    t = telegram.evening(r, "https://x"); assert "12/29(화) 아침 시가" in t and "가&amp;나" in t and "882,000" in t and "661,000" in t and "1/13(수) 종가" in t and "공급계약 39억 (12/21 공시)" in t and t.count("🎯 팔 가격") == 3 and "💪 영업흑자" in t and "⚠️ 영업적자" in t
+    assert all(t.count(f"<{x}>") == t.count(f"</{x}>") for x in ("b", "blockquote")) and "%가 " not in t
+    monkeypatch.setattr(data, "CACHE", tmp_path / "c"); sent = []; monkeypatch.setattr(telegram, "send", lambda x, chat=None, quiet=False: sent.append((x, quiet)) or True); at = lambda d, h, m=0: dt(2026, 12, d, h, m)
+    scan.send_surge(dict(r, asof="2026-12-29"), at(29, 19)); scan.send_surge(r, at(29, 9)); scan.send_surge(dict(r, surge=None), at(28, 19)); assert not sent          # 어제 고른 것, 살 시간이 지난 것, 고르지 못한 날
+    scan.send_surge(dict(r, asof="2026-12-24", surge=dict(r["surge"], day="2026-12-24", buy="2026-12-28")), at(26, 1)); assert not sent                              # 시작하기로 한 날보다 앞선 목록
+    scan.send_surge(r, at(28, 19, 25)); scan.send_surge(r, at(28, 22, 45)); assert len(sent) == 1 and sent[0][1] is False
+    soft = dict(c="000020", d=-1, s=1, a=None, t="나쁜 기사", u="u"); r["news"] = dict(stocks=[soft]); scan.send_surge(r, at(28, 23, 20)); assert len(sent) == 1 and "나쁜 기사" in telegram.evening(r) and telegram.evening(r).count("🎯 팔 가격") == 3
+    r["news"] = dict(stocks=[soft, dict(c="000030", d=-1, s=2, a=0, t="<유상증자>", u="u")]); scan.send_surge(r, at(28, 23, 20)); scan.send_surge(r, at(29, 0, 25)); assert len(sent) == 2 and "마바" in sent[1][0] and "&lt;유상증자&gt;" in sent[1][0] and sent[1][1] is True      # 한밤중이면 소리 없이
+    (tmp_path / "c" / "marks" / "surge_sent.json").unlink(); scan.send_surge(r, at(29, 0, 25)); scan.send_surge(r, at(29, 6)); assert len(sent) == 3 and "사지 마세요" in sent[2][0] and sent[2][0].count("🎯 팔 가격") == 2
+    r["news"] = dict(stocks=[dict(c=c, d=-1, s=2, a=0, t="거래정지", u="u") for c in ("000010", "000020", "000030")]); assert "이번에는 쉽니다" in telegram.evening(r) and "파는 방법" not in telegram.evening(r)
+
+
 def test_surge_deals_are_judged_by_the_first_touch(market):
     """시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가. 성적에도 들어갑니다."""
     from scanner import surge
