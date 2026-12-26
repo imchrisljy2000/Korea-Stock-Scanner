@@ -14,12 +14,14 @@ FIN = ('마진', '부채', '익수익률', '순자산비', '이익성장', '매�
 use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK) or ('q' in fs and c[0] == 'p' and c[2:4] != 'd_' and c[2:] not in FIN)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, co25m=25, co30m=30, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
 HX, HN = None, []
 if 'h' in fs:      # 호재 변수(2018년부터). 줄 순서는 gb_meta와 같고, 뒤에 더 있는 며칠은 빈칸
-    HX = np.load(f'{D}/gbin/gf_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gf_cols.json')); HX[yr[:len(HX)] < 2018] = 255
-    if fs == 'h': Y0 = max(Y0, 2018)
+    if 'O' in TAG: HX = np.load(f'{D}/gbin/gh_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gh_cols.json')); Y0 = 2013 if fs == 'h' else Y0      # 꼬리표 O: 2012-10부터의 옛 공시까지(제목과 반응만)
+    else:
+        HX = np.load(f'{D}/gbin/gf_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gf_cols.json')); HX[yr[:len(HX)] < 2018] = 255
+        if fs == 'h': Y0 = max(Y0, 2018)
     if 'T' in TAG: k = [q for q, n in enumerate(HN) if not n.startswith(('h_fl_', 'h_ctcap'))]; HX, HN = HX[:, k], [HN[q] for q in k]      # 꼬리표 T: 공시 제목과 발표 뒤 반응만(원문 숫자 뺌)
 GATE, EXTRA, WG = None, {}, next((float(k[1:]) for k in TAG if k[0] == 'W'), 0.)
 if 'G' in TAG or WG or tg.rstrip('X') in ('co25m', 'co30m'):      # 꼬리표 G: 좁은 호재 공시가 20거래일 안에 있는 줄만 배움, W10: 그런 줄에 무게 10배. 25·30거래일 뒤 정답도 같은 파일에
-    e = np.load(f'{D}/gbin/y_extra.npz'); g = np.unpackbits(e['gate']).astype(bool); GATE = np.zeros(len(i), bool); n = min(len(g), len(i)); GATE[:n] = g[:n]
+    e = np.load(f'{D}/gbin/y_extra.npz'); g = np.unpackbits(np.load(f'{D}/gbin/gh_gate.npz')['g20'] if 'O' in TAG else e['gate']).astype(bool); GATE = np.zeros(len(i), bool); n = min(len(g), len(i)); GATE[:n] = g[:n]
     for k in ('co25', 'co30'): EXTRA['y_' + k] = np.r_[e[k], np.full(max(0, len(i) - len(e[k])), np.nan, np.float32)][:len(i)]
 fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw'); rng = np.random.default_rng(5)
 

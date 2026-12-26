@@ -202,6 +202,8 @@ def noted(rec: dict, r: dict) -> None:
             good = [z["t"] for z in news if z["c"] == x["c"] and z["d"] > 0 and since <= z["w"][:10] <= x["d"]]
             if good:
                 x["y"]["nw"] = good[:2]
+        elif x["d"] == r["asof"] and x["k"] in ("surge", "surge0") and news:      # 사흘 안 호재 기사(공시 말고) 수. 고르는 데 쓰지 않고, 기사로 이미 알려진 호재가 더 나은지 나중에 견주려고 적어 둠
+            x.setdefault("y", {})["nm"] = len({z["t"] for z in news if z["c"] == x["c"] and z["d"] > 0 and z.get("a") is None})
 
 
 def last(rec: dict, k: str = "surge") -> list[dict]:

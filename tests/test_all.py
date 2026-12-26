@@ -1974,6 +1974,8 @@ def test_reasons_are_kept_with_the_trades(market):
     assert all(v > 0 for x in rec["rows"][:2] for _, v in x["y"]["w"]) and len(rec["rows"][0]["y"]["w"]) <= 4 and "y" not in rec["rows"][2] and rec["rows"][3]["y"]["w"] == [["적어 둔 것", 1.]]
     r["news"] = dict(stocks=[dict(c=c, d=1, t="공급계약", w=day + " 10:00"), dict(c=c, d=-1, t="악재", w=day), dict(c=c, d=1, t="옛날", w="2000-01-01")])
     record.noted(rec, r); assert rec["rows"][0]["y"]["nw"] == ["공급계약"] and "nw" not in rec["rows"][1]["y"]
+    up = dict(days=[day], rows=[row(day, "surge", y=dict(nw=[["공급계약", day, "", "1"]])), row(old, "surge", y={})]); r["news"]["stocks"] += [dict(c=c, d=1, t="공시: 공급계약", w=day, a=5), dict(c=c, d=1, t="수주 기사", w=day, a=None)]
+    record.noted(up, r); assert up["rows"][0]["y"] == dict(nw=[["공급계약", day, "", "1"]], nm=3) and up["rows"][1]["y"] == {}      # 급등: 화면에 쓰는 공시 목록은 그대로 두고, 기사 수만 따로
     v = record.view(rec); assert len(v["deals"]) == 3 and v["deals"][-1][7:9] == [day, "시가"] and v["deals"][-1][9]["y"]["nw"] == ["공급계약"] and "y" not in v["rows"][0]
 
 
