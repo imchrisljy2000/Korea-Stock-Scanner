@@ -25,6 +25,14 @@ jobs:
         run: |
           python3 -c "import json,os;print('m='+json.dumps(dict(job=[x.strip() for x in os.environ['J'].split(',') if x.strip()])))" >> "$GITHUB_OUTPUT"
           echo "par=${P}" >> "$GITHUB_OUTPUT"
+      - name: 누가 찾는지(w) 자료가 다 올 때까지 기다림
+        env: {J: "${{ inputs.jobs }}"}
+        run: |
+          case ",$(echo "$J" | tr ',' '\n' | cut -d_ -f2 | tr '\n' ',')" in *w*) ;; *) exit 0;; esac
+          for k in $(seq 1 40); do
+            rm -rf xd && git clone -q --depth 1 -b xdata --filter=blob:none --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" xd
+            n=$(git -C xd ls-tree --name-only HEAD naver/ | grep -c who_ || true); echo "$(date +%T) $n/7"; [ "$n" -ge 7 ] && exit 0; sleep 120
+          done; exit 1
       - if: inputs.rows == ''
         run: |
           pip install -q numpy pandas pyarrow requests
