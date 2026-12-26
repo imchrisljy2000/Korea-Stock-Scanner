@@ -137,7 +137,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         for w in warnings:
             detail.get(w, {}).pop(k, None)
 
-    hot3, surge0 = surge.pick(up20, tech, ok["swing"].iloc[-1], group, warnings) if up20 else ([], [])
+    hot3, side = surge.pick(up20, tech, ok["swing"].iloc[-1], group, warnings) if up20 else ([], {})
     if hot3:                                                  # 수급·5분봉·일정·투자경고를 다른 추천과 함께 확인하도록
         gate["surge"] = [x["c"] for x in hot3]
         picks["surge"] = gate["surge"] + up20["next"]
@@ -154,7 +154,7 @@ def scan(m: Market, mode: str = "close", warnings: dict[str, str] | None = None,
         market=dict(breadth=[_n(x, 3) for x in f["breadth"].iloc[-60:]], up=int((r[live] > 0).sum()), down=int((r[live] < 0).sum()),
                     flat=int((r[live] == 0).sum()), median=_n(r[live].median()), ret=_n(mret), drop=int(mret <= config.MARKET_DROP)),
         sectors=[[n, _n(x.r), int(x.n)] for n, x in g.head(6).iterrows()],
-        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, by=2 if more else 1, lead0=lead0, nby=2 if nite else 1, night0=night0, luck=luck, swing0=swing0, surge=hot3, surge0=surge0,
+        reasons=names, industries=industries, stocks=stocks, detail=detail, picks=picks, gate=gate, spare=spare, mini=mini, exp={c: [None if v is None else int(v) for v in (_n(x.pv * 100, 0), _n(x.rk * 100, 0))] + [_n(x.gq * 100, 1)] for c, x in exp.iterrows()}, flows={}, by=2 if more else 1, lead0=lead0, nby=2 if nite else 1, night0=night0, luck=luck, swing0=swing0, surge=hot3, surge0=side.get("surge0", []), surge1=side.get("surge1", []),
         valid={k: CAL["valid"]["lead2" if k == "lead" and more else "night" if k == "overnight" and nite else "swing2" if k == "swing" and odd else k] for k in CAL["valid"] if k not in ("lead2", "night", "swing2")},
         perf=_perf(m, tech, pl, ok, partial, near, fin or {}, past={k: v for k, v, on in (("lead", past, more), ("overnight", npast, nite)) if on and v is not None}, rest=odds.low_days(odd["old"]) if odd else ()))
 

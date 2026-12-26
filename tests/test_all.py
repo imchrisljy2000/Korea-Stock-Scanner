@@ -1659,7 +1659,8 @@ def fake_surge(market):
     v = dict(models=m, edges=v["edges"], parts={"호재": dict(w=.5, use=["a"]), "차트": dict(w=.3, use=["b"]), "수급": dict(w=.2, use=["c"])})
     gate = pd.Series([k >= 30 for k in range(len(codes))], codes)
     said = {c: [["ear", "20261220", "20261220000001", "잠정실적"], ["con", "20261222", "20261222000001", "단일판매ㆍ공급계약체결"]] for c in codes}
-    return dict(v=v, old=dict(models=dict(a=m["a"]), edges=v["edges"]), W=W, gate=gate, said=said)
+    new = dict(v, parts={"호재": dict(w=.5, use=["b"]), "한 덩어리": dict(w=.5, use=["c"])})
+    return dict(v=v, old=dict(models=dict(a=m["a"]), edges=v["edges"]), new=new, W=W, gate=gate, said=said)
 
 
 def test_surge_candidates_need_good_news_and_are_kept(market):
@@ -1671,6 +1672,9 @@ def test_surge_candidates_need_good_news_and_are_kept(market):
     names = {s[0]: s[1] for s in r["stocks"]}; read = lambda nos, titles, nm: {no: dict(e=["가나와 3,690억 원 규모의 계약을 맺었습니다."]) for no in nos if titles[no].startswith("단일")}
     surge.news(r["surge"], names, read); assert r["surge"][0]["nw"] == [["공급계약 3,690억", "2026-12-22", "가나와 3,690억 원 규모의 계약을 맺었습니다.", "20261222000001"], ["실적 발표", "2026-12-20", "", "20261220000001"]]      # 뚜렷한 호재를 먼저
     rec, day = dict(days=[], rows=[]), datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=19); record.add(rec, r, day); assert [x["c"] for x in record.last(rec)] == got and [x["c"] for x in record.last(rec, "surge0")] == r["surge0"]
+    # 개선안(surge1)은 같은 호재 조건 안에서 따로 골라 적기만 하고, 성적과 화면에는 넣지 않음. 준비하지 못해도 추천은 그대로
+    side = r["surge1"]; assert len(side) == 3 and side != got and all(codes.index(c) >= 30 for c in side) and [x["c"] for x in record.last(rec, "surge1")] == side and "surge1" not in record.view(rec)["sum"]
+    for bad in (None, dict(up["new"], parts={"호재": dict(w=1., use=["없음"])})): z = export.scan(market, up20=dict(fake_surge(market), new=bad)); assert [x["c"] for x in z["surge"]] == got and z["surge1"] == [] and len(z["surge0"]) == 3
     later = export.scan(market); record.add(rec, later, day.replace(hour=23)); assert [x["c"] for x in record.last(rec)] == got and record.view(rec)["sum"]["surge"]["wait"] == 3
     v = surge.view(record.last(rec), market); assert v["day"] == r["asof"] and v["buy"] == surge.next_open(r["asof"]) and [x["c"] for x in v["rows"]] == got and len(v["rows"][0]["k"]) == surge.BARS and "b" not in v["rows"][0] and surge.view([], market) is None
     assert surge.ready("2026-12-24", datetime(2026, 12, 25, 9)) and not surge.ready("2026-12-24", datetime(2026, 12, 24, 15, 43)) and surge.ready("2026-12-24", datetime(2026, 12, 24, 19, 7)) and surge.next_open("2026-12-24") == "2026-12-28"
