@@ -7,9 +7,18 @@ from __future__ import annotations
 import re
 import warnings
 
-import numba as nb
 import numpy as np
 import pandas as pd
+
+try:
+    import numba as nb
+except ImportError:                                                          # 아침 가격 반영처럼 신호를 계산하지 않는 실행에는 numba가 없음
+    class nb:
+        prange = range
+
+        @staticmethod
+        def njit(*a, **k):
+            return a[0] if a and callable(a[0]) else lambda f: f
 
 warnings.filterwarnings("ignore")
 SEC = "XLK XLF XLE XLV XLI XLY XLP XLU XLB SOXX XBI KRE XHB XRT ITA IGV".split()      # 가장 비슷하게 움직인 업종 ETF를 고르는 후보
