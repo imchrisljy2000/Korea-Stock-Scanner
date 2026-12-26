@@ -29,7 +29,7 @@ from .flows import KST, push
 from .insider import API, busy, have, listing
 
 FIRST, LAST = "2017-01-01", "2026-12-24"
-CHUNK, LONG, TOP = 250, 40_000, 600
+CHUNK, LONG, TOP = 100, 40_000, 600
 
 
 def choose(a: pd.DataFrame) -> pd.DataFrame:
@@ -42,7 +42,7 @@ def choose(a: pd.DataFrame) -> pd.DataFrame:
 def fetch(key: str, no: str):
     """→ '사업의 내용' 글, None(원문이나 그 장이 없음), 'limit'(하루 한도), 'fail'(다시 시도할 것)"""
     try:
-        x = requests.get(API + "document.xml", params=dict(crtfc_key=key, rcept_no=no), timeout=90)
+        x = requests.get(API + "document.xml", params=dict(crtfc_key=key, rcept_no=no), timeout=(10, 40))
     except requests.RequestException:
         return "fail"
     try:
@@ -92,7 +92,8 @@ def run(fb: Path, cap: int) -> int:
         part = todo.iloc[q:q + CHUNK]
         with ThreadPoolExecutor(6) as ex:
             res = list(ex.map(lambda n: fetch(key, n), part.no))
-        used += len(part)
+        used, t1 = used + len(part), time.time()
+        print(f"  {q + len(part)}건째까지 받음 {int(t1 - t0)}초, 글 {sum(len(x) for x in res if x and x not in ('limit', 'fail')) // 1000}천 자", flush=True)
         ok = [(r, x) for r, x in zip(part.itertuples(), res) if x not in ("limit", "fail")]
         W = words([x or "" for _, x in ok], kiwi.tokenize)
         if ok:
