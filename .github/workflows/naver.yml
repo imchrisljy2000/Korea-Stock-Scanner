@@ -9,7 +9,7 @@ concurrency: {group: "naver-${{ github.event.inputs.kind }}-${{ github.event.inp
 jobs:
   get:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
       NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}

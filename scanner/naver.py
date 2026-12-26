@@ -48,12 +48,12 @@ def ask(groups: list[tuple[str, list[str]]], a: str, z: str, **more) -> list[dic
     head = {"X-NCP-APIGW-API-KEY-ID": os.getenv("NAVER_CLIENT_ID", "").strip(), "X-NCP-APIGW-API-KEY": os.getenv("NAVER_CLIENT_SECRET", "").strip()}
     body = dict(startDate=a, endDate=z, timeUnit="date", keywordGroups=[dict(groupName=k, keywords=w) for k, w in groups], **more)
     why = ""
-    for k in range(6):
+    for k in range(9):                                       # 한꺼번에 여럿이 물으면 서버가 느려지거나 500을 냄 → 점점 길게 쉬며 기다림
         try:
             r = requests.post(URL, headers=head, json=body, timeout=(10, 60))
         except requests.RequestException as e:
             why = type(e).__name__
-            time.sleep(2 * (k + 1))
+            time.sleep(min(60, 2 ** (k + 1)))
             continue
         if r.ok:
             got = {x["title"]: {d["period"]: d["ratio"] for d in x.get("data", [])} for x in r.json().get("results", [])}
@@ -63,7 +63,7 @@ def ask(groups: list[tuple[str, list[str]]], a: str, z: str, **more) -> list[dic
             raise Stop("키가 맞지 않거나 검색어 트렌드를 고르지 않았습니다: " + why)
         if r.status_code == 429 and any(x in r.text for x in ("quota", "Quota", "한도")):
             raise Stop("한 달 한도를 다 썼습니다: " + why)
-        time.sleep(1.5 * (k + 1))
+        time.sleep(min(60, 1.5 ** (k + 1)))
     raise Stop("응답이 없습니다: " + why)
 
 
