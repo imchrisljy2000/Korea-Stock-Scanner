@@ -81,7 +81,7 @@ def run(fb: Path, cap: int) -> int:
     a = pd.read_csv(book, dtype=str).iloc[::-1]             # 최근 것부터
     todo = a[~a.no.isin(have(fb))]
     print(f"사업보고서: 남은 {len(todo)} / {len(a)}", flush=True)
-    todo, t0, kiwi = todo.head(max(0, cap - used)), time.time(), Kiwi(num_workers=0)
+    todo, t0, kiwi = todo.head(max(0, cap - used)), time.time(), Kiwi(num_workers=os.cpu_count() or 2)
     for q in range(0, len(todo), CHUNK):
         if busy():
             print("  앱이 공시를 찾는 때라 오늘은 멈춥니다.", flush=True)
