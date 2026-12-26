@@ -376,6 +376,7 @@ def run(root: Path, models: Path) -> int:
     R = {k: rank(V[k]) for k in ("sw", "keep", "trend")}
     sec = {str(tick[i]): int(aux["sector"][ts[0]][j[i]]) for i in range(len(j))}
     log(f"모델 {yr}, 순위 {len(g)}종목: {' '.join(list(R['sw'])[:12])}")
+    (root / "check.npz").unlink(missing_ok=True)
     if os.getenv("CHECK"):                                                   # 연구 때 값과 견줄 때만
         np.savez_compressed(root / "check.npz", tick=tick, X=X, day=day, amt=amt, **{"S_" + k[2:]: v for k, v in EX.items()}, **{"V_" + k: v for k, v in V.items()})
     # 모의 계좌
@@ -524,7 +525,9 @@ def tonight(root: Path, now: datetime) -> bool:
 
 def due(root: Path, now: datetime) -> dict:
     st = json.loads((root / "state.json").read_text())
-    return dict(ok=int(st["see"].get("d", 0) < last_session(now) or bool(os.getenv("FORCE"))), send=int(tonight(root, now)))
+    send, see = tonight(root, now), st["see"]
+    old = send and see.get("k8", "") < iso(see.get("d", 0)) + " 21:00"         # 주말·휴일 전에 계산해 마지막 날 공시가 빠졌으면, 알리기 전에 한 번 더 계산
+    return dict(ok=int(see.get("d", 0) < last_session(now) or old or bool(os.getenv("FORCE"))), send=int(send))
 
 
 def when(t: str) -> str:

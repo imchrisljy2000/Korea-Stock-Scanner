@@ -2185,7 +2185,10 @@ def test_uspick_message_only_when_there_is_work(tmp_path):
     assert P.message(_upj(fresh=0)) == "" and P.message(_upj(sw=dict(_upj()["sw"], buy=[], sell=[]))) == ""
     (tmp_path / P.FILES[0]).write_text(json.dumps(_upj()), encoding="utf-8")
     assert [P.tonight(tmp_path, datetime_(2026, 12, d, h)) for d, h in ((26, 20), (28, 17), (28, 19))] == [False, False, True]       # 그날 저녁에만
+    due = lambda k8, d, h: ((tmp_path / "state.json").write_text(json.dumps(dict(see=dict(d=20261224, k8=k8)))), P.due(tmp_path, datetime_(2026, 12, d, h))["ok"])[1]
+    assert [due("2026-12-24 02:49", 28, 19), due("2026-12-25 02:30", 28, 19), due("2026-12-24 02:49", 26, 20), due("2026-12-25 02:30", 29, 19)] == [1, 0, 0, 1]
     (tmp_path / "sent.txt").write_text("2026-12-28")
+    assert due("2026-12-24 02:49", 28, 20) == 0                                                          # 알린 뒤에는 주문을 바꾸지 않음
     assert not P.tonight(tmp_path, datetime_(2026, 12, 28, 21))
 
 

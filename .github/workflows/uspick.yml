@@ -62,7 +62,8 @@ jobs:
         continue-on-error: true
         uses: actions/deploy-pages@v5
       - id: s
-        name: 저녁 텔레그램(오늘 밤 장이 열리고 사고팔 종목이 있을 때 한 번)
+        name: 저녁 텔레그램(오늘 밤 장이 열리고 사고팔 종목이 있을 때 한 번. 다시 계산하다 실패해도 이미 나와 있는 주문은 알림)
+        if: ${{ !cancelled() && steps.due.outcome == 'success' }}
         run: |
           a=$(cat "$RUNNER_TEMP/u/sent.txt" 2>/dev/null || true)
           python -u -m scanner.uspick send "$RUNNER_TEMP/u"
@@ -73,7 +74,7 @@ jobs:
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
       - name: 보냈다는 표시 저장
-        if: steps.s.outputs.new == '1'
+        if: ${{ !cancelled() && steps.s.outputs.new == '1' }}
         env: {TOKEN: "${{ github.token }}"}
         run: |
           cd "$RUNNER_TEMP/u" && rm -rf .git && git init -q -b uspick && git add -A
