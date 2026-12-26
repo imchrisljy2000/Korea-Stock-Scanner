@@ -3,8 +3,9 @@
 - 자료: 전자공시의 '임원ㆍ주요주주 특정증권등 소유상황보고서'. 공개 조회(API)는 최근 2년만 주므로 옛것은 원문의 '세부변동내역' 표에서 읽습니다.
 - 까닭: 임원이 장에서 산 뒤 20거래일 동안 닮은 종목보다 더 올랐는데(2025-04~2026-12), 2026년에만 뚜렷해 기간이 더 필요합니다.
 - 보고한 사람의 이름·생년월일·주소는 읽지도 남기지도 않습니다. 등기 여부, 대표·회장인지, 주요주주인지만 남깁니다.
-- DART 하루 한도(2만 건)를 앱과 나눠 쓰므로 하루 CAP건까지만 받고 다음 날 이어서 받습니다. 다 받으면 스스로 바로 끝납니다. 주소에 키가 있어 오류 내용은 적지 않습니다.
-결과는 flows 브랜치의 insider/ 에: list.csv.gz(접수번호·날짜·종목), 숫자.jsonl.gz(읽은 내용).
+- DART 하루 한도(2만 건)를 앱과 나눠 쓰므로 하루 room()건까지만 받고 다음 날 이어서 받습니다. 다 받으면 스스로 바로 끝납니다. 주소에 키가 있어 오류 내용은 적지 않습니다.
+- 지금 상장된 회사만 보면 임원이 산 뒤 망한 회사가 빠져 결과가 좋게 보이므로, 상장폐지된 회사의 보고(list_e)도 받습니다(2026-12-26).
+결과는 flows 브랜치의 insider/ 에: list.csv.gz와 list_e.csv.gz(접수번호·날짜·종목), 숫자.jsonl.gz(읽은 내용).
 """
 from __future__ import annotations
 
@@ -23,13 +24,20 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+from . import config
 from .filing import rows
 from .flows import KST, push
 
-CAP, CHUNK = 15000, 500
+CHUNK = 500
 FIRST, LAST = "2018-01-01", "2026-12-24"
 OLD = ("20180101", "20241231")                               # 먼저 받을 때: API가 주지 않는 옛 기록(최근 것부터 거꾸로)
 API = "https://opendart.fss.or.kr/api/"
+
+
+def room(now: datetime | None = None) -> int:
+    """연구에 쓸 하루 건수. 앱이 공시를 거의 찾지 않는 쉬는 날에는 조금 더."""
+    now = now or datetime.now(KST)
+    return 18000 if now.weekday() > 4 or now.strftime("%Y-%m-%d") in config.HOLIDAYS else 15000
 
 
 def _num(s: str) -> float | None:
@@ -74,12 +82,12 @@ def fetch(key: str, no: str):
         return None
 
 
-def listing(key: str, a: str = FIRST, z: str = LAST) -> pd.DataFrame:
-    """보고서 접수번호 목록. 회사를 정하지 않으면 한 번에 석 달까지만 되므로 나눠 받습니다."""
+def listing(key: str, a: str = FIRST, z: str = LAST, ty: str = "D002", cls: str = "YK") -> pd.DataFrame:
+    """보고서 접수번호 목록. 회사를 정하지 않으면 한 번에 석 달까지만 되므로 나눠 받습니다. cls: Y 코스피, K 코스닥, E 지금은 상장되지 않은 회사."""
     def ask(q, page):
         for k in range(5):
             try:
-                r = requests.get(API + "list.json", timeout=40, params=dict(crtfc_key=key, bgn_de=q[0], end_de=q[1], pblntf_detail_ty="D002", page_no=page, page_count=100)).json()
+                r = requests.get(API + "list.json", timeout=40, params=dict(crtfc_key=key, bgn_de=q[0], end_de=q[1], pblntf_detail_ty=ty, page_no=page, page_count=100)).json()
             except (requests.RequestException, ValueError):
                 time.sleep(3 * (k + 1))
                 continue
@@ -96,8 +104,8 @@ def listing(key: str, a: str = FIRST, z: str = LAST) -> pd.DataFrame:
         rest = [(q, k) for q, r in zip(jobs, first) for k in range(2, int(r.get("total_page", 0) or 0) + 1)]
         print("석 달 묶음", len(jobs), "남은 쪽", len(rest), flush=True)
         for r in [*first, *ex.map(lambda t: ask(*t), rest)]:
-            got += [(x["rcept_no"], x["rcept_dt"], x["stock_code"]) for x in r.get("list", []) if x.get("stock_code") and x.get("corp_cls") in ("Y", "K")]
-    return pd.DataFrame(got, columns=["no", "d", "c"]).drop_duplicates("no").sort_values(["d", "no"])
+            got += [(x["rcept_no"], x["rcept_dt"], x["stock_code"].strip(), " ".join(x["report_nm"].split())) for x in r.get("list", []) if (x.get("stock_code") or "").strip() and x.get("corp_cls") in list(cls)]
+    return pd.DataFrame(got, columns=["no", "d", "c", "t"]).drop_duplicates("no").sort_values(["d", "no"])
 
 
 def have(root: Path) -> set[str]:
@@ -108,29 +116,31 @@ def have(root: Path) -> set[str]:
     return out
 
 
-def run(fb: Path, cap: int = CAP) -> None:
+def run(fb: Path, cap: int) -> int:
+    """→ 쓴 건수"""
     key = os.getenv("DART_API_KEY")
     if not key:
         raise SystemExit("DART 키가 없습니다.")
     root = fb / "insider"
     root.mkdir(parents=True, exist_ok=True)
-    book = root / "list.csv.gz"
-    if not book.exists():
-        a = listing(key)
-        a.to_csv(book, index=False)
-        print("목록", len(a), a.groupby(a.d.str[:4]).size().to_dict(), "올림", push(fb, "임원 보고 목록(연구용)"), flush=True)
-    a = pd.read_csv(book, dtype=str)
+    used = 0
+    for name, cls in (("list", "YK"), ("list_e", "E")):
+        if not (root / f"{name}.csv.gz").exists():
+            a = listing(key, cls=cls)[["no", "d", "c"]]
+            a.to_csv(root / f"{name}.csv.gz", index=False)
+            used += 1200
+            print(name, len(a), a.groupby(a.d.str[:4]).size().to_dict(), "올림", push(fb, "임원 보고 목록(연구용)"), flush=True)
+    a = pd.concat([pd.read_csv(root / f"{name}.csv.gz", dtype=str) for name in ("list", "list_e")]).sort_values(["d", "no"])
     old = a.d.between(*OLD)
     a = pd.concat([a[old].iloc[::-1], a[~old].iloc[::-1]])
     todo = a[~a.no.isin(have(root))]
     print(f"임원 보고 원문: 남은 {len(todo)} / {len(a)}", flush=True)
-    if not len(todo):
-        return
-    todo, t0, empty = todo.head(cap), time.time(), 0
+    todo, t0, empty = todo.head(max(0, cap - used)), time.time(), 0
     for q in range(0, len(todo), CHUNK):
         part = todo.iloc[q:q + CHUNK]
         with ThreadPoolExecutor(6) as ex:
             res = list(ex.map(lambda n: fetch(key, n), part.no))
+        used += len(part)
         ok = [(n, d, c, x) for n, d, c, x in zip(part.no, part.d, part.c, res) if not isinstance(x, str)]
         if ok:
             with gzip.open(root / f"{datetime.now(KST):%Y%m%d%H%M%S}_{q:05d}.jsonl.gz", "wt", encoding="utf-8") as h:
@@ -143,7 +153,8 @@ def run(fb: Path, cap: int = CAP) -> None:
               f"실패 {len(part) - len(ok)}, {int(time.time() - t0)}초, 올림 {'됨' if up else '실패'}", flush=True)
         if "limit" in res or not ok or empty > 1:
             print("  하루 한도이거나 서버·읽기 문제라 오늘은 멈춥니다.", flush=True)
-            break
+            return room() if "limit" in res else used
+    return used
 
 
 def probe(nos: list[str] | None = None) -> None:
@@ -164,4 +175,11 @@ def probe(nos: list[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
-    probe() if sys.argv[1] == "probe" else run(Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else CAP)
+    if sys.argv[1] == "probe":
+        probe()
+    else:                                                   # 남은 몫은 사업보고서(bizrep.py)가 씀
+        all_ = room()
+        left = all_ - run(Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] else all_)
+        if os.getenv("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as h:
+                h.write(f"left={max(0, left)}\n")

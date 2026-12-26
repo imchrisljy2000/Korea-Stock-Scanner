@@ -1992,6 +1992,24 @@ def test_insider_reports_are_read_without_names():
     assert insider.read([["직위명", "대표이사"]])["top"] == 1 and insider._num("△1,200") == -1200 and insider._num("-") is None
 
 
+def test_business_reports_keep_one_per_year_and_only_words(monkeypatch, tmp_path):
+    """사업보고서: 회사·사업연도마다 처음 낸 것 하나, 문장은 남기지 않고 낱말과 횟수만. 임원 보고가 쓰고 남은 몫만 씀."""
+    import io, zipfile
+    from types import SimpleNamespace as N
+    from scanner import bizrep, insider
+    a = pd.DataFrame([("20240320000001", "20240320", "000001", "사업보고서 (2023.12)"), ("20240501000002", "20240501", "000001", "[기재정정]사업보고서 (2023.12)"), ("20230310000003", "20230310", "000001", "사업보고서 (2022.12)"),
+                      ("20240410000004", "20240410", "000002", "[첨부정정]사업보고서 (2023.12)"), ("20240401000005", "20240401", "000002", "사업보고서제출기한연장신고서")], columns=["no", "d", "c", "t"])
+    assert bizrep.choose(a).no.tolist() == ["20230310000003", "20240320000001", "20240410000004"] and bizrep.choose(a).y.tolist() == ["202212", "202312", "202312"]
+    doc = "<SECTION-1><TITLE>I. 회사의 개요</TITLE><P>앞</P></SECTION-1><SECTION-1><TITLE>II. 사업의 내용</TITLE><P>반도체 장비를 만듭니다.</P></SECTION-1><SECTION-1><TITLE>III. 재무</TITLE><P>뒤</P></SECTION-1>"
+    b = io.BytesIO(); z = zipfile.ZipFile(b, "w"); z.writestr("20240320000001_00760.xml", "<P>감사</P>" * 90); z.writestr("20240320000001.xml", doc); z.close(); got = {"c": b.getvalue()}
+    monkeypatch.setattr(bizrep.requests, "get", lambda *a, **k: N(content=got["c"]))
+    x = bizrep.fetch("k", "20240320000001"); assert "반도체 장비" in x and "앞" not in x and "뒤" not in x
+    got["c"] = b"<status>020</status>"; assert bizrep.fetch("k", "1") == "limit"; got["c"] = b"<status>014</status>"; assert bizrep.fetch("k", "1") is None
+    assert bizrep.words([N(form="반도체", tag="NNG"), N(form="반도체", tag="NNG"), N(form="HBM", tag="SL"), N(form="것", tag="NNB"), N(form="를", tag="JKO")]) == {"반도체": 2, "hbm": 1}
+    monkeypatch.delenv("DART_API_KEY", raising=False); assert bizrep.run(tmp_path, 100) == 0
+    assert insider.room(datetime(2026, 12, 28)) == 15000 and insider.room(datetime(2026, 12, 27)) == insider.room(datetime(2026, 12, 31)) == 18000
+
+
 def test_silent_machine_is_not_retried_in_place(market, monkeypatch, tmp_path):
     """닿지 않는 컴퓨터에서는 그 자리에서 다시 하지 않고 바로 실패로 끝냄(워크플로가 새 컴퓨터를 켬)."""
     from scanner.kis import KisError, KisSilent
