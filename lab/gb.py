@@ -1,6 +1,6 @@
 """나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들]
 정답: on onb onm / co3dm co5dm co5b co10m / ym yf / fp20m fp20b fp15m up10m / idm, 뒤에 X를 붙이면 가짜(같은 무리 안에서 섞음)
-묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 v 네이버 검색량 h 호재(공시·계약 크기·발표 뒤 반응, gbin 가지) / 학습기: lgb ext xgb cat mlp
+묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 v 네이버 검색량 h 호재(공시·계약 크기·발표 뒤 반응, gbin 가지) r 회사 신뢰도(3년 공시 횟수, gbin 가지) w 누가 찾는가(네이버) f 시장 투심(네이버) / 학습기: lgb ext xgb cat mlp
 해마다 그 전 자료로만 배우고 다음 두 해를 예측. 결과 p_<이름>.npz (시드마다 float32, 시험 행 순서는 meta의 행 번호 z)"""
 import gc, json, os, sys, time
 import numpy as np, pandas as pd
@@ -26,6 +26,20 @@ if 'v' in fs:      # 네이버 검색량 변수(2016년부터, 잠긴 파일). �
     if 'VX' in TAG: r_ = np.random.default_rng(11); o1, o0 = np.lexsort((r_.random(len(i)), i)), np.lexsort((np.arange(len(i)), i)); W_ = np.empty_like(VX); W_[o0] = VX[o1]; VX = W_
     if HX is not None: P_ = np.full((len(i), HX.shape[1]), 255, np.uint8); P_[:len(HX)] = HX; VX = np.c_[P_, VX]
     HX, HN = VX, HN + attn.COLS
+if set('rwf') & set(fs):      # 회사 신뢰도 r, 누가 찾는가 w, 시장 투심 f. 꼬리표 RX: 가짜(r·w는 같은 날 종목끼리 섞고, f는 1년 반 앞의 것을 붙임)
+    sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
+    import attn; L_, N_ = [], []
+    if 'r' in fs: P_ = np.full((len(i), len(json.load(open(f'{D}/gbin/gr_cols.json')))), 255, np.uint8); r_ = np.load(f'{D}/gbin/gr_X.npz')['X'][:len(i)]; P_[:len(r_)] = r_; L_.append(P_); N_ += json.load(open(f'{D}/gbin/gr_cols.json'))
+    if 'w' in fs or 'f' in fs: from scanner.extra import unseal
+    if 'w' in fs: L_.append(attn.who(f'{D}/xd', M['idx'], M['codes'], i, M['j'], unseal, os.path.join(sys.path[1], 'scanner', 'assets', 'naver_names.csv.gz'))); N_ += attn.WCOLS
+    if L_:
+        W_ = np.concatenate(L_, 1)
+        if 'RX' in TAG: r_ = np.random.default_rng(11); o1, o0 = np.lexsort((r_.random(len(i)), i)), np.lexsort((np.arange(len(i)), i)); G_ = np.empty_like(W_); G_[o0] = W_[o1]; W_ = G_
+        L_ = [W_]
+    if 'f' in fs: L_.append(attn.mood(f'{D}/xd', M['idx'], i, unseal, 375 if 'RX' in TAG else 0)); N_ += attn.FCOLS
+    W_ = np.concatenate(L_, 1); z_ = (yr >= 2018) & ~lock; print('더한 변수', len(N_), '있는 몫', {n: round(float((W_[z_, q] < 255).mean()), 2) for q, n in enumerate(N_)}, flush=True)
+    if HX is not None and len(HX) < len(i): HX = np.r_[HX, np.full((len(i) - len(HX), HX.shape[1]), 255, np.uint8)]
+    HX, HN = W_ if HX is None else np.c_[HX, W_], HN + N_
 GATE, EXTRA, WG = None, {}, next((float(k[1:]) for k in TAG if k[0] == 'W'), 0.)
 if 'G' in TAG or WG or tg.rstrip('X') in ('co25m', 'co30m'):      # 꼬리표 G: 좁은 호재 공시가 20거래일 안에 있는 줄만 배움, W10: 그런 줄에 무게 10배. 25·30거래일 뒤 정답도 같은 파일에
     e = np.load(f'{D}/gbin/y_extra.npz'); g = np.unpackbits(np.load(f'{D}/gbin/gh_gate.npz')['g20'] if 'O' in TAG else e['gate']).astype(bool); GATE = np.zeros(len(i), bool); n = min(len(g), len(i)); GATE[:n] = g[:n]
