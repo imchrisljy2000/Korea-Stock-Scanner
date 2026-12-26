@@ -307,10 +307,11 @@ def details(D, st: dict, rk: dict, S: dict, names: dict) -> dict:
     return dict(d=[iso(int(x)) for x in D.cal[-60:]], s=out)
 
 
-def prices(tick, c, p, rk: dict, nm: dict, day: int) -> dict:
-    """전 종목 [종가, 하루 등락, 스윙 순위]와 이름(매매일지·관심 종목용)"""
+def prices(tick, c, p, rk: dict, nm: dict, day: int, split: dict | None = None) -> dict:
+    """전 종목 [종가, 하루 등락, 스윙 순위(순위를 매기지 않은 종목은 0)]와 이름, 1년 안의 주식 분할(매매일지·관심 종목·보유 알림용)"""
     q = {str(s): [r1(a, 2), r1((a / b - 1) * 100) if np.isfinite(b) and b else None, rk.get(str(s), 0)] for s, a, b in zip(tick, c, p) if np.isfinite(a)}
-    return dict(d=iso(day), q=q, n={s: nm.get(s, s) for s in q})
+    sp = {s: [[iso(d), round(a / b, 6)] for d, a, b in v if a and b and day - 10000 <= d <= day] for s, v in (split or {}).items() if s in q}
+    return dict(d=iso(day), q=q, n={s: nm.get(s, s) for s in q}, sp={s: v for s, v in sp.items() if v})
 
 
 # ── 실행 ──
@@ -409,7 +410,7 @@ def run(root: Path, models: Path) -> int:
     now = datetime.now(KST)
     write(root, st, now)
     (root / "uspick_st.json").write_text(json.dumps(details(D, st, H.table(use), S, st["nm"]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (root / "uspick_px.json").write_text(json.dumps(prices(tick[g], D.C[-1, j[g]], D.C[-2, j[g]], R["sw"], nm, day), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (root / "uspick_px.json").write_text(json.dumps(prices(D.tick, D.C[-1], D.C[-2], R["sw"], nm, day, {s: v[1]["split"] for s, v in D.got.items() if v[1].get("split")}), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"{day} 처리한 거래일 {n}, 살 종목 {st['sw']['q']['buy']}, 팔 종목 {st['sw']['q']['sell']}")
     return 0
 
@@ -481,20 +482,25 @@ def good(j) -> bool:
     return isinstance(j, dict) and j.get("v") == 1 and bool(j.get("sw")) and bool(j.get("d"))
 
 
+def latest(f: str):
+    """uspick 브랜치에 올라가 있는 파일. 받지 못하면 None"""
+    import requests
+    try:
+        r = requests.get(RAW + f, params=dict(t=int(time.time())), timeout=12)
+        return r.json() if r.ok else None
+    except (requests.RequestException, ValueError):
+        return None
+
+
 def attach(pub: Path, root: Path | None = None) -> bool:
     """앱을 올리는 모든 실행이 부릅니다. 받지 못하면 조용히 넘어가 다른 자료에는 영향이 없습니다."""
-    import requests
     if root is None and not os.getenv("GITHUB_ACTIONS"):
         return False
     try:
         got = {}
         for f in FILES:
-            if root:
-                got[f] = json.loads((root / f).read_text(encoding="utf-8")) if (root / f).exists() else None
-                continue
-            r = requests.get(RAW + f, params=dict(t=int(time.time())), timeout=12)
-            got[f] = r.json() if r.ok else None
-    except (requests.RequestException, ValueError, OSError):
+            got[f] = latest(f) if not root else json.loads((root / f).read_text(encoding="utf-8")) if (root / f).exists() else None
+    except (ValueError, OSError):
         return False
     if not good(got[FILES[0]]) or not got[FILES[1]]:
         return False

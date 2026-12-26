@@ -2210,3 +2210,50 @@ def test_app_says_korea_and_us():
     html = (Path(__file__).resolve().parent.parent / "site" / "index.html").read_text(encoding="utf-8")
     assert len(re.findall("국장|미장", html)) == 2 and "국장·미장이라고 쓰던 말을 한국·미국으로 바꿈" in html             # 업데이트 내역 한 줄만
     assert U.plain('미장 보안주 강세, 미장은 쉼, 페미장터') == '미국 보안주 강세, 미국 증시는 쉼, 페미장터'
+
+
+def test_us_holding_alerts(monkeypatch, tmp_path):
+    """미국 보유 종목: 저녁에 새 순위가 나온 뒤 하루 한 번, 손절선 아래나 100위 밖이면 알림"""
+    monkeypatch.setattr(hold, "FILE", tmp_path / "hold.bin"); monkeypatch.setenv("TELEGRAM_TOKEN", "T"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "7")
+    msg = lambda i, t, who=7: dict(update_id=i, message=dict(message_id=i, chat=dict(id=who, type="private"), text=t)); box, out = [], []
+    monkeypatch.setattr(telegram, "updates", lambda off: [m for m in box if m["update_id"] >= off])
+    say = lambda t: out.append(t) or True
+    box += [msg(1, "/start u_AEE_10973_261228"), msg(2, "/start u_BRK-B_50000_261215"), msg(3, "/start u_SPY_60000_261228"), msg(4, "/start u_NVDA_100000_261201"), msg(5, "/start u_AEE_1_261228", who=8)]
+    b = dict(off=0, items={}); hold.listen(b, say)
+    assert list(b["us"]) == ["AEE", "BRK-B", "SPY", "NVDA"] and b["us"]["AEE"] == dict(n="", e=109.73, on="2026-12-28", new=1) and not out
+    j = lambda **k: _upj(d="2026-12-28", at="2026-12-29 19:25", nx=dict(d="2026-12-29", t="2026-12-29 23:30")) | k
+    px = lambda a=(112., 1., 3), k=(498., 0., 40): dict(d="2026-12-28", q={"AEE": list(a), "BRK.B": list(k), "NVDA": [180., 1., 20]}, n={"AEE": "아메렌", "BRK.B": "버크셔", "NVDA": "엔비디아"}, sp={"NVDA": [["2026-12-20", 5.]]})
+    t = lambda d, h, m=30: datetime_(2026, 12, d, h, m)
+    hold.us_check(b, None, None, t(29, 9), say); assert b["us"]["AEE"]["new"] and not out                          # 자료를 못 받으면 다음에 다시
+    hold.us_check(b, j(fresh=0), px(), t(29, 9), say)
+    assert len(out) == 4 and "켰습니다" in out[0] and "$93.27" in out[0] and "3위" in out[0] and "버크셔" in out[1] and "SPY" in out[2] and "못했습니다" in out[2] and "$200.00" in out[3]      # 5대 1로 나뉘면 산 값도 200달러
+    assert set(b["us"]) == {"AEE", "BRK-B", "NVDA"} and all("이미 팔 때" not in x for x in out)
+    out.clear(); hold.us_check(b, j(), px(), t(29, 19), say); assert not out                                       # 규칙 안이면 조용함
+    c = json.loads(json.dumps(b)); hold.us_check(c, j(), px(k=(420., -3., 60)), t(29, 19), say)
+    assert len(out) == 1 and "버크셔" in out[0] and "손절선 아래" in out[0] and "-16.0%" in out[0] and "12/29(화) 밤 11:30" in out[0] and "미장" not in out[0]
+    hold.us_check(c, j(), px(k=(420., -3., 60)), t(29, 21), say); assert len(out) == 1                              # 하루 한 번
+    hold.us_check(c, j(nx=dict(d="2026-12-30", t="2026-12-30 23:30"), at="2026-12-30 19:25"), px(k=(430., 2., 60)), t(30, 20), say); assert len(out) == 1       # 되돌아오면 알리지 않음
+    hold.us_check(c, j(nx=dict(d="2026-12-30", t="2026-12-30 23:30"), at="2026-12-30 19:25"), px(a=(110., 0., 132)), t(30, 21), say); assert "132위" in out[-1] and "아메렌" in out[-1]
+    out.clear()
+    for k, w in ((dict(fresh=0), t(29, 19)), (dict(), t(29, 17)), (dict(), t(29, 23, 40)), (dict(), t(28, 20)), (dict(at="2026-12-26 09:30"), t(29, 19))):      # 새 순위 전, 저녁 전, 장 시작 뒤, 다른 날, 다시 계산하기 전
+        hold.us_check(json.loads(json.dumps(b)), j(**k), px(a=(80., -9., 300)), w, say)
+    assert not out
+    hold.us_check(json.loads(json.dumps(b)), j(at="2026-12-26 09:30"), px(a=(80., -9., 300)), t(29, 21), say); assert len(out) == 1       # 다시 계산되지 않아도 9시에는 알림
+    new = dict(off=0, items={}, us={"AEE": dict(n="", e=109.73, on="2026-12-29", new=1)}); out.clear()
+    hold.us_check(new, j(), px(a=(80., -9., 300)), t(29, 20), say); assert len(out) == 1 and "켰습니다" in out[0]      # 산 날보다 앞선 종가로는 팔라고 하지 않음
+    box += [msg(6, "목록"), msg(7, "끄기 brk-b"), msg(8, "/start x_AEE"), msg(9, "끄기 엔비디아")]; out.clear(); hold.listen(b, say)
+    assert "아메렌" in out[0] and "손절 $93.27" in out[0] and b["us"] == {} and sum("껐습니다" in x for x in out) == 3
+    hold.save(b); assert hold.load() == b
+
+
+def test_holding_link_from_others_is_not_feedback(monkeypatch):
+    sent, mine = [], []
+    monkeypatch.setattr(telegram, "send", lambda t, chat=None: sent.append((chat, t)) or True)
+    hold.feedback(dict(chat=dict(id=8), message_id=1, text="/start u_AEE_10973_261228"), "7", mine.append)
+    assert sent[0][0] == 8 and "만든 사람의 톡방" in sent[0][1] and not mine
+
+
+def test_uspick_prices_cover_every_stock_and_splits():
+    from scanner import uspick as P
+    j = P.prices(["A", "B", "C"], [10., np.nan, 30.], [9., 1., np.nan], {"A": 3}, {"A": "가"}, 20261224, {"A": [[20261201, 4, 1], [20250101, 2, 1]], "C": [], "Z": [[20261201, 2, 1]]})
+    assert j == dict(d="2026-12-24", q={"A": [10., 11.1, 3], "C": [30., None, 0]}, n={"A": "가", "C": "C"}, sp={"A": [["2026-12-01", 4.]]})

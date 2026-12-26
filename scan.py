@@ -508,6 +508,10 @@ def holdings():
     if changed:
         access._out("members", "changed")
         print("사람 목록이 바뀌었습니다.")                       # 이름·코드는 기록에 남기지 않음
+    if b.get("us"):
+        from scanner import uspick
+        hold.us_check(b, uspick.latest(uspick.FILES[0]), uspick.latest(uspick.FILES[2]), datetime.now(export.KST), say)
+        hold.save(b)
     if not os.getenv("KIS_APP_KEY"):
         return print("한국투자증권 값이 없어 보유 종목 확인은 건너뜁니다.")
     now = now_()
