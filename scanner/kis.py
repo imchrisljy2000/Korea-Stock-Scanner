@@ -213,6 +213,25 @@ class Kis:
                     rows[x["inter_shrn_iscd"]] = dict(chg=r if v > 0 else float("nan"), vol=v, ask=num(x.get("total_askp_rsqn")), bid=num(x.get("total_bidp_rsqn")))
         return pd.DataFrame.from_dict(rows, orient="index", columns=["chg", "vol", "ask", "bid"], dtype=float)
 
+    def book(self, codes) -> pd.DataFrame:
+        """지금 값과 호가: px 현재가, v 누적 거래량, a1·b1 가장 가까운 매도·매수 호가와 as·bs 그 잔량, at·bt 총 매도·매수 잔량, xr 예상 체결 등락률(비율), xv 예상 수량(동시호가 때만)."""
+        rows, codes = {}, list(codes)
+        name = dict(px="inter2_prpr", v="acml_vol", a1="inter2_askp", b1="inter2_bidp", bs="shnu_rsqn", at="total_askp_rsqn", bt="total_bidp_rsqn", xv="intr_antc_vol") | {"as": "seln_rsqn"}
+
+        def ask(i):
+            q = {}
+            for j, c in enumerate(codes[i:i + self.BATCH], 1):
+                q[f"FID_COND_MRKT_DIV_CODE_{j}"], q[f"FID_INPUT_ISCD_{j}"] = "J", c
+            return self.get(QUOTE + "intstock-multprice", q).get("output") or []
+        for out in self.each(ask, range(0, len(codes), self.BATCH)):
+            for x in out if isinstance(out, list) else [out]:
+                if x.get("inter_shrn_iscd"):
+                    r = num(x.get("intr_antc_cntg_prdy_ctrt")) / 100
+                    r = -abs(r) if str(x.get("intr_antc_cntg_vrss_sign")) in ("4", "5") else r
+                    y = {k: num(x.get(v)) for k, v in name.items()}
+                    rows[x["inter_shrn_iscd"]] = y | dict(xr=r if y["xv"] > 0 else float("nan"))
+        return pd.DataFrame.from_dict(rows, orient="index", columns=[*name, "xr"], dtype=float)
+
     def us_index(self, code: str) -> tuple[str, float] | None:
         """미국 지수의 가장 최근 정규장. (미국 날짜, 등락률 %). code: COMP 나스닥, SOX 반도체, SPX S&P500"""
         b = self.get("/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice",

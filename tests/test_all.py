@@ -1942,6 +1942,39 @@ def test_preopen_expected_and_judge(monkeypatch, tmp_path):
     assert b[0] == "c,nx,nxv,vol50,ask50,bid50,vol55,ask55,bid55,vol58,ask58,bid58" and b[1].startswith("000000,0.1,5,1,2,3")
 
 
+def test_book_before_the_close_is_kept_sealed(monkeypatch, tmp_path):
+    """장 마감 직전 잔량: 남은 시각만 받아 잠가 두고, 한 번 막힌 시각은 건너뛰며, 하루 한 번만 적습니다."""
+    import gzip
+    import json
+    from scanner import extra, kis, preopen
+    k = kis.Kis("a", "b", False, object()); k.token = "t"
+    x = dict(inter_shrn_iscd="A", inter2_prpr="1000", acml_vol="50", inter2_askp="1005", inter2_bidp="1000", seln_rsqn="7", shnu_rsqn="9", total_askp_rsqn="100", total_bidp_rsqn="300", intr_antc_vol="0", intr_antc_cntg_prdy_ctrt="0.00")
+    monkeypatch.setattr(k, "get", lambda path, q: dict(output=[x, x | dict(inter_shrn_iscd="B", intr_antc_vol="5", intr_antc_cntg_prdy_ctrt="1.50", intr_antc_cntg_vrss_sign="5")]))
+    b = k.book(["A", "B"]); assert b.at["A", "as"] == 7 and b.at["A", "bt"] == 300 and np.isnan(b.xr["A"]) and abs(b.xr["B"] + .015) < 1e-9
+
+    class Now(datetime):
+        at = datetime(2026, 12, 28, 15, 10)
+
+        @classmethod
+        def now(cls, tz=None): return cls.at.replace(tzinfo=tz)
+    n = []; monkeypatch.setattr(preopen, "datetime", Now); monkeypatch.setattr(preopen.time, "sleep", lambda s: None); monkeypatch.setattr(preopen, "push", lambda fb, msg: True); monkeypatch.setattr(extra, "seal", lambda d: d)
+    (tmp_path / "data.json").write_text(json.dumps(dict(stocks=[["A"], ["B"]])))
+    monkeypatch.setattr(preopen, "Kis", lambda: type("K", (), dict(hello=lambda self: True, book=lambda self, c: n.append(1) or (b if len(n) != 2 else 1 / 0)))())
+    assert preopen.closing(tmp_path, tmp_path); d = pd.read_csv(__import__("io").BytesIO(gzip.decompress((tmp_path / "post" / "20261228.box").read_bytes())), index_col="c")
+    assert len(n) == 4 and {c[-4:] for c in d.columns} == {"1519", "1527", "1529"} and d.at["A", "bt_1519"] == 300 and preopen.closing(tmp_path, tmp_path) is False      # 14:44, 15:06은 지났고 15:23은 막힘
+    Now.at = datetime(2026, 12, 25, 15, 0); assert preopen.closing(tmp_path, tmp_path) is False                                                                               # 쉬는 날
+
+
+def test_insider_reports_are_read_without_names():
+    """임원이 사고판 보고: 까닭·날짜·늘고 준 수·단가만 읽고, 이름은 남기지 않습니다."""
+    import json
+    from scanner import insider
+    R = [["성명(명칭)", "한글", "홍길동", "생년월일", "700101"], ["임원(등기여부)", "비등기임원", "직위명", "부사장"], ["주요주주", "-"], ["보고사유*", "변동일*", "특정증권등의 종류*", "소유주식수(주)", "취득/처분 단가(원)**", "비고"],
+         ["장내매수(+)", "2024년 03월 05일", "보통주", "1,000", "500", "1,500", "12,300", "-"], ["장내매도(-)", "2024.03.06", "보통주", "1,500", "-200", "1,300", "-", "-"], ["합 계", "", "", "1,000", "300", "1,300", "-", "-"]]
+    x = insider.read(R); assert x == dict(reg="비등기임원", top=0, main="-", r=[["장내매수(+)", "20240305", "보통주", 500., 1500., 12300.], ["장내매도(-)", "20240306", "보통주", -200., 1300., None]]) and "홍길동" not in json.dumps(x, ensure_ascii=False)
+    assert insider.read([["직위명", "대표이사"]])["top"] == 1 and insider._num("△1,200") == -1200 and insider._num("-") is None
+
+
 def test_silent_machine_is_not_retried_in_place(market, monkeypatch, tmp_path):
     """닿지 않는 컴퓨터에서는 그 자리에서 다시 하지 않고 바로 실패로 끝냄(워크플로가 새 컴퓨터를 켬)."""
     from scanner.kis import KisError, KisSilent

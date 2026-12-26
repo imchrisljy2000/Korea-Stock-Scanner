@@ -78,7 +78,9 @@ jobs:
         if: always() && !cancelled()
         continue-on-error: true
         env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh workflow run closing.yml -R "$GITHUB_REPOSITORY"
+        run: |
+          gh workflow run closing.yml -R "$GITHUB_REPOSITORY"
+          gh workflow run closebook.yml -R "$GITHUB_REPOSITORY" || true      # 마감 직전 호가 기록(연구용)이 빠졌을 때를 위해. 이미 받고 있으면 바로 끝남
       - name: 증권사에 닿지 않는 컴퓨터였으면 새 컴퓨터에서 다시(세 번까지)
         if: failure() && steps.scan.outcome == 'failure'
         env: {GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.again || '0' }}"}
