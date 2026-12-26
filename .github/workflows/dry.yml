@@ -21,6 +21,7 @@ jobs:
           LEAD_NOW: ${{ inputs.lead }}
           NIGHT_NOW: ${{ inputs.lead }}
           ODDS_NOW: ${{ inputs.lead }}
+          SURGE_NOW: ${{ inputs.lead }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
@@ -43,6 +44,8 @@ jobs:
           g = new.get("surge") or {}
           print("급등 후보", g.get("day"), g.get("buy"))
           for x in g.get("rows", []): print("  ", x["c"], x["n"], x["px"], x["mix"], x["nw"], [w[0] for w in x["w"]], "봉", len(x["k"]), (new["detail"].get(x["c"]) or {}).get("surge"))
+          R = [x for x in json.load(open("cache/record.json"))["rows"] if x["d"] == new["asof"]] if os.path.exists("cache/record.json") else []      # 나란히 적어 두는 것(이름은 내보내지 않음)
+          P = {k: {x["c"] for x in R if x["k"] == k} for k in ("surge", "surge0", "surge1")}; print("급등 나란히 적은 수", {k: len(v) for k, v in P.items()}, "지금 추천과 겹침", {k: len(v & P["surge"]) for k, v in P.items()})
           L = new.get("long") or {}
           print("장기", L.get("day"), "다시 고르는 날", L.get("next"), "빈 자리", L.get("etf"), "산 것", L.get("bought"), "판 것", L.get("out"))
           for x in L.get("pos", []): print("  ", x["n"], x["g"], x["k"], x["th"], x["w"], x["e"], x["d"], x["r"], "새로" if x.get("new") else "", x.get("ev"), x.get("why"), [w[0] for w in x.get("ws") or []])

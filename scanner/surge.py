@@ -8,6 +8,8 @@
 - 과거: 하루 3종목 중 +20%가 먼저 온 것 22%(2020~23)·26%(2024~26), -10%가 먼저 온 것 38%·42%, 회당 +0.79%·+1.06%. 일곱 해 중 여섯 해가 플러스(2021년은 -0.1%).
   호재만 보고 다음 날 따라 사면 남는 것이 없었음(이미 값에 담김). 그래서 발표 뒤 시장의 반응, 차트, 수급을 함께 봄.
 - 호재 조건 없이 차트 위주로 고르던 방법(surge0)은 2020~23년에는 더 벌고(+1.86%) 2024~26년에는 덜 벌었음(+0.75%). 이미 크게 오른 종목을 많이 골랐음. 나란히 적어 나중에 견줌.
+- 개선안(surge1): 호재 50은 2013년 공시부터 배운 것으로, 나머지 50은 차트·수급·실적을 한꺼번에 보는 예전 점수로. 하루 3종목 회당 +1.35%(2020~23)·+1.04%(2024~26)로 최근 3년은 지금과 같고,
+  미리 정한 검사 넷 중 둘(안 본 2016~17년, 이웃한 설정)을 통과하지 못해 쓰지 않음. 1순위만 보면 두 기간 모두 나아서(+0.86→+2.20, +0.84→+1.94) 실제로도 그런지 보려고 나란히 적기만 함.
 사는 법은 다음 거래일 시가, 파는 법은 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지 안 닿으면 그날 종가입니다.
 공시는 저녁 6시까지 나오므로 저녁 계산에서 한 번만 고르고 바꾸지 않습니다.
 """
@@ -54,20 +56,33 @@ def prepare(W: pd.DataFrame, filed: pd.DataFrame, wide) -> dict:
     lost = [c for m in (v, old) for x in m["models"].values() for c in x["cols"] if c[:2] not in ("t_", "g_") and c not in W]
     if lost:
         raise RuntimeError(f"변수 없음: {lost[:3]}")
-    return dict(v=v, old=old, W=W, gate=gate & ~gate.index.isin(list(hurt(f, day))), said=said)
+    try:                                                      # 견주려고 적어만 두는 개선안. 문제가 있어도 추천은 그대로
+        new = cells.load("surge1")
+        new = None if [c for x in new["models"].values() for c in x["cols"] if c[:2] not in ("t_", "g_") and c not in W] else new
+    except Exception as e:
+        print("  급등 개선안(기록용)을 읽지 못했습니다:", type(e).__name__)
+        new = None
+    return dict(v=v, old=old, new=new, W=W, gate=gate & ~gate.index.isin(list(hurt(f, day))), said=said)
 
 
-def pick(more: dict, tech, ok: pd.Series, group: pd.DataFrame, out=()) -> tuple[list[dict], list[str]]:
-    """(고른 종목마다 c 코드, mix 갈래마다의 몫(%), w 이유, said 호재 공시, 호재 조건 없이 골랐을 종목). more["next"]에는 다음 순위 다섯 종목. out: 투자경고 등으로 먼저 뺄 종목."""
-    v, codes = more["v"], ok.index[ok.fillna(False)]
-    if not len(codes):
-        return [], []
-    X = cells.table(more["W"], tech, group, codes)
+def blend(v: dict, X: pd.DataFrame) -> tuple[pd.DataFrame, dict, pd.Series]:
+    """(칸 번호 표, 갈래마다 그날 순위, 갈래 비중대로 더한 점수)."""
     E = cells.encode(X, v["edges"])
     part = {k: cells.score(dict(models={n: v["models"][n] for n in p["use"]}), E)[0].rank(pct=True) for k, p in v["parts"].items()}
-    s = sum(p["w"] * part[k] for k, p in v["parts"].items())
+    return E, part, sum(p["w"] * part[k] for k, p in v["parts"].items())
+
+
+def pick(more: dict, tech, ok: pd.Series, group: pd.DataFrame, out=()) -> tuple[list[dict], dict[str, list[str]]]:
+    """(고른 종목마다 c 코드, mix 갈래마다의 몫(%), w 이유, said 호재 공시, 견주려고 적어만 두는 다른 방법의 종목 {surge0: 호재 조건 없는 예전 방법, surge1: 개선안}).
+    more["next"]에는 다음 순위 다섯 종목. out: 투자경고 등으로 먼저 뺄 종목."""
+    v, codes = more["v"], ok.index[ok.fillna(False)]
+    if not len(codes):
+        return [], {}
+    X = cells.table(more["W"], tech, group, codes)
+    E, part, s = blend(v, X)
     free = ~s.index.isin(list(out))
-    best = list(s[free & more["gate"].reindex(s.index).fillna(False).to_numpy(bool)].sort_values(ascending=False).index[:N + 5])
+    can = free & more["gate"].reindex(s.index).fillna(False).to_numpy(bool)
+    best = list(s[can].sort_values(ascending=False).index[:N + 5])
     best, more["next"] = best[:N], best[N:]
     ret = {k: [n for n in p["use"] if v["models"][n]["unit"] == "ret"] for k, p in v["parts"].items()}
     why = cells.reasons(v, X, E, best, share={n: v["parts"][k]["w"] / len(ns) for k, ns in ret.items() for n in ns})
@@ -76,11 +91,16 @@ def pick(more: dict, tech, ok: pd.Series, group: pd.DataFrame, out=()) -> tuple[
         a = {k: p["w"] * max(float(part[k][c]) - .5, 0.) for k, p in v["parts"].items()}        # 가운데보다 얼마나 위인지로 나눈 몫
         tot = sum(a.values()) or 1.
         rows.append(dict(c=c, mix={k: round(100 * x / tot) for k, x in a.items()}, w=why.get(c, []), said=[x for x in more["said"].get(c, []) if x[0] in good.NARROW] + [x for x in more["said"].get(c, []) if x[0] not in good.NARROW]))
-    old = []
+    side = {}
     if more.get("old"):
         s0, _ = cells.score(more["old"], cells.encode(X, more["old"]["edges"]))
-        old = list(s0[free].sort_values(ascending=False).index[:N])
-    return rows, old
+        side["surge0"] = list(s0[free].sort_values(ascending=False).index[:N])
+    if more.get("new"):
+        try:
+            side["surge1"] = list(blend(more["new"], X)[2][can].sort_values(ascending=False).index[:N])
+        except Exception as e:
+            print("  급등 개선안(기록용)을 계산하지 못했습니다:", type(e).__name__)
+    return rows, side
 
 
 def news(rows: list[dict], names: dict[str, str], load=None, n: int = 2) -> None:

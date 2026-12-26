@@ -52,7 +52,7 @@ def encode(X: pd.DataFrame, edges: dict) -> pd.DataFrame:
 
 
 def load(kind: str) -> dict:
-    """kind(night, swing, surge, surge0, long)의 모델들과 칸 경계. models: {이름: dict(cols, files, mid, sd, m=[모델...])}"""
+    """kind(night, swing, surge, surge0, surge1, long)의 모델들과 칸 경계. models: {이름: dict(cols, files, mid, sd, m=[모델...])}"""
     import lightgbm as lgb
     meta = json.loads((HERE / "meta.json").read_text(encoding="utf-8"))[kind]
     meta["models"] = {k: dict(x, m=[lgb.Booster(model_str=gzip.decompress((HERE / f).read_bytes()).decode()) for f in x["files"]]) for k, x in meta["models"].items()}

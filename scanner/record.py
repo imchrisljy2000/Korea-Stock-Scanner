@@ -17,7 +17,7 @@ from .model import SCORED
 FILE = CACHE / "record.json"
 KINDS = ("lead", "swing", "overnight")
 SHOWN = ("surge", *KINDS)                                   # 앱의 성적에 넣는 매매
-JUMP = ("surge", "surge0")                                  # 다음 거래일 시가에 사서 +20% 또는 -10%에 파는 것(surge0은 예전 방법, 견주려고 채점만)
+JUMP = ("surge", "surge0", "surge1")                        # 다음 거래일 시가에 사서 +20% 또는 -10%에 파는 것(surge0은 예전 방법, surge1은 개선안. 견주려고 채점만)
 NIGHT = ("overnight", "night0")                             # 종가에 사서 다음 날 시가에 파는 것
 DONE = ("목표", "손절", "기간", "시가")
 
@@ -109,12 +109,13 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
         if "swing" in r["detail"].get(c, {}):
             e, s, t = r["detail"][c]["swing"]["p"]
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="swing0", r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, st="대기", **step))
-    # 급등 후보 3종목(저녁 계산에서만): 다음 거래일 시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가. 호재 조건 없이 골랐을 3종목도 나란히
+    # 급등 후보 3종목(저녁 계산에서만): 다음 거래일 시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가. 호재 조건 없이 골랐을 3종목과 개선안의 3종목도 나란히
     for rank, x in enumerate(r.get("surge") or [], 1):
         c, y = x["c"], {k: x[k] for k in ("mix", "nw") if x.get(k)} | dict(w=[[t, v] for t, v in x.get("w") or [] if v > 0][:4])
         rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="surge", r=rank, c=c, n=names[c][1], px=names[c][3], st="대기", y=y))
-    for rank, c in enumerate(r.get("surge0") or [], 1):
-        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="surge0", r=rank, c=c, n=names[c][1], px=names[c][3], st="대기"))
+    for k in JUMP[1:]:
+        for rank, c in enumerate(r.get(k) or [], 1):
+            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], st="대기"))
     # 오버나잇도 예전 순서로 골랐을 종목(2026-12-28부터). 알림을 보낸 날은 보낸 때의 것으로
     src = late if told else r
     for rank, c in enumerate(src.get("night0", []) if src.get("by" if told else "nby") == 2 else [], 1):
@@ -202,7 +203,7 @@ def noted(rec: dict, r: dict) -> None:
             good = [z["t"] for z in news if z["c"] == x["c"] and z["d"] > 0 and since <= z["w"][:10] <= x["d"]]
             if good:
                 x["y"]["nw"] = good[:2]
-        elif x["d"] == r["asof"] and x["k"] in ("surge", "surge0") and news:      # 사흘 안 호재 기사(공시 말고) 수. 고르는 데 쓰지 않고, 기사로 이미 알려진 호재가 더 나은지 나중에 견주려고 적어 둠
+        elif x["d"] == r["asof"] and x["k"] in JUMP and news:      # 사흘 안 호재 기사(공시 말고) 수. 고르는 데 쓰지 않고, 기사로 이미 알려진 호재가 더 나은지 나중에 견주려고 적어 둠
             x.setdefault("y", {})["nm"] = len({z["t"] for z in news if z["c"] == x["c"] and z["d"] > 0 and z.get("a") is None})
 
 
