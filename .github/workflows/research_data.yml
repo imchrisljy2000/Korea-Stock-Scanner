@@ -2,7 +2,7 @@ name: 연구용 과거 자료
 on:
   workflow_dispatch:
     inputs:
-      kind: {description: "min(과거 5분봉) / us(미국 일봉) / macro(경제 지표)", default: us}
+      kind: {description: "min(과거 5분봉) / us(미국 일봉) / macro(경제 지표) / dart(옛 공시 제목)", default: us}
 permissions: {contents: write}
 concurrency: {group: "research-${{ github.event.inputs.kind }}", cancel-in-progress: false}
 jobs:
@@ -23,5 +23,6 @@ jobs:
       - name: 모으기
         run: python -u -m scanner.research_data "${{ github.event.inputs.kind }}" "$RUNNER_TEMP/f"
         env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}

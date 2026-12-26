@@ -2,11 +2,13 @@
 
 min: 과거 추천 종목의 5분봉(scanner/assets/min_want.csv.gz에 적힌 날짜·종목만). 사는 가격과 시점을 연구하는 데 씁니다.
 us : 미국 주요 종목·지수의 일봉. 국내 종목과의 연결을 연구하는 데 씁니다.
+dart: 옛 공시 제목(2012-10~2017-12, 주요사항보고·거래소공시). 호재 공시 뒤의 움직임을 더 긴 기간으로 배우고 시험하는 데 씁니다.
 결과는 flows 브랜치의 min/, us/ 에 쌓입니다.
 """
 from __future__ import annotations
 
 import gzip
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -83,6 +85,40 @@ def macro(fb: Path) -> None:
     print("올림", push(fb, "경제 지표(연구용)"), flush=True)
 
 
+def dart(fb: Path, a: str = "2012-10-01", z: str = "2017-12-31") -> None:
+    """옛 공시 목록(제목만). 한 번에 석 달까지만 되므로 나눠 받습니다. 주소에 키가 있어 오류 내용은 적지 않습니다."""
+    key = os.environ["DART_API_KEY"]
+
+    def ask(q, page):
+        for k in range(5):
+            try:
+                r = requests.get("https://opendart.fss.or.kr/api/list.json", timeout=40, params=dict(crtfc_key=key, bgn_de=q[0], end_de=q[1], pblntf_ty=q[2], page_no=page, page_count=100)).json()
+            except (requests.RequestException, ValueError):
+                time.sleep(3 * (k + 1))
+                continue
+            if r.get("status") not in ("000", "013"):        # 013 = 자료 없음
+                raise SystemExit(f"공시 목록 {r.get('status')}")
+            time.sleep(.25)
+            return r
+        raise SystemExit("공시 목록을 받지 못했습니다")
+    ends = pd.date_range(a, z, freq="QE")
+    jobs = [(e.to_period("Q").start_time.strftime("%Y%m%d"), e.strftime("%Y%m%d"), kind) for e in ends for kind in "BI"]
+    rows, n = [], 0
+    with ThreadPoolExecutor(4) as ex:
+        first = list(ex.map(lambda q: ask(q, 1), jobs))
+        rest = [(q, k) for q, r in zip(jobs, first) for k in range(2, int(r.get("total_page", 0) or 0) + 1)]
+        print("석 달 묶음", len(jobs), "남은 쪽", len(rest), flush=True)
+        for q, r in [*zip(jobs, first), *zip([q for q, _ in rest], ex.map(lambda t: ask(*t), rest))]:
+            rows += [(x["rcept_dt"], x["stock_code"], q[2], x.get("corp_cls", ""), " ".join(x["report_nm"].split()), x["rcept_no"]) for x in r.get("list", []) if x.get("stock_code")]
+            n += 1
+    df = pd.DataFrame(rows, columns=["d", "c", "ty", "cls", "t", "no"]).drop_duplicates("no").sort_values(["d", "no"])
+    print(len(df), "줄", df.d.min(), df.d.max(), df.groupby(df.d.str[:4]).size().to_dict(), flush=True)
+    (fb / "lab").mkdir(exist_ok=True)
+    with gzip.open(fb / "lab" / "dart_old.csv.gz", "wt", encoding="utf-8") as f:
+        df.to_csv(f, index=False, header=False)
+    print("올림", push(fb, "옛 공시 제목(연구용)"), flush=True)
+
+
 def minutes(kis: Kis, fb: Path, chunk: int = 400) -> None:
     want = pd.read_csv(Path(__file__).resolve().parent / "assets" / "min_want.csv.gz", dtype=str)
     out = fb / "min"
@@ -121,4 +157,4 @@ def minutes(kis: Kis, fb: Path, chunk: int = 400) -> None:
 
 if __name__ == "__main__":
     kind, fb = sys.argv[1], Path(sys.argv[2])
-    {"us": us, "macro": macro}[kind](fb) if kind in ("us", "macro") else minutes(Kis(), fb)
+    {"us": us, "macro": macro, "dart": dart}[kind](fb) if kind in ("us", "macro", "dart") else minutes(Kis(), fb)
