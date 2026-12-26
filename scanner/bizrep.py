@@ -58,10 +58,13 @@ def fetch(key: str, no: str):
     return " ".join(f"{a} {text(b)}" for a, b in sections(doc))[:LONG] or None
 
 
-def words(tokens) -> dict[str, int]:
-    """낱말 나누기 결과 → 두 글자 넘는 명사와 영어 낱말의 횟수(많은 것부터 TOP개)."""
-    n = Counter(t.form.lower() for t in tokens if t.tag in ("NNG", "NNP", "SL") and len(t.form) > 1)
-    return dict(n.most_common(TOP))
+def words(texts: list[str], split) -> list[dict[str, int]]:
+    """글마다 두 글자 넘는 명사와 영어 낱말의 횟수(많은 것부터 TOP개). 표가 많아 마침표 없이 긴 글은 통째로 나누면 여덟 배쯤 느려 300자씩 끊습니다."""
+    cut = [(q, x) for q, t in enumerate(texts) for x in re.findall(r".{1,300}(?:\s|$)|.{300}", t)]
+    n = [Counter() for _ in texts]
+    for (q, _), tokens in zip(cut, split([x for _, x in cut])):
+        n[q].update(t.form.lower() for t in tokens if t.tag in ("NNG", "NNP", "SL") and len(t.form) > 1)
+    return [dict(c.most_common(TOP)) for c in n]
 
 
 def run(fb: Path, cap: int) -> int:
@@ -91,7 +94,7 @@ def run(fb: Path, cap: int) -> int:
             res = list(ex.map(lambda n: fetch(key, n), part.no))
         used += len(part)
         ok = [(r, x) for r, x in zip(part.itertuples(), res) if x not in ("limit", "fail")]
-        W = [words(t) for t in kiwi.tokenize([x or "" for _, x in ok])]
+        W = words([x or "" for _, x in ok], kiwi.tokenize)
         if ok:
             with gzip.open(fb / f"{datetime.now(KST):%Y%m%d%H%M%S}_{q:05d}.jsonl.gz", "wt", encoding="utf-8") as h:
                 for (r, x), w in zip(ok, W):

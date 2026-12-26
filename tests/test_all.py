@@ -2005,7 +2005,8 @@ def test_business_reports_keep_one_per_year_and_only_words(monkeypatch, tmp_path
     monkeypatch.setattr(bizrep.requests, "get", lambda *a, **k: N(content=got["c"]))
     x = bizrep.fetch("k", "20240320000001"); assert "반도체 장비" in x and "앞" not in x and "뒤" not in x
     got["c"] = b"<status>020</status>"; assert bizrep.fetch("k", "1") == "limit"; got["c"] = b"<status>014</status>"; assert bizrep.fetch("k", "1") is None
-    assert bizrep.words([N(form="반도체", tag="NNG"), N(form="반도체", tag="NNG"), N(form="HBM", tag="SL"), N(form="것", tag="NNB"), N(form="를", tag="JKO")]) == {"반도체": 2, "hbm": 1}
+    split = lambda L: [[N(form=w, tag={"HBM": "SL", "것": "NNB", "를": "JKO"}.get(w, "NNG")) for w in x.split()] for x in L]
+    assert bizrep.words(["반도체 HBM 것 를 반도체", "", "장비 " * 200], split) == [{"반도체": 2, "hbm": 1}, {}, {"장비": 200}]
     monkeypatch.delenv("DART_API_KEY", raising=False); assert bizrep.run(tmp_path, 100) == 0
     assert insider.room(datetime(2026, 12, 28)) == 15000 and insider.room(datetime(2026, 12, 27)) == insider.room(datetime(2026, 12, 31)) == 18000
     assert insider.busy(datetime(2026, 12, 28, 7, 50)) and not insider.busy(datetime(2026, 12, 28, 3, 0)) and not insider.busy(datetime(2026, 12, 27, 7, 50))
