@@ -1,4 +1,4 @@
-name: 미장 테마 요약
+name: 미국 테마 요약
 on:
   schedule:                          # 미국 정규장이 끝난 뒤(겨울 6시, 여름 5시). 뒤의 예약은 앞의 것이 빠졌거나 배경 기사가 아직 없었을 때를 위한 것
     - cron: "21 21 * * 1-5"          # 한국 화~토 06:21
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt cryptography
-      - name: 지금 올라가 있는 국장 자료 가져오기
+      - name: 지금 올라가 있는 한국 자료 가져오기
         if: github.event.inputs.publish != '1'
         run: |
           git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
@@ -26,7 +26,7 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       - id: m
-        name: 미장 테마와 국장 영향 계산
+        name: 미국 테마와 한국 증시 영향 계산
         if: github.event.inputs.publish != '1'
         run: python -u -m scanner.usmarket make "$RUNNER_TEMP/kr" "$RUNNER_TEMP/us"
         env:
@@ -38,16 +38,30 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/us" && git init -q -b us && git add ustheme.json rec.json
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미장 테마 $(date -u +%FT%TZ)"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미국 테마 $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" us
+      - id: p
+        name: 미국 종목 추천에 간밤 시작 가격과 종가 반영(새 순위와 주문은 저녁에 uspick.yml이 계산)
+        if: github.event.inputs.publish != '1'
+        continue-on-error: true
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --depth 1 -b uspick "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/u" && rm -rf "$RUNNER_TEMP/u/.git"
+          python -u -m scanner.uspick mark "$RUNNER_TEMP/u" || { [ $? = 3 ] && exit 0; exit 1; }
+          cd "$RUNNER_TEMP/u" && git init -q -b uspick && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미국 종목 아침 가격 $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" uspick && echo ok=1 >> "$GITHUB_OUTPUT"
       - id: b
-        name: 앱에 올릴 준비(국장이 열려 있을 때는 실시간 가격 실행이 2분 안에 올리므로 쉼)
-        if: steps.m.outputs.ok == '1' || github.event.inputs.publish == '1'
+        name: 앱에 올릴 준비(한국 장이 열려 있을 때는 실시간 가격 실행이 2분 안에 올리므로 쉼)
+        if: steps.m.outputs.ok == '1' || steps.p.outputs.ok == '1' || github.event.inputs.publish == '1'
         run: |
           [ -f "$RUNNER_TEMP/us/ustheme.json" ] || git clone -q --depth 1 -b us "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/us"
           python -c "import sys; from scanner.quotes import market_open; sys.exit(0 if market_open() else 1)" && exit 0
           rm -rf "$RUNNER_TEMP/d" && git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
-          python -m scanner.usmarket build site "$RUNNER_TEMP/d" public "$RUNNER_TEMP/us/ustheme.json" && echo ok=1 >> "$GITHUB_OUTPUT"
+          python -m scanner.usmarket build site "$RUNNER_TEMP/d" public "$RUNNER_TEMP/us/ustheme.json"
+          if [ -f "$RUNNER_TEMP/u/uspick.json" ]; then python -c "import sys; from pathlib import Path; from scanner.uspick import attach; attach(Path('public'), Path(sys.argv[1]))" "$RUNNER_TEMP/u"; fi
+          echo ok=1 >> "$GITHUB_OUTPUT"
       - if: steps.b.outputs.ok == '1'
         uses: actions/configure-pages@v6
       - if: steps.b.outputs.ok == '1'

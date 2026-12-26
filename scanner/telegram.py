@@ -143,7 +143,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
 
 
 def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str = "", th: list | None = None) -> str:
-    """아침 8시 알림. us: {나스닥: (날짜, %)}, th: 미장 테마 줄(usmarket.line), moved: 밤사이 실적을 낸 회사 [{n, v, c}], sold: 어제 오버나잇 [[코드, 이름]]."""
+    """아침 8시 알림. us: {나스닥: (날짜, %)}, th: 미국 테마 줄(usmarket.line), moved: 밤사이 실적을 낸 회사 [{n, v, c}], sold: 어제 오버나잇 [[코드, 이름]]."""
     esc, S, N = html.escape, {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
     out = ["☀️ <b>KOSCAN 아침 확인</b> ☀️", f"📅 {now.month}/{now.day}({'월화수목금토일'[now.weekday()]}) {now:%H:%M}", "", "🌎 <b>간밤 미국 시장</b>"]
     fresh = {k: v for k, v in us.items() if v and v[0] >= r["asof"]}

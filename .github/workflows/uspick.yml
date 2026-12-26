@@ -40,7 +40,7 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미국 종목 추천 $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" uspick
       - id: b
-        name: 앱에 올릴 준비(국장이 열려 있을 때는 실시간 가격 실행이 2분 안에 올리므로 쉼)
+        name: 앱에 올릴 준비(한국 장이 열려 있을 때는 실시간 가격 실행이 2분 안에 올리므로 쉼)
         if: steps.m.outputs.ok == '1'
         run: |
           python -c "import sys; from scanner.quotes import market_open; sys.exit(0 if market_open() else 1)" && exit 0

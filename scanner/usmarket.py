@@ -1,4 +1,4 @@
-"""미장 테마 요약: 미국 정규장이 끝난 뒤 테마별 등락과 국장에 줄 영향을 계산합니다(1단계, 미국 종목 추천은 하지 않음).
+"""미국 테마 요약: 미국 정규장이 끝난 뒤 테마별 등락과 한국 증시에 줄 영향을 계산합니다(미국 종목 추천은 uspick.py).
 
 - 테마 값은 평균이 아니라 가운데 종목의 등락입니다. 한 종목이 혼자 크게 움직인 테마에는 표시를 붙입니다.
 - 국장 영향은 지난 기록으로 봅니다. 그 테마가 미장 전체보다 1.5%p 넘게 강했던(약했던) 날의 바로 다음 국장에서, 관련 테마와 종목이
@@ -262,12 +262,12 @@ def prompt(t: dict, H: list[dict], rel: list[str]) -> str:
 종목: {', '.join(f'{n} {v:+.1f}%' for n, v in t['s'])}
 기사 제목:
 {chr(10).join(f"{q}. {h['t']} ({h['n']})" for q, h in enumerate(H))}
-관련 국장 종목: {', '.join(rel)}
+관련 한국 종목: {', '.join(rel)}
 
 할 일
 1. why: 움직인 배경을 1~2문장, 90자 이내, 쉬운 존댓말. 제목을 그대로 옮기지 말고 새로 쓴다. 제목에 이유가 없으면 빈 글자.
 2. i: 가장 많이 근거로 쓴 제목의 번호.
-3. rel: 위 관련 국장 종목 가운데 이 소식으로 사업에 영향을 받을 종목. n은 이름 그대로, w는 이유 35자 이내, d는 이익 1, 부담 -1, 둘 다면 0. 제목만으로 알 수 없으면 넣지 않는다.
+3. rel: 위 관련 한국 종목 가운데 이 소식으로 사업에 영향을 받을 종목. n은 이름 그대로, w는 이유 35자 이내, d는 이익 1, 부담 -1, 둘 다면 0. 제목만으로 알 수 없으면 넣지 않는다.
 JSON만 답한다: {{"why":"","i":0,"rel":[{{"n":"","w":"","d":1}}]}}"""
 
 
@@ -377,13 +377,19 @@ def latest() -> dict | None:
         return None
 
 
+def plain(t: str) -> str:
+    """화면 글에서는 '미장'을 '미국'으로 씁니다(아침에 찾아 넣는 배경 글에 남아 있을 수 있음)"""
+    j = {"은": "는", "이": "가", "을": "를", "과": "와"}
+    return re.sub(r"(?<![가-힣])미장([은이을과의에도,]| )", lambda m: "미국 " if m[1] == " " else "미국 증시" + j.get(m[1], m[1]), t)
+
+
 def attach(pub: Path, j: dict | None = None) -> bool:
     """앱을 올리는 모든 실행이 부릅니다. 받지 못하면 조용히 넘어가 다른 자료에는 영향이 없습니다."""
     if j is None and os.getenv("GITHUB_ACTIONS"):
         j = latest()
     if not good(j):
         return False
-    (Path(pub) / FILE).write_text(json.dumps(j, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (Path(pub) / FILE).write_text(plain(json.dumps(j, ensure_ascii=False, separators=(",", ":"))), encoding="utf-8")
     return True
 
 

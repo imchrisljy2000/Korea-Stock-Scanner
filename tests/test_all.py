@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -2121,3 +2122,86 @@ def test_us_fill_checks_what_claude_found():
         U.fill(J(), rec, dict(d="2026-12-23", th={}), datetime_(2026, 12, 25))
     U.explain(j["th"], j["d"], datetime_(2026, 12, 25), get=lambda q: "<rss/>")
     assert a["y"]["t"] == ok["why"] and "찾음" in U.todo(j) and "찾아야 함" in U.todo(j)
+
+
+# ── 미국 종목 추천 ──
+def _up(days, prices, div=None):
+    """prices: {기호: [(시가, 종가), ...]}"""
+    from scanner import uspick as P
+    f = lambda L: pd.DataFrame(dict(d=days, o=[x[0] for x in L], c=[x[1] for x in L]))
+    return P, P.Px({s: (f(L), dict(div=(div or {}).get(s, []))) for s, L in prices.items()}, pd.DataFrame(dict(d=days, a=np.linspace(100, 110, len(days)))))
+
+
+def test_uspick_calendar():
+    from datetime import date
+    from scanner import uspick as P
+    assert P.sessions(20261224, 2) == [date(2026, 12, 28), date(2026, 12, 29)]                          # 성탄절과 주말을 건너뜀
+    assert P.sessions(20261231, 1) == [date(2027, 1, 4)] and date(2026, 4, 3) in P.holidays(2026) and date(2026, 11, 26) in P.holidays(2026)
+    assert P.opening(date(2026, 12, 28)).astimezone(P.KST).strftime("%d %H:%M") == "28 23:30" and P.opening(date(2026, 7, 6)).astimezone(P.KST).strftime("%H:%M") == "22:30"
+    assert P.last_session(datetime_(2026, 12, 26, 9)) == 20261224 and P.last_session(datetime_(2026, 12, 29, 6)) == 20261224 and P.last_session(datetime_(2026, 12, 29, 6, 40)) == 20261228
+
+
+def test_uspick_trades_at_open_and_keeps_rules():
+    """주문은 다음 장 시작 가격에, 같은 업종 3종목까지, 100위 밖과 손절이면 다음 장에 팜"""
+    days = [20261221, 20261222, 20261223, 20261224]
+    P, px = _up(days, {**{f"S{q}": [(10, 10), (10, 11), (11, 12), (12, 12)] for q in range(12)}, "S1": [(10, 10), (10, 8), (7.5, 7), (7, 7)]})
+    B, a = P.BOOK["sw"], P.empty(days[0])
+    rank, sec, seen = {f"S{q}": q + 1 for q in range(12)}, {f"S{q}": 0 if q < 5 else q for q in range(12)}, {f"S{q}" for q in range(12)}
+    a["q"] = P.order(a, B, rank, sec, days[0], seen)
+    assert a["q"]["buy"] == ["S0", "S1", "S2", *(f"S{q}" for q in range(5, 12))]                         # 같은 업종은 3종목까지
+    P.step(a, B, px, days[1])
+    assert len(a["pos"]) == 10 and a["pos"]["S0"]["p"] == 10 and abs(a["pos"]["S0"]["n"] * 10 - .1) < .002 and a["pos"]["S1"]["f"] == 1
+    a["q"] = P.order(a, B, rank | {"S5": 101}, sec, days[1], seen)
+    assert sorted(a["q"]["sell"]) == [["S1", 2], ["S5", 3]] and "S1" not in a["q"]["buy"]                 # 손절한 종목은 바로 다시 사지 않음
+    P.step(a, B, px, days[2])
+    t = {x["s"]: x for x in a["tr"]}
+    assert t["S1"]["o"] == 7.5 and t["S1"]["r"] < -.25 and t["S5"]["r"] > .09 and "S1" in a["ban"] and len(a["nav"]) == 3
+    assert "S7" not in {s for s, _ in P.order(a, B, {k: v for k, v in rank.items() if k != "S7"}, sec, days[2], seen - {"S7"})["sell"]}   # 자료만 빠진 종목은 팔지 않음
+
+
+def test_uspick_dividend_and_split_keep_value():
+    days = [20261221, 20261222, 20261223]
+    P, px = _up(days, {"A": [(10, 10), (10, 10), (10, 10)]}, {"A": [(20261223, .5)]})
+    a = P.empty(days[0]); a["q"] = dict(sell=[], cand=[["A", 1]])
+    P.step(a, P.BOOK["sw"], px, days[1]); v = P.value(a)
+    P.step(a, P.BOOK["sw"], px, days[2])
+    assert abs(P.value(a) - v - a["pos"]["A"]["n"] * .5) < 1e-9
+    _, p2 = _up([*days, 20261224], {"A": [(5, 5)] * 4})                                                      # 2대 1 분할 뒤에는 지난 값도 절반으로 옴
+    v = P.value(a); P.step(a, P.BOOK["sw"], p2, 20261224)
+    assert abs(P.value(a) - v) < 1e-9 and a["pos"]["A"]["p"] == 5
+
+
+def _upj(**k):
+    row = lambda s, r, **z: dict(s=s, n="이름" + s, g="은행", r=r, p=r, c=100., ch=1., **z)
+    b = dict(hold=[], out=[], new=[row("AAA", 1)], rv=1, left=20, rec=dict(start="2026-12-24", nav=[["2026-12-24", 0., 0.]], n=0, win=0), cash=100., mix=[])
+    return dict(v=1, d="2026-12-24", sig="2026-12-24", at="2026-12-26 09:00", nx=dict(d="2026-12-28", t="2026-12-28 23:30"), n=1300, ix=[], fresh=1, weak=0, lg=dict(rv="2026-12-28", keep=b, trend=b),
+                sw=dict(buy=[row("AEE", 2, k=[], sl=85.)], sell=[row("MTD", 189, b="2026-12-04", bp=99., v=1., w=3)], hold=[row("C", 9, b="2026-12-04", bp=99., v=1.)], sold=[], rec=b["rec"])) | k
+
+
+def test_uspick_message_only_when_there_is_work(tmp_path):
+    from scanner import uspick as P
+    m = P.message(_upj(), "https://x/")
+    assert "이름AEE" in m and "이름MTD" in m and "12/28(월) 밤 11:30" in m and "미장" not in m and "국장" not in m
+    assert P.message(_upj(fresh=0)) == "" and P.message(_upj(sw=dict(_upj()["sw"], buy=[], sell=[]))) == ""
+    (tmp_path / P.FILES[0]).write_text(json.dumps(_upj()), encoding="utf-8")
+    assert [P.tonight(tmp_path, datetime_(2026, 12, d, h)) for d, h in ((26, 20), (28, 17), (28, 19))] == [False, False, True]       # 그날 저녁에만
+    (tmp_path / "sent.txt").write_text("2026-12-28")
+    assert not P.tonight(tmp_path, datetime_(2026, 12, 28, 21))
+
+
+def test_uspick_files_travel_with_app(tmp_path):
+    from scanner import uspick as P
+    r, p = tmp_path / "r", tmp_path / "p"
+    r.mkdir(); p.mkdir()
+    assert not P.attach(p, r)
+    for f, j in zip(P.FILES, (_upj(), dict(d=[], s=dict(A={})), dict(d="2026-12-24", q={}, n={}))):
+        (r / f).write_text(json.dumps(j), encoding="utf-8")
+    assert P.attach(p, r) and all((p / f).exists() for f in P.FILES)
+
+
+def test_app_says_korea_and_us():
+    """화면 글은 국장·미장 대신 한국·미국으로"""
+    from scanner import usmarket as U
+    html = (Path(__file__).resolve().parent.parent / "site" / "index.html").read_text(encoding="utf-8")
+    assert len(re.findall("국장|미장", html)) == 2 and "국장·미장이라고 쓰던 말을 한국·미국으로 바꿈" in html             # 업데이트 내역 한 줄만
+    assert U.plain('미장 보안주 강세, 미장은 쉼, 페미장터') == '미국 보안주 강세, 미국 증시는 쉼, 페미장터'
