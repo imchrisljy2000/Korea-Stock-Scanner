@@ -2012,6 +2012,25 @@ def test_business_reports_keep_one_per_year_and_only_words(monkeypatch, tmp_path
     assert insider.busy(datetime(2026, 12, 28, 7, 50)) and not insider.busy(datetime(2026, 12, 28, 3, 0)) and not insider.busy(datetime(2026, 12, 27, 7, 50))
 
 
+def test_search_volume_is_read_by_name(monkeypatch):
+    """검색량: 다섯씩 묻고, 검색이 없던 날은 0. 키가 맞지 않으면 다시 하지 않고 바로 멈춤. 오류 글에 키가 남지 않음."""
+    from types import SimpleNamespace as N
+    from scanner import naver
+    seen = []
+
+    def post(u, headers, json, timeout):
+        seen.append(json); g = json["keywordGroups"]
+        return N(ok=True, status_code=200, text="", json=lambda: dict(results=[dict(title=x["groupName"], data=[dict(period="2016-01-02", ratio=q + .123456)]) for q, x in enumerate(g)]))
+    monkeypatch.setattr(naver.requests, "post", post)
+    names = pd.DataFrame(dict(c=[f"{q:06d}" for q in range(7)], n=[f"회사{q}" for q in range(7)]))
+    V, days = naver.table(names, "s", "2016-01-03"); assert V.shape == (3, 7) and days[1] == "2016-01-02" and V[0].sum() == 0 and V[1].round(3).tolist() == [.123, 1.123, 2.123, 3.123, 4.123, .123, 1.123]
+    assert sorted(len(x["keywordGroups"]) for x in seen) == [2, 5] and all(len(g["keywords"]) <= 5 for x in seen for g in x["keywordGroups"]) and seen[0]["timeUnit"] == "date"
+    monkeypatch.setenv("NAVER_CLIENT_ID", "비밀아이디"); n = []
+    monkeypatch.setattr(naver.requests, "post", lambda *a, **k: n.append(1) or N(ok=False, status_code=401, text="Unauthorized"))
+    with pytest.raises(naver.Stop) as e: naver.ask([("가", ["가"])], "2026-01-01", "2026-01-02")
+    assert len(n) == 1 and "비밀" not in str(e.value)
+
+
 def test_silent_machine_is_not_retried_in_place(market, monkeypatch, tmp_path):
     """닿지 않는 컴퓨터에서는 그 자리에서 다시 하지 않고 바로 실패로 끝냄(워크플로가 새 컴퓨터를 켬)."""
     from scanner.kis import KisError, KisSilent

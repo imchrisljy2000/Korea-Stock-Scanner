@@ -1,0 +1,29 @@
+name: 네이버 검색량 모으기(연구용)
+on:
+  workflow_dispatch:
+    inputs:
+      kind: {description: "probe(키 확인) 또는 hist(2016년부터 모두)", default: probe}
+permissions: {contents: write}
+concurrency: {group: naver, cancel-in-progress: false}
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+      NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+      KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - run: |
+          if [ -z "$NAVER_CLIENT_ID" ]; then echo "NAVER_CLIENT_ID가 비어 있습니다"; exit 1; fi
+          if [ -z "$NAVER_CLIENT_SECRET" ]; then echo "NAVER_CLIENT_SECRET이 비어 있습니다"; exit 1; fi
+          python -u -m scanner.naver probe
+      - if: github.event.inputs.kind == 'hist'
+        run: |
+          git clone -q --depth 1 -b xdata "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/f"
+          python -u -m scanner.naver hist "$RUNNER_TEMP/f"
