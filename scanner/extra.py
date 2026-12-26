@@ -134,9 +134,9 @@ I = lambda x: int(float(str(x).strip() or 0)) if str(x).strip() not in ("", "-")
 START = "20170101"
 
 
-def back(kis: Kis, ask, date_of, start: str, limit: int = 200) -> list[dict]:
-    """끝 날짜부터 거꾸로 이어 받기. ask(끝 날짜) -> 줄들(새것부터)"""
-    out, end = [], last_day(datetime.now(KST))
+def back(kis: Kis, ask, date_of, start: str, limit: int = 200, end: str = "") -> list[dict]:
+    """끝 날짜(비우면 마지막 거래일)부터 거꾸로 이어 받기. ask(끝 날짜) -> 줄들(새것부터)"""
+    out, end = [], end or last_day(datetime.now(KST))
     for _ in range(limit):
         r = [x for x in ask(end) if date_of(x) >= start]
         if not r:
@@ -223,11 +223,12 @@ def titles(kis: Kis, d: str) -> list[tuple]:
     return out
 
 
-def funds(kis: Kis, fb: Path) -> None:
-    """증시 자금(고객예탁금, 신용융자 전체, 미수금): 한 번에 100일씩"""
-    r = back(kis, lambda e: _rows(kis.get(QUOTE + "mktfunds", dict(FID_INPUT_DATE_1=e))), lambda x: x.get("bsop_date", ""), "20130101")
+def funds(kis: Kis, fb: Path, kind: str = "funds", start: str = "20130101", end: str = "") -> None:
+    """증시 자금(고객예탁금, 신용융자 전체, 미수금): 한 번에 100일씩. funds_old는 2012년까지의 옛것(찾아낸 규칙을 안 본 기간으로 확인하는 데 씀)"""
+    r = back(kis, lambda e: _rows(kis.get(QUOTE + "mktfunds", dict(FID_INPUT_DATE_1=e))), lambda x: x.get("bsop_date", ""), start, end=end)
+    print("받은 날", max((x["bsop_date"] for x in r), default="-"), min((x["bsop_date"] for x in r), default="-"), flush=True)
     k = ["bsop_date", "cust_dpmn_amt", "uncl_amt", "crdt_loan_rmnd", "futs_tfam_amt", "secu_lend_amt", "mmf_amt"]
-    print("증시 자금", len(r), "일", save(fb, "funds", [tuple(x.get(q, "") for q in k) for x in r], k), "바이트", push(fb, "증시 자금(연구용)", BRANCH), flush=True)
+    print("증시 자금", len(r), "일", save(fb, kind, [tuple(x.get(q, "") for q in k) for x in r], k), "바이트", push(fb, "증시 자금(연구용)", BRANCH), flush=True)
 
 
 BRANCH = "xdata"
@@ -363,6 +364,8 @@ def main(kind: str, fb: Path) -> None:
                 return more()
             print(f"수급이 {n}종목 남아 기다립니다.", flush=True)
             time.sleep(900)
+    if kind == "funds_old":
+        return funds(kis, fb, kind, "19980101", "20130131")
     if kind == "small" and not list((fb / "funds").glob("*")):
         funds(kis, fb)
     for k in GROUP.get(kind, [kind]):
