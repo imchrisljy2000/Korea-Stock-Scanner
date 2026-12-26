@@ -110,5 +110,27 @@ def run(fb: Path, cap: int) -> int:
     return used
 
 
+def probe(fb: Path) -> None:
+    """원문을 몇 건 받아 크기와 걸린 시간만 봄."""
+    key, a = os.environ["DART_API_KEY"], pd.read_csv(fb / "list.csv.gz", dtype=str)
+
+    def one(no):
+        t, n = time.time(), 0
+        try:
+            with requests.get(API + "document.xml", params=dict(crtfc_key=key, rcept_no=no), timeout=(10, 30), stream=True) as r:
+                first = time.time() - t
+                for b in r.iter_content(1 << 16):
+                    n += len(b)
+                    if time.time() - t > 60:
+                        return no, n // 1024, round(first, 1), "60초 넘음"
+            return no, n // 1024, round(first, 1), round(time.time() - t, 1)
+        except requests.RequestException as e:
+            return no, n // 1024, "-", type(e).__name__
+    for name, part, k in (("최근 하나씩", a.no.iloc[-4:], 1), ("3월 하나씩", a.no.iloc[-2000:-1996], 1), ("3월 여섯씩", a.no.iloc[-1900:-1888], 6)):
+        t = time.time()
+        with ThreadPoolExecutor(k) as ex:
+            print(name, list(ex.map(one, part)), round(time.time() - t, 1), "초", flush=True)
+
+
 if __name__ == "__main__":
-    run(Path(sys.argv[1]), int(sys.argv[2]))
+    probe(Path(sys.argv[1])) if sys.argv[2] == "probe" else run(Path(sys.argv[1]), int(sys.argv[2]))
