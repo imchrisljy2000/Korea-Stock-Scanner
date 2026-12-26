@@ -1,6 +1,6 @@
 """나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들]
 정답: on onb onm / co3dm co5dm co5b co10m / ym yf / fp20m fp20b fp15m up10m / idm, 뒤에 X를 붙이면 가짜(같은 무리 안에서 섞음)
-묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 h 호재(공시·계약 크기·발표 뒤 반응, gbin 가지) / 학습기: lgb ext xgb cat mlp
+묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 v 네이버 검색량 h 호재(공시·계약 크기·발표 뒤 반응, gbin 가지) / 학습기: lgb ext xgb cat mlp
 해마다 그 전 자료로만 배우고 다음 두 해를 예측. 결과 p_<이름>.npz (시드마다 float32, 시험 행 순서는 meta의 행 번호 z)"""
 import gc, json, os, sys, time
 import numpy as np, pandas as pd
@@ -19,6 +19,13 @@ if 'h' in fs:      # 호재 변수(2018년부터). 줄 순서는 gb_meta와 같�
         HX = np.load(f'{D}/gbin/gf_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gf_cols.json')); HX[yr[:len(HX)] < 2018] = 255
         if fs == 'h': Y0 = max(Y0, 2018)
     if 'T' in TAG: k = [q for q, n in enumerate(HN) if not n.startswith(('h_fl_', 'h_ctcap'))]; HX, HN = HX[:, k], [HN[q] for q in k]      # 꼬리표 T: 공시 제목과 발표 뒤 반응만(원문 숫자 뺌)
+if 'v' in fs:      # 네이버 검색량 변수(2016년부터, 잠긴 파일). 꼬리표 VX: 같은 날 종목끼리 섞은 가짜
+    sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
+    import attn; from scanner.extra import unseal
+    VX = attn.rows(f'{D}/xd', M['idx'], M['codes'], i, M['j'], unseal); print('검색량 변수', VX.shape, '있는 몫', [round(float((VX[(yr >= 2017) & ~lock, q] < 255).mean()), 3) for q in range(6)], flush=True)
+    if 'VX' in TAG: r_ = np.random.default_rng(11); o1, o0 = np.lexsort((r_.random(len(i)), i)), np.lexsort((np.arange(len(i)), i)); W_ = np.empty_like(VX); W_[o0] = VX[o1]; VX = W_
+    if HX is not None: P_ = np.full((len(i), HX.shape[1]), 255, np.uint8); P_[:len(HX)] = HX; VX = np.c_[P_, VX]
+    HX, HN = VX, HN + attn.COLS
 GATE, EXTRA, WG = None, {}, next((float(k[1:]) for k in TAG if k[0] == 'W'), 0.)
 if 'G' in TAG or WG or tg.rstrip('X') in ('co25m', 'co30m'):      # 꼬리표 G: 좁은 호재 공시가 20거래일 안에 있는 줄만 배움, W10: 그런 줄에 무게 10배. 25·30거래일 뒤 정답도 같은 파일에
     e = np.load(f'{D}/gbin/y_extra.npz'); g = np.unpackbits(np.load(f'{D}/gbin/gh_gate.npz')['g20'] if 'O' in TAG else e['gate']).astype(bool); GATE = np.zeros(len(i), bool); n = min(len(g), len(i)); GATE[:n] = g[:n]
