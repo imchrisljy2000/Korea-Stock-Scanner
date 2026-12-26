@@ -2008,6 +2008,7 @@ def test_business_reports_keep_one_per_year_and_only_words(monkeypatch, tmp_path
     assert bizrep.words([N(form="반도체", tag="NNG"), N(form="반도체", tag="NNG"), N(form="HBM", tag="SL"), N(form="것", tag="NNB"), N(form="를", tag="JKO")]) == {"반도체": 2, "hbm": 1}
     monkeypatch.delenv("DART_API_KEY", raising=False); assert bizrep.run(tmp_path, 100) == 0
     assert insider.room(datetime(2026, 12, 28)) == 15000 and insider.room(datetime(2026, 12, 27)) == insider.room(datetime(2026, 12, 31)) == 18000
+    assert insider.busy(datetime(2026, 12, 28, 7, 50)) and not insider.busy(datetime(2026, 12, 28, 3, 0)) and not insider.busy(datetime(2026, 12, 27, 7, 50))
 
 
 def test_silent_machine_is_not_retried_in_place(market, monkeypatch, tmp_path):

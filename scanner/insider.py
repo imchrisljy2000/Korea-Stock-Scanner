@@ -40,6 +40,12 @@ def room(now: datetime | None = None) -> int:
     return 18000 if now.weekday() > 4 or now.strftime("%Y-%m-%d") in config.HOLIDAYS else 15000
 
 
+def busy(now: datetime | None = None) -> bool:
+    """평일 6시부터 장이 끝날 때까지는 앱이 공시를 찾으므로 비켜 줍니다. 같은 키로 함께 받으면 전자공시가 느려짐(2026-12-26)."""
+    now = now or datetime.now(KST)
+    return room(now) == 15000 and "0600" <= now.strftime("%H%M") < "2200"
+
+
 def _num(s: str) -> float | None:
     t = re.sub(r"[,\s주원]", "", s or "")
     t = "-" + t.strip("()△▲") if re.match(r"^[(△▲]", t) else t
@@ -137,6 +143,9 @@ def run(fb: Path, cap: int) -> int:
     print(f"임원 보고 원문: 남은 {len(todo)} / {len(a)}", flush=True)
     todo, t0, empty = todo.head(max(0, cap - used)), time.time(), 0
     for q in range(0, len(todo), CHUNK):
+        if busy():
+            print("  앱이 공시를 찾는 때라 오늘은 멈춥니다.", flush=True)
+            return room()
         part = todo.iloc[q:q + CHUNK]
         with ThreadPoolExecutor(6) as ex:
             res = list(ex.map(lambda n: fetch(key, n), part.no))

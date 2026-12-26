@@ -26,7 +26,7 @@ import requests
 
 from .firms import sections, text
 from .flows import KST, push
-from .insider import API, have, listing
+from .insider import API, busy, have, listing
 
 FIRST, LAST = "2017-01-01", "2026-12-24"
 CHUNK, LONG, TOP = 250, 40_000, 600
@@ -83,6 +83,9 @@ def run(fb: Path, cap: int) -> int:
     print(f"사업보고서: 남은 {len(todo)} / {len(a)}", flush=True)
     todo, t0, kiwi = todo.head(max(0, cap - used)), time.time(), Kiwi(num_workers=0)
     for q in range(0, len(todo), CHUNK):
+        if busy():
+            print("  앱이 공시를 찾는 때라 오늘은 멈춥니다.", flush=True)
+            break
         part = todo.iloc[q:q + CHUNK]
         with ThreadPoolExecutor(6) as ex:
             res = list(ex.map(lambda n: fetch(key, n), part.no))
