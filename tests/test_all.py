@@ -2023,7 +2023,7 @@ def test_search_volume_is_read_by_name(monkeypatch):
         return N(ok=True, status_code=200, text="", json=lambda: dict(results=[dict(title=x["groupName"], data=[dict(period="2016-01-02", ratio=q + .123456)]) for q, x in enumerate(g)]))
     monkeypatch.setattr(naver.requests, "post", post)
     names = pd.DataFrame(dict(c=[f"{q:06d}" for q in range(7)], n=[f"회사{q}" for q in range(7)]))
-    V, days = naver.table(names, "s", "2016-01-03"); assert V.shape == (3, 7) and days[1] == "2016-01-02" and V[0].sum() == 0 and V[1].round(3).tolist() == [.123, 1.123, 2.123, 3.123, 4.123, .123, 1.123]
+    V, days = naver.table(names, "s", "2016-01-03"); assert V.shape == (3, 7) and days[1] == "2016-01-02" and V[0].sum() == 0 and np.allclose(V[1], [.1235, 1.123, 2.123, 3.123, 4.123, .1235, 1.123])
     assert sorted(len(x["keywordGroups"]) for x in seen) == [2, 5] and all(len(g["keywords"]) <= 5 for x in seen for g in x["keywordGroups"]) and seen[0]["timeUnit"] == "date"
     monkeypatch.setenv("NAVER_CLIENT_ID", "비밀아이디"); n = []
     monkeypatch.setattr(naver.requests, "post", lambda *a, **k: n.append(1) or N(ok=False, status_code=401, text="Unauthorized"))
