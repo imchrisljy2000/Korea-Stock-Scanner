@@ -2012,7 +2012,7 @@ def test_business_reports_keep_one_per_year_and_only_words(monkeypatch, tmp_path
     assert insider.busy(datetime(2026, 12, 28, 7, 50)) and not insider.busy(datetime(2026, 12, 28, 3, 0)) and not insider.busy(datetime(2026, 12, 27, 7, 50))
 
 
-def test_search_volume_is_read_by_name(monkeypatch):
+def test_search_volume_is_read_by_name(monkeypatch, tmp_path):
     """검색량: 다섯씩 묻고, 검색이 없던 날은 0. 키가 맞지 않으면 다시 하지 않고 바로 멈춤. 오류 글에 키가 남지 않음."""
     from types import SimpleNamespace as N
     from scanner import naver
@@ -2022,9 +2022,13 @@ def test_search_volume_is_read_by_name(monkeypatch):
         seen.append(json); g = json["keywordGroups"]
         return N(ok=True, status_code=200, text="", json=lambda: dict(results=[dict(title=x["groupName"], data=[dict(period="2016-01-02", ratio=q + .123456)]) for q, x in enumerate(g)]))
     monkeypatch.setattr(naver.requests, "post", post)
-    names = pd.DataFrame(dict(c=[f"{q:06d}" for q in range(7)], n=[f"회사{q}" for q in range(7)]))
-    V, days = naver.table(names, "s", "2016-01-03"); assert V.shape == (3, 7) and days[1] == "2016-01-02" and V[0].sum() == 0 and np.allclose(V[1], [.1235, 1.123, 2.123, 3.123, 4.123, .1235, 1.123])
+    V, days = naver.table([naver.KINDS["s"](f"회사{q}") for q in range(7)], "2016-01-03", ages=["3", "4"]); assert all(x["ages"] == ["3", "4"] for x in seen) and V.shape == (3, 7) and days[1] == "2016-01-02" and V[0].sum() == 0 and np.allclose(V[1], [.1235, 1.123, 2.123, 3.123, 4.123, .1235, 1.123])
     assert sorted(len(x["keywordGroups"]) for x in seen) == [2, 5] and all(len(g["keywords"]) <= 5 for x in seen for g in x["keywordGroups"]) and seen[0]["timeUnit"] == "date"
+    J = json.loads(naver.WORDS.read_text("utf-8")); assert all(1 <= len(set(w)) == len(w) <= 5 for g in J.values() for w in g.values()) and not set(sum(J["mood"].values(), [])) & set(J["fake"]) and set(J["theme"]) == set(J["rel"])
+    got = []; monkeypatch.setattr(naver, "day2", lambda: "2016-01-03"); monkeypatch.setattr(naver, "save", lambda fb, name, note, **D: got.append((name, D)))
+    naver.mood(tmp_path); D = got[0][1]; assert D["mood"].shape == (3, len(J["mood"])) and D["split_a2"].shape == D["split_f"].shape == (3, len(J["split"])) and json.loads(str(D["names"]))["fake"][0] == list(J["fake"])[0]
+    monkeypatch.setattr(naver, "NAMES", tmp_path / "n.csv"); pd.DataFrame(dict(c=["000001"], n=["가"])).to_csv(tmp_path / "n.csv", index=False); seen.clear(); naver.who(tmp_path, "f,pc")
+    assert [x[0] for x in got[1:]] == ["who_f", "who_pc"] and seen[0]["gender"] == "f" and seen[1]["device"] == "pc" and got[1][1]["V"].shape == (3, 1)
     monkeypatch.setenv("NAVER_CLIENT_ID", "비밀아이디"); n = []
     monkeypatch.setattr(naver.requests, "post", lambda *a, **k: n.append(1) or N(ok=False, status_code=401, text="Unauthorized"))
     with pytest.raises(naver.Stop) as e: naver.ask([("가", ["가"])], "2026-01-01", "2026-01-02")
