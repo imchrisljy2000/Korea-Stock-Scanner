@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 KST, NY = timezone(timedelta(hours=9)), ZoneInfo("America/New_York")
-FILES = ("uspick.json", "uspick_st.json")
+FILES = ("uspick.json", "uspick_st.json", "uspick_px.json")
 RAW = "https://raw.githubusercontent.com/" + os.getenv("GITHUB_REPOSITORY", "imchrisljy2000/Korea-Stock-Scanner") + "/uspick/"
 G7 = "Y20_l Y20_X Y20_L ZM_l ZM_X ZM_L YM_l Z20_l".split()                    # 스윙 나무 8개
 H5 = "ZL_l ZL_X ZL_L YL_l YL_X".split()                                      # 장기에 더하는 나무 5개
@@ -307,6 +307,12 @@ def details(D, st: dict, rk: dict, S: dict, names: dict) -> dict:
     return dict(d=[iso(int(x)) for x in D.cal[-60:]], s=out)
 
 
+def prices(tick, c, p, rk: dict, nm: dict, day: int) -> dict:
+    """전 종목 [종가, 하루 등락, 스윙 순위]와 이름(매매일지·관심 종목용)"""
+    q = {str(s): [r1(a, 2), r1((a / b - 1) * 100) if np.isfinite(b) and b else None, rk.get(str(s), 0)] for s, a, b in zip(tick, c, p) if np.isfinite(a)}
+    return dict(d=iso(day), q=q, n={s: nm.get(s, s) for s in q})
+
+
 # ── 실행 ──
 def names_of(info: dict) -> dict:
     from .usnames import NAMES, short
@@ -402,6 +408,7 @@ def run(root: Path, models: Path) -> int:
     now = datetime.now(KST)
     write(root, st, now)
     (root / "uspick_st.json").write_text(json.dumps(details(D, st, H.table(use), S, st["nm"]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (root / "uspick_px.json").write_text(json.dumps(prices(tick[g], D.C[-1, j[g]], D.C[-2, j[g]], R["sw"], nm, day), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"{day} 처리한 거래일 {n}, 살 종목 {st['sw']['q']['buy']}, 팔 종목 {st['sw']['q']['sell']}")
     return 0
 
@@ -482,7 +489,7 @@ def attach(pub: Path, root: Path | None = None) -> bool:
         got = {}
         for f in FILES:
             if root:
-                got[f] = json.loads((root / f).read_text(encoding="utf-8"))
+                got[f] = json.loads((root / f).read_text(encoding="utf-8")) if (root / f).exists() else None
                 continue
             r = requests.get(RAW + f, params=dict(t=int(time.time())), timeout=12)
             got[f] = r.json() if r.ok else None
@@ -491,7 +498,8 @@ def attach(pub: Path, root: Path | None = None) -> bool:
     if not good(got[FILES[0]]) or not got[FILES[1]]:
         return False
     for f, j in got.items():
-        (Path(pub) / f).write_text(json.dumps(j, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        if j:
+            (Path(pub) / f).write_text(json.dumps(j, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return True
 
 

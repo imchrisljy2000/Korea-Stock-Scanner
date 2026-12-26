@@ -197,7 +197,7 @@ def _hf(ds: str, pat: str, tag: str) -> list[Path]:
     """허깅페이스 묶음의 파일들. tag(날짜 등)가 같으면 다시 받지 않음"""
     d = CACHE / f"{ds.split('/')[1]}_{__import__('zlib').crc32(pat.encode()):08x}" / tag
     if not (d / "ok").exists():
-        u, got = f"{HF[:-9]}/api/datasets/{ds}/tree/main?recursive=true&limit=1000", []
+        u, got = f"https://huggingface.co/api/datasets/{ds}/tree/main?recursive=true&limit=1000", []
         while u and len(got) < 9000:
             r = requests.get(u, headers=UA, timeout=60)
             r.raise_for_status()
