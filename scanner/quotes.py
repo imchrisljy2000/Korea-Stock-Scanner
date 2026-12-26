@@ -44,7 +44,7 @@ def table(q, now: datetime) -> dict:
 
 def build(site: Path, data: Path, pub: Path, quotes: dict | None) -> str:
     """저장소 화면(site) + 지금 올라가 있는 자료(data 브랜치) + 새 가격 → 공개용 폴더. 화면 지문(APPV)도 스캔 때와 같게 적습니다."""
-    from . import usmarket
+    from . import usmarket, uspick
     from .access import stamp
     site, data, pub = Path(site), Path(data), Path(pub)
     shutil.rmtree(pub, ignore_errors=True)
@@ -55,6 +55,7 @@ def build(site: Path, data: Path, pub: Path, quotes: dict | None) -> str:
     if (data / "x").is_dir():
         shutil.copytree(data / "x", pub / "x")
     usmarket.attach(pub)
+    uspick.attach(pub)
     if quotes:
         (pub / "quotes.json").write_text(json.dumps(quotes, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     h = stamp(pub)

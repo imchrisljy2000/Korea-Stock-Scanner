@@ -1,0 +1,81 @@
+name: 미국 종목 추천
+on:
+  schedule:                          # 미국 공시 묶음이 한국 저녁 6시쯤 새로 올라온 뒤. 뒤의 예약은 앞의 것이 빠졌거나 자료가 아직 없었을 때를 위한 것
+    - cron: "17 10 * * 1-6"          # 한국 월~토 19:17
+    - cron: "9 11 * * 1-6"           # 한국 20:09
+    - cron: "3 12 * * 1-6"           # 한국 21:03
+  workflow_dispatch:
+    inputs: {force: {description: "1이면 이미 계산한 날도 다시", default: ""}, full: {description: "1이면 계산할 종목을 새로 고름(토요일에는 저절로)", default: ""}, check: {description: "1이면 신호 값을 함께 저장(점검용)", default: ""}}
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: uspick, cancel-in-progress: false}
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt numba
+      - run: git clone -q --depth 1 -b uspick "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/u" && rm -rf "$RUNNER_TEMP/u/.git"
+      - id: due
+        run: python -m scanner.uspick due "$RUNNER_TEMP/u"
+        env: {FORCE: "${{ github.event.inputs.force }}"}
+      - if: steps.due.outputs.ok == '1'
+        uses: actions/cache@v6
+        with: {path: "cache/us/finra\ncache/us/security-master_*\ncache/us/company-fundamentals_*\ncache/us/yahoo-finance-data_*", key: "us-${{ github.run_id }}", restore-keys: us-}
+      - id: m
+        name: 신호, 순위, 주문 계산
+        if: steps.due.outputs.ok == '1'
+        run: |
+          git clone -q --depth 1 -b usmodel "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/m"
+          python -u -m scanner.uspick run "$RUNNER_TEMP/u" "$RUNNER_TEMP/m" && echo ok=1 >> "$GITHUB_OUTPUT" || [ $? = 3 ]
+        env: {FULL: "${{ github.event.inputs.full }}", CHECK: "${{ github.event.inputs.check }}"}
+      - name: uspick 브랜치에 저장(다른 실행이 앱을 올릴 때 함께 넣음)
+        if: steps.m.outputs.ok == '1'
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          cd "$RUNNER_TEMP/u" && rm -rf .git && git init -q -b uspick && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미국 종목 추천 $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" uspick
+      - id: b
+        name: 앱에 올릴 준비(국장이 열려 있을 때는 실시간 가격 실행이 2분 안에 올리므로 쉼)
+        if: steps.m.outputs.ok == '1'
+        run: |
+          python -c "import sys; from scanner.quotes import market_open; sys.exit(0 if market_open() else 1)" && exit 0
+          git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/d"
+          python -m scanner.uspick build site "$RUNNER_TEMP/d" public "$RUNNER_TEMP/u" && echo ok=1 >> "$GITHUB_OUTPUT"
+      - if: steps.b.outputs.ok == '1'
+        uses: actions/configure-pages@v6
+      - if: steps.b.outputs.ok == '1'
+        uses: actions/upload-pages-artifact@v5
+        with: {path: public}
+      - id: deploy
+        if: steps.b.outputs.ok == '1'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - id: s
+        name: 저녁 텔레그램(오늘 밤 장이 열리고 사고팔 종목이 있을 때 한 번)
+        run: |
+          a=$(cat "$RUNNER_TEMP/u/sent.txt" 2>/dev/null || true)
+          python -u -m scanner.uspick send "$RUNNER_TEMP/u"
+          [ "$a" = "$(cat "$RUNNER_TEMP/u/sent.txt" 2>/dev/null || true)" ] || echo new=1 >> "$GITHUB_OUTPUT"
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
+      - name: 보냈다는 표시 저장
+        if: steps.s.outputs.new == '1'
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          cd "$RUNNER_TEMP/u" && rm -rf .git && git init -q -b uspick && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "미국 종목 추천 알림 $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" uspick

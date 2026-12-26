@@ -114,8 +114,9 @@ def pack(src: Path, dst: Path, token: str | None = None) -> bool:
     m = load(token) if ENABLED else None
     shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(src, dst)
-    from . import usmarket
-    usmarket.attach(dst)                                # 간밤 미장 테마(us 브랜치). 받지 못하면 그냥 넘어감
+    from . import usmarket, uspick
+    usmarket.attach(dst)                                # 간밤 미국 테마(us 브랜치). 받지 못하면 그냥 넘어감
+    uspick.attach(dst)                                  # 미국 종목 추천(uspick 브랜치)
     if not ENABLED:
         print("자료 잠금이 꺼져 있어 그대로 올립니다.")
         return False
