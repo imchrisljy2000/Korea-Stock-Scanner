@@ -130,8 +130,8 @@ def result(O, H, L, C, j: int, n: int, last: int):
     return None
 
 
-def view(rows: list[dict], m) -> dict | None:
-    """기록(record의 k="surge" 줄, 하루치)을 화면용으로: 최근 두 달 봉과, 산 뒤라면 실제 시가·지금 상태까지."""
+def view(rows: list[dict], m, seen: dict | None = None) -> dict | None:
+    """기록(record의 k="surge" 줄, 하루치)을 화면용으로: 최근 두 달 봉과, 산 뒤라면 실제 시가·지금 상태까지. seen: 이어서 고른 종목(record.again)."""
     if not rows:
         return None
     day, out = rows[0]["d"], []
@@ -140,7 +140,7 @@ def view(rows: list[dict], m) -> dict | None:
     n = next((i for i, d in enumerate(dates) if d > day), None)
     for x in rows:
         j, y = col.get(x["c"]), x.get("y") or {}
-        z = dict(c=x["c"], n=x["n"], px=x["px"], mix=y.get("mix") or {}, nw=y.get("nw") or [], w=y.get("w") or [], k=[])
+        z = dict(c=x["c"], n=x["n"], px=x["px"], mix=y.get("mix") or {}, nw=y.get("nw") or [], w=y.get("w") or [], k=[]) | (dict(rep=seen[x["c"]]) if x["c"] in (seen or {}) else {})
         if j is not None:
             z["k"] = [[int(round(v)) for v in b] for b in zip(*(a[-BARS:, j] for a in (O, H, L, C))) if np.isfinite(b).all()]
             if n is not None and np.isfinite(O[n, j]):

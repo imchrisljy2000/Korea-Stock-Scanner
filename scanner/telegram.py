@@ -200,6 +200,12 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
     return "\n".join(out)
 
 
+def _again(x: dict) -> str:
+    """급등 후보가 새로 고른 것인지, 언제부터 이어서 고른 것인지."""
+    z = x.get("rep")
+    return f"🔁 {_day(z['d'], False)}부터 {z['n']}{'일째' if z['s'] else '번째'}" if z else "🆕 새로 고름"
+
+
 def evening(r: dict, site: str = "") -> str:
     """저녁에 새로 고른 급등 후보. 다음 거래일 시가에 사는 방식이라, 팔 값은 그날 종가로 어림해 적고 실제로 산 값에 맞추라고 알립니다."""
     esc, g, S, N = html.escape, r["surge"], {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
@@ -213,7 +219,7 @@ def evening(r: dict, site: str = "") -> str:
         count += 1
         fin, theme = (r["detail"].get(c) or {}).get("fin"), _theme(r, c, S)
         tags = ([f"🏷 {esc(theme)}"] if theme else []) + (["💪 영업흑자" if fin[1] > 0 else "⚠️ 영업적자"] if fin and fin[1] else [])
-        box = [*(["  ".join(tags)] if tags else []), *[f"📣 {esc(w[0])} ({_day(w[1], False)} 공시)" for w in x["nw"][:1]], f"🟢 살 때  <b>아침 시가</b> (종가 {x['px']:,}원)",
+        box = [_again(x), *(["  ".join(tags)] if tags else []), *[f"📣 {esc(w[0])} ({_day(w[1], False)} 공시)" for w in x["nw"][:1]], f"🟢 살 때  <b>아침 시가</b> (종가 {x['px']:,}원)",
                f"🎯 팔 가격  약 <b>{risk.to_tick(x['px'] * (1 + surge.UP)):,}</b>원 (+{surge.UP:.0%})", f"🛑 손절  약 <b>{risk.to_tick(x['px'] * (1 - surge.DOWN)):,}</b>원 (-{surge.DOWN:.0%})"]
         out += ["", f"{NUM[q]} {name}", "<blockquote>" + "\n".join(box + [f"⚠️ {told(y)}" for y in _soft(N, c)]) + "</blockquote>"]
     head = ["🚀 <b>KOSCAN 급등 후보</b> 🚀", f"📅 {_day(g['day'])} 저녁에 고른 종목", ""]
@@ -221,6 +227,7 @@ def evening(r: dict, site: str = "") -> str:
         return "\n".join(head + ["😴 고른 종목에 모두 큰 악재가 나와 이번에는 쉽니다.", *out])
     out = head + [f"⏰ <b>{_day(g['buy'])} 아침 시가</b>에 사기", "8:30~9:00에 시장가로 주문을 넣으세요", "", "➖➖➖➖➖➖➖➖➖", *out, "", "➖➖➖➖➖➖➖➖➖",
                   "💡 <b>파는 방법</b>", "① 🎯와 🛑 가운데 먼저 닿는 쪽에서 팔기", f"② 둘 다 안 닿으면 <b>{_day(_tenth(g['buy']))} 종가</b>에 팔기", "두 값은 실제로 산 가격에 맞춰 다시 계산하세요.",
+                  *(["", "🔁는 이어서 고른 종목입니다. 이미 샀다면 더 사지 않아도 됩니다."] if any(x.get("rep") and not bad(N, x["c"], "surge") for x in g["rows"]) else []),
                   "", "⚠️ 크게 빠지는 일도 잦으니 한 종목에 많이 넣지 마세요. 수익을 보장하지 않습니다."]
     if site:
         out += ["", f'📱 <a href="{esc(site)}">앱에서 고른 이유 보기</a>']

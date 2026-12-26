@@ -214,6 +214,18 @@ def last(rec: dict, k: str = "surge") -> list[dict]:
     return sorted((x for x in a if x["d"] == day), key=lambda x: x["r"])
 
 
+def again(rec: dict, k: str = "surge") -> dict[str, dict]:
+    """가장 최근 목록의 종목 가운데 전에도 골랐고 아직 팔 때가 안 된 것: {코드: d 처음 고른 날, n 이번이 몇 번째, s 하루도 빠지지 않고 이어졌으면 1}.
+    며칠째인지는 성적과 상관없었습니다(2020~2026년 첫날 +0.8%, 둘째 날 뒤도 +0.5~+1.5%). 이미 산 종목을 모르고 또 사지 않게 하려는 표시입니다."""
+    now, days = last(rec, k), sorted({x["d"] for x in rec["rows"] if x["k"] == k})
+    out = {}
+    for x in now:
+        old = sorted(y["d"] for y in rec["rows"] if y["k"] == k and y["c"] == x["c"] and y["d"] < x["d"] and y["st"] not in DONE)
+        if old:
+            out[x["c"]] = dict(d=old[0], n=len(old) + 1, s=int(len(old) + 1 == sum(old[0] <= d <= x["d"] for d in days)))
+    return out
+
+
 def view(rec: dict, recent: int = 60) -> dict:
     """앱이 보여 줄 요약."""
     out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[{k: v for k, v in x.items() if k not in ("y", "z", "w")} for x in rec["rows"] if x["k"] in SHOWN][-recent:][::-1])

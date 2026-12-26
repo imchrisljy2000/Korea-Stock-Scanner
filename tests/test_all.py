@@ -1711,6 +1711,19 @@ def test_evening_surge_message_goes_out_once(monkeypatch, tmp_path):
     r["news"] = dict(stocks=[dict(c=c, d=-1, s=2, a=0, t="거래정지", u="u") for c in ("000010", "000020", "000030")]); assert "이번에는 쉽니다" in telegram.evening(r) and "파는 방법" not in telegram.evening(r)
 
 
+def test_repeated_surge_picks_are_marked(market):
+    """이어서 고른 급등 후보: 처음 고른 날과 며칠째인지(빠진 날이 있으면 몇 번째). 이미 판 것은 세지 않고 새로 고른 것으로 봅니다."""
+    from scanner import surge
+    x = lambda d, c, st="대기", k="surge": dict(d=d, k=k, r=1, c=c, n=c, px=100., st=st)
+    R = [x("2026-12-22", "A", "보유"), x("2026-12-22", "B", "보유"), x("2026-12-22", "C", "손절"), x("2026-12-23", "A"), x("2026-12-23", "D"), x("2026-12-23", "E", k="surge0"), x("2026-12-24", "A"), x("2026-12-24", "B"), x("2026-12-24", "C"), x("2026-12-24", "E")]
+    z = record.again(dict(rows=R)); assert z == {"A": dict(d="2026-12-22", n=3, s=1), "B": dict(d="2026-12-22", n=2, s=0)} and record.again(dict(rows=[])) == {}      # C는 이미 팔았고 E는 다른 방법이 고른 것
+    R[0]["st"] = "목표"; assert record.again(dict(rows=R))["A"] == dict(d="2026-12-23", n=2, s=1)
+    k = market.px["Close"].columns[0]; v = surge.view([x(str(market.dates[-1])[:10], k)], market, {k: z["A"]}); assert v["rows"][0]["rep"]["n"] == 3 and "rep" not in surge.view([x(str(market.dates[-1])[:10], k)], market)["rows"][0]
+    row = lambda c, **q: dict(dict(c=c, n=c, px=10000, mix={}, w=[], k=[], nw=[]), **q); r = dict(asof="2026-12-24", themes=[], detail={}, news=dict(stocks=[]), stocks=[[c, c, "P", 10000, 0., 0., .2, 0.] for c in "ABF"], surge=dict(day="2026-12-24", buy="2026-12-28", rows=[row("A", rep=z["A"]), row("B", rep=z["B"]), row("F")]))
+    t = telegram.evening(r); assert "🔁 12/22부터 3일째" in t and "🔁 12/22부터 2번째" in t and t.count("🆕 새로 고름") == 1 and "이미 샀다면" in t
+    r["surge"]["rows"] = [row("F")]; assert "이미 샀다면" not in telegram.evening(r)
+
+
 def test_surge_deals_are_judged_by_the_first_touch(market):
     """시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가. 성적에도 들어갑니다."""
     from scanner import surge

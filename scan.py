@@ -224,7 +224,7 @@ def run(live=False, final=False):
         record.save(rec)
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
     result["record"] = record.view(rec) | dict(cut=record.adjust(rec, result))      # 적어 둔 뒤에 조정(기록에는 조정 전 확률이 남음)
-    result["surge"] = surge.view(record.last(rec), m)
+    result["surge"] = surge.view(record.last(rec), m, record.again(rec))
     for k in record.JUMP[1:]:                                 # 견주려고 적어만 두는 것은 화면 자료에서 뺌
         result.pop(k, None)
     for x in (result["surge"] or {}).get("rows", []):         # 종목 창의 매매 계획. 산 뒤에는 실제 시가 기준
