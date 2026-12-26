@@ -1,0 +1,1 @@
+{"name": "KOSCAN", "short_name": "KOSCAN", "start_url": "./", "display": "standalone", "background_color": "#1b2f7a", "theme_color": "#1b2f7a", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
