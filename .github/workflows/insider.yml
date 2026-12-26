@@ -34,5 +34,6 @@ jobs:
         env:
           CAP: ${{ github.event.inputs.biz || steps.ins.outputs.left || '0' }}
         run: |
+          if [ "${CAP}" != probe ] && [ "${CAP}" -lt 2000 ] && [ "${{ github.event_name }}" = schedule ]; then CAP=2000; fi      # 임원 보고가 다 끝날 때까지 밤마다 2천 건씩
           git clone -q --depth 1 -b biz "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/b"
           python -u -m scanner.bizrep "$RUNNER_TEMP/b" "${CAP}"

@@ -4,6 +4,7 @@
 - 사업보고서는 해마다 3월쯤 나옵니다. 접수일을 함께 적어, 시험할 때는 그날 뒤로만 씁니다. 상장폐지된 회사의 것도 받습니다.
 - 낱말(명사)과 횟수만 남기고 문장은 남기지 않습니다.
 - DART 하루 한도를 앱·임원 보고(insider.py)와 나눠 쓰므로 정해 준 건수까지만 받고 다음 날 이어서 받습니다.
+- 원문이 한 건에 400KB쯤이고, 많이 받으면 전자공시가 연결마다 초당 15KB로 늦춥니다(2026-12-26). 하는 일은 천천히 바뀌므로 세 해 간격의 것(FIRST_Y)부터 받습니다.
 결과는 biz 브랜치에: list.csv.gz(접수번호·날짜·종목·사업연도), 숫자.jsonl.gz(낱말과 횟수).
 """
 from __future__ import annotations
@@ -30,6 +31,8 @@ from .insider import API, busy, have, listing
 
 FIRST, LAST = "2017-01-01", "2026-12-24"
 CHUNK, LONG, TOP = 100, 40_000, 600
+FIRST_Y = ("2025", "2022", "2019", "2016")                    # 사업연도. 나머지는 그 뒤에
+HOURS = 3.5
 
 
 def choose(a: pd.DataFrame) -> pd.DataFrame:
@@ -82,15 +85,16 @@ def run(fb: Path, cap: int) -> int:
         used = 700
         print("목록", len(a), a.groupby(a.y.str[:4]).size().to_dict(), "올림", push(fb, "사업보고서 목록(연구용)", "biz"), flush=True)
     a = pd.read_csv(book, dtype=str).iloc[::-1]             # 최근 것부터
+    a = a.assign(k=a.y.str[:4].map({y: q for q, y in enumerate(FIRST_Y)}).fillna(9)).sort_values("k", kind="stable")
     todo = a[~a.no.isin(have(fb))]
     print(f"사업보고서: 남은 {len(todo)} / {len(a)}", flush=True)
     todo, t0, kiwi = todo.head(max(0, cap - used)), time.time(), Kiwi(num_workers=os.cpu_count() or 2)
     for q in range(0, len(todo), CHUNK):
-        if busy():
-            print("  앱이 공시를 찾는 때라 오늘은 멈춥니다.", flush=True)
+        if busy() or time.time() - t0 > HOURS * 3600:
+            print("  앱이 공시를 찾는 때이거나 시간이 다 돼 오늘은 멈춥니다.", flush=True)
             break
         part = todo.iloc[q:q + CHUNK]
-        with ThreadPoolExecutor(6) as ex:
+        with ThreadPoolExecutor(8) as ex:
             res = list(ex.map(lambda n: fetch(key, n), part.no))
         used, t1 = used + len(part), time.time()
         print(f"  {q + len(part)}건째까지 받음 {int(t1 - t0)}초, 글 {sum(len(x) for x in res if x and x not in ('limit', 'fail')) // 1000}천 자", flush=True)
