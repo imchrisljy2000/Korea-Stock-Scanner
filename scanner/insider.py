@@ -37,7 +37,7 @@ API = "https://opendart.fss.or.kr/api/"
 def room(now: datetime | None = None) -> int:
     """연구에 쓸 하루 건수. 앱이 공시를 거의 찾지 않는 쉬는 날에는 조금 더."""
     now = now or datetime.now(KST)
-    return 18000 if now.weekday() > 4 or now.strftime("%Y-%m-%d") in config.HOLIDAYS else 15000
+    return 16500 if now.weekday() > 4 or now.strftime("%Y-%m-%d") in config.HOLIDAYS else 15000
 
 
 def busy(now: datetime | None = None) -> bool:
