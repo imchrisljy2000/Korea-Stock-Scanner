@@ -2350,3 +2350,59 @@ def test_uspick_prices_cover_every_stock_and_splits():
     from scanner import uspick as P
     j = P.prices(["A", "B", "C"], [10., np.nan, 30.], [9., 1., np.nan], {"A": 3}, {"A": "가"}, 20261224, {"A": [[20261201, 4, 1], [20250101, 2, 1]], "C": [], "Z": [[20261201, 2, 1]]})
     assert j == dict(d="2026-12-24", q={"A": [10., 11.1, 3], "C": [30., None, 0]}, n={"A": "가", "C": "C"}, sp={"A": [["2026-12-01", 4.]]})
+
+
+def test_mood_scale_and_frozen_forecast(monkeypatch, tmp_path):
+    """투심: 눈금은 지난 1년과 견준 자리, 예보는 얼린 무게 그대로. 하루 한 번만 묻고, 못 받으면 지난 것, 열흘 넘으면 숨김. 처음 적은 예보는 고치지 않음."""
+    import hashlib
+    from lab import mood_fc
+    from scanner import mood, naver
+    assert hashlib.sha256((Path(mood_fc.__file__).parent / "mood_fc.json").read_bytes()).hexdigest()[:16] == "cd3a557d1156a79d"      # 채점이 끝날 때까지 손대지 않는 파일
+    W = json.loads(naver.WORDS.read_text("utf-8"))["mood"]; want = mood.names(); assert len(want) == 57 and set(want) <= set(W) and "탐욕_상승장" not in want
+    up = np.arange(1., 801); V = np.stack([up, up[::-1], np.r_[np.ones(700), np.zeros(100)]], 1); L = mood.level(V); assert L[0] == 1 and L[1] == pytest.approx(1 / 365) and np.isnan(L[2])
+    cal = pd.date_range(end="2026-12-27", periods=mood.BACK + 1); r = np.random.default_rng(3); X = r.uniform(5, 9, (len(cal), 57))
+    for last, day in ((X[-1] * 0, "2026-12-26"), (X[-1] * .1, "2026-12-26"), (X[-1] * .4, "2026-12-27")): assert str(mood.trim(np.vstack([X[:-1], last]), cal)[1][-1].date()) == day
+    with pytest.raises(naver.Stop): mood.trim(X * 0, cal)
+    days = [str(d.date()) for d in pd.bdate_range("2026-12-02", "2026-12-28")]; a = mood.make(X, cal, want, days); assert a["to"] == "2026-12-27" and 0 < a["f"] < 1 and a["rank"]["2026-12-28"] == a["p"] and a["low"] == (a["p"] <= .3)
+    q = X * r.uniform(.2, 5, 57); assert mood.make(q, cal, want, days)["p"] == a["p"]                                       # 네이버 값은 받을 때마다 크기가 달라짐 → 배수는 상관없어야 함
+    f = mood_fc.forecast(X, cal, want, pd.DatetimeIndex([*mood.HIST, *days])); assert a["p"] == round(float(f["rank"].iloc[-1]), 3)
+    n = []; monkeypatch.setattr(mood, "FILE", tmp_path / "m" / "mood.json"); monkeypatch.setattr(mood, "fetch", lambda w, to: n.append(to) or (X, cal)); now = datetime(2026, 12, 28, 19, 20, tzinfo=mood.KST); close = {d: 800. + q for q, d in enumerate([*mood.HIST[-70:], *days])}
+    monkeypatch.delenv("NAVER_CLIENT_ID", raising=False); assert mood.today(days, close, now) is None and not n
+    monkeypatch.setenv("NAVER_CLIENT_ID", "k"); v = mood.today(days, close, now); assert set(v) == {"to", "f", "g", "low", "p", "line", "etf"} and len(v["line"]) == 60 and v["line"][-1][0] == "2026-12-28" and v["etf"] == 0 and n == ["2026-12-27"]
+    keep = json.loads(mood.FILE.read_text("utf-8")); assert keep["log"] == {"2026-12-27": [a["p"], a["f"], a["g"], "2026-12-28 19:20"]} and keep["days"] == days
+    mood.today(days, close, now); assert len(n) == 1                                                                          # 같은 날 저녁에 다시 돌아도 묻지 않음
+    monkeypatch.setattr(mood, "fetch", lambda w, to: (_ for _ in ()).throw(naver.Stop("응답 없음")))
+    monkeypatch.setattr("scanner.longterm.etf_close", lambda c: pd.Series(close)); w = mood.today(days, None, now + timedelta(1)); assert w["to"] == "2026-12-27" and w["etf"] == 1 and w["line"] == v["line"]
+    assert mood.read(now + timedelta(9)) and mood.read(now + timedelta(10)) is None
+
+
+def test_filing_record_caution(tmp_path):
+    """공시 기록: 열두 가지만 세고 고친 공시는 뺌. 작은 보통주 가운데 위 10%에만 붙고, 지정과 예고를 나눠 적음."""
+    from scanner import trust
+    T = [("불성실공시법인지정(공시번복)", 0), ("불성실공시법인지정예고(공시번복)", 12), ("불성실공시법인미지정", None), ("[기재정정]주요사항보고서(유상증자결정)", None), ("주요사항보고서(유상증자결정)", 6), ("주요사항보고서(전환사채권발행결정)", 6),
+         ("전환가액의조정(제5회차)", 7), ("전환가액ㆍ신주인수권행사가액ㆍ교환가액의 조정(안내공시)", 7), ("단일판매ㆍ공급계약해지", 1), ("대표이사변경", 2), ("최대주주변경을수반하는주식담보제공계약체결", 10), ("최대주주변경", 3), ("횡령ㆍ배임혐의발생", 4),
+         ("소송등의제기ㆍ신청(경영권분쟁소송)", 5), ("주권매매거래정지(상장폐지사유발생)", 8), ("주권매매거래정지(주식분할)", None), ("주권매매거래정지해제(상장적격성실질심사)", None), ("풍문또는보도에대한해명(미확정)", 9), ("타인에대한채무보증결정", 11), ("단일판매ㆍ공급계약체결", None)]
+    f = pd.DataFrame([dict(d="20260601", c="000010", t=t, no=str(q)) for q, (t, _) in enumerate(T)]); E = trust.events(f)
+    assert {int(x.no): int(x.k) for x in E.itertuples()} == {q: k for q, (_, k) in enumerate(T) if k is not None} and list(E.columns) == ["d", "c", "k", "no"]
+    assert trust.since("2026-12-24") == "20231224" and trust.since("2028-02-29") == "20250228"
+    S = [[f"{q:05d}0", f"회사{q}", "", 0, 0, 0, 0, 0, 0, 0, 100 + q] for q in range(1, 91)]; S += [["900005", "우선주", "", 0, 0, 0, 0, 0, 0, 0, 1], ["900010", "가나스팩3호", "", 0, 0, 0, 0, 0, 0, 0, 1]]
+    row = lambda c, k, n, d="20260601": [dict(d=d, c=c, k=str(k), no=f"{c}{k}{d}{q}") for q in range(n)]
+    E = pd.DataFrame([*row("000010", 0, 1), *row("000010", 12, 3), *row("000010", 7, 9), *row("000010", 6, 2), *row("000020", 12, 2), *row("000020", 8, 3), *row("000030", 2, 1), *row("000040", 7, 5, "20231201"), *row("000600", 7, 9), *row("900010", 7, 9), *row("000050", 9, 3), *row("000050", 8, 3)])
+    r = trust.mark(S, E, "2026-12-24"); assert set(r) == {"000010", "000020", "000050"} and r["000010"] == [[0, 1], [7, 9], [6, 2]] and r["000020"] == [[12, 2], [8, 3]] and r["000050"] == [[8, 3], [9, 3]]
+    live = {x[0] for x in S} - {"000050"}; r = trust.mark(S, E, "2026-12-24", live); assert "000050" in r and set(r) >= {"000010", "000020"}      # 거래정지 종목은 순위에서 빼고 같은 점수를 넘으면 붙임
+    p = tmp_path / trust.NAME; E.to_csv(p, index=False); assert trust.keep(tmp_path, f, "2026-12-24") == len(E) - 5 + len(trust.events(f)) and trust.keep(tmp_path, f, "2026-12-24") == len(pd.read_csv(p))
+    page = (Path(trust.__file__).parent.parent / "site" / "index.html").read_text("utf-8"); names = re.search(r"const CAUN=\[(.*?)\];", page)[1].split("','"); assert len(names) == trust.SOON + 1 and sorted(trust.FIRST) == list(range(trust.SOON)) and "전환가액" in names[7] and "예고" in names[12]
+
+
+def test_side_notes_never_stop_the_scan(monkeypatch, tmp_path):
+    """투심과 공시 기록은 실패해도 스캔이 이어지고, 적어 둔 것이 있으면 그것을 씀. 장중에는 새로 만들지 않음."""
+    import scan
+    from scanner import kis, mood, trust
+    m = type("M", (), dict(dates=["2026-12-24"], px=dict(Volume=pd.DataFrame([[1., 0.]], columns=["000010", "000020"]))))
+    boom = lambda *a, **k: (_ for _ in ()).throw(ValueError("망가짐")); monkeypatch.setattr(mood, "today", boom); monkeypatch.setattr(trust, "today", boom)
+    monkeypatch.setattr(mood, "FILE", tmp_path / "a.json"); monkeypatch.setattr(trust, "FILE", tmp_path / "b.json"); R = dict(asof="2026-12-24", stocks=[], picks={}, detail={})
+    assert scan.side_notes(R, m, dict(filed=None), None, True) == (None, None) and scan.side_notes(R, m, None, None, False) == (None, None)
+    (tmp_path / "b.json").write_text(json.dumps(dict(day="2026-12-23", rows={"000010": [[7, 5]]}))); assert scan.side_notes(R, m, None, None, True)[1]["rows"] == {"000010": [[7, 5]]} and trust.read("2027-01-05") is None
+    k = kis.Kis("a", "b"); D = [str(d.date()).replace("-", "") for d in pd.bdate_range("2026-06-01", "2026-12-24")][::-1]
+    def get(path, q): assert path in kis.ALLOWED; L = [d for d in D if q["FID_INPUT_DATE_1"] <= d <= q["FID_INPUT_DATE_2"]][:50]; return dict(output2=[dict(stck_bsop_date=d, bstp_nmix_prpr=str(float(d[4:]))) for d in L])
+    monkeypatch.setattr(k, "get", get); g = k.kospi200("2026-12-24"); assert len(g) == 100 and max(g) == "2026-12-24" and g["2026-12-24"] == 1224. and list(g) == [f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in D[:100]]

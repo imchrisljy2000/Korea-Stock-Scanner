@@ -25,6 +25,8 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
       - name: 지금 올라가 있는 것과 견주기
         run: |
           git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/live"
@@ -60,6 +62,8 @@ jobs:
           print("기대감", len(e), "흑자", len(v), "순위 있음", len(r), "가운데 몫", sorted(x[0] for x in v)[len(v) // 2] if v else None, "기대 크고 이익 감소", sum((x[1] or 0) >= 70 and (x[2] or 0) < -1 for x in v))
           for c in ("005930", "000660", "012330", "035420", "196170"): print(nm.get(c), e.get(c))
           print("소식 반영", len(new.get("read") or {}))
+          w = new.get("mood") or {}; print("투심", {k: v for k, v in w.items() if k != "line"}, "그림", len(w.get("line", [])), w.get("line", [])[:1], w.get("line", [])[-3:])
+          c = new.get("cau") or {}; print("공시 기록 주의", c.get("day"), len(c.get("rows", {})), [(nm.get(k), v[:3]) for k, v in list(c.get("rows", {}).items())[:4]])
           PY
       - name: 화면을 미리 볼 수 있게 결과를 dryout 가지에 올리기(게시와 상관없음)
         env:

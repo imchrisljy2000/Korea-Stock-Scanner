@@ -12,6 +12,7 @@ import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -21,6 +22,7 @@ QUOTE = "/uapi/domestic-stock/v1/quotations/"
 ALLOWED = {QUOTE + "intstock-multprice": "FHKST11300006",     # 여러 종목 현재가(최대 30개)
            QUOTE + "inquire-price": "FHKST01010100",          # 종목 상태(투자경고 등)
            QUOTE + "inquire-investor": "FHKST01010900",       # 투자자별 매매동향
+           QUOTE + "inquire-daily-indexchartprice": "FHKUP03500100",  # 국내 지수 일별
            "/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice": "FHKST03030200",      # 미국 지수
            "/uapi/overseas-price/v1/quotations/inquire-time-itemchartprice": "HHDFS76950200",       # 미국 주식 분봉(시간외 포함)
            QUOTE + "inquire-time-dailychartprice": "FHKST03010230",   # 하루치 1분봉(한 번에 최대 120개)
@@ -231,6 +233,23 @@ class Kis:
                     y = {k: num(x.get(v)) for k, v in name.items()}
                     rows[x["inter_shrn_iscd"]] = y | dict(xr=r if y["xv"] > 0 else float("nan"))
         return pd.DataFrame.from_dict(rows, orient="index", columns=[*name, "xr"], dtype=float)
+
+    def kospi200(self, day: str, n: int = 70) -> dict[str, float]:
+        """코스피200 지수의 하루 종가 {날짜: 값}. day(YYYY-MM-DD)까지 n거래일쯤. 한 번에 50거래일까지만 줍니다."""
+        out, end = {}, date.fromisoformat(day)
+        for _ in range(4):
+            rows = self.get(QUOTE + "inquire-daily-indexchartprice", dict(
+                FID_COND_MRKT_DIV_CODE="U", FID_INPUT_ISCD="2001", FID_INPUT_DATE_1=(end - timedelta(100)).strftime("%Y%m%d"),
+                FID_INPUT_DATE_2=end.strftime("%Y%m%d"), FID_PERIOD_DIV_CODE="D")).get("output2") or []
+            got = {f"{d[:4]}-{d[4:6]}-{d[6:]}": num(x.get("bstp_nmix_prpr")) for x in rows if len(d := str(x.get("stck_bsop_date", ""))) == 8}
+            got = {d: v for d, v in got.items() if v > 0 and d not in out}
+            if not got:
+                break
+            out |= got
+            if len(out) >= n:
+                break
+            end = date.fromisoformat(min(got)) - timedelta(1)
+        return out
 
     def us_index(self, code: str) -> tuple[str, float] | None:
         """미국 지수의 가장 최근 정규장. (미국 날짜, 등락률 %). code: COMP 나스닥, SOX 반도체, SPX S&P500"""

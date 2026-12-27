@@ -33,6 +33,7 @@ jobs:
           if [ "$code" = 0 ]; then
             git clone -q --depth 1 -b record "$URL" "$RUNNER_TEMP/rec" && cp "$RUNNER_TEMP/rec/record.json" cache/record.json
             if [ -f "$RUNNER_TEMP/rec/long.json" ]; then mkdir -p cache/marks && cp "$RUNNER_TEMP/rec/long.json" cache/marks/long2.json; fi    # 장기 칸 상태와 실전 기록
+            if [ -f "$RUNNER_TEMP/rec/mood.json" ]; then mkdir -p cache/marks && cp "$RUNNER_TEMP/rec/mood.json" cache/marks/mood.json; fi     # 투심 눈금과 예보 기록
           elif [ "$code" = 2 ]; then
             mkdir -p "$RUNNER_TEMP/rec" && git init -q -b record "$RUNNER_TEMP/rec" && git -C "$RUNNER_TEMP/rec" remote add origin "$URL"
           else
@@ -46,10 +47,13 @@ jobs:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}              # 투심(하루 열두 번쯤 물음)
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
       - name: 실전 채점 기록 쌓기(지난 기록을 덮어쓰지 않음)
         run: |
           cp cache/record.json "$RUNNER_TEMP/rec/record.json"
           if [ -f cache/marks/long2.json ]; then cp cache/marks/long2.json "$RUNNER_TEMP/rec/long.json"; fi
+          if [ -f cache/marks/mood.json ]; then cp cache/marks/mood.json "$RUNNER_TEMP/rec/mood.json"; fi
           cd "$RUNNER_TEMP/rec" && git add -A
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "채점 $(TZ=Asia/Seoul date '+%F %H:%M')"

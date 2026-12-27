@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, news, night, odds, pace, record, risk, surge, telegram, themes, us, usmarket, years
+from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, mood, news, night, odds, pace, record, risk, surge, telegram, themes, trust, us, usmarket, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -232,6 +232,9 @@ def run(live=False, final=False):
             b = x.get("b") or x["px"]
             result["detail"][x["c"]]["surge"] = dict(p=[b, risk.to_tick(b * (1 - surge.DOWN)), risk.to_tick(b * (1 + surge.UP))], why=x["w"])
     result["us"] = us.load()
+    result["mood"], result["cau"] = side_notes(result, m, seen, kw, mode == "close")
+    if mode == "close":
+        step("투심과 공시 기록")
     for c, v in finance.insiders(sorted(top_codes(result)), **(dict(limit=0) if live else {})).items():
         if c in result["detail"]:
             result["detail"][c]["ins"] = v
@@ -282,6 +285,30 @@ def run(live=False, final=False):
     for k, name in export.KINDS.items():
         print(f"  {name}: " + (", ".join(n[c] for c in result["gate"][k]) or "추천 안 함"))
     return result
+
+
+def side_notes(result, m, seen, kw, close):
+    """추천에는 쓰지 않는 두 가지: 홈의 투심과 작은 회사의 '공시 기록 주의'. 장중에는 저녁에 만들어 둔 것을 그대로 쓰고, 만들지 못해도 나머지는 그대로 나갑니다."""
+    feel = notes = None
+    if close:
+        try:
+            try:
+                k200 = kw.kospi200(str(m.dates[-1])[:10]) if isinstance(kw, Kis) else None
+            except KisError as e:
+                k200 = None
+                print("  코스피200 지수를 받지 못했습니다:", e)
+            feel = mood.today(m.dates, k200)
+        except Exception as e:
+            print("  투심을 만들지 못했습니다:", type(e).__name__, str(e)[:60] if isinstance(e, (KeyError, ValueError)) else "")
+        try:
+            if not seen:
+                raise RuntimeError("공시 목록 없음")
+            v = m.px["Volume"].iloc[-1]
+            notes = trust.today(result, seen["filed"], set(v.index[v > 0]))
+            print(f"  공시 기록 주의: {len(notes['rows'])}곳, 추천에 든 곳 {len(set(notes['rows']) & top_codes(result))}곳")
+        except Exception as e:
+            print("  공시 기록을 세지 못했습니다:", type(e).__name__, str(e)[:60] if isinstance(e, (KeyError, RuntimeError)) else "")
+    return feel or mood.read(), notes or trust.read(result["asof"])
 
 
 def year_bars(m, codes):

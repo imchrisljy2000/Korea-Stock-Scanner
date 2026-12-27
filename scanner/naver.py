@@ -1,4 +1,4 @@
-"""네이버 검색어 트렌드(연구용, 앱 화면과 추천에는 아직 쓰지 않음): 종목 이름이 날마다 얼마나 검색됐는지.
+"""네이버 검색어 트렌드(연구용): 종목 이름이 날마다 얼마나 검색됐는지. 앱의 투심 칸은 scanner/mood.py가 ask만 빌려 씁니다.
 
 - 한 번에 다섯 묶음을 묻습니다. 값은 그 요청에서 가장 많이 검색된 날을 100으로 둔 비율이라, 종목끼리가 아니라 '자기 평소보다 몇 배'로만 씁니다.
 - 묶음 두 가지: n = 이름만, s = 이름에 '주가'·'주식'을 붙인 것. 이름이 흔한 낱말인 종목(대상, 리드 등)은 n이 흐려지므로 s를 함께 봅니다.
@@ -43,14 +43,14 @@ class Stop(Exception):
     pass
 
 
-def ask(groups: list[tuple[str, list[str]]], a: str, z: str, **more) -> list[dict]:
-    """[(이름표, 낱말들)] 다섯까지 → [{날짜: 비율}]. more: 성별·나이·기기. 키나 한도 문제면 Stop."""
+def ask(groups: list[tuple[str, list[str]]], a: str, z: str, tries: int = 9, wait: int = 60, **more) -> list[dict]:
+    """[(이름표, 낱말들)] 다섯까지 → [{날짜: 비율}]. more: 성별·나이·기기. 키나 한도 문제이거나 tries번 안에 답이 없으면 Stop."""
     head = {"X-NCP-APIGW-API-KEY-ID": os.getenv("NAVER_CLIENT_ID", "").strip(), "X-NCP-APIGW-API-KEY": os.getenv("NAVER_CLIENT_SECRET", "").strip()}
     body = dict(startDate=a, endDate=z, timeUnit="date", keywordGroups=[dict(groupName=k, keywords=w) for k, w in groups], **more)
     why = ""
-    for k in range(9):                                       # 한꺼번에 여럿이 물으면 서버가 느려지거나 500을 냄 → 점점 길게 쉬며 기다림
+    for k in range(tries):                                   # 한꺼번에 여럿이 물으면 서버가 느려지거나 500을 냄 → 점점 길게 쉬며 기다림
         try:
-            r = requests.post(URL, headers=head, json=body, timeout=(10, 60))
+            r = requests.post(URL, headers=head, json=body, timeout=(10, wait))
         except requests.RequestException as e:
             why = type(e).__name__
             time.sleep(min(60, 2 ** (k + 1)))

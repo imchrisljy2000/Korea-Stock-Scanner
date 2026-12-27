@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import data, finance
+from . import data, finance, trust
 from .flows import KST, push
 
 HERE = Path(__file__).resolve().parent / "assets" / "shadow"
@@ -541,6 +541,10 @@ def run(fb: Path, site: Path) -> None:
         print(f"확정 시세가 아직 아닙니다: 시세 {str(m.dates[-1])[:10]}, 추천 {D['asof']}. 다음 실행에서 기록합니다.")
         return
     f = filings(root / "filings.csv", now)
+    try:                                                 # 회사마다 3년 치 공시 기록(앱의 '공시 기록 주의'). 실패하면 지난밤 표를 그대로 둠
+        print(f"회사 공시 기록 {trust.keep(root, f, D['asof'])}건")
+    except (OSError, ValueError, KeyError) as e:
+        print("회사 공시 기록을 더하지 못함:", type(e).__name__)
     read = {}
     try:                                                 # 앱에 보여 줄 소식 반영 정도. 실패해도 기록은 남김
         read = reflected(m, D, f, models(), None if check else old)
