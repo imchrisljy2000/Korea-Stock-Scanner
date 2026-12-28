@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, mood, news, night, odds, pace, record, risk, surge, telegram, themes, trust, us, usmarket, years
+from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, model, mood, news, night, odds, pace, record, risk, surge, telegram, themes, trust, us, usmarket, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -79,6 +79,11 @@ def pin(result, pins):
     """오후 4시쯤 이미 보낸 추천은 밤에 다시 계산해도 그대로 둡니다. 종목이 바뀌면 어느 쪽을 사야 할지 알 수 없기 때문입니다."""
     if pins.get("day") != result["asof"]:
         return
+    top = 100 * model.CAL["lead2" if pins.get("by") == 2 else "lead"]["win"][0]
+    for c in pins["lead"][:3]:                               # 무리 순위가 조금 바뀌어 밤 계산에서 빠져도, 보낸 추천은 앱과 기록에 남김(투자경고가 붙은 종목은 swing도 없어 빠짐)
+        d = result["detail"].get(c, {})
+        if "swing" in d and "lead" not in d:
+            d["lead"] = dict(d["swing"], pr=round(top, 1))
     for k in ("lead", "swing"):
         want = [c for c in pins[k] if k in result["detail"].get(c, {})][:config.SHOW_N if k == "swing" else None]     # 스윙은 하루 최대 2종목
         if want:

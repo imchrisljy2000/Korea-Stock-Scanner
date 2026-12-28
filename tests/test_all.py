@@ -1570,6 +1570,9 @@ def test_old_theme_order_is_kept_beside_the_new_one(market, monkeypatch):
     r = export.scan(market, more=fake_more(market), past={}); rec = dict(days=[], rows=[]); day = datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16)
     keep = r["picks"]["lead"][3:6]; scan.pin(r, dict(day=r["asof"], lead=keep, swing=[], lead0=keep[:1], by=2))
     assert r["gate"]["lead"] == keep and r["lead0"] == keep[:1] and r["by"] == 2
+    q = export.scan(market, more=fake_more(market), past={}); q["detail"][keep[1]].pop("lead"); q["picks"]["lead"].remove(keep[1])      # 밤 계산에서 무리 순위가 밀려 빠진 종목도 보낸 그대로
+    scan.pin(q, dict(day=q["asof"], lead=keep, swing=[], lead0=[], by=2)); assert q["gate"]["lead"] == keep and q["detail"][keep[1]]["lead"]["p"] == q["detail"][keep[1]]["swing"]["p"] and q["detail"][keep[1]]["lead"]["pr"] == 73.0
+    q["detail"][keep[1]] = {}; scan.pin(q, dict(day=q["asof"], lead=keep, swing=[], by=2)); assert keep[1] not in q["gate"]["lead"]                                    # 투자경고가 붙으면 빠짐
     assert record.add(rec, r, day)
     a, b = ([x for x in rec["rows"] if x["k"] == k] for k in ("lead", "lead0"))
     assert [x["c"] for x in a] == keep and all(x["by"] == 2 for x in a) and [x["c"] for x in b] == keep[:1] and (b[0]["e"], b[0]["s"], b[0]["t"]) == (a[0]["e"], a[0]["s"], a[0]["t"])

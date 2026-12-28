@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 
 import numpy as np
@@ -109,7 +110,7 @@ def news(rows: list[dict], names: dict[str, str], load=None, n: int = 2) -> None
     use = {x["c"]: x["said"][:n] for x in rows}
     read = (load or filing.load)([s[2] for v in use.values() for s in v if s[2]], {s[2]: s[3] for v in use.values() for s in v if s[2]}, names)
     for x in rows:
-        x["nw"] = [[good.chip(k, read.get(no)), f"{d[:4]}-{d[4:6]}-{d[6:]}", ((read.get(no) or {}).get("e") or [""])[0], no] for k, d, no, _ in use[x["c"]]]
+        x["nw"] = [[good.chip(k, read.get(no)), f"{d[:4]}-{d[4:6]}-{d[6:]}", next((e for e in (read.get(no) or {}).get("e") or [] if re.search("[가-힣]", e)), ""), no] for k, d, no, _ in use[x["c"]]]
 
 
 def result(O, H, L, C, j: int, n: int, last: int):
