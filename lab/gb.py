@@ -1,4 +1,4 @@
-"""나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들]
+"""나무 모델·신경망 실험(연구용): python gb.py <정답>_<변수 묶음>_<학습기>[_꼬리표] <시드들> [토막들 또는 @날짜]
 정답: on onb onm / co3dm co5dm co5b co10m / ym yf / fp20m fp20b fp15m up10m / idm, 뒤에 X를 붙이면 가짜(같은 무리 안에서 섞음)
 묶음 글자: t 차트 g 무리 p 공시·재무 q 공시·재무를 하루 늦게 안 셈 s 수급 l 60일 수급 n 새 시세 u 미국 m 아침(미장) o 아침(예상 시가) c 시장 상태 v 네이버 검색량 h 호재(공시·계약 크기·발표 뒤 반응, gbin 가지) r 회사 신뢰도(3년 공시 횟수, gbin 가지) w 누가 찾는가(네이버) f 시장 투심(네이버) / 학습기: lgb ext xgb cat mlp
 해마다 그 전 자료로만 배우고 다음 두 해를 예측. 결과 p_<이름>.npz (시드마다 float32, 시험 행 순서는 meta의 행 번호 z)"""
@@ -6,7 +6,7 @@ import gc, json, os, sys, time
 import numpy as np, pandas as pd
 t0 = time.time(); spec = sys.argv[1]; SD = [int(x) for x in sys.argv[2].split(',')]; tg, fs, ln = spec.split('_')[:3]; TAG = spec.split('_')[3:]
 BL = [(2017, 2018, 2019), (2019, 2020, 2021), (2021, 2022, 2023), (2023, 2024, 2025), (2025, 2026, 2026)]
-if len(sys.argv) > 3 and sys.argv[3]: BL = [tuple(int(y) for y in b.split('-')) for b in sys.argv[3].split(',')]
+if len(sys.argv) > 3 and sys.argv[3]: BL = [(sys.argv[3][1:], 0, 0)] if sys.argv[3][0] == '@' else [tuple(int(y) for y in b.split('-')) for b in sys.argv[3].split(',')]      # @2026-09-30: 그날까지로 배워 그 뒤를 모두 예측
 D = os.getenv('GB', '.'); X = np.load(f'{D}/gb_X.npy', mmap_mode='r'); names = json.load(open(f'{D}/gb_cols.json')); M = np.load(f'{D}/gb_meta.npz'); i, yr = M['i'], M['idx'][M['i']]; yr = np.array([int(x[:4]) for x in M['idx']])[i]
 lock, atr, amt = M['lock'], M['atr'], M['amt']; COST = .0043; Y0 = int(os.getenv('FROM', 2014)); TH = int(os.getenv('TH', os.cpu_count() or 2))
 MK = [c for c in names if c.startswith('t_m_')] + ['t_dow', 't_long_gap']
@@ -154,7 +154,7 @@ if os.getenv('FINAL'):      # 앱에 넣을 모델: 끝난 자료 전부로 배�
     json.dump(dict(spec=spec, cols=[names[q] for q in use] + HN, until=str(M['idx'][i[tr].max()]), rows=len(tr), mean=float(y.mean())), open(f'm_{spec}.json', 'w'), ensure_ascii=False); sys.exit()
 OUT, Z = {str(s): [] for s in SD}, []
 for a, b, c in BL:
-    last = i[yr == a].max() if (yr == a).any() else -1; tr = np.flatnonzero(ok & (i <= last - H)); te = np.flatnonzero((yr >= b) & (yr <= c) & ~lock)
+    last = int(np.searchsorted(M['idx'], a, 'right')) - 1 if isinstance(a, str) else i[yr == a].max() if (yr == a).any() else -1; tr = np.flatnonzero(ok & (i <= last - H)); te = np.flatnonzero((i > last if isinstance(a, str) else (yr >= b) & (yr <= c)) & ~lock)
     if len(tr) < (20000 if 'G' in TAG else 50000) or not len(te): continue
     if ln in ('cat', 'mlp') and len(tr) > 1500000: tr = np.sort(rng.choice(tr, 1500000, replace=False))
     A, B, y = mat(tr), mat(te), T[tr].astype(np.float32); learn.D = None; learn.w = np.where(GATE[tr], WG, 1.).astype(np.float32) if WG else None; Z.append(te)

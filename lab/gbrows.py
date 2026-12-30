@@ -1,6 +1,6 @@
 """나무 모델 실험용 자료 만들기(연구용). 공개된 일별 시세, 공시 목록, 재무 바뀐 날 표, 하루 수급, 미국 지수로 [행 × 변수] 표를 만들고 1바이트로 줄여 저장합니다.
 
-환경값: Y0, Y1(시세 해), OLD=1이면 공시·재무·수급 없이(2001~2013년 검사용). 결과: gb_X.npy(uint8, 255=빈칸), gb_meta.npz, gb_cols.json
+환경값: Y0, Y1(시세 해), OLD=1이면 공시·재무·수급 없이(2001~2013년 검사용), APP=1이면 앱과 같은 칸 경계로 어제까지의 공시를 넣고 급등용 자료(gbin/)도 함께 만듦(relearn.yml). 결과: gb_X.npy(uint8, 255=빈칸), gb_meta.npz, gb_cols.json
 묶음: t 차트 71 / g 무리 강도 11 / p 공시·재무·차트 / s 하루 늦은 수급 / n 새로 만든 시세 변수 / u 미국과의 관계(전날까지) / m 그날 밤 미장을 안 뒤(아침) / o 다음 날 시가까지 안 뒤(동시호가 예상가)
 """
 import gc, glob, io, json, os, sys, time, warnings
@@ -65,11 +65,12 @@ i, j = np.concatenate(I).astype(np.int32), np.concatenate(J).astype(np.int32); R
 
 
 # ── 1바이트로 줄이기: 전체 행의 순위 칸(최대 254). 나무 모델은 순서만 보므로 값의 순서만 남으면 같음
+APP = bool(os.getenv('APP')); FIX = np.load(Path(__file__).resolve().parent.parent / 'scanner/assets/new/edges.npz') if APP else {}
 OUT, NAMES, EDGE = [], [], {}
 def put(name, v):
     v = np.asarray(v, np.float32); f = np.isfinite(v); q = np.full(R, 255, np.uint8)
     if f.any():
-        s = v[f]; e = np.unique(np.quantile(s[::max(1, len(s) // 400000)], np.linspace(0, 1, 255)[1:-1])); q[f] = np.searchsorted(e, s, side='left').clip(0, 254).astype(np.uint8); EDGE[name] = e.astype(np.float32)
+        s = v[f]; e = FIX[name] if name in FIX else np.unique(np.quantile(s[::max(1, len(s) // 400000)], np.linspace(0, 1, 255)[1:-1])); q[f] = np.searchsorted(e, s, side='left').clip(0, 254).astype(np.uint8); EDGE[name] = e.astype(np.float32)
     OUT.append(q); NAMES.append(name)
 
 
@@ -106,6 +107,9 @@ pp('lam', lam); pp('amtr', rm(AM, 5) / sh(rm(AM, 20), 1)); pp('clpos', (C - L) /
 pp('maxr20', roll(r1, 20, 16, 'max')); pp('nup10_60', roll((r1 >= .1).astype(np.float32), 60, 40, 'sum')); lap('p 차트')
 if not OLD:
     Fd = pd.read_csv('dart.csv.gz' if Path('dart.csv.gz').exists() else io.BytesIO(got(RAW.format('lab/dart.csv.gz'))), header=None, names=['d', 'c', 'ty', 'cls', 't', 'no'], dtype=str, compression='gzip')
+    if APP:
+        import sgrows
+        F_, *said = sgrows.filings(got, RAW, C_); print('공시', len(F_), said, flush=True); Fd = pd.concat([Fd, F_[F_.d > Fd.d.max()][['d', 'c', 't', 'no']]])
     cj = {x: q for q, x in enumerate(C_)}; Fd = Fd[Fd.c.isin(cj) & ~Fd.t.str.contains('정정')]; Fd['j'] = Fd.c.map(cj); Fd['i'] = np.searchsorted(dn, Fd.d.values); Fd = Fd[Fd.i < nd]; Fd['x'] = Fd.t.str.replace(r'^(\[[^\]]+\]\s*)+', '', regex=True)
     def cnt(z, w): return pd.DataFrame(z).rolling(w, min_periods=1).sum().values.astype(np.float32)
     for k, pt in WINDOWS.items():
@@ -187,3 +191,5 @@ lock = (col['ret1'] > np.where(idx.values[i] < '2015-06-15', .14, .285)) & (c0 >
 X = np.stack(OUT, 1); np.save('gb_X.npy', X); json.dump(NAMES, open('gb_cols.json', 'w'), ensure_ascii=False); np.savez_compressed('gb_edges.npz', **EDGE)
 np.savez_compressed('gb_meta.npz', i=i, j=j, idx=np.array(idx, dtype='U10'), codes=np.array(C_, dtype='U6'), atr=col['atr'], amt=col['amt'], lock=lock, prank=prank, **{'y_' + k: np.asarray(v, np.float32) for k, v in Y.items()})
 lap('끝', X.shape, round(X.nbytes / 1e6), 'MB', {k: round(float(np.nanmean(v)), 4) for k, v in Y.items()})
+if APP:
+    del X, OUT; gc.collect(); lap('급등용', sgrows.targets(O, H, L, C, i, j, sgrows.good(F_, C, i, j, list(idx), list(C_), np.load(Path(__file__).resolve().parent.parent / 'scanner/assets/new/edges.npz'))))

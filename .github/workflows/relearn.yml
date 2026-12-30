@@ -1,0 +1,69 @@
+name: 급등 두 방식 함께 다시 배우기(달마다)
+on:
+  schedule: [{cron: "10 17 2 * *"}]                          # 매달 3일 새벽 2시 10분(한국)
+  workflow_dispatch:
+    inputs:
+      cut: {description: "견줄 때 이 날까지만 배움(YYYY-MM-DD, 비우면 넉 달 전)", default: ""}
+permissions: {contents: write, actions: read}
+concurrency: {group: relearn, cancel-in-progress: false}
+jobs:
+  rows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: {cut: "${{ steps.c.outputs.cut }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - id: c
+        env: {CUT: "${{ inputs.cut }}"}
+        run: echo "cut=${CUT:-$(date -d '-120 days' +%F)}" >> "$GITHUB_OUTPUT"
+      - name: 어제까지의 자료로 표 만들기
+        run: |
+          pip install -q numpy pandas pyarrow requests
+          mkdir w && cd w && git clone -q --depth 1 -b flows "https://github.com/${GITHUB_REPOSITORY}.git" fl && rm -rf fl/.git
+          python -u ../lab/gbrows.py && rm -rf fl mc && ls -la . gbin
+        env: {APP: "1"}
+      - uses: actions/upload-artifact@v4
+        with: {name: gbrows, path: "w/gb*", retention-days: 40, compression-level: 1}
+  learn:                                                     # 새 방식 둘, 예전 방식 여덟을 똑같은 자료와 시드로
+    needs: rows
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: {job: [sbm_tgqsnlc_lgb, sbm_h_lgb_T_O_W10, fp20m_tgqsnlc_lgb, fp15m_tgqsnlc_lgb, fp20b_tgqsnlc_lgb, ym_tgqsnlc_lgb, fp20m_h_lgb_T_O_W10, fp15m_h_lgb_T_O_W10, fp20b_h_lgb_T_O_W10, ym_h_lgb_T_O_W10]}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas lightgbm
+      - uses: actions/download-artifact@v4
+        with: {name: gbrows, path: .}
+      - name: 견줄 모델(자른 날까지)
+        run: python -u lab/gb.py "${{ matrix.job }}" 1,2,3,4,5 "@${{ needs.rows.outputs.cut }}"
+      - name: 앱에 넣을 모델(끝난 자료 전부)
+        run: python -u lab/gb.py "${{ matrix.job }}" 1,2,3,4,5
+        env: {FINAL: "1"}
+      - uses: actions/upload-artifact@v4
+        with: {name: "re-${{ matrix.job }}", path: "[mp]_*", retention-days: 40, compression-level: 0}
+  score:
+    needs: [rows, learn]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas lightgbm
+      - uses: actions/download-artifact@v4
+        with: {name: gbrows, path: .}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "re-*", path: got}
+      - run: python -u lab/relearn.py got "${{ needs.rows.outputs.cut }}"
+      - name: relearn 가지에 올리기(지난 것은 지움)
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir out && cp relearn.json got/*/m_* out/ && cd out && ls -la && git init -q -b relearn && git add . && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "급등 두 방식 다시 배움 $(date +%F)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" relearn
