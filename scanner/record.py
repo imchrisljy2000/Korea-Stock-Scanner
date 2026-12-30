@@ -17,7 +17,7 @@ from .model import SCORED
 FILE = CACHE / "record.json"
 KINDS = ("lead", "swing", "overnight")
 SHOWN = ("surge", *KINDS)                                   # 앱의 성적에 넣는 매매
-JUMP = ("surge", "surge0", "surge1")                        # 다음 거래일 시가에 사서 +20% 또는 -10%에 파는 것(surge0은 예전 방법, surge1은 개선안. 견주려고 채점만)
+JUMP = ("surge", *surge.SIDE)                               # 다음 거래일 시가에 사서 목표나 손절에 먼저 닿는 쪽에 파는 것(surge0~3은 견주려고 채점만. 무엇인지는 surge.py)
 NIGHT = ("overnight", "night0")                             # 종가에 사서 다음 날 시가에 파는 것
 DONE = ("목표", "손절", "기간", "시가")
 
@@ -109,10 +109,10 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
         if "swing" in r["detail"].get(c, {}):
             e, s, t = r["detail"][c]["swing"]["p"]
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="swing0", r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, st="대기", **step))
-    # 급등 후보 3종목(저녁 계산에서만): 다음 거래일 시가에 사서 +20% 또는 -10%에 먼저 닿는 쪽, 열흘째까지면 그날 종가. 호재 조건 없이 골랐을 3종목과 개선안의 3종목도 나란히
+    # 급등 후보 3종목(저녁 계산에서만). 파는 법(ru)도 함께 적어, 규칙이 바뀌어도 추천할 때의 규칙으로 채점. 나란히 견주는 방식들의 3종목도 적음(ru가 없으면 +20% / -10% / 10거래일)
     for rank, x in enumerate(r.get("surge") or [], 1):
         c, y = x["c"], {k: x[k] for k in ("mix", "nw") if x.get(k)} | dict(w=[[t, v] for t, v in x.get("w") or [] if v > 0][:4])
-        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="surge", r=rank, c=c, n=names[c][1], px=names[c][3], st="대기", y=y))
+        rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="surge", r=rank, c=c, n=names[c][1], px=names[c][3], st="대기", ru=list(surge.RULE), y=y))
     for k in JUMP[1:]:
         for rank, c in enumerate(r.get(k) or [], 1):
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], st="대기"))
@@ -142,7 +142,7 @@ def score(rec: dict, m: Market) -> None:
             if not np.isfinite(O[n, j]):
                 x["st"] = "미체결"
                 continue
-            done, buy = surge.result(O, H, L, C, j, n, last), O[n, j]
+            done, buy = surge.result(O, H, L, C, j, n, last, surge.rule(x)), O[n, j]
             c = C[n:last + 1, j]
             c = c[np.isfinite(c)]
             x["b"] = round(float(buy / f))
@@ -241,6 +241,6 @@ def view(rec: dict, recent: int = 60) -> dict:
     out["zone"] = dict(n=len(v), hold=sum(y["st"] == "보유" for _, y in z), win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                        rows=[[x["d"], x["k"], x["c"], x["n"], y["b"], y.get("x"), y["ret"], y["st"]] for x, y in z][::-1])
     # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익, 판 날, 상태, 자세한 것
-    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by") if x.get(k) is not None}
+    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by", "ru") if x.get(k) is not None}
     out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"], x.get("xd"), x["st"], more(x)] for x in rec["rows"] if x["k"] in SHOWN and x.get("b") and x.get("ret") is not None][::-1]
     return out

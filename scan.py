@@ -235,7 +235,8 @@ def run(live=False, final=False):
     for x in (result["surge"] or {}).get("rows", []):         # 종목 창의 매매 계획. 산 뒤에는 실제 시가 기준
         if x["c"] in result["detail"]:
             b = x.get("b") or x["px"]
-            result["detail"][x["c"]]["surge"] = dict(p=[b, risk.to_tick(b * (1 - surge.DOWN)), risk.to_tick(b * (1 + surge.UP))], why=x["w"])
+            up, down, hold = surge.rule(result["surge"])
+            result["detail"][x["c"]]["surge"] = dict(p=[b, risk.to_tick(b * (1 - down)), risk.to_tick(b * (1 + up))], hd=hold, why=x["w"])
     result["us"] = us.load()
     result["mood"], result["cau"] = side_notes(result, m, seen, kw, mode == "close")
     if mode == "close":

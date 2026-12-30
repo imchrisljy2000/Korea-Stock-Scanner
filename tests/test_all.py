@@ -1656,31 +1656,58 @@ def test_swing_rests_on_low_edge_days(market, monkeypatch):
 
 
 def fake_surge(market):
-    """급등 후보용 가짜 자료: 호재는 n_on60, 차트는 무리 강도, 수급은 n_cgo가 클수록 좋게 봄. 뒤쪽 30종목에만 호재 공시."""
+    """급등 후보용 가짜 자료: 호재는 n_on60이 클수록, 한꺼번에 보는 모델(모두)은 무리 강도와 n_cgo가 클수록 좋게 봄. 뒤쪽 30종목에만 호재 공시."""
     a = fake_night(market); v = a["v"]; codes = list(a["W"].index); W = a["W"].assign(n_cgo=np.linspace(-.4, .4, len(codes))[::-1])
     m = v["models"]; m["c"] = dict(m["a"], cols=["n_cgo", "n_on60"])
-    v = dict(models=m, edges=v["edges"], parts={"호재": dict(w=.5, use=["a"]), "차트": dict(w=.3, use=["b"]), "수급": dict(w=.2, use=["c"])})
+    v = dict(models=m, edges=v["edges"], parts={"호재": dict(w=.15, use=["a"]), "모두": dict(w=.85, use=["b", "c"])})
+    old = dict(v, parts={"호재": dict(w=.5, use=["a"]), "차트": dict(w=.3, use=["b"]), "수급": dict(w=.2, use=["c"])})
     gate = pd.Series([k >= 30 for k in range(len(codes))], codes)
     said = {c: [["ear", "20261220", "20261220000001", "잠정실적"], ["con", "20261222", "20261222000001", "단일판매ㆍ공급계약체결"]] for c in codes}
-    new = dict(v, parts={"호재": dict(w=.5, use=["b"]), "한 덩어리": dict(w=.5, use=["c"])})
-    return dict(v=v, old=dict(models=dict(a=m["a"]), edges=v["edges"]), new=new, W=W, gate=gate, said=said)
+    side = dict(surge0=dict(models=dict(a=m["a"]), edges=v["edges"]), surge1=dict(v, parts={"호재": dict(w=.5, use=["b"]), "모두": dict(w=.5, use=["c"])}), surge2=old, surge3=dict(v, parts={"호재": dict(w=.9, use=["a"]), "모두": dict(w=.1, use=["b"])}))
+    return dict(v=v, side=side, W=W, gate=gate, said=said)
 
 
 def test_surge_candidates_need_good_news_and_are_kept(market):
-    """급등 후보: 호재 공시가 있는 종목만, 호재 50·차트 30·수급 20으로 3종목. 저녁에 한 번 정하면 다시 계산해도 그대로이고, 호재 조건 없이 골랐을 종목도 따로 적습니다."""
+    """급등 후보: 호재 공시가 있는 종목만 3종목. 저녁에 한 번 정하면 다시 계산해도 그대로이고, 예전 방식들이 골랐을 종목도 따로 적습니다."""
     from scanner import surge
     up = fake_surge(market); codes = list(up["W"].index); r = export.scan(market, up20=up); got = [x["c"] for x in r["surge"]]
     assert len(got) == 3 and all(codes.index(c) >= 30 for c in got) and r["gate"]["surge"] == got and r["picks"]["surge"][:3] == got and len(r["surge0"]) == 3 and export.scan(market)["surge"] == []
-    assert all(set(x["mix"]) == {"호재", "차트", "수급"} and 98 <= sum(x["mix"].values()) <= 102 for x in r["surge"]) and got[0] not in [x["c"] for x in export.scan(market, up20=fake_surge(market), warnings={got[0]: "투자경고"})["surge"]]
+    assert all(set(x["mix"]) == {"호재", "차트", "수급"} and 98 <= sum(x["mix"].values()) <= 102 and x["mix"]["차트"] > 50 for x in r["surge"]) and got[0] not in [x["c"] for x in export.scan(market, up20=fake_surge(market), warnings={got[0]: "투자경고"})["surge"]]
     names = {s[0]: s[1] for s in r["stocks"]}; read = lambda nos, titles, nm: {no: dict(e=["가나와 3,690억 원 규모의 계약을 맺었습니다."]) for no in nos if titles[no].startswith("단일")}
     surge.news(r["surge"], names, read); assert r["surge"][0]["nw"] == [["공급계약 3,690억", "2026-12-22", "가나와 3,690억 원 규모의 계약을 맺었습니다.", "20261222000001"], ["실적 발표", "2026-12-20", "", "20261220000001"]]      # 뚜렷한 호재를 먼저
     rec, day = dict(days=[], rows=[]), datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=19); record.add(rec, r, day); assert [x["c"] for x in record.last(rec)] == got and [x["c"] for x in record.last(rec, "surge0")] == r["surge0"]
-    # 개선안(surge1)은 같은 호재 조건 안에서 따로 골라 적기만 하고, 성적과 화면에는 넣지 않음. 준비하지 못해도 추천은 그대로
-    side = r["surge1"]; assert len(side) == 3 and side != got and all(codes.index(c) >= 30 for c in side) and [x["c"] for x in record.last(rec, "surge1")] == side and "surge1" not in record.view(rec)["sum"]
-    for bad in (None, dict(up["new"], parts={"호재": dict(w=1., use=["없음"])})): z = export.scan(market, up20=dict(fake_surge(market), new=bad)); assert [x["c"] for x in z["surge"]] == got and z["surge1"] == [] and len(z["surge0"]) == 3
+    # 나란히 적는 방식(surge1~3)은 같은 호재 조건 안에서 따로 골라 적기만 하고, 성적과 화면에는 넣지 않음. 준비하지 못한 것이 있어도 추천은 그대로
+    for k in surge.SIDE[1:]:
+        side = r[k]; assert len(side) == 3 and all(codes.index(c) >= 30 for c in side) and [x["c"] for x in record.last(rec, k)] == side and k not in record.view(rec)["sum"]
+    assert all("ru" not in x for k in surge.SIDE for x in record.last(rec, k)) and all(x["ru"] == [.15, .10, 5] for x in record.last(rec))      # 화면 추천에만 새 규칙, 나란히 적는 것은 옛 규칙
+    for bad in ({}, dict(up["side"], surge1=dict(up["side"]["surge1"], parts={"호재": dict(w=1., use=["없음"])}))): z = export.scan(market, up20=dict(fake_surge(market), side=bad)); assert [x["c"] for x in z["surge"]] == got and z["surge1"] == [] and len(z["surge2"]) == (3 if bad else 0)
     later = export.scan(market); record.add(rec, later, day.replace(hour=23)); assert [x["c"] for x in record.last(rec)] == got and record.view(rec)["sum"]["surge"]["wait"] == 3
-    v = surge.view(record.last(rec), market); assert v["day"] == r["asof"] and v["buy"] == surge.next_open(r["asof"]) and [x["c"] for x in v["rows"]] == got and len(v["rows"][0]["k"]) == surge.BARS and "b" not in v["rows"][0] and surge.view([], market) is None
+    v = surge.view(record.last(rec), market); assert v["day"] == r["asof"] and v["buy"] == surge.next_open(r["asof"]) and [x["c"] for x in v["rows"]] == got and len(v["rows"][0]["k"]) == surge.BARS and "b" not in v["rows"][0] and v["ru"] == [.15, .10, 5] and surge.view([], market) is None
     assert surge.ready("2026-12-24", datetime(2026, 12, 25, 9)) and not surge.ready("2026-12-24", datetime(2026, 12, 24, 15, 43)) and surge.ready("2026-12-24", datetime(2026, 12, 24, 19, 7)) and surge.next_open("2026-12-24") == "2026-12-28"
+
+
+def test_surge_reason_bar_follows_what_the_model_saw():
+    """'고른 이유' 막대: 한꺼번에 보는 모델의 몫은 실제로 본 변수의 갈래로 나누고, 시장 전체를 보는 칸은 뺍니다."""
+    from scanner import surge
+    G = surge.group_of; assert [G(c) for c in ("t_hi60", "g_p_rank5", "n_cgo", "p_ret5", "s_fo5", "l_fr60", "q_d_con", "q_이익성장", "p_f_contract5", "h_con20", "hn_age", "t_m_ret", "t_dow")] == ["차트"] * 4 + ["수급"] * 2 + ["호재"] * 5 + [None] * 2
+    class M:      # 변수마다 기여가 정해진 모델
+        def predict(self, x, pred_contrib=False): return np.array([[3., -1., 0., 9., .5]])
+    v = dict(models=dict(a=dict(cols=["h_age"], m=[M()]), b=dict(cols=["t_hi60", "s_fo5", "q_d_con", "t_dow"], m=[M()])), parts={"호재": dict(w=.15, use=["a"]), "모두": dict(w=.85, use=["b"])}); E = pd.DataFrame(1., ["A"], ["h_age", "t_hi60", "s_fo5", "q_d_con", "t_dow"])
+    assert surge.shares(v, E, {"호재": pd.Series(dict(A=1.)), "모두": pd.Series(dict(A=1.))}, "A") == {"호재": 15, "차트": 64, "수급": 21} and surge.shares(v, E, {"호재": pd.Series(dict(A=.2)), "모두": pd.Series(dict(A=1.))}, "A") == {"호재": 0, "차트": 75, "수급": 25}
+
+
+def test_surge_rule_change_keeps_old_picks_on_their_rule(market):
+    """규칙이 바뀌어도 이미 알린 추천은 처음 규칙(+20%/-10%/10거래일)으로, 새 추천은 적어 둔 규칙으로 채점하고 보여 줍니다."""
+    from scanner import surge
+    one = np.ones((15, 1)) * 100.; O, H, L, C = one.copy(), one * 1.05, one * .95, one.copy(); new = (.15, .10, 5)
+    assert surge.result(O, H, L, C, 0, 1, 14, new) == (0., "기간", 5) and surge.result(O, H, L, C, 0, 1, 4, new) is None and surge.result(O, H, L, C, 0, 1, 14)[2] == 10
+    H[4] = 116; assert surge.result(O, H, L, C, 0, 1, 14, new) == (.15, "목표", 4) and surge.result(O, H, L, C, 0, 1, 14) == (0., "기간", 10)
+    k = market.px["Close"].iloc[-12:].notna().all().idxmax(); d = str(market.dates[-12])[:10]; x = dict(d=d, at="", k="surge", r=1, c=k, n="", px=float(market.px["Close"][k].iloc[-12]), st="대기", y={})
+    rec = dict(days=[d], rows=[dict(x), dict(x, ru=[.15, .10, 5])]); record.score(rec, market); a, b = rec["rows"]; assert a["st"] in record.DONE and b["st"] in record.DONE and b["xd"] <= a["xd"] and b["xd"] <= str(market.dates[-7])[:10]
+    v = record.view(rec)["deals"]; assert v[0][9]["ru"] == [.15, .10, 5] and "ru" not in v[1][9]
+    assert surge.view([a], market)["ru"] == [.20, .10, 10] and surge.view([b], market)["ru"] == [.15, .10, 5] and surge.till("2026-12-30", 10) == "2027-01-14" and surge.till("2027-01-05", 5) == "2027-01-11"
+    row = dict(c="A", n="A", px=10000, mix={}, w=[], k=[], nw=[]); r = dict(asof="2027-01-04", themes=[], detail={}, news=dict(stocks=[]), stocks=[["A", "A", "P", 10000, 0., 0., .2, 0.]], surge=dict(day="2027-01-04", buy="2027-01-05", ru=[.15, .10, 5], rows=[row]))
+    t = telegram.evening(r); assert "11,500" in t and "(+15%)" in t and "9,000" in t and "1/11(월) 종가" in t and "5거래일째" in t
 
 
 def test_surge_skips_stocks_with_fresh_big_bad_filings(monkeypatch):

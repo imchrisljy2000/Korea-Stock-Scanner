@@ -9,6 +9,7 @@ from __future__ import annotations
 import gzip
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -51,11 +52,17 @@ def encode(X: pd.DataFrame, edges: dict) -> pd.DataFrame:
     return pd.DataFrame(out, X.index)
 
 
-def load(kind: str) -> dict:
-    """kind(night, swing, surge, surge0, surge1, long)의 모델들과 칸 경계. models: {이름: dict(cols, files, mid, sd, m=[모델...])}"""
+@lru_cache(maxsize=None)
+def _booster(f: str):
+    """모델 파일 하나. 급등의 여러 방식이 같은 파일을 함께 씀."""
     import lightgbm as lgb
+    return lgb.Booster(model_str=gzip.decompress((HERE / f).read_bytes()).decode())
+
+
+def load(kind: str) -> dict:
+    """kind(night, swing, surge, surge0~3, long)의 모델들과 칸 경계. models: {이름: dict(cols, files, mid, sd, m=[모델...])}"""
     meta = json.loads((HERE / "meta.json").read_text(encoding="utf-8"))[kind]
-    meta["models"] = {k: dict(x, m=[lgb.Booster(model_str=gzip.decompress((HERE / f).read_bytes()).decode()) for f in x["files"]]) for k, x in meta["models"].items()}
+    meta["models"] = {k: dict(x, m=[_booster(f) for f in x["files"]]) for k, x in meta["models"].items()}
     use = {c for x in meta["models"].values() for c in x["cols"]}
     z = np.load(HERE / "edges.npz")
     meta["edges"] = {k: z[k] for k in z.files if k in use}
