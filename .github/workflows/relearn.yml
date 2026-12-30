@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - run: pip install -q numpy pandas lightgbm
+      - run: pip install -q -r requirements.txt lightgbm
       - uses: actions/download-artifact@v4
         with: {name: gbrows, path: .}
       - uses: actions/download-artifact@v4
