@@ -11,7 +11,7 @@ D = os.getenv('GB', '.'); X = np.load(f'{D}/gb_X.npy', mmap_mode='r'); names = j
 lock, atr, amt = M['lock'], M['atr'], M['amt']; COST = .0043; Y0 = int(os.getenv('FROM', 2014)); TH = int(os.getenv('TH', os.cpu_count() or 2))
 MK = [c for c in names if c.startswith('t_m_')] + ['t_dow', 't_long_gap']
 FIN = ('마진', '부채', '익수익률', '순자산비', '이익성장', '매출성장')
-use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK) or ('q' in fs and c[0] == 'p' and c[2:4] != 'd_' and c[2:] not in FIN)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, co25m=25, co30m=30, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7)
+use = [q for q, c in enumerate(names) if (c[0] in fs and c not in MK) or ('c' in fs and c in MK) or ('q' in fs and c[0] == 'p' and c[2:4] != 'd_' and c[2:] not in FIN)]; HZ = dict(on=1, onb=1, onm=1, idm=1, co3dm=3, co5dm=5, co5b=5, co10m=10, co20m=20, co25m=25, co30m=30, ym=7, yf=7, fp15m=6, fp20m=11, fp20b=11, up10m=11, yrm=7, ywb=7, ybl=7, onr=1, yfr=7, yfw=7, sa=4, sbm=6, sc=4)
 HX, HN = None, []
 if 'h' in fs:      # 호재 변수(2018년부터). 줄 순서는 gb_meta와 같고, 뒤에 더 있는 며칠은 빈칸
     if 'O' in TAG: HX = np.load(f'{D}/gbin/gh_X.npz')['X']; HN = json.load(open(f'{D}/gbin/gh_cols.json')); Y0 = 2013 if fs == 'h' else Y0      # 꼬리표 O: 2012-10부터의 옛 공시까지(제목과 반응만)
@@ -41,10 +41,13 @@ if set('rwf') & set(fs):      # 회사 신뢰도 r, 누가 찾는가 w, 시장 �
     if HX is not None and len(HX) < len(i): HX = np.r_[HX, np.full((len(i) - len(HX), HX.shape[1]), 255, np.uint8)]
     HX, HN = W_ if HX is None else np.c_[HX, W_], HN + N_
 GATE, EXTRA, WG = None, {}, next((float(k[1:]) for k in TAG if k[0] == 'W'), 0.)
-if 'G' in TAG or WG or tg.rstrip('X') in ('co25m', 'co30m'):      # 꼬리표 G: 좁은 호재 공시가 20거래일 안에 있는 줄만 배움, W10: 그런 줄에 무게 10배. 25·30거래일 뒤 정답도 같은 파일에
+if 'G' in TAG or WG or tg.rstrip('X') in ('co25m', 'co30m', 'sa', 'sbm', 'sc'):      # 꼬리표 G: 좁은 호재 공시가 20거래일 안에 있는 줄만 배움, W10: 그런 줄에 무게 10배. 25·30거래일 뒤 정답도 같은 파일에
     e = np.load(f'{D}/gbin/y_extra.npz'); g = np.unpackbits(np.load(f'{D}/gbin/gh_gate.npz')['g20'] if 'O' in TAG else e['gate']).astype(bool); GATE = np.zeros(len(i), bool); n = min(len(g), len(i)); GATE[:n] = g[:n]
     for k in ('co25', 'co30'): EXTRA['y_' + k] = np.r_[e[k], np.full(max(0, len(i) - len(e[k])), np.nan, np.float32)][:len(i)]
-fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw'); rng = np.random.default_rng(5)
+    if tg.rstrip('X') in ('sa', 'sbm', 'sc'):      # 짧은 급등: sa 3일 안 +10%가 -5%보다 먼저, sb +15/-10/5일 규칙의 수익, sc 3일 안에 하루 +10% 넘는 종가
+        e = np.load(f'{D}/gbin/y_sg.npz')
+        for k in ('sa', 'sb', 'sc'): q = e[k].astype(np.float32); q[q == 255] = np.nan; EXTRA['y_' + k] = np.r_[q, np.full(max(0, len(i) - len(q)), np.nan, np.float32)][:len(i)]
+fake = tg.endswith('X'); tg = tg.rstrip('X'); H = HZ[tg]; bi = tg in ('onb', 'co5b', 'fp20b', 'ywb', 'ybl', 'yfw', 'sa', 'sc'); rng = np.random.default_rng(5)
 
 
 def groups(z):
@@ -60,11 +63,12 @@ def matched(v, ok, sub=None, cut=.01):
 
 
 def target():
+    if tg in ('sa', 'sc'): return EXTRA['y_' + tg]
     if tg in ('on', 'co3dm', 'co5dm'):
         v = M['y_' + ('on' if tg == 'on' else tg[:3])].astype(np.float64); c = .1 if tg == 'on' else .2; v = np.clip(v, -c, c); return (v - pd.Series(v).groupby(i).transform('mean').values).astype(np.float32)
     if tg in ('onb', 'co5b'):
         v = M['y_' + ('on' if tg == 'onb' else 'co5')]; med = pd.Series(v).groupby(i).transform('median').values; return np.where(np.isfinite(v), (v > np.maximum(med, COST)).astype(np.float32), np.nan)
-    k = {'onm': 'on', 'idm': 'id', 'co10m': 'co10', 'co20m': 'co20', 'co25m': 'co25', 'co30m': 'co30', 'ym': 'y', 'yf': 'y', 'fp15m': 'fp15', 'fp20m': 'fp20', 'up10m': 'up10', 'fp20b': 'fp20', 'yrm': 'y', 'ywb': 'y', 'ybl': 'y', 'yfr': 'y', 'yfw': 'y', 'onr': 'on'}[tg]; v = EXTRA['y_' + k] if 'y_' + k in EXTRA else M['y_' + k]
+    k = {'onm': 'on', 'idm': 'id', 'co10m': 'co10', 'co20m': 'co20', 'co25m': 'co25', 'co30m': 'co30', 'ym': 'y', 'yf': 'y', 'fp15m': 'fp15', 'fp20m': 'fp20', 'up10m': 'up10', 'fp20b': 'fp20', 'yrm': 'y', 'ywb': 'y', 'ybl': 'y', 'yfr': 'y', 'yfw': 'y', 'onr': 'on', 'sbm': 'sb'}[tg]; v = EXTRA['y_' + k] if 'y_' + k in EXTRA else M['y_' + k]
     if tg in ('ywb', 'ybl', 'yfw'):      # 비용을 빼고 이겼는지 / 10% 넘게 잃었는지 / 실제로 사게 된 것만 이겼는지
         w = np.where(np.isfinite(v), ((v > COST) if tg != 'ybl' else (v <= -.10)).astype(np.float32), np.nan); return np.where(M['y_fill'] > 0, w, np.nan) if tg == 'yfw' else w
     if tg in ('yrm', 'onr', 'yfr'): v = v / np.clip(atr, .015, .12)      # 하루 평균 움직임으로 나눈 결과(위험을 같게 맞춘 수익)
@@ -73,7 +77,7 @@ def target():
 
 
 T = target()
-if fake and tg in ('on', 'co3dm', 'co5dm', 'onb', 'co5b', 'ywb', 'ybl', 'yfw', 'fp20b'):      # 무리 평균을 빼지 않는 정답의 가짜: 같은 날 닮은 종목끼리 섞음
+if fake and tg in ('on', 'co3dm', 'co5dm', 'onb', 'co5b', 'ywb', 'ybl', 'yfw', 'fp20b', 'sa', 'sc'):      # 무리 평균을 빼지 않는 정답의 가짜: 같은 날 닮은 종목끼리 섞음
     z = np.flatnonzero(np.isfinite(T) & ~lock & (yr >= Y0) & (GATE if 'G' in TAG else True)); G = groups(z); o1 = np.lexsort((rng.random(len(G)), G)); o0 = np.lexsort((np.arange(len(G)), G)); f = np.empty(len(G), np.float32); f[o0] = T[z][o1]; T = np.full(len(i), np.nan, np.float32); T[z] = f
 ok = np.isfinite(T) & ~lock & (yr >= Y0) & (GATE if 'G' in TAG else True); print(spec, '변수', len(use) + len(HN), '배울 행', int(ok.sum()), '평균', float(np.nanmean(T)), flush=True)
 def mat(z):
