@@ -1780,6 +1780,9 @@ def test_good_news_features():
     assert X.loc[codes[2], "h_con20"] == 0 and np.isnan(X.loc[codes[2], "hn_age"]) and X.loc[codes[3], "h_age"] == 0 and np.isnan(X.loc[codes[3], "hn_age"]) and said[codes[0]] == [["con", days[95], "1", "단일판매ㆍ공급계약체결"]]
     sat = pd.DataFrame([["20261017", codes[0], "무상증자결정", "9"]], columns=list("dct") + ["no"]); last = [d for d in days if d <= "20261016"]
     X, gate, _ = good.features(sat, last, codes, c[:len(last)]); assert gate[codes[0]] and X.loc[codes[0], "h_free1"] == 1      # 토요일 공시는 금요일 저녁 것으로
+    off = pd.DataFrame([[days[95], codes[0], "단일판매ㆍ공급계약해지", "1"], [days[95], codes[1], "주요사항보고서(자기주식취득신탁계약해지결정)", "2"], [days[95], codes[2], "단일판매ㆍ공급계약체결", "3"], [days[97], codes[2], "단일판매ㆍ공급계약해지", "4"]], columns=["d", "c", "t", "no"])
+    X, gate, said = good.features(off, days, codes, c)            # 해지 공시는 호재 조건과 화면에서 빼되, 모델이 보는 변수는 배울 때처럼 셈
+    assert list(gate) == [False, False, True, False] and [x[2] for x in said[codes[2]]] == ["3"] and codes[0] not in said and codes[1] not in said and X.loc[codes[0], "h_con5"] == 1 and X.loc[codes[2], "hn_n20"] == 2
 
 
 def test_locked_limit_up_cannot_be_bought(market):

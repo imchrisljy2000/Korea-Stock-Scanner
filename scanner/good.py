@@ -3,6 +3,7 @@
 - 2018~2026년 공시로 확인한 것: 이름난 호재(공급계약, 실적 등)를 발표 다음 날 시가에 따라 사면 남는 것이 없었습니다. 이미 값에 담기기 때문입니다.
   그래서 호재가 있는지만 보지 않고 며칠 지났는지, 발표한 날과 그 뒤에 시장보다 얼마나 올랐는지를 함께 배운 점수를 씁니다.
 - 좁은 호재(NARROW)가 20거래일 안에 있는 종목만 급등 후보가 됩니다.
+- 해지·철회·취소 공시(공급계약 해지, 자사주 신탁 해지 등)는 후보 조건과 화면에 보이는 호재에서 뺍니다(2026-12-31). 모델이 보는 h_, hn_ 변수는 배울 때와 같아야 하므로 그대로 셉니다.
 - 정정 공시는 세지 않고, 쉬는 날 나온 공시는 앞 거래일 저녁에 나온 것으로 봅니다(다음 거래일 시가 전에 알 수 있으므로).
 """
 from __future__ import annotations
@@ -22,6 +23,7 @@ NAME = dict(con="공급계약", buy="자사주 취득", free="무상증자", can
             clin="임상·기술이전", key="주요 경영사항", oth="다른 회사 지분 취득")
 OTHER = dict(own="최대주주 변경", paid="유상증자", cb="전환사채 같은 빚", rum="조회공시·풍문", mna="합병·분할", div="배당", halt="거래정지 같은 위험")      # 호재가 아닌 종류(이유를 말할 때만 씀)
 LAST, SPAN = 59, 20
+OFF = r"해지|철회|취소"                                       # 호재가 없던 일이 되거나 끝난 공시
 MONEY = re.compile(r"(\d[\d,]*조(?: [\d,]+억)?|\d[\d,]*(?:\.\d+)?억) 원")
 
 
@@ -52,7 +54,8 @@ def features(f: pd.DataFrame, days: list[str], codes: list[str], close: np.ndarr
     mid = np.array([np.nanmedian(v) if np.isfinite(v).any() else 0. for v in r])
     ex = np.nan_to_num(r - mid[:, None])
     cum = np.cumsum(ex, 0)
-    out, wide, narrow, kinds, said = {}, np.zeros((n, m)), np.zeros((n, m)), np.zeros(m), {}
+    off = x.str.contains(OFF, regex=True).to_numpy(bool)
+    out, wide, narrow, kinds, said, gate = {}, np.zeros((n, m)), np.zeros((n, m)), np.zeros(m), {}, np.zeros(m, bool)
     for name, p in KINDS.items():
         h = x.str.contains(p, regex=True).to_numpy() & keep
         z = np.zeros((n, m))
@@ -63,10 +66,11 @@ def features(f: pd.DataFrame, days: list[str], codes: list[str], close: np.ndarr
         if name in WIDE:
             wide += z > 0
             kinds += _sum(z, SPAN) > 0
-            for q in np.flatnonzero(h & (i >= n - SPAN)):
+            for q in np.flatnonzero(h & ~off & (i >= n - SPAN)):
                 said.setdefault(codes[j[q]], []).append([name, f.d.iat[q], str(f.no.iat[q]) if "no" in f else "", x.iat[q]])
         if name in NARROW:
             narrow += z > 0
+            gate[j[h & ~off & (i >= n - SPAN)]] = True
     out["h_kinds20"] = kinds
 
     def after(g, pre):
@@ -82,4 +86,4 @@ def features(f: pd.DataFrame, days: list[str], codes: list[str], close: np.ndarr
     out["hn_n20"] = _sum(narrow, SPAN)
     for v in said.values():
         v.sort(key=lambda a: a[1], reverse=True)
-    return pd.DataFrame(out, codes), pd.Series((narrow[-SPAN:] > 0).any(0), codes), said
+    return pd.DataFrame(out, codes), pd.Series(gate, codes), said
