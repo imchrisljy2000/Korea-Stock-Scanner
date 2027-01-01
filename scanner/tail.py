@@ -5,7 +5,7 @@
 - 14:37, 14:42, 14:47 세 번 모두 상위였던 종목이 갑자기 올라온 종목보다 나은지(숨은 방식 '북극성').
 종가로 장중 순위를 되살리지 않고, 그 시각까지의 값과 거래대금만 씁니다. 증권사는 지난 1년 치만 주므로 오래된 날부터 받고, 그 뒤로는 저녁마다 그날 것을 더합니다.
 
-살 수 있는 종목(거래대금 기준은 60%까지 넓힘)마다 13:31~15:30의 1분봉을 받습니다. 그날 고가나 저가가 14:36 뒤에 나온 종목은 그 전의 고가·저가를 알아야 하므로 아침 것까지 봅니다.
+살 수 있는 종목(거래대금 기준은 85%까지 넓힘)마다 13:31~15:30의 1분봉을 받습니다. 그날 고가가 14:36 뒤에 나온 종목은 그 전의 고가를 알아야 하므로 아침 것까지 봅니다.
 tail 브랜치에 날마다 한 파일(잠근 채로): c·h·l·v [종목 × 120분], am 정해 둔 시각까지의 거래대금, mh·ml 13:30까지의 고가·저가(보지 않았으면 0).
 
   python -m scanner.tail <tail 폴더>          모으기
@@ -45,8 +45,8 @@ def page(kis: Kis, code: str, day: str, at: str) -> list[dict]:
     return [x for x in r if x.get("stck_bsop_date") == day and "090000" <= x.get("stck_cntg_hour", "") <= "153000" and I(x.get("stck_prpr")) > 0]
 
 
-def one(kis: Kis, code: str, day: str, high: float, low: float, close: float) -> dict | None:
-    """한 종목 하루. high·low·close: 그날 일봉(수정주가일 수 있어 종가끼리 맞춰 봄). 없는 1분은 0."""
+def one(kis: Kis, code: str, day: str, high: float, close: float) -> dict | None:
+    """한 종목 하루. high·close: 그날 일봉(수정주가일 수 있어 종가끼리 맞춰 봄). 없는 1분은 0."""
     got = {minute(x["stck_cntg_hour"]): x for x in page(kis, code, day, "153000")}
     if not got:
         return None
@@ -62,7 +62,7 @@ def one(kis: Kis, code: str, day: str, high: float, low: float, close: float) ->
     k, edge = close / I(got[seen[-1]]["stck_prpr"]), MARK[0]
     late, early = [x for t, x in got.items() if t > edge], [x for t, x in got.items() if t <= edge]
     top, low_ = (lambda L: max((I(x["stck_hgpr"]) for x in L), default=0)), (lambda L: min((I(x["stck_lwpr"]) for x in L), default=10 ** 9))
-    need = top(late) > top(early) and top(late) * k >= high * .9995 or low_(late) < low_(early) and low_(late) * k <= low * 1.0005
+    need = top(late) > top(early) and top(late) * k >= high * .9995      # 저가가 늦게 나온 종목은 1시 반 뒤의 것과 시가로 대신함(묻는 횟수를 줄이려고)
     am_lost = out["am"][0] == 0                             # 14:35까지 한 번도 거래가 없었거나 1분봉이 120개를 넘어 잘린 종목
     if need or am_lost:
         at, more = seen[0] - 1, []
@@ -101,11 +101,11 @@ def unpack(blob: bytes) -> dict:
 
 
 def who(m: data.Market):
-    """날마다 받을 종목: 살 수 있는 종목의 조건에서 거래대금만 60%로 넓힘."""
+    """날마다 받을 종목: 살 수 있는 종목의 조건에서 거래대금만 85%로 넓힘."""
     from .strategies import exclusions, features
     f = features(m)
     ex = exclusions(m, f)
-    ex["거래대금 부족"] = f["amt20"] < config.MIN_AMOUNT20 * .6
+    ex["거래대금 부족"] = f["amt20"] < config.MIN_AMOUNT20 * .85
     return ~sum(v.fillna(True).astype(int) for v in ex.values()).astype(bool)
 
 
@@ -116,7 +116,7 @@ def run(fb: Path, budget: float = 5.2 * 3600, since: str = "2025-12-01") -> bool
         print("장중에는 받지 않습니다.")
         return True
     m = data.load(1000)
-    ok, H, L, C = who(m), m.px["High"], m.px["Low"], m.px["Close"]
+    ok, H, C = who(m), m.px["High"], m.px["Close"]
     have = {p.stem for p in (fb / "tail").glob("*.box")}
     skip = set((fb / "none.txt").read_text().split()) if (fb / "none.txt").exists() else set()      # 증권사가 주지 않는 옛날
     days = [str(d)[:10] for d in m.dates if since <= str(d)[:10] and str(d)[:10] not in ODD]
@@ -141,7 +141,7 @@ def run(fb: Path, budget: float = 5.2 * 3600, since: str = "2025-12-01") -> bool
 
         def job(c):
             try:
-                return one(kis, c, day, H.at[d, c], L.at[d, c], C.at[d, c])
+                return one(kis, c, day, H.at[d, c], C.at[d, c])
             except KisError as e:
                 q = str(e)[:60]
                 errs[q] = errs.get(q, 0) + 1

@@ -2578,9 +2578,9 @@ def test_last_two_hours_of_bars_and_rebuilt_quotes():
         def __init__(self, bars): self.b = bars
         def get(self, path, q):
             end = tail.minute(q["FID_INPUT_HOUR_1"]); asked.append(end); return dict(output2=[self.b[t] for t in range(end, max(539, end - 120), -1) if t in self.b])
-    x = tail.one(K(flat), "1", "20270105", 1100., 1000., 1000.); assert asked == [930] and x["mh"] == 0 and (x["c"] == 1000).all() and x["am"][-1] == 3900000      # 고가가 1시 반 전에 나온 종목은 한 번만 물음
-    asked.clear(); late[600] = bar(600, 1000, 1080, 990, 10, 600000); y = tail.one(K(late), "2", "20270105", 1250., 990., 1200.); assert len(asked) > 1 and y["mh"] == 1080 and y["ml"] == 990
-    gap = {t: b for t, b in flat.items() if t % 2}; z = tail.one(K(gap), "3", "20270105", 1000., 1000., 1000.)
+    x = tail.one(K(flat), "1", "20270105", 1100., 1000.); assert asked == [930] and x["mh"] == 0 and (x["c"] == 1000).all() and x["am"][-1] == 3900000      # 고가가 1시 반 전에 나온 종목은 한 번만 물음
+    asked.clear(); late[600] = bar(600, 1000, 1080, 990, 10, 600000); y = tail.one(K(late), "2", "20270105", 1250., 1200.); assert len(asked) > 1 and y["mh"] == 1080 and y["ml"] == 990
+    gap = {t: b for t, b in flat.items() if t % 2}; z = tail.one(K(gap), "3", "20270105", 1000., 1000.)
     u = tail.unpack(tail.pack("20270105", ["1", "2", "3"], [x, y, z])); assert u["codes"] == ["1", "2", "3"] and (u["c"][1] == y["c"]).all() and (u["h"][1] == y["h"]).all() and (u["l"][1] == y["l"]).all() and (u["v"][2] == z["v"]).all()
     assert (u["c"][2] == 1000).all() and len(list(T)) == u["c"].shape[1]                                 # 거래가 없던 1분은 앞 값
     days = ["2027-01-04", "2027-01-05"]; f = lambda *v: pd.DataFrame([[990.] * 4, list(v)], days, ["1", "2", "3", "4"])
