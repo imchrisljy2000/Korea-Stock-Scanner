@@ -228,6 +228,8 @@ def run(live=False, final=False):
         new = record.add(rec, result, datetime.now(export.KST), mark("overnight"))
         closes, f = us.load(), export.SITE / "us.json"
         record.nasdaq(rec, closes, json.loads(f.read_text(encoding="utf-8")) if f.exists() else None)
+        if (gone := mark("nobuy")).get("day"):                # 아침 8시 알림에서 사지 말라고 한 종목
+            record.cancel(rec, gone["day"], gone)
         record.score(rec, m)
         rec["acct"] = record.account(rec, m)
         record.alerted(rec, result)
@@ -287,6 +289,8 @@ def run(live=False, final=False):
     print("소식 모으는 중...")
     result["news"] = save_news(result, 45 if live else None)
     if mode == "close":
+        if now_().replace(tzinfo=None) < record.deadline(result["asof"]):      # 추천한 날 밤까지 나온 악재
+            record.cancel(rec, result["asof"], telegram.barred(result["news"].get("stocks") or []))
         record.noted(rec, result)
         record.save(rec)
     step("소식")
@@ -527,6 +531,7 @@ def morning():
     sold = [[x[0], S.get(x[0], x[0])] for x in late.get("rows", [])] if late.get("day") == r["asof"] else []
     if telegram.send(telegram.morning(r, us_, moved, sold, now_(), os.getenv("SITE_URL", ""), usmarket.line(usmarket.latest(), r["asof"]))):
         mark("morning", dict(day=today))
+        mark("nobuy", dict(day=r["asof"], at=now_().strftime("%Y-%m-%d %H:%M"), **telegram.barred(r["news"].get("stocks") or [])))
         print("아침 알림을 보냈습니다.")
 
 

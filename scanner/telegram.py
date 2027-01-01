@@ -66,6 +66,12 @@ def bad(news: list, c: str, k: str) -> dict | None:
     return next((x for x in news if x["c"] == c and x["d"] < 0 and (x["s"] == 2 or (k != "surge" and (x["a"] < 0 and k in LIMIT if x.get("a") is not None else True)))), None)
 
 
+def barred(news: list) -> dict:
+    """지금 소식으로 사지 말라고 해야 할 종목 전부: {lim: 주도 테마·스윙의 기준으로 {코드: 까닭}, big: 급등의 기준(큰 악재만)으로}. 실전 채점에서 '취소'로 적는 데 씁니다."""
+    codes = dict.fromkeys(x["c"] for x in news if x["d"] < 0)
+    return {f: {c: x["t"][:60] for c in codes if (x := bad(news, c, k))} for f, k in (("lim", "swing"), ("big", "surge"))}
+
+
 def _soft(news: list, c: str) -> list[dict]:
     """급등 후보에 붙일 주의 소식(앱의 '주의 소식'과 같은 기준): 크지 않은 악재 기사. 가벼운 공시(최대주주 변경 등)는 과거에 급등 후보의 성적을 낮추지 않아 뺌."""
     return [x for x in news if x["c"] == c and x["d"] < 0 and x["s"] < 2 and x.get("a") is None][:1]

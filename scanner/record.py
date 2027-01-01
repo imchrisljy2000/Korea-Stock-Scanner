@@ -19,6 +19,7 @@ KINDS = ("lead", "swing", "overnight")
 SHOWN = ("surge", *KINDS)                                   # 앱의 성적에 넣는 매매
 JUMP = ("surge", *surge.SIDE)                               # 다음 거래일 시가에 사서 목표나 손절에 먼저 닿는 쪽에 파는 것(surge0~3은 견주려고 채점만. 무엇인지는 surge.py)
 NIGHT = ("overnight", "night0", "nightc")                   # 종가에 사서 다음 날 시가에 파는 것(nightc: 알림을 못 보낸 날 종가로 고른 목록. 아무도 볼 수 없던 것이라 성적에 넣지 않음)
+OFF = "취소"                                                # 추천한 뒤 아침까지 악재가 나와 사지 말라고 알린 것. 채점하지 않음
 MARKET = ("swing", "spare", "swing0")                       # 간밤 나스닥이 크게 빠진 아침에는 지정가 대신 시가에 사는 것
 DONE = ("목표", "손절", "기간", "시가")
 
@@ -145,6 +146,18 @@ def nasdaq(rec: dict, closes: list, told: dict | None = None) -> None:
             out[d] = round((closes[q][1] / closes[q - 1][1] - 1) * 100, 2)
 
 
+def cancel(rec: dict, day: str, gone: dict) -> int:
+    """day에 추천한 것 가운데 아직 사지 않은 종목에 악재가 나왔으면 '취소'로 적습니다. gone: telegram.barred의 결과. 오버나잇은 이미 산 뒤라 해당 없음."""
+    n = 0
+    for x in rec["rows"]:
+        if x["d"] == day and x["st"] == "대기" and x["k"] not in NIGHT:
+            why = (gone.get("big" if x["k"] in JUMP else "lim") or {}).get(x["c"])
+            if why:
+                x.update(st=OFF, no=why)
+                n += 1
+    return n
+
+
 def tidy(rec: dict) -> int:
     """2026-12-31 전에 채점한 것 가운데 호가 단위에 없는 판 값을 실제로 낼 수 있는 값으로 바로잡음. 여러 번 해도 같습니다."""
     n = 0
@@ -170,7 +183,7 @@ def score(rec: dict, m: Market) -> None:
     col, day, last = {c: j for j, c in enumerate(m.px["Close"].columns)}, {d: i for i, d in enumerate(m.dates)}, len(m.dates) - 1
     for x in rec["rows"]:
         zone = x["st"] == "미체결" and x["k"] not in (*NIGHT, *JUMP) and (x.get("z") is None or (x["z"] and x["z"]["st"] == "보유"))
-        if x["st"] in DONE or (x["st"] == "미체결" and not zone) or x["c"] not in col or x["d"] not in day:
+        if x["st"] in (*DONE, OFF) or (x["st"] == "미체결" and not zone) or x["c"] not in col or x["d"] not in day:
             continue
         i, j, n = day[x["d"]], col[x["c"]], day[x["d"]] + 1
         if n > last:
@@ -347,7 +360,7 @@ def view(rec: dict, recent: int = 60) -> dict:
     for k in (*SHOWN, "spare"):
         a = [x for x in rec["rows"] if x["k"] == k]
         v = np.array([x["ret"] for x in a if x["st"] in DONE])
-        out["sum"][k] = dict(picks=len(a), wait=sum(x["st"] == "대기" for x in a), hold=sum(x["st"] == "보유" for x in a), miss=sum(x["st"] == "미체결" for x in a), n=len(v),
+        out["sum"][k] = dict(picks=len(a), wait=sum(x["st"] == "대기" for x in a), hold=sum(x["st"] == "보유" for x in a), miss=sum(x["st"] == "미체결" for x in a), cut=sum(x["st"] == OFF for x in a), n=len(v),
                              win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                              rest=sum(d >= min((x["d"] for x in a), default="9") for d in rec["days"]) - len({x["d"] for x in a}) if k == "surge" else len(rec["days"]) - len({x["d"] for x in a}))
     # 고르거나 파는 법이 바뀐 방식은 바뀌기 전과 뒤를 나눠서도 보여 줌: [지금 방식인지, 첫 추천일, 추천, 끝난 매매, 승률, 평균]

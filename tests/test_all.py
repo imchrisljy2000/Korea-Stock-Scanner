@@ -545,6 +545,18 @@ def test_live_scoring_follows_what_people_can_do():
     O[5] = nan; assert surge.result(O, O + 1, O - 1, O, 0, 1, 8, (.15, .11, 5)) == (-.10, "기간", 8) or surge.result(O, O + 1, O - 1, O, 0, 1, 8, (.15, .11, 5))[2] == 8
 
 
+def test_picks_told_not_to_buy_are_not_scored():
+    """추천한 뒤 아침까지 악재가 나와 사지 말라고 알린 종목은 취소로 적고 성적에 넣지 않습니다."""
+    N = [dict(c="A", d=-1, s=1, a=-5, t="최대주주 변경"), dict(c="B", d=-1, s=2, a=0, t="유상증자결정"), dict(c="C", d=1, s=2, a=0, t="공급계약")]
+    g = telegram.barred(N); assert set(g["lim"]) == {"A", "B"} and set(g["big"]) == {"B"}
+    row = lambda k, c, st="대기": dict(d="2026-12-16", at="", k=k, r=1, c=c, n=c, px=1000, e=1000, s=800, t=1100, st=st)
+    rec = dict(days=["2026-12-16"], rows=[row("lead", "A"), row("surge", "A"), row("surge", "B"), row("swing", "C"), row("overnight", "B"), row("swing", "B", "보유"), row("lead0", "B")])
+    assert record.cancel(rec, "2026-12-15", g) == 0 and record.cancel(rec, "2026-12-16", g) == 3
+    assert [x["st"] for x in rec["rows"]] == ["취소", "대기", "취소", "대기", "대기", "보유", "취소"] and rec["rows"][0]["no"] == "최대주주 변경"
+    record.score(rec, zone_market([1000, 990])); assert rec["rows"][0]["st"] == "취소" and "b" not in rec["rows"][0]
+    v = record.view(rec); assert v["sum"]["lead"]["cut"] == 1 and v["sum"]["lead"]["miss"] == 0 and v["sum"]["surge"]["cut"] == 1 and not [x for x in v["deals"] if x[1] == "lead"]
+
+
 def test_one_account_for_all_methods():
     m = zone_market([10000, 10000, 10500, 11000]); base = dict(at="", c="A", n="A", px=10000, r=1, s=8000, t=11000, e=10000)
     rec = dict(days=["2026-12-16"], rows=[base | dict(d="2026-12-16", k="lead", b=10000, x=11000, xd="2026-12-18", ret=.0957, st="목표"), base | dict(d="2026-12-16", k="swing", b=10000, x=11000, xd="2026-12-18", ret=.0957, st="목표")])
@@ -871,6 +883,7 @@ def test_events_before_the_next_open(tmp_path):
     r = dict(gate=dict(overnight=["111111", "222222"], swing=["111111"]), themes=[["HBM", ["111111"]], ["화장품", ["222222"]]])
     e = events.upcoming(r, datetime(2026, 12, 17, 14, 50), f)
     assert [(x["n"], x["c"]) for x in e] == [("마이크론 실적", ["111111"])]
+    assert events.next_open(datetime(2027, 1, 1, 16)) == events.next_open(datetime(2027, 1, 4, 9, 30)) == datetime(2027, 1, 4, 10) and events.next_open(datetime(2027, 1, 4, 10)) == datetime(2027, 1, 5, 9)      # 10시에 여는 날
     assert events.next_open(datetime(2026, 12, 18, 16)) == datetime(2026, 12, 21, 9)
     assert events.upcoming(r, datetime(2026, 12, 17, 14, 50), tmp_path / "x") == []
     f.write_text(json.dumps(dict(events=[dict(at=a, n=a, g="semi", w=w) for a, w in (("2026-12-18 06:00", 2), ("2026-12-22 06:00", 2), ("2026-12-22 07:00", 1), ("2027-01-20 06:00", 2))])))
@@ -913,7 +926,7 @@ def test_event_calendar_parsing():
     assert events.kst("2026-12-17", "16:00") == "2026-12-18 06:00" and events.kst("2026-07-22", "16:00") == "2026-07-23 05:00"
     e = events.earnings([dict(symbol="MU", time="time-after-hours"), dict(symbol="TSM", time="time-pre-market"), dict(symbol="ZZZ")], "2026-12-17")
     assert [(x["n"], x["at"]) for x in e] == [("마이크론 실적 발표", "2026-12-18 06:00"), ("TSMC 실적 발표", "2026-12-17 21:00")]
-    p = "<h4>2027 FOMC Meetings</h4><b>January</b> <i>26-27</i> <b>March</b> 16-17* <b>April</b> 27-28 released May 5, 2027 <h4>2026 FOMC Meetings</h4> January 27-28 Statement: (Released February 18, 2026) April/May 30-1"
+    p = "<h4>2027 FOMC Meetings</h4><b>January</b> <i>26-27</i> <b>March</b> 16-17* <b>April</b> 27-28 released May 5, 2027 January 25-26, 2028 <h4>2026 FOMC Meetings</h4> January 27-28 Statement: (Released February 18, 2026) April/May 30-1"
     assert [x["at"] for x in events.fomc(p)] == ["2027-01-28 04:00", "2027-03-18 03:00", "2027-04-29 03:00", "2026-01-29 04:00", "2026-05-02 03:00"]
     assert all(x["g"] == "all" or x["g"] in events.GROUPS for x in events.known()) and {f[1] for f in events.FIRMS.values()} <= set(events.GROUPS)
 

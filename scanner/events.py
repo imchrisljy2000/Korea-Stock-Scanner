@@ -17,7 +17,7 @@ from . import config
 from .data import CACHE
 
 HERE = Path(__file__).resolve().parent
-FILE, NY, KR = CACHE / "events.json", ZoneInfo("America/New_York"), ZoneInfo("Asia/Seoul")
+FILE, NY, KR = CACHE / "events2.json", ZoneInfo("America/New_York"), ZoneInfo("Asia/Seoul")
 _g = lambda theme, work=None: (re.compile(theme), re.compile(work, re.I) if work else None)
 GROUPS = {"semi": _g(r"반도체|HBM|CXL|3D낸드|SSD", r"반도체|메모리|프로브|웨이퍼|Probe"),                      # 테마 이름, 하는 일
           "ev": _g(r"2차전지|전기차|자율주행|테슬라"), "apple": _g(r"아이폰|애플"),
@@ -52,8 +52,10 @@ def fomc(page: str) -> list[dict]:
     t, out = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page)), []
     parts = re.split(r"(20\d\d) FOMC Meetings", t)
     for y, body in zip(parts[1::2], parts[2::2]):
-        for m, m2, d in re.findall(r"\b(" + "|".join(MONTHS) + r")(?:/([A-Z][a-z]+))? \d{1,2} ?- ?(\d{1,2})\*?(?! ?, ?\d{4})", body):
+        for m, m2, d in re.findall(r"\b(" + "|".join(MONTHS) + r")(?:/([A-Z][a-z]+))? \d{1,2} ?- ?(\d{1,2})(?!\d)\*?(?! ?,? ?\d{4})", body):      # 뒤에 해가 적힌 것(다음 해 첫 회의 안내 등)은 이 해의 회의가 아님
             k = next((v for n, v in MONTHS.items() if m2 and n.startswith(m2[:3])), MONTHS[m])
+            if date(int(y), k, int(d)).weekday() > 4:          # 결정은 늘 평일에 나옴. 주말이면 잘못 읽은 것
+                continue
             out.append(dict(at=kst(f"{y}-{k:02d}-{int(d):02d}", "14:00"), n="미국 연준 금리 결정", g="all", w=1))
     return out
 
@@ -96,10 +98,10 @@ def known(path: Path | None = None) -> list[dict]:
 
 
 def next_open(now: datetime) -> datetime:
-    d = now.replace(hour=9, minute=0, second=0, microsecond=0)
-    while d <= now or d.weekday() > 4 or d.strftime("%Y-%m-%d") in config.HOLIDAYS:
+    d, late = now.replace(hour=9, minute=0, second=0, microsecond=0), lambda x: x + timedelta(minutes=config.late(x.strftime("%Y-%m-%d")))
+    while late(d) <= now or d.weekday() > 4 or d.strftime("%Y-%m-%d") in config.HOLIDAYS:
         d += timedelta(1)
-    return d
+    return late(d)
 
 
 def _works() -> dict:
