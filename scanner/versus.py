@@ -6,6 +6,7 @@
 - 우연 거르기: 이어진 날은 서로 닮아 있어 열흘(장기는 40일)씩 묶고, 묶음의 부호를 뒤섞었을 때 이만한 차이가 나오는 확률을 봅니다.
   한꺼번에 여러 방식을 견주면 하나쯤은 우연히 좋아 보이므로, 견주는 수만큼 엄하게 봅니다(Holm).
 - 판정은 미리 정한 날에만: 날마다 들여다보다 좋을 때 멈추지 않으려는 것입니다. 그 전에는 '모으는 중'.
+결과는 flows 브랜치의 shadow/versus.json에 적고, 앱은 성적 탭의 '시험 중인 방식' 칸에 그대로 보여 줍니다(view). 코드와 이름은 scanner/names.py.
 
   python -m scanner.versus <flows 폴더> <record 폴더>
 """
@@ -14,26 +15,29 @@ from __future__ import annotations
 import itertools
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 
-from . import config, data, risk, surge
+from . import config, data, names, risk, surge
 
 FIRST = "2026-12-28"                                        # 화면의 방식이 지금 꼴이 된 날(급등은 아래에서 따로)
 SURE, COST = .10, config.ROUND_TRIP                         # 우연일 확률의 기준
 HOW = {"급등": ("jump", 10, 60), "주도·스윙": ("five", 10, 60), "오버나잇": ("night", 10, 60), "장기": ("month", 40, 120)}      # 파는 규칙, 묶는 날 수, 판정에 필요한 가장 적은 날
 # 두 달(30일)이면 묶음이 서넛뿐이라 차이가 아무리 커도 우연이 아니라고 할 수 없습니다. 그래서 1월 26일과 2월 24일은 중간 점검으로만 보고, 반년이 쌓이는 날 판정합니다.
 HALF, YEAR = "2027-06-30", "2027-12-30"
-# (코드, 이름, 갈래, 자료, 견줄 화면 방식, 그 자료, 판정하는 날)
-ARENA = [("SG-01", "번개", "급등", "s:surge", "불꽃", "r:surge", HALF), ("SG-02", "촛불", "급등", "s:good", "불꽃", "r:surge", HALF),
-         ("SG-03", "불씨", "급등", "r:surge0", "불꽃", "r:surge", HALF), ("SG-04", "횃불", "급등", "r:surge2", "불꽃", "r:surge", HALF),
-         ("SG-05", "등불", "급등", "r:surge1", "불꽃", "r:surge", HALF), ("SG-07", "봉화", "급등", "r:surge3", "불꽃", "r:surge", HALF),
-         ("TH-01", "길잡이", "주도·스윙", "r:lead0", "선봉", "r:lead", HALF), ("SW-02", "기대주", "주도·스윙", "s:try.order.new", "용수철", "r:swing", HALF),
-         ("SW-03", "새벽닭", "주도·스윙", "p:08:58", "용수철", "r:swing", HALF), ("SW-04", "장부", "주도·스윙", "s:try.trade.swing", "용수철", "r:swing", HALF),
-         ("SW-05", "그물", "주도·스윙", "s:try.safe.pick", "용수철", "r:swing", HALF), ("SW-06", "맞수", "주도·스윙", "s:try.outcome.new.swing", "용수철", "r:swing", HALF),
-         ("SW-07", "팽이", "주도·스윙", "r:swing0", "쉬기", "", HALF), ("ON-01", "그믐달", "오버나잇", "r:night0", "보름달", "r:overnight", HALF),
-         ("ON-03", "북극성", "오버나잇", "l:last10", "보름달", "l:now", HALF), ("LT-02", "소나무", "장기", "t:alt", "느티나무", "t:slot", YEAR)]
+# (방식, 갈래, 자료, 견줄 화면 방식(없으면 쉬는 것), 그 자료, 판정하는 날)
+ARENA = [("last10", "오버나잇", "l:last10", "overnight", "l:now", HALF), ("night0", "오버나잇", "r:night0", "overnight", "r:overnight", HALF),
+         ("pine", "장기", "t:alt", "long", "t:slot", YEAR),
+         ("surge3", "급등", "r:surge3", "surge", "r:surge", HALF), ("surge2", "급등", "r:surge2", "surge", "r:surge", HALF),
+         ("surge1", "급등", "r:surge1", "surge", "r:surge", HALF), ("surge0", "급등", "r:surge0", "surge", "r:surge", HALF),
+         ("shadow.surge", "급등", "s:surge", "surge", "r:surge", HALF), ("shadow.good", "급등", "s:good", "surge", "r:surge", HALF),
+         ("lead0", "주도·스윙", "r:lead0", "lead", "r:lead", HALF),
+         ("try.outcome", "주도·스윙", "s:try.outcome.new.swing", "swing", "r:swing", HALF), ("try.trade", "주도·스윙", "s:try.trade.swing", "swing", "r:swing", HALF),
+         ("try.order", "주도·스윙", "s:try.order.new", "swing", "r:swing", HALF), ("pre", "주도·스윙", "p:08:58", "swing", "r:swing", HALF),
+         ("try.safe", "주도·스윙", "s:try.safe.pick", "swing", "r:swing", HALF), ("swing0", "주도·스윙", "r:swing0", "", "", HALF)]
+T90 = (6.314, 2.920, 2.353, 2.132, 2.015, 1.943, 1.895, 1.860, 1.833, 1.812)      # 자유도 1~10에서 90% 범위의 폭
 
 
 class Prices:
@@ -96,12 +100,16 @@ def chance(v: np.ndarray, at: np.ndarray, size: int, rounds: int = 20000) -> flo
     return hit / len(sign) if every else (hit + 1) / (rounds + 1)
 
 
-def span(v: np.ndarray, at: np.ndarray, size: int, rounds: int = 5000) -> list[float]:
-    """평균의 90% 범위: 묶음을 다시 뽑아 봄."""
-    u, w = np.unique(at // size, return_inverse=True)
-    s, n = np.bincount(w, v), np.bincount(w)
-    k = np.random.default_rng(0).integers(0, len(u), (rounds, len(u)))
-    return [float(x) for x in np.quantile(s[k].sum(1) / n[k].sum(1), (.05, .95))]
+def span(v: np.ndarray, at: np.ndarray, size: int) -> list[float | None]:
+    """평균의 90% 범위: 묶음끼리 얼마나 다른지로 잼. 묶음이 적을수록 넓어지고(t 분포), 하나뿐이면 잴 수 없어 빈칸."""
+    _, w = np.unique(at // size, return_inverse=True)
+    s, n, m = np.bincount(w, v), np.bincount(w), v.mean()
+    f = len(n) - 1
+    if not f:
+        return [None, None]
+    t = T90[f - 1] if f <= len(T90) else 1.6449 + 1.5238 / f + 1.4203 / f ** 2
+    r = t * np.sqrt((f + 1) / f * ((s - m * n) ** 2).sum()) / n.sum()
+    return [round(float(m - r), 5), round(float(m + r), 5)]
 
 
 def duel(P: Prices, new: dict, old: dict | None, how: str, size: int) -> dict:
@@ -128,7 +136,7 @@ def duel(P: Prices, new: dict, old: dict | None, how: str, size: int) -> dict:
         at, v = np.array([r[0] for r in rows]), np.array([r[1] for r in rows])
         at = np.searchsorted(np.unique(at), at)             # 추천한 날만 이어 세어 묶음
         lo, hi = span(v, at, size)
-        out |= dict(a=round(float(np.mean(A)), 5), b=round(float(np.mean(B)), 5) if B else 0., diff=round(float(v.mean()), 5), lo=round(lo, 5), hi=round(hi, 5), p=round(chance(v, at, size), 5))
+        out |= dict(a=round(float(np.mean(A)), 5), b=round(float(np.mean(B)), 5) if B else 0., diff=round(float(v.mean()), 5), lo=lo, hi=hi, p=round(chance(v, at, size), 5))
     return out
 
 
@@ -143,11 +151,11 @@ def holm(p: list[float]) -> list[float]:
 
 def table(m: data.Market, rec: dict, days: dict, pre: dict, last: dict, pine: dict) -> dict:
     P, rows = Prices(m), []
-    for code, name, arena, a, foe, b, when in ARENA:
+    for key, arena, a, foe, b, when in ARENA:
         how, size, _ = HOW[arena]
         get = lambda s: lists(s, rec, days, pre, last, pine)
         x, y = get(a), get(b) if b else None
-        rows.append(dict(code=code, name=name, kind=arena, foe=foe, judge=when, made=len(x)) | duel(P, x, y, how, size))
+        rows.append(dict(k=key, code=names.code(key), name=names.name(key), kind=arena, foe=foe, judge=when, made=len(x)) | duel(P, x, y, how, size))
     for when in {r["judge"] for r in rows}:                 # 같은 날 판정하는 방식들을 한 무리로
         g = [r for r in rows if r["judge"] == when]
         for r, q in zip(g, holm([r["p"] for r in g])):
@@ -171,8 +179,28 @@ def run(fb: Path, rb: Path) -> dict:
         f.write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
         print("올림", "됨" if push(fb, f"방식 겨루기 {t['asof']}") else "실패")
     for r in t["rows"]:
-        print(f"  {r['code']} {r['name']}: {r['days']}일(같은 종목 {r['same']}일)" + (f", 한 건 평균 {r['a']:+.2%} 대 {r['b']:+.2%}, 하루 차이 {r['diff']:+.2%}({r['lo']:+.2%}~{r['hi']:+.2%}), 우연일 확률 {r['p']:.2f}→{r['q']:.2f}" if r["days"] else "") + f", {r['now']}(판정 {r['judge']})")
+        wide = "" if r["lo"] is None else f"({r['lo']:+.2%}~{r['hi']:+.2%})"
+        print(f"  {r['code']} {r['name']}: {r['days']}일(같은 종목 {r['same']}일)" + (f", 한 건 평균 {r['a']:+.2%} 대 {r['b']:+.2%}, 하루 차이 {r['diff']:+.2%}{wide}, 우연일 확률 {r['p']:.2f}→{r['q']:.2f}" if r["days"] else "") + f", {r['now']}(판정 {r['judge']})")
     return t
+
+
+def view(asof: str) -> dict:
+    """성적 탭의 '시험 중인 방식' 칸에 넣을 것. 밤마다 적어 둔 것을 받아 이름과 설명을 붙임. 받지 못하거나 열흘 넘게 새로 세지 못했으면 빈 값: 칸을 숨깁니다."""
+    from .shadow import pull
+    f = data.CACHE / "reads" / "versus.json"
+    try:
+        if not pull("shadow/versus.json", f):
+            return {}
+        t = json.loads(f.read_text(encoding="utf-8"))
+        if (date.fromisoformat(asof) - date.fromisoformat(t["asof"])).days > 10:
+            return {}
+        rows = [{k: r[k] for k in ("kind", "days", "same", "a", "b", "diff", "lo", "hi", "now", "judge")}
+                | dict(c=names.code(r["k"]), n=names.name(r["k"]), sp=names.spell(r["k"]), one=names.DOES[r["k"]], why=names.ALL[r["k"]][2], foe=names.name(r["foe"]) if r["foe"] else "쉬기", fc=names.code(r["foe"]) if r["foe"] else "")
+                for r in t["rows"] if r.get("k") in names.DOES]
+        return dict(asof=t["asof"], rows=rows) if rows else {}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:          # requests의 오류도 OSError
+        print("  시험 중인 방식을 받지 못했습니다:", type(e).__name__)
+        return {}
 
 
 if __name__ == "__main__":

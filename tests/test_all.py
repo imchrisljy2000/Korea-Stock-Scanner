@@ -2542,7 +2542,7 @@ def test_side_notes_never_stop_the_scan(monkeypatch, tmp_path):
 
 
 def test_hidden_ledger_without_issue_slot(monkeypatch, tmp_path):
-    """소나무: 느티나무의 장부를 물려받아 이슈 자리만 점수 1위로 바꾸고, 그 뒤로는 이슈 없이 같은 규칙으로. 느티나무의 상태는 건드리지 않습니다."""
+    """이슈 자리를 뺀 장부: 장기 칸의 장부를 물려받아 이슈 자리만 점수 1위로 바꾸고, 그 뒤로는 이슈 없이 같은 규칙으로. 장기 칸의 상태는 건드리지 않습니다."""
     from types import SimpleNamespace
     from scanner import pine
     w = long_world(tmp_path, monkeypatch); a, d = w.codes, w.days
@@ -2557,7 +2557,7 @@ def test_hidden_ledger_without_issue_slot(monkeypatch, tmp_path):
     assert abs(s["book"]["hold"][s["swap"][1]] - main["book"]["hold"][a[60]]) < 1e-12 and s["picked"] == main["picked"]
     assert w.info.Industry[s["swap"][1]] not in {w.info.Industry[c] for c, p in main["pos"].items() if p["g"] == "mid" and c != a[60]}      # 업종 제한도 그대로
     x = longterm.LAST; got = longterm.choose(x["b"], x["hot"], x["ev"], x["mem"]); one = s["rows"][0]; assert one[1] == a[60] and one[3] == "행사" and one[2] not in [y["c"] for y in got]
-    w.c.loc[d[203]:, a[60]] *= .85; w.o.loc[d[204]:, a[60]] *= .85                                      # 이슈 종목만 15% 빠지면 느티나무만 나빠짐
+    w.c.loc[d[203]:, a[60]] *= .85; w.o.loc[d[204]:, a[60]] *= .85                                      # 이슈 종목만 15% 빠지면 장기 칸만 나빠짐
     w.run(202); pine.update(m(202), quiet); w.run(204); s = pine.update(m(204), quiet); n = [x[0] for x in s["nav"]]; assert n == [d[200], d[201], d[203]]
     assert s["nav"][-1][1] - s["nav"][-1][2] > .02 and len(s["rows"]) == 3 and pine.update(m(204), quiet)["nav"] == s["nav"]      # 같은 날 다시 불러도 한 번만
     w.run(221); s = pine.update(m(221), quiet); assert s["picked"] == d[220] and not any(p.get("why") or p.get("ev") for p in s["pos"].values()) and len(s["pos"]) == 6
@@ -2593,6 +2593,23 @@ def test_last_two_hours_of_bars_and_rebuilt_quotes():
     assert last10.steady(new, .75) == (["a", "b"], 0) and last10.steady(new, .85) == (["a"], 0)          # 3위가 기준을 못 넘으면 그대로, 추천이 하나면 그대로
 
 
+def test_codes_say_what_each_method_does(tmp_path, monkeypatch):
+    """코드 세 마디(칸, 하는 일, 거래일)에 모두 뜻이 있고, 코드와 이름이 겹치지 않으며, 앱에 나갈 때 설명까지 붙습니다."""
+    from scanner import names, shadow, versus
+    codes, called = [v[0] for v in names.ALL.values()], [v[1] for v in names.ALL.values()]
+    assert len(set(codes)) == len(codes) == len(set(called)) == 34 and all(re.fullmatch(r"[A-Z]{2}-[A-Z0-9]{4}-\d\d", c) for c in codes)
+    assert {c[:2] for c in codes} == set(names.BOX) and {c[3:7] for c in codes} == set(names.WORD) and names.spell("surge") == [["SG", "급등"], ["NEWS", "호재 나온 종목"], ["05", "5거래일"]] and names.spell("mood")[2] == ["00", "지금 상태"]
+    assert {x[0] for x in versus.ARENA} == set(names.DOES) and {x[3] for x in versus.ARENA} - {""} <= set(names.ALL)
+    row = dict(k="last10", code="옛 코드", name="옛 이름", kind="오버나잇", foe="overnight", judge=versus.HALF, days=3, same=1, a=.01, b=.0, diff=.01, lo=None, hi=None, p=1., q=1., now="모으는 중", made=3)
+    monkeypatch.setattr(data, "CACHE", tmp_path)
+    def pull(name, to):
+        to.parent.mkdir(parents=True, exist_ok=True); to.write_text(json.dumps(dict(asof="2027-01-08", rows=[row, row | dict(k="모르는 것")])), encoding="utf-8"); return True
+    monkeypatch.setattr(shadow, "pull", pull); x = versus.view("2027-01-11")
+    assert len(x["rows"]) == 1 and (x["rows"][0]["c"], x["rows"][0]["n"], x["rows"][0]["foe"], x["rows"][0]["fc"]) == ("ON-STAY-01", "드루바", "셀레네", "ON-SURE-01") and "p" not in x["rows"][0]
+    assert versus.view("2027-01-25") == {}                                                               # 열흘 넘게 새로 세지 못했으면 칸을 숨김
+    monkeypatch.setattr(shadow, "pull", lambda *a: False); assert versus.view("2027-01-11") == {}
+
+
 def test_hidden_methods_are_compared_fairly():
     """같은 날, 같은 수, 같은 파는 규칙으로만 견주고, 여러 방식을 한꺼번에 볼 때는 더 엄하게, 정해 둔 날에만 판정합니다."""
     from types import SimpleNamespace
@@ -2608,7 +2625,9 @@ def test_hidden_methods_are_compared_fairly():
     v = np.array([.05] * 30); assert versus.chance(v, np.arange(30), 10) == .25                           # 묶음이 셋이면 아무리 좋아도 우연일 수 있음
     assert versus.holm([.01, .04, .03]) == [.03, .06, .06] and versus.holm([.5, .9]) == [1., 1.]
     rows = [dict(d=d, k=k, r=i, c=c, by=2) for d in days if d >= versus.FIRST for k, cs in (("lead", ["b1", "b2"]), ("lead0", ["g1", "g2"])) for i, c in enumerate(cs, 1)]
-    t = {x["code"]: x for x in versus.table(m, dict(rows=rows), {}, {}, {}, {})["rows"]}; assert days[-1] >= versus.HALF and t["TH-01"]["now"] == "앞섬" and t["TH-01"]["q"] > t["TH-01"]["p"] and t["SG-03"]["now"] == "날이 모자람" and t["LT-02"]["now"] == "모으는 중"
+    t = {x["k"]: x for x in versus.table(m, dict(rows=rows), {}, {}, {}, {})["rows"]}; assert days[-1] >= versus.HALF and t["lead0"]["now"] == "앞섬" and t["lead0"]["q"] > t["lead0"]["p"] and t["surge0"]["now"] == "날이 모자람" and t["pine"]["now"] == "모으는 중"
     early = SimpleNamespace(dates=days[:100], px={k: v.iloc[:100] for k, v in m.px.items()}); assert all(x["now"] == "모으는 중" for x in versus.table(early, dict(rows=rows), {}, {}, {}, {})["rows"])
+    v, at = np.r_[np.zeros(10), np.full(10, .01), np.full(10, .02)], np.arange(30)
+    assert versus.span(v[:10], at[:10], 10) == [None, None] and np.allclose(versus.span(v, at, 10), [.01 - 2.920 * .01 / 3 ** .5, .01 + 2.920 * .01 / 3 ** .5], atol=2e-5)      # 묶음 하나로는 폭을 잴 수 없고, 적을수록 넓게
     last = {days[30]: dict(pick=["g1"], now=["b1", "b2"])}; assert versus.lists("l:last10", {}, {}, {}, last, {}) == {days[30]: ["g1"]} and versus.lists("l:now", {}, {}, {}, last, {})[days[30]] == ["b1", "b2"]
     assert versus.lists("t:alt", {}, {}, {}, {}, dict(rows=[["d", "이슈", "점수", "뉴스", ""]])) == {"d": ["점수"]} and versus.lists("s:try.safe.pick", {}, {days[30]: {"try": {"safe": {"pick": ["a"]}}}}, {}, {}, {}) == {days[30]: ["a"]}
