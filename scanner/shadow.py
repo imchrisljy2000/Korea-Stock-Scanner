@@ -582,6 +582,14 @@ def run(fb: Path, site: Path) -> None:
         print("매매 결과로 배운 순위 2:", {k: x["swing"][:2] + x["lead"][:3] for k, x in rec["try"]["outcome"].items()})
     except Exception as e:
         print("매매 결과로 배운 순위 2를 만들지 못함:", type(e).__name__, str(e)[:120])
+    try:                                                 # 이슈에 든 테마의 종목 전부: 이슈 자리 하나보다 훨씬 많은 종목으로 이슈의 힘을 나중에 견줌
+        from . import longterm
+        nf = site / "news.json"
+        iss = longterm.issues(D["asof"], json.loads(nf.read_text(encoding="utf-8")) if nf.exists() else None)
+        rec["try"]["hot"] = dict(why=iss, codes=sorted(longterm.issue_map(D["themes"], iss)))
+        print("이슈 테마:", ", ".join(iss), len(rec["try"]["hot"]["codes"]), "종목")
+    except Exception as e:
+        print("이슈 테마를 적지 못함:", type(e).__name__, str(e)[:120])
     if check:
         out = root / "check.json"
     s.round(5).to_csv(out.with_suffix(".csv.gz"), index=False)

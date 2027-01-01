@@ -27,7 +27,11 @@ jobs:
           URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git clone -q --depth 1 -b data "$URL" "$RUNNER_TEMP/d"
           git clone -q --depth 1 -b flows "$URL" "$RUNNER_TEMP/f"
+          git clone -q --depth 1 -b record "$URL" "$RUNNER_TEMP/r"
       - run: python -u -m scanner.shadow "$RUNNER_TEMP/f" "$RUNNER_TEMP/d"
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           SHADOW_CHECK: ${{ github.event.inputs.check }}
+      - name: 숨은 방식과 화면 방식 겨루기(기록만)
+        if: always() && !cancelled()
+        run: python -u -m scanner.versus "$RUNNER_TEMP/f" "$RUNNER_TEMP/r"

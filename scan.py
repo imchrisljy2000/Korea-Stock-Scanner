@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, model, mood, news, night, odds, pace, record, risk, surge, telegram, themes, trust, us, usmarket, years
+from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, model, mood, news, night, odds, pace, pine, record, risk, surge, telegram, themes, trust, us, usmarket, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -266,6 +266,10 @@ def run(live=False, final=False):
         except (KeyError, ValueError, IndexError) as e:                 # 장기 칸이 실패해도 나머지 추천은 그대로 게시
             print("  장기 칸을 계산하지 못했습니다:", type(e).__name__, e)
             result["long"] = longterm.read()
+        try:                                                  # 이슈 자리를 뺀 숨은 장부(기록만). 실패해도 장기 칸은 그대로
+            pine.update(m)
+        except Exception as e:
+            print("  소나무를 계산하지 못했습니다:", type(e).__name__, str(e)[:80])
         if os.getenv("TELEGRAM_TOKEN"):                       # 장 마감 뒤 확정 스캔은 바로 알림. 밤 스캔은 --send 단계에서
             send_long(result)
     result["read"] = reads(result)

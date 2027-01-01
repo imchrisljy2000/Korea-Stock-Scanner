@@ -24,6 +24,7 @@ from . import cells, config
 from .data import CACHE
 
 FILE = CACHE / "marks" / "long2.json"
+LAST: dict = {}                                             # 마지막 계산에 쓴 것(숨은 장부 pine.py가 읽음)
 VER = 7                                                     # 고르는 기준이 바뀌면 올림(바뀐 첫날 다시 고름). 7: 4주마다 새로 배운 점수로 다시 고르기
 # 투자 성향을 나중에 넣을 때: 성향마다 아래 값을 하나씩 더하고(검증한 값만), 성향마다 상태 파일과 알림 방을 따로 두면 됩니다.
 PROFILES = {"기본": dict(core=dict(n=2, w=.15, top=31), act=dict(n=4, w=.175, min_cap=3e11), cap=.20, every=20)}
@@ -649,7 +650,10 @@ def update(m, fin: dict, themes: list, hist: pd.DataFrame | None = None, log=pri
         keep = {*state["pos"], *(x for x, _ in state["plan"]["sell"])}
         state["left"] = {k: v for k, v in state.get("left", {}).items() if k in keep and isinstance(v, dict)}
         state.update(day=day, up=up, change=change)
-    v = state["view"] = view(b, state, up, gap, m.info, themes, change, hot, iss, choose(b, hot, ev if ev and ev["out"] != state.get("evdone") else None, mem) if ready else None)
+    now = choose(b, hot, ev if ev and ev["out"] != state.get("evdone") else None, mem) if ready else None      # 오늘 다시 고른다면
+    LAST.clear()
+    LAST.update(b=b, day=day, state=state, etfs=etfs, up=up, ready=ready, hot=hot, ev=ev, mem=mem)
+    v = state["view"] = view(b, state, up, gap, m.info, themes, change, hot, iss, now)
     v["new"] = bool(change["bought"] or change["sold"] or change.get("trim"))
     ed = earn_next([x["c"] for x in v["pos"]], day)
     for x in v["pos"]:

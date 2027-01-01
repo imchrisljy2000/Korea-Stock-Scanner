@@ -33,6 +33,7 @@ jobs:
           if [ "$code" = 0 ]; then
             git clone -q --depth 1 -b record "$URL" "$RUNNER_TEMP/rec" && cp "$RUNNER_TEMP/rec/record.json" cache/record.json
             if [ -f "$RUNNER_TEMP/rec/long.json" ]; then mkdir -p cache/marks && cp "$RUNNER_TEMP/rec/long.json" cache/marks/long2.json; fi    # 장기 칸 상태와 실전 기록
+            if [ -f "$RUNNER_TEMP/rec/pine.json" ]; then mkdir -p cache/marks && cp "$RUNNER_TEMP/rec/pine.json" cache/marks/pine.json; fi     # 이슈 자리를 뺀 숨은 장부
             if [ -f "$RUNNER_TEMP/rec/mood.json" ]; then mkdir -p cache/marks && cp "$RUNNER_TEMP/rec/mood.json" cache/marks/mood.json; fi     # 투심 눈금과 예보 기록
           elif [ "$code" = 2 ]; then
             mkdir -p "$RUNNER_TEMP/rec" && git init -q -b record "$RUNNER_TEMP/rec" && git -C "$RUNNER_TEMP/rec" remote add origin "$URL"
@@ -53,6 +54,7 @@ jobs:
         run: |
           cp cache/record.json "$RUNNER_TEMP/rec/record.json"
           if [ -f cache/marks/long2.json ]; then cp cache/marks/long2.json "$RUNNER_TEMP/rec/long.json"; fi
+          if [ -f cache/marks/pine.json ]; then cp cache/marks/pine.json "$RUNNER_TEMP/rec/pine.json"; fi
           if [ -f cache/marks/mood.json ]; then cp cache/marks/mood.json "$RUNNER_TEMP/rec/mood.json"; fi
           cd "$RUNNER_TEMP/rec" && git add -A
           git diff --cached --quiet && exit 0

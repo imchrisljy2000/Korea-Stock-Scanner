@@ -35,6 +35,15 @@ jobs:
         env:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - name: 오버나잇의 마지막 10분 순위 적기(기록만)
+        if: github.event.inputs.mode != 'probe'
+        run: |
+          git clone -q --depth 1 -b flows "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/g"
+          python -u -m scanner.last10 "$RUNNER_TEMP/f" "$RUNNER_TEMP/g"
+        env:
+          TOKEN: ${{ github.token }}
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
       - id: tokch
         if: always()
         run: if sha1sum cache/kis_token.bin 2>/dev/null | cmp -s - "$RUNNER_TEMP/tok0"; then echo new=0 >> "$GITHUB_OUTPUT"; else echo new=1 >> "$GITHUB_OUTPUT"; fi

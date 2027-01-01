@@ -2539,3 +2539,76 @@ def test_side_notes_never_stop_the_scan(monkeypatch, tmp_path):
     k = kis.Kis("a", "b"); D = [str(d.date()).replace("-", "") for d in pd.bdate_range("2026-06-01", "2026-12-24")][::-1]
     def get(path, q): assert path in kis.ALLOWED; L = [d for d in D if q["FID_INPUT_DATE_1"] <= d <= q["FID_INPUT_DATE_2"]][:50]; return dict(output2=[dict(stck_bsop_date=d, bstp_nmix_prpr=str(float(d[4:]))) for d in L])
     monkeypatch.setattr(k, "get", get); g = k.kospi200("2026-12-24"); assert len(g) == 100 and max(g) == "2026-12-24" and g["2026-12-24"] == 1224. and list(g) == [f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in D[:100]]
+
+
+def test_hidden_ledger_without_issue_slot(monkeypatch, tmp_path):
+    """소나무: 느티나무의 장부를 물려받아 이슈 자리만 점수 1위로 바꾸고, 그 뒤로는 이슈 없이 같은 규칙으로. 느티나무의 상태는 건드리지 않습니다."""
+    from types import SimpleNamespace
+    from scanner import pine
+    w = long_world(tmp_path, monkeypatch); a, d = w.codes, w.days
+    monkeypatch.setattr(pine, "FILE", tmp_path / "pine.json"); monkeypatch.setattr(config, "PINE_FROM", d[200])
+    monkeypatch.setattr(longterm, "play", lambda day: dict(name="CES", keys=["로봇"], out=d[208], why="CES(1/6) 앞두고") if day < d[208] else None)
+    m = lambda n: SimpleNamespace(dates=d[:n], info=w.info, px={"Close": w.c.iloc[:n], "Open": w.o.iloc[:n]})
+    quiet = lambda *x: None
+    w.run(200); assert pine.update(m(200), quiet) is None and not pine.FILE.exists()                    # 시작하는 날 전
+    w.run(201); before = longterm.FILE.read_text(); s = pine.update(m(201), quiet); assert longterm.FILE.read_text() == before
+    main = json.loads(before); rest = {c for c in main["pos"] if c != a[60]}
+    assert s["swap"][0] == a[60] and s["swap"][1] not in main["pos"] and set(s["pos"]) == rest | {s["swap"][1]} and s["nav"] == [[d[200], 1., 1.]]
+    assert abs(s["book"]["hold"][s["swap"][1]] - main["book"]["hold"][a[60]]) < 1e-12 and s["picked"] == main["picked"]
+    assert w.info.Industry[s["swap"][1]] not in {w.info.Industry[c] for c, p in main["pos"].items() if p["g"] == "mid" and c != a[60]}      # 업종 제한도 그대로
+    x = longterm.LAST; got = longterm.choose(x["b"], x["hot"], x["ev"], x["mem"]); one = s["rows"][0]; assert one[1] == a[60] and one[3] == "행사" and one[2] not in [y["c"] for y in got]
+    w.c.loc[d[203]:, a[60]] *= .85; w.o.loc[d[204]:, a[60]] *= .85                                      # 이슈 종목만 15% 빠지면 느티나무만 나빠짐
+    w.run(202); pine.update(m(202), quiet); w.run(204); s = pine.update(m(204), quiet); n = [x[0] for x in s["nav"]]; assert n == [d[200], d[201], d[203]]
+    assert s["nav"][-1][1] - s["nav"][-1][2] > .02 and len(s["rows"]) == 3 and pine.update(m(204), quiet)["nav"] == s["nav"]      # 같은 날 다시 불러도 한 번만
+    w.run(221); s = pine.update(m(221), quiet); assert s["picked"] == d[220] and not any(p.get("why") or p.get("ev") for p in s["pos"].values()) and len(s["pos"]) == 6
+    w.run(222, None); assert pine.update(m(222), quiet) is None                                          # 점수를 못 만든 날
+
+
+def test_last_two_hours_of_bars_and_rebuilt_quotes():
+    """1분봉 꾸러미를 풀면 그대로이고, 그 시각까지의 고가·저가·거래대금만 되살립니다(뒤에 나온 고가를 미리 보지 않음)."""
+    from types import SimpleNamespace
+    from scanner import last10, tail
+    def bar(t, c, h, l, v, am):
+        return dict(stck_bsop_date="20270105", stck_cntg_hour=tail.clock(t), stck_prpr=str(c), stck_hgpr=str(h), stck_lwpr=str(l), cntg_vol=str(v), acml_tr_pbmn=str(am))
+    T = range(tail.FIRST, tail.LAST + 1)
+    flat = {t: bar(t, 1000, 1000, 1000, 10, (t - 540) * 10000) for t in range(540, tail.LAST + 1)}
+    late = {t: bar(t, 1000 if t < 900 else 1200, 1000 if t < 900 else 1250, 1000, 10, (t - 540) * 10000) for t in flat}      # 15:00 뒤에 고가를 새로 씀
+    asked = []
+    class K:
+        def __init__(self, bars): self.b = bars
+        def get(self, path, q):
+            end = tail.minute(q["FID_INPUT_HOUR_1"]); asked.append(end); return dict(output2=[self.b[t] for t in range(end, max(539, end - 120), -1) if t in self.b])
+    x = tail.one(K(flat), "1", "20270105", 1100., 1000., 1000.); assert asked == [930] and x["mh"] == 0 and (x["c"] == 1000).all() and x["am"][-1] == 3900000      # 고가가 1시 반 전에 나온 종목은 한 번만 물음
+    asked.clear(); late[600] = bar(600, 1000, 1080, 990, 10, 600000); y = tail.one(K(late), "2", "20270105", 1250., 990., 1200.); assert len(asked) > 1 and y["mh"] == 1080 and y["ml"] == 990
+    gap = {t: b for t, b in flat.items() if t % 2}; z = tail.one(K(gap), "3", "20270105", 1000., 1000., 1000.)
+    u = tail.unpack(tail.pack("20270105", ["1", "2", "3"], [x, y, z])); assert u["codes"] == ["1", "2", "3"] and (u["c"][1] == y["c"]).all() and (u["h"][1] == y["h"]).all() and (u["l"][1] == y["l"]).all() and (u["v"][2] == z["v"]).all()
+    assert (u["c"][2] == 1000).all() and len(list(T)) == u["c"].shape[1]                                 # 거래가 없던 1분은 앞 값
+    days = ["2027-01-04", "2027-01-05"]; f = lambda *v: pd.DataFrame([[990.] * 4, list(v)], days, ["1", "2", "3", "4"])
+    m = SimpleNamespace(dates=days, px=dict(Open=f(1000, 1000, 1000, 50), High=f(1100, 1250, 1000, 60), Low=f(1000, 990, 1000, 40), Close=f(1000, 1200, 1000, 55), Volume=f(4e3, 4e3, 4e3, 100), Amount=f(4e6, 4e6, 4e6, 5000)))
+    q = last10.quotes(m, u, "2027-01-05", "14:47", .8); assert q.High["1"] == 1100 and q.High["2"] == 1080 and q.Low["2"] == 990 and q.Close["2"] == 1000 and q.base["2"] == 990
+    assert q.Amount["1"] == (14 * 60 + 46 - 540) * 10000 and abs(q.Volume["1"] - q.Amount["1"] / 1000) < 1e-6 and q.Close["4"] == 55 and q.Amount["4"] == 4000
+    r = lambda *v: [[c, s] for c, s in zip(v, (.9, .8, .7, .1, .1, .1, .1))]
+    new = {"14:37": r("c", "a", "x", "y", "z", "b"), "14:42": r("a", "c", "b"), "14:47": r("a", "b", "c")}; assert last10.steady(new, .6163) == (["a", "c"], 1)
+    assert last10.steady(new | {"14:37": r("c", "a", "b")}, .6163) == (["a", "b"], 0) and last10.steady(new | {"14:42": r("a", "b", "x", "c")}, .6163)[1] == 0
+    assert last10.steady(new, .75) == (["a", "b"], 0) and last10.steady(new, .85) == (["a"], 0)          # 3위가 기준을 못 넘으면 그대로, 추천이 하나면 그대로
+
+
+def test_hidden_methods_are_compared_fairly():
+    """같은 날, 같은 수, 같은 파는 규칙으로만 견주고, 여러 방식을 한꺼번에 볼 때는 더 엄하게, 정해 둔 날에만 판정합니다."""
+    from types import SimpleNamespace
+    from scanner import versus
+    days = [d for d in pd.bdate_range("2026-12-21", periods=180).strftime("%Y-%m-%d") if d not in config.HOLIDAYS]; n = len(days)
+    up = lambda r: 10000 * np.cumprod(np.full(n, 1 + r)); px = pd.DataFrame({"g1": up(.004), "g2": up(.004), "b1": up(.001), "b2": up(.001)}, days)
+    m = SimpleNamespace(dates=days, px=dict(Open=px, High=px, Low=px, Close=px)); P = versus.Prices(m)
+    assert abs(P.gain(days[3], "g1", "five") - (1.004 ** 4 - 1)) < 1e-9 and abs(P.gain(days[3], "b1", "night") - .001) < 1e-9 and np.isnan(P.gain(days[-5], "g1", "five")) and not np.isnan(P.gain(days[-6], "g1", "five"))
+    new, old = {d: ["g1", "b2", "zz"] for d in days[10:150]}, {d: ["b1", "b2"] for d in days[20:160]}
+    r = versus.duel(P, new, old, "five", 10); assert r["days"] == 130 and r["same"] == 0 and abs(r["diff"] - ((1.004 ** 4 - 1) - (1.001 ** 4 - 1)) / 2) < 1e-5 and r["p"] < .01 and r["lo"] > 0      # 겹친 날만, 둘씩
+    z = versus.duel(P, old, old, "five", 10); assert z["same"] == z["days"] and z["diff"] == 0 and z["p"] == 1
+    assert versus.duel(P, {days[30]: ["g1"]}, None, "five", 10)["diff"] == round(1.004 ** 4 - 1 - config.ROUND_TRIP, 5)      # 쉬기와 견줄 때는 비용을 뺌
+    v = np.array([.05] * 30); assert versus.chance(v, np.arange(30), 10) == .25                           # 묶음이 셋이면 아무리 좋아도 우연일 수 있음
+    assert versus.holm([.01, .04, .03]) == [.03, .06, .06] and versus.holm([.5, .9]) == [1., 1.]
+    rows = [dict(d=d, k=k, r=i, c=c, by=2) for d in days if d >= versus.FIRST for k, cs in (("lead", ["b1", "b2"]), ("lead0", ["g1", "g2"])) for i, c in enumerate(cs, 1)]
+    t = {x["code"]: x for x in versus.table(m, dict(rows=rows), {}, {}, {}, {})["rows"]}; assert days[-1] >= versus.HALF and t["TH-01"]["now"] == "앞섬" and t["TH-01"]["q"] > t["TH-01"]["p"] and t["SG-03"]["now"] == "날이 모자람" and t["LT-02"]["now"] == "모으는 중"
+    early = SimpleNamespace(dates=days[:100], px={k: v.iloc[:100] for k, v in m.px.items()}); assert all(x["now"] == "모으는 중" for x in versus.table(early, dict(rows=rows), {}, {}, {}, {})["rows"])
+    last = {days[30]: dict(pick=["g1"], now=["b1", "b2"])}; assert versus.lists("l:last10", {}, {}, {}, last, {}) == {days[30]: ["g1"]} and versus.lists("l:now", {}, {}, {}, last, {})[days[30]] == ["b1", "b2"]
+    assert versus.lists("t:alt", {}, {}, {}, {}, dict(rows=[["d", "이슈", "점수", "뉴스", ""]])) == {"d": ["점수"]} and versus.lists("s:try.safe.pick", {}, {days[30]: {"try": {"safe": {"pick": ["a"]}}}}, {}, {}, {}) == {days[30]: ["a"]}
