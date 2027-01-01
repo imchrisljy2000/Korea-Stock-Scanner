@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 from . import config, data
-from .extra import I, seal, unseal
+from .extra import I, seal
 from .flows import KST, push, quiet
 from .kis import QUOTE, Kis, KisError
 
@@ -127,12 +127,17 @@ def run(fb: Path, budget: float = 5.2 * 3600, since: str = "2025-12-01") -> bool
         return True
     kis = Kis()
     kis.hello()                                             # 닿지 않는 컴퓨터면 바로 끝내고 새 컴퓨터에서 다시
-    kis.delay = kis.base = .08
+    kis.delay = kis.base = .1
     (fb / "tail").mkdir(parents=True, exist_ok=True)
     for n, d in enumerate(todo):
         if quiet(datetime.now(KST)) or time.time() - t0 > budget:
             return False
         codes, day, errs = list(ok.columns[ok.loc[d]]), d.replace("-", ""), {}
+        if not page(kis, "005930", day, "153000"):          # 옛날이라 주지 않음
+            skip.add(day)
+            (fb / "none.txt").write_text("\n".join(sorted(skip)) + "\n")
+            print(f"{d}: 자료 없음", flush=True)
+            continue
 
         def job(c):
             try:
@@ -149,11 +154,6 @@ def run(fb: Path, budget: float = 5.2 * 3600, since: str = "2025-12-01") -> bool
             print(f"{d}: {bad}/{len(codes)} 실패", list(errs.items())[:2], flush=True)
             if kis.dead:
                 raise KisError("증권사에 닿지 않습니다.")
-            continue
-        if len(full) < .3 * len(codes):                     # 옛날이라 주지 않음
-            skip.add(day)
-            (fb / "none.txt").write_text("\n".join(sorted(skip)) + "\n")
-            print(f"{d}: 자료 없음({len(full)}/{len(codes)})", flush=True)
             continue
         blob = seal(pack(day, [c for c, _ in full], [x for _, x in full]))
         (fb / "tail" / f"{day}.box").write_bytes(blob)
