@@ -1,0 +1,47 @@
+name: 마감 무렵 1분봉 모으기(연구용)
+on:
+  schedule:                        # 그날 시세가 저장된 뒤. 이미 받았으면 바로 끝남
+    - cron: "33 11 * * 1-5"        # 한국 20:33
+    - cron: "3 15 * * 1-5"         # 한국 0:03
+  workflow_dispatch:
+    inputs:
+      mode: {description: "probe면 모양만 확인", default: ""}
+      again: {description: "몇 번째 이어 하는지(저절로 채워짐)", default: "0"}
+permissions: {actions: write, contents: write}
+concurrency: {group: tail, cancel-in-progress: false}
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/cache/restore@v6     # 일봉(그날 고가·저가)
+        with: {path: cache, key: "krx-${{ github.run_id }}", restore-keys: krx-}
+      - uses: actions/cache/restore@v6     # 보관한 로그인만 빌려 씀
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}", restore-keys: kistok-}
+      - run: sha1sum cache/kis_token.bin 2>/dev/null > "$RUNNER_TEMP/tok0" || true
+      - run: pip install -q -r requirements.txt
+      - name: 받을 곳 준비
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code "$URL" refs/heads/tail > /dev/null; then git clone -q --depth 1 -b tail "$URL" "$RUNNER_TEMP/f"
+          else mkdir -p "$RUNNER_TEMP/f" && cd "$RUNNER_TEMP/f" && git init -q -b tail && git remote add origin "$URL" && echo "연구용 자료" > README.md && git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "연구용 자료" && git push -q origin tail; fi
+      - id: go
+        name: 모으기
+        run: python -u -m scanner.tail ${{ github.event.inputs.mode == 'probe' && 'probe' || '"$RUNNER_TEMP/f"' }}
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - id: tokch
+        if: always()
+        run: if sha1sum cache/kis_token.bin 2>/dev/null | cmp -s - "$RUNNER_TEMP/tok0"; then echo new=0 >> "$GITHUB_OUTPUT"; else echo new=1 >> "$GITHUB_OUTPUT"; fi
+      - if: always() && steps.tokch.outputs.new == '1' && hashFiles('cache/kis_token.bin') != ''
+        uses: actions/cache/save@v6
+        with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}"}
+      - name: 닿지 않는 컴퓨터였거나 덜 받았으면 이어서(여섯 번까지)
+        if: always() && !cancelled() && github.event.inputs.mode != 'probe' && (failure() || steps.go.outputs.more == '1')
+        env: {GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.again || '0' }}"}
+        run: if [ "$N" -lt 6 ]; then gh workflow run tail.yml -R "$GITHUB_REPOSITORY" -f again=$((N + 1)); fi
