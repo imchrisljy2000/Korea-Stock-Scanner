@@ -696,7 +696,7 @@ def slot(now) -> tuple[str, str] | None:
     """지금 보낼 시황 시각. 정한 시각부터 50분 안에만 보냅니다(GitHub 실행이 늦어지는 것을 감안)."""
     hm = now.hour * 60 + now.minute
     for t, n in reversed(SLOTS):
-        m = int(t[:2]) * 60 + int(t[3:])
+        m = int(t[:2]) * 60 + int(t[3:]) + (config.late(now.strftime("%Y-%m-%d")) if t == SLOTS[0][0] else 0)      # 늦게 여는 날은 '장 시작'만 늦춤
         if m <= hm < m + 50:
             return t, n
     return None

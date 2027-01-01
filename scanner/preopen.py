@@ -49,6 +49,8 @@ def judge(D: dict, snaps: dict[str, pd.Series]) -> dict:
 def run(fb: Path, site: Path, times=TIMES) -> bool:
     now = datetime.now(KST)
     today = now.strftime("%Y-%m-%d")
+    slow = config.late(today)                               # 늦게 여는 날은 그만큼 늦춰 받음
+    times = [config.clock(t, today) for t in times]
     if now.weekday() > 4 or today in config.HOLIDAYS or now.strftime("%H:%M") > times[-1]:
         print("오늘은 받을 때가 아닙니다.")
         return False
@@ -59,7 +61,7 @@ def run(fb: Path, site: Path, times=TIMES) -> bool:
     D, kw = json.loads((site / "data.json").read_text(encoding="utf-8")), Kis()
     kw.hello()                                              # 닿지 않는 컴퓨터면 바로 끝내고 새 컴퓨터에서 다시
     codes, snaps, book = [s[0] for s in D["stocks"]], {}, {}
-    for t in ("08:49", *times):
+    for t in (*(() if slow else ("08:49",)), *times):    # 늦게 여는 날은 넥스트레이드 아침장이 없음
         wait = (datetime.now(KST).replace(hour=int(t[:2]), minute=int(t[3:]), second=0) - datetime.now(KST)).total_seconds()
         if wait < -60:
             continue

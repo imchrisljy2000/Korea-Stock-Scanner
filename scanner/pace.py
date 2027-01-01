@@ -10,6 +10,7 @@ import json
 import numpy as np
 import pandas as pd
 
+from . import config
 from .data import CACHE
 
 FILE, SNAP, DAYS, PRIOR = CACHE / "pace.json", CACHE / "pace", 40, 3
@@ -26,9 +27,11 @@ def _past() -> dict:
     return json.loads(FILE.read_text()) if FILE.exists() else {}
 
 
-def share(hm: str) -> float:
-    """hm: "14:47". 그 시각까지 거래된 비율(종목들의 가운데 값)."""
-    t = _minute(hm)
+def share(hm: str, day: str = "") -> float:
+    """hm: "14:47". 그 시각까지 거래된 비율(종목들의 가운데 값). 늦게 여는 날(day)은 장이 열려 있는 시간 가운데 얼마나 지났는지로 옮겨 봄."""
+    t, gap = _minute(hm), config.late(day)
+    if gap:
+        t = 540 + max(0, t - 540 - gap) * 390 / (390 - gap)
     base = float(np.interp(t, T, S)) * OFFICIAL
     near = []
     for day in _past().values():                        # 날마다 앞뒤 20분 안에 잰 값
@@ -41,6 +44,8 @@ def share(hm: str) -> float:
 
 def keep(day: str, hm: str, amount: pd.Series) -> None:
     """장중에 받은 거래대금을 잠시 보관. 30분마다 하나면 충분합니다."""
+    if config.late(day):                                 # 늦게 여는 날의 비율은 다른 날에 쓸 수 없어 재지 않음
+        return
     SNAP.mkdir(parents=True, exist_ok=True)
     t = _minute(hm)
     amount.dropna().round().astype("int64").to_csv(SNAP / f"{day}_{t // 30 * 30:04d}_{hm.replace(':', '')}.csv", header=False)

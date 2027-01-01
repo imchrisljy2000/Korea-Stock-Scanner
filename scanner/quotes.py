@@ -22,7 +22,7 @@ OPEN, CLOSE = "09:00", "15:36"                     # 15:30 종가가 나올 때�
 def market_open(now: datetime | None = None) -> bool:
     from . import config
     now = now or datetime.now(KST)
-    return now.weekday() < 5 and now.strftime("%Y-%m-%d") not in config.HOLIDAYS and OPEN <= now.strftime("%H:%M") < CLOSE
+    return now.weekday() < 5 and now.strftime("%Y-%m-%d") not in config.HOLIDAYS and config.clock(OPEN, now.strftime("%Y-%m-%d")) <= now.strftime("%H:%M") < CLOSE
 
 
 def codes_of(data: Path) -> list[str]:

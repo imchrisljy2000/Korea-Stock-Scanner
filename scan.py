@@ -142,7 +142,7 @@ def run(live=False, final=False):
         if today not in m.dates and (q.Volume == last).mean() > 0.6:
             raise Closed("오늘은 휴장일입니다.")
         hm = datetime.now(export.KST).strftime("%H:%M")
-        part = pace.share(hm)
+        part = pace.share(hm, today)
         print(f"하루 거래량의 {part:.0%}가 거래된 것으로 보고 늘려 계산합니다.")
         pace.keep(today, hm, q.Amount)
         if final:
@@ -223,9 +223,14 @@ def run(live=False, final=False):
         except Exception as e:
             print("  급등 후보의 공시를 읽지 못했습니다:", type(e).__name__)
         step("급등 후보의 호재 공시")
+    closes = None
     if mode == "close":                                       # 장중 시세로는 채점하지 않음
         new = record.add(rec, result, datetime.now(export.KST), mark("overnight"))
+        closes, f = us.load(), export.SITE / "us.json"
+        record.nasdaq(rec, closes, json.loads(f.read_text(encoding="utf-8")) if f.exists() else None)
         record.score(rec, m)
+        rec["acct"] = record.account(rec, m)
+        record.alerted(rec, result)
         record.save(rec)
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
     result["record"] = record.view(rec) | dict(cut=record.adjust(rec, result))      # 적어 둔 뒤에 조정(기록에는 조정 전 확률이 남음)
@@ -237,7 +242,7 @@ def run(live=False, final=False):
             b = x.get("b") or x["px"]
             up, down, hold = surge.rule(result["surge"])
             result["detail"][x["c"]]["surge"] = dict(p=[b, risk.to_tick(b * (1 - down)), risk.to_tick(b * (1 + up))], hd=hold, why=x["w"])
-    result["us"] = us.load()
+    result["us"] = us.load() if closes is None else closes
     result["mood"], result["cau"] = side_notes(result, m, seen, kw, mode == "close")
     if mode == "close":
         step("투심과 공시 기록")
@@ -271,6 +276,10 @@ def run(live=False, final=False):
             if record.explain(rec, result, export.why_at):
                 record.save(rec)
                 result["record"]["deals"] = record.view(rec)["deals"]
+            for x in rec["rows"]:                             # 알린 오버나잇이 종가로 다시 고른 목록에 없으면 이유가 비어 있어 기록의 것을 넣음
+                d = result["detail"].get(x["c"], {}).get("overnight") if x["d"] == result["asof"] and x["k"] == "overnight" else None
+                if d and not d.get("why") and x.get("y"):
+                    d["why"] = x["y"].get("w") or []
         except (KeyError, ValueError, IndexError) as e:
             print("  추천 이유를 적지 못했습니다:", type(e).__name__, e)
     export.save(result, export.charts(m, codes, year_bars(m, codes), minute_bars(kw, result, m.dates, live=live or bool(os.getenv("GITHUB_ACTIONS")))))
@@ -398,7 +407,8 @@ def intraday():
     if not (os.getenv("KIS_APP_KEY") and os.getenv("KIS_APP_SECRET")):
         print("한국투자증권 키가 없어 장중 스캔을 건너뜁니다.")
         return False
-    if not (now.weekday() < 5 and "09:10" <= now.strftime("%H:%M") <= "15:25"):
+    today = now.strftime("%Y-%m-%d")
+    if not (now.weekday() < 5 and today not in config.HOLIDAYS and config.clock("09:10", today) <= now.strftime("%H:%M") <= "15:25"):
         print("장중이 아니라 건너뜁니다.")
         return False
     try:
@@ -551,7 +561,7 @@ def holdings():
     now = now_()
     today = now.strftime("%Y-%m-%d")
     new = any(x.get("new") for x in b["items"].values())
-    live = now.weekday() < 5 and today not in config.HOLIDAYS and "09:01" <= now.strftime("%H:%M") <= "15:50"
+    live = now.weekday() < 5 and today not in config.HOLIDAYS and config.clock("09:01", today) <= now.strftime("%H:%M") <= "15:50"
     if b["items"] and (new or live):
         hold.check(b, Kis().quotes, today, say, live)
         hold.save(b)
@@ -572,7 +582,8 @@ def save_news(result, limit=None):
 
 def market_open(now=None) -> bool:
     now = now or datetime.now(export.KST)
-    return now.weekday() < 5 and "09:00" <= now.strftime("%H:%M") <= "15:30"
+    day = now.strftime("%Y-%m-%d")
+    return now.weekday() < 5 and day not in config.HOLIDAYS and config.clock("09:00", day) <= now.strftime("%H:%M") <= "15:30"
 
 
 def top_codes(r, reserve=True):
@@ -617,7 +628,7 @@ class Live:
         self.quoted = datetime.now(export.KST).strftime("%H:%M:%S")
 
     def _rescan(self):
-        if datetime.now(export.KST).strftime("%H:%M") >= "09:10":
+        if (now := now_()).strftime("%H:%M") >= config.clock("09:10", now.strftime("%Y-%m-%d")):
             self.r = run(live=True)
 
     def snapshot(self) -> dict:
@@ -684,7 +695,7 @@ SURGE_FROM = "2026-12-28"                             # 이날 저녁에 고른 
 def send_surge(r, now=None):
     """저녁에 새로 고른 급등 후보를 한 번 알립니다. 그 뒤에 큰 악재가 나오면 그 종목만 다시 알리고, 살 시간(다음 거래일 9시)이 지나면 보내지 않습니다."""
     g, now = r.get("surge") or {}, now or now_()
-    if not g.get("rows") or g["day"] != r["asof"] or g["day"] < SURGE_FROM or now.strftime("%Y-%m-%d %H:%M") >= g["buy"] + " 09:00":
+    if not g.get("rows") or g["day"] != r["asof"] or g["day"] < SURGE_FROM or now.strftime("%Y-%m-%d %H:%M") >= g["buy"] + " " + config.clock("09:00", g["buy"]):
         return
     old, quiet = mark("surge_sent"), not 7 <= now.hour < 23                      # 계산이 늦어져 한밤중이면 소리 없이
     if old.get("day") == g["day"]:

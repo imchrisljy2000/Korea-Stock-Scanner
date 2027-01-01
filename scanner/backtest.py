@@ -11,17 +11,19 @@ from . import config
 from .data import Market
 
 
-def swing_exit(O, H, L, j: int, n: int, last: int, s: float, t: float, buy: float | None = None, steps=None):
+def swing_exit(O, H, L, j: int, n: int, last: int, s: float, t: float, buy: float | None = None, steps=None, tick=None):
     """n일 시가에 산 뒤 언제 얼마에 팔렸는지: (가격, 이유, 날짜 위치). 아직 끝나지 않았으면 None.
 
-    t는 1일째 팔 가격. steps가 있으면 날마다 buy + (t - buy) × steps[날]/steps[0]로 낮아집니다. 없으면 고정(2026-12-24 전 추천)."""
-    end, first = n + config.SWING_HOLD, t                   # 6일째 아침 시가에는 무조건 정리
-    for d in range(n, min(end, last) + 1):
+    t는 1일째 팔 가격. steps가 있으면 날마다 buy + (t - buy) × steps[날]/steps[0]로 낮아집니다. 없으면 고정(2026-12-24 전 추천).
+    tick: 값을 호가 단위에 맞추는 함수(실전 채점용). 정리하는 날 거래가 멈춰 있으면 다시 열린 첫 시가에 팝니다."""
+    snap = tick or (lambda v: v)
+    end, first, s, t = n + config.SWING_HOLD, t, snap(s), snap(t)      # 6일째 아침 시가에는 무조건 정리
+    for d in range(n, last + 1):
         if not np.isfinite(O[d, j]):
             continue
         if steps:
-            t = buy + (first - buy) * steps[min(d - n, len(steps) - 1)] / steps[0]
-        if d > n and (O[d, j] <= s or O[d, j] >= t or d == end):
+            t = snap(buy + (first - buy) * steps[min(d - n, len(steps) - 1)] / steps[0])
+        if d > n and (O[d, j] <= s or O[d, j] >= t or d >= end):
             return O[d, j], "손절" if O[d, j] <= s else "목표" if O[d, j] >= t else "기간", d
         if L[d, j] <= s:
             return s, "손절", d
@@ -50,7 +52,7 @@ def simulate(m: Market, kind: str, chosen, plan) -> pd.DataFrame:
             if not buy <= E[i, j]:                          # 시가가 지정가보다 높으면 체결되지 않음
                 continue
             s, t = buy * S[i, j] / E[i, j], buy * T[i, j] / E[i, j]
-            done = swing_exit(O, H, L, j, n, last, s, t, buy, config.SWING_STEPS)
+            done = swing_exit(O, H, L, j, n, end, s, t, buy, config.SWING_STEPS)      # 과거 시험은 정리하는 날까지만 봄
             if done:
                 sell, why = done[:2]
             else:

@@ -23,7 +23,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import cells, config, good, news as wire
+from . import cells, config, good, news as wire, risk
 
 N, BARS, LOOK = 3, 44, 130
 RULE = (.15, .10, 5)                                     # 지금 파는 법: 목표, 손절, 거래일
@@ -156,15 +156,20 @@ def news(rows: list[dict], names: dict[str, str], load=None, n: int = 2) -> None
         x["nw"] = [[good.chip(k, read.get(no)), f"{d[:4]}-{d[4:6]}-{d[6:]}", next((e for e in (read.get(no) or {}).get("e") or [] if re.search("[가-힣]", e) and not re.match(r"\d+\. ?\S{1,8}$", e)), ""), no] for k, d, no, _ in use[x["c"]]]
 
 
-def result(O, H, L, C, j: int, n: int, last: int, ru=PREV):
-    """n일 시가에 산 뒤 언제 얼마에 팔렸는지: (산 값에 견준 수익, 이유, 날짜 위치). 아직이면 None. ru: 파는 법(목표, 손절, 거래일)."""
+def result(O, H, L, C, j: int, n: int, last: int, ru=PREV, tick=None):
+    """n일 시가에 산 뒤 언제 얼마에 팔렸는지: (산 값에 견준 수익, 이유, 날짜 위치). 아직이면 None. ru: 파는 법(목표, 손절, 거래일).
+    tick: 값을 호가 단위에 맞추는 함수(실전 채점과 화면). 마지막 날 거래가 멈춰 있으면 다시 열린 첫 시가에 팝니다."""
     e, (up, down, hold) = O[n, j], ru
-    for d in range(n, min(n + hold - 1, last) + 1):
+    if tick:
+        up, down = tick(e * (1 + up)) / e - 1, 1 - tick(e * (1 - down)) / e
+    for d in range(n, last + 1):
         o, h, l, c = (x[d, j] for x in (O, H, L, C))
         if not np.isfinite(o):
             continue
         if d > n and (o >= e * (1 + up) or o <= e * (1 - down)):
             return o / e - 1, "목표" if o > e else "손절", d
+        if d > n + hold - 1:
+            return o / e - 1, "기간", d
         if l <= e * (1 - down):
             return -down, "손절", d
         if h >= e * (1 + up):
@@ -188,7 +193,7 @@ def view(rows: list[dict], m, seen: dict | None = None) -> dict | None:
         if j is not None:
             z["k"] = [[int(round(v)) for v in b] for b in zip(*(a[-BARS:, j] for a in (O, H, L, C))) if np.isfinite(b).all()]
             if n is not None and np.isfinite(O[n, j]):
-                done = result(O, H, L, C, j, n, len(dates) - 1, rule(x))
+                done = result(O, H, L, C, j, n, len(dates) - 1, rule(x), risk.to_tick)
                 z |= dict(b=int(round(O[n, j])), st=done[1] if done else "보유", ret=round(float((done[0] if done else C[-1, j] / O[n, j] - 1)), 4) if done or np.isfinite(C[-1, j]) else None)
         out.append(z)
     return dict(day=day, buy=dates[n] if n is not None else next_open(day), ru=list(rule(rows[0])), rows=out)

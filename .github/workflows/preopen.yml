@@ -10,7 +10,7 @@ concurrency: {group: preopen, cancel-in-progress: false}
 jobs:
   pre:
     runs-on: ubuntu-latest
-    timeout-minutes: 125
+    timeout-minutes: 215               # 10시에 여는 날(해마다 첫 거래일)은 9:58까지 받음
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -41,4 +41,4 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.again || '0' }}"}
         run: |
           t=$(TZ=Asia/Seoul date +%H%M)
-          if [ "$N" -lt 3 ] && [ "$t" -le 0857 ]; then gh workflow run preopen.yml -R "$GITHUB_REPOSITORY" -f again=$((N + 1)); fi
+          if [ "$N" -lt 3 ] && [ "$t" -le 0957 ]; then gh workflow run preopen.yml -R "$GITHUB_REPOSITORY" -f again=$((N + 1)); fi

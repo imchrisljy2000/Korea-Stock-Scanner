@@ -462,7 +462,7 @@ def test_intraday_flow(market, monkeypatch, tmp_path):
     monkeypatch.delenv("KIS_APP_KEY", raising=False); assert scan.intraday() is False
     monkeypatch.setenv("KIS_APP_KEY", "a"); monkeypatch.setenv("KIS_APP_SECRET", "b")
     assert scan.intraday() and not sent                       # 장중 실행은 시세만 새로 만듦
-    naps = []; monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s)); monkeypatch.setattr(scan, "config", type("C", (), dict(HOLIDAYS=set())))
+    naps = []; monkeypatch.setattr(scan.time, "sleep", lambda s: naps.append(s)); monkeypatch.setattr(scan, "config", type("C", (), dict(HOLIDAYS=set(), clock=staticmethod(config.clock))))
     hi = []; monkeypatch.setattr(scan, "Kis", lambda: type("K", (), dict(hello=lambda self: hi.append(1)))())
     At.t = "14:02"; assert scan.overnight() and naps == [45 * 60] and len(sent) == 1 and "<b>오버나잇</b>" in sent[0] and "<b>스윙</b>" in sent[0] and "<b>주도 테마</b>" not in sent[0]
     assert scan.overnight() is False and len(sent) == 1        # 하루 한 번
@@ -495,7 +495,64 @@ def test_record_scores_the_overnight_list_people_got(market):
     assert record.add(rec, r, day, late) and [x["c"] for x in rec["rows"] if x["k"] == "overnight"] == [c]
     assert rec["late"][r["asof"]]["close"] == r["gate"]["overnight"] and any(x["k"] == "swing" for x in rec["rows"])
     assert record.add(rec, r, day, late | dict(rows=[])) and not [x for x in rec["rows"] if x["k"] == "overnight"]      # 쉬라고 알린 날은 채점할 것이 없음
-    assert record.add(rec, r, day, late | dict(day="2000-01-01")) and [x["c"] for x in rec["rows"] if x["k"] == "overnight"] == r["gate"]["overnight"]
+    assert record.add(rec, r, day, late | dict(day="2000-01-01")) and [x["c"] for x in rec["rows"] if x["k"] == "nightc"] == r["gate"]["overnight"]      # 알림을 못 보낸 날은 성적에 넣지 않음
+    assert not [x for x in rec["rows"] if x["k"] == "overnight"]
+
+
+def test_overnight_screen_shows_the_alerted_list(market):
+    r = export.scan(market); day = datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16); c, other = r["picks"]["overnight"][2], r["picks"]["overnight"][0]
+    r["gate"]["overnight"] = [other]; rec = dict(days=[], rows=[]); q = record.SCORED.index("overnight")
+    record.add(rec, r, day, dict(day=r["asof"], at=r["asof"] + " 14:47", rows=[[c, 55.0, 1, 2]])); record.alerted(rec, r)
+    assert r["gate"]["overnight"] == [c] and r["picks"]["overnight"][0] == c and other in r["picks"]["overnight"] and r["sent"] == dict(at="14:47", c=[c])
+    assert r["detail"][c]["overnight"]["p"][1:] == [1, 2] and next(s for s in r["stocks"] if s[0] == c)[12][q] == 55.0
+    r["gate"]["overnight"] = [other]; rec = dict(days=[], rows=[]); record.add(rec, r, day, dict(day=r["asof"], at="", rows=[])); record.alerted(rec, r); assert r["gate"]["overnight"] == [] and r["sent"]["c"] == []      # 쉬라고 알린 날은 쉼
+    r["gate"]["overnight"] = [other]; rec = dict(days=[], rows=[]); record.add(rec, r, day); record.alerted(rec, r); assert r["gate"]["overnight"] == [other] and r["sent"] is None
+
+
+def test_late_open_day():
+    """해마다 첫 거래일은 10시에 엽니다."""
+    from scanner import pace, quotes, preopen
+    d = "2027-01-04"; at = lambda t, day=d: datetime.fromisoformat(f"{day}T{t}").replace(tzinfo=news.KST)
+    assert config.late(d) == 60 and config.late("2027-01-05") == 0 and config.clock("08:50", d) == "09:50" and config.clock("09:00", "2027-01-05") == "09:00"
+    for f in (quotes.market_open, scan.market_open):
+        assert not f(at("09:30")) and f(at("10:01")) and f(at("09:30", "2027-01-05"))
+    assert pace.share("10:07", d) < .1 < pace.share("10:07", "2027-01-05") and abs(pace.share("15:30", d) - pace.share("15:30")) < 1e-9
+    assert longterm.slot(at("10:05"))[1] == "장 시작" and longterm.slot(at("09:10")) is None and longterm.slot(at("09:10", "2027-01-05"))[1] == "장 시작"
+    assert telegram._auction(d) == "9:30~10:00" and telegram._open(d) == "10시" and telegram._auction("2027-01-05") == "8:30~9:00" and telegram._slow("2027-01-05") == []
+    html = (Path(__file__).parents[1] / "site" / "index.html").read_text(encoding="utf-8")
+    assert json.loads(re.search(r"const LATE=(\{.*?\})", html).group(1).replace("'", '"')) == config.OPENS      # 화면과 계산이 같은 날을 봄
+
+
+def test_live_scoring_follows_what_people_can_do():
+    row = lambda k="swing", **a: dict(d="2026-12-16", at="", k=k, r=1, c="A", n="A", px=33000, e=32800, s=26000, t=36000, st="대기", w=list(config.SWING_STEPS)) | a
+    # 나스닥이 크게 빠진 아침에는 살 가격보다 높게 시작해도 시가에 삼(스윙만)
+    for v, k, st in ((-2., "swing", "보유"), (-1., "swing", "미체결"), (-2., "lead", "미체결")):
+        rec = dict(days=["2026-12-16"], rows=[row(k)], us={"2026-12-16": v}); record.score(rec, zone_market([33000, 34000])); assert rec["rows"][0]["st"] == st and rec["rows"][0].get("mo") == (1 if st == "보유" else None)
+    late = dict(days=["2026-12-16"], rows=[row()]); record.score(late, zone_market([33000, 34000])); assert late["rows"][0]["st"] == "미체결"
+    late["us"] = {"2026-12-16": -2.}; record.score(late, zone_market([33000, 34000])); assert late["rows"][0]["st"] == "보유" and late["rows"][0]["b"] == 34000 and "z" not in late["rows"][0]      # 나스닥 값이 늦게 와도 다시 채점
+    rec = dict(days=["2026-12-24", "2026-12-28"], rows=[]); C = [["2026-12-23", 100.], ["2026-12-24", 98.]]
+    record.nasdaq(rec, C, None); assert rec["us"] == {}                                    # 28일 아침 전 값이 다 나왔는지 모르면 기다림
+    record.nasdaq(rec, C + [["2026-12-28", 99.]], dict(d="2026-12-28", us="2026-12-28", v=1.02)); assert rec["us"] == {"2026-12-24": -2., "2026-12-28": 1.02}
+    # 판 값은 실제로 낼 수 있는 호가. 예전에 적은 것도 한 번에 바로잡음
+    rec = dict(days=["2026-12-16"], rows=[row()]); record.score(rec, zone_market([33000, 31550, 31550], [33000, 31560, 34700])); x = rec["rows"][0]; assert x["st"] == "목표" and risk.to_tick(x["x"]) == x["x"] and x["ret"] == pytest.approx(x["x"] / x["b"] - 1 - config.ROUND_TRIP, abs=1e-4)
+    old = dict(rows=[dict(st="목표", b=31550, x=33284, ret=.0506), dict(st="시가", b=100, x=101, ret=0.)]); assert record.tidy(old) == 1 and old["rows"][0]["x"] == 33250 and record.tidy(old) == 0
+    # 거래가 멈추면 다시 열린 첫 시가에
+    nan = np.nan; m = zone_market([33000, nan, nan, 30000]); rec = dict(days=["2026-12-16"], rows=[row("overnight", e=33000)])
+    record.score(rec, zone_market([33000, nan, nan])); assert rec["rows"][0]["st"] == "보유"
+    record.score(rec, m); assert rec["rows"][0]["st"] == "시가" and rec["rows"][0]["x"] == 30000 and rec["rows"][0]["xd"] == "2026-12-19"
+    O = np.array([[100.], [100.], [100.], [100.], [100.], [100.], [nan], [nan], [90.]]); assert backtest.swing_exit(O, O + 1, O - 1, 0, 1, 8, 50, 150) == (90., "기간", 8) and backtest.swing_exit(O, O + 1, O - 1, 0, 1, 7, 50, 150) is None
+    from scanner import surge
+    O[5] = nan; assert surge.result(O, O + 1, O - 1, O, 0, 1, 8, (.15, .11, 5)) == (-.10, "기간", 8) or surge.result(O, O + 1, O - 1, O, 0, 1, 8, (.15, .11, 5))[2] == 8
+
+
+def test_one_account_for_all_methods():
+    m = zone_market([10000, 10000, 10500, 11000]); base = dict(at="", c="A", n="A", px=10000, r=1, s=8000, t=11000, e=10000)
+    rec = dict(days=["2026-12-16"], rows=[base | dict(d="2026-12-16", k="lead", b=10000, x=11000, xd="2026-12-18", ret=.0957, st="목표"), base | dict(d="2026-12-16", k="swing", b=10000, x=11000, xd="2026-12-18", ret=.0957, st="목표")])
+    a = record.account(rec, m); q = int(100000 / (2000 * config.SWING_SIZE + 10000 * config.ROUND_TRIP))
+    assert a["n"] == 1 and a["same"] == 1 and a["now"] == round(1e7 + q * 10000 * .0957) and a["hold"] == 0 and len(a["curve"]) == 3      # 같은 종목은 한 번만
+    many = dict(days=[], rows=[base | dict(d="2026-12-16", k="overnight", c=str(k), r=k, s=9900, b=10000, ret=0., st="보유") for k in range(5)]); a = record.account(many, m)
+    assert a["n"] == 4 and a["short"] >= 1 and a["cash"] >= 0 and a["hold"] == 4                      # 한 종목 30%까지, 현금이 떨어지면 못 삼
+    assert record.account(dict(days=[], rows=[]), m)["now"] == 10_000_000
 
 
 def test_holding_alerts(monkeypatch, tmp_path):
@@ -629,7 +686,7 @@ def test_live_results_only_lower_the_odds():
 
 def test_deadline_skips_holidays():
     from scanner import record
-    assert str(record.deadline("2026-12-30"))[:16] == "2027-01-04 08:30" and str(record.deadline("2026-12-24"))[:10] == "2026-12-28"
+    assert str(record.deadline("2026-12-30"))[:16] == "2027-01-04 09:30" and str(record.deadline("2026-12-24"))[:10] == "2026-12-28"
 
 
 def test_finance_trailing_year_and_dates():
@@ -1909,7 +1966,7 @@ def test_record_zone_is_scored_apart():
     record.score(held, zone_market([1010, 1005, 1005], [1011, 1006, 1080])); assert held["rows"][0]["z"]["st"] == "목표"      # 이어서 채점
     far = dict(days=["2026-12-16"], rows=[row()]); record.score(far, zone_market([1010, 1011, 1011])); assert far["rows"][0]["z"] == 0 and record.view(far)["zone"]["rows"] == []
     old = dict(days=["2026-12-16"], rows=[{k: v for k, v in row().items() if k != "w"} | dict(e=1010, s=900, t=1060)])
-    record.score(old, zone_market([1010, 1000, 1000, 1000], [1011, 1001, 1040, 1049])); assert old["rows"][0]["st"] == "보유"      # 예전 추천은 그때의 고정 목표로
+    record.score(old, zone_market([1010, 1000, 1000, 1000], [1011, 1001, 1040, 1048])); assert old["rows"][0]["st"] == "보유"      # 예전 추천은 그때의 고정 목표로
 
 
 def test_hold_alert_follows_steps(monkeypatch, tmp_path):

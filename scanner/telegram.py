@@ -30,6 +30,21 @@ def _sell(p: list, k: str) -> list[str]:
     return [line, f"      날마다 낮춰 5일째 <b>{e:,}</b>원 ({e / p[0] - 1:+.1%})"]
 
 
+def _open(day: str) -> str:
+    """그날 장이 열리는 시각: 9시, 늦게 여는 날은 10시."""
+    return f"{int(config.clock('09:00', day)[:2])}시"
+
+
+def _auction(day: str) -> str:
+    """그날 아침 동시호가: 8:30~9:00, 늦게 여는 날은 9:30~10:00."""
+    return "~".join(config.clock(t, day).lstrip("0") for t in ("08:30", "09:00"))
+
+
+def _slow(day: str) -> list[str]:
+    """늦게 여는 날이면 알림에 붙일 한 줄."""
+    return [f"🕙 {_day(day)}은 장이 평소보다 늦은 <b>{_open(day)}</b>에 열립니다"] if config.late(day) else []
+
+
 def _day(d: str, week=True) -> str:
     """2026-12-28 → 12/28(월)"""
     return f"{int(d[5:7])}/{int(d[8:10])}" + (f"({'월화수목금토일'[date.fromisoformat(d).weekday()]})" if week else "")
@@ -75,6 +90,8 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     mood = "⛈ 크게 빠진 날, 조심하세요" if m.get("drop") else "🌧 약한 시장, 수량을 줄이세요" if b < .4 else "⛅ 보통 시장, 특별히 조심할 신호 없음"
     out = [f"✨ <b>KOSCAN {'오버나잇 추천' if list(kinds) == ['overnight'] else '장 마감 전 추천' if live else '오늘의 추천'}</b> ✨", f"📅 {day} {'장중 ' + r['generated'][-5:] if live else '종가'} 기준", "",
            mood, f"🔺 오른 종목 {m['up']:,}  🔻 내린 종목 {m['down']:,}"]
+    buy = surge.next_open(r["asof"])
+    out += _slow(buy)
     soon = r.get("events") or []
     if soon:
         out += ["", "📌 <b>다음 장이 열리기 전에 나오는 일정</b>", *[f"{'⚡' if e['w'] > 1 else '▫️'} {int(e['at'][5:7])}/{int(e['at'][8:10])} {e['at'][11:]} {esc(e['n'])}" for e in soon]]
@@ -96,9 +113,9 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         if (k == "overnight" or rest) and not good:
             pass
         elif k in LIMIT:
-            out.append("🛒 오늘 장 마감 때(15:20~15:30) 사려면 아래 가격" if live else "⏰ 다음 거래일 아침 8:30~9:00 주문")
+            out.append("🛒 오늘 장 마감 때(15:20~15:30) 사려면 아래 가격" if live else f"⏰ 다음 거래일 아침 {_auction(buy)} 주문")
         else:
-            out.append("🛒 오늘 장 마감 때(15:20~15:30) 사서 다음 거래일 9시에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
+            out.append(f"🛒 오늘 장 마감 때(15:20~15:30) 사서 다음 거래일 {_open(buy)}에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
         for q, code in enumerate(good[:r["cfg"]["pick"]]):
             s, x = S[code], r["detail"][code]
             p = x[k]["p"]
@@ -128,7 +145,7 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     if live and any(k in LIMIT for k in kinds):
         out += ["💡 <b>스윙은 두 번 기회가 있습니다</b>", "① 오늘 15:20~15:30에 종가로 사기", "② 4시쯤 보내는 확정 목록(주도 테마 포함)을 보고 내일 아침 지정가로 사기", "과거 성적은 ②가 더 좋았지만, 값이 안 맞아 못 사는 날이 많습니다.", SELL]
     elif any(k in LIMIT for k in kinds):
-        out += ["💡 <b>주문 방법</b>", "살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소", SELL]
+        out += ["💡 <b>주문 방법</b>", f"살 가격으로 지정가 주문 → {_open(buy)}에 체결 안 되면 취소", SELL]
     out.append("⚠️ 수익을 보장하지 않습니다. 사기 전에 공시를 확인하세요.")
     if site:
         out += ["", f'📱 <a href="{esc(site)}">앱에서 자세히 보기</a>']
@@ -138,14 +155,15 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
 def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str = "", th: list | None = None) -> str:
     """아침 8시 알림. us: {나스닥: (날짜, %)}, th: 미국 테마 줄(usmarket.line), moved: 밤사이 실적을 낸 회사 [{n, v, c}], sold: 어제 오버나잇 [[코드, 이름]]."""
     esc, S, N = html.escape, {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
-    out = ["☀️ <b>KOSCAN 아침 확인</b> ☀️", f"📅 {now.month}/{now.day}({'월화수목금토일'[now.weekday()]}) {now:%H:%M}", "", "🌎 <b>간밤 미국 시장</b>"]
+    day = now.strftime("%Y-%m-%d")
+    out = ["☀️ <b>KOSCAN 아침 확인</b> ☀️", f"📅 {now.month}/{now.day}({'월화수목금토일'[now.weekday()]}) {now:%H:%M}", *_slow(day), "", "🌎 <b>간밤 미국 시장</b>"]
     fresh = {k: v for k, v in us.items() if v and v[0] >= r["asof"]}
     out.append("  ".join(f"{'🔺' if v > 0 else '🔻' if v < 0 else '▫️'} {k} <b>{v:+.1f}%</b>" for k, (_, v) in fresh.items()) if fresh else "휴장이었거나 값을 받지 못했습니다." )
     out += th or []
     for e in moved:
         out.append(f"⚡ {esc(e['n'])}: " + (f"시간외 <b>{e['v']:+.1f}%</b>" if e["v"] is not None else "시간외 시세를 받지 못했습니다. 뉴스를 확인하세요."))
     if sold:
-        out += ["", "➖➖➖➖➖➖➖➖➖", "🌙 <b>어제 오버나잇을 샀다면</b>", "⏰ 오늘 아침 동시호가(8:30~9:00)에 시장가로 팔기", "🔹 " + ", ".join(f"<b>{esc(n)}</b>" for _, n in sold)]
+        out += ["", "➖➖➖➖➖➖➖➖➖", "🌙 <b>어제 오버나잇을 샀다면</b>", f"⏰ 오늘 아침 동시호가({_auction(day)})에 시장가로 팔기", "🔹 " + ", ".join(f"<b>{esc(n)}</b>" for _, n in sold)]
     g = r.get("surge") or {}
     jump = g["rows"] if g.get("buy") == now.strftime("%Y-%m-%d") else []           # 오늘 아침 시가에 살 급등 후보. 밤사이 큰 악재가 나온 종목은 뺌
     if jump:
@@ -184,7 +202,7 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
             out.append("미국이 크게 빠져 함께 싸게 시작하는 아침입니다. 과거 이런 날 스윙 추천을 장 시작 시장가로 산 종목은 승률 78~83%로 평소보다 좋았습니다. 오늘 스윙은 지정가 대신 시장가로 사세요.")
         elif v is not None and v > -.3:
             out.append("미국은 버텼습니다. 이런 날 혼자 싸게 시작하는 종목은 과거 성적이 좋지 않았습니다. 소식을 확인하고 수량을 줄이세요.")
-        out.append(("주도 테마: " if drop else "주도 테마·스윙: " if jump else "") + "8:30~9:00에 살 가격으로 지정가 주문 → 9시에 체결 안 되면 취소")
+        out.append(("주도 테마: " if drop else "주도 테마·스윙: " if jump else "") + f"{_auction(day)}에 살 가격으로 지정가 주문 → {_open(day)}에 체결 안 되면 취소")
     lines = (r.get("news") or {}).get("market") or []
     if lines:
         out += ["", "📰 <b>밤사이 시장 소식</b>", *[f"▫️ {esc(x['t'])}" for x in lines[:4]]]
@@ -219,7 +237,7 @@ def evening(r: dict, site: str = "") -> str:
     head = ["🚀 <b>KOSCAN 급등 후보</b> 🚀", f"📅 {_day(g['day'])} 저녁에 고른 종목", ""]
     if not count:
         return "\n".join(head + ["😴 고른 종목에 모두 큰 악재가 나와 이번에는 쉽니다.", *out])
-    out = head + [f"⏰ <b>{_day(g['buy'])} 아침 시가</b>에 사기", "8:30~9:00에 시장가로 주문을 넣으세요", "", "➖➖➖➖➖➖➖➖➖", *out, "", "➖➖➖➖➖➖➖➖➖",
+    out = head + [f"⏰ <b>{_day(g['buy'])} 아침 시가</b>에 사기", f"{_auction(g['buy'])}에 시장가로 주문을 넣으세요", *_slow(g["buy"]), "", "➖➖➖➖➖➖➖➖➖", *out, "", "➖➖➖➖➖➖➖➖➖",
                   "💡 <b>파는 방법</b>", "① 🎯와 🛑 가운데 먼저 닿는 쪽에서 팔기", f"② 둘 다 안 닿으면 <b>{_day(surge.till(g['buy'], hold))} 종가</b>에 팔기({hold}거래일째)", "두 값은 실제로 산 가격에 맞춰 다시 계산하세요.",
                   *(["", "🔁는 이어서 고른 종목입니다. 이미 샀다면 더 사지 않아도 됩니다."] if any(x.get("rep") and not bad(N, x["c"], "surge") for x in g["rows"]) else []),
                   "", "⚠️ 크게 빠지는 일도 잦으니 한 종목에 많이 넣지 마세요. 수익을 보장하지 않습니다."]

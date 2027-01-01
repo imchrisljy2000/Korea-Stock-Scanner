@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from . import backtest, config, surge
+from . import backtest, config, risk, surge
 from .data import CACHE, Market
 from .model import SCORED
 
@@ -18,7 +18,8 @@ FILE = CACHE / "record.json"
 KINDS = ("lead", "swing", "overnight")
 SHOWN = ("surge", *KINDS)                                   # 앱의 성적에 넣는 매매
 JUMP = ("surge", *surge.SIDE)                               # 다음 거래일 시가에 사서 목표나 손절에 먼저 닿는 쪽에 파는 것(surge0~3은 견주려고 채점만. 무엇인지는 surge.py)
-NIGHT = ("overnight", "night0")                             # 종가에 사서 다음 날 시가에 파는 것
+NIGHT = ("overnight", "night0", "nightc")                   # 종가에 사서 다음 날 시가에 파는 것(nightc: 알림을 못 보낸 날 종가로 고른 목록. 아무도 볼 수 없던 것이라 성적에 넣지 않음)
+MARKET = ("swing", "spare", "swing0")                       # 간밤 나스닥이 크게 빠진 아침에는 지정가 대신 시가에 사는 것
 DONE = ("목표", "손절", "기간", "시가")
 
 
@@ -32,11 +33,11 @@ def save(rec: dict) -> None:
 
 
 def deadline(asof: str) -> datetime:
-    """다음 거래일 아침 8시 30분(동시호가 시작)."""
+    """다음 거래일 아침 8시 30분(동시호가 시작). 장이 늦게 열리는 날은 그만큼 늦음."""
     d = datetime.strptime(asof, "%Y-%m-%d") + timedelta(days=1)
     while d.weekday() >= 5 or d.strftime("%Y-%m-%d") in config.HOLIDAYS:
         d += timedelta(days=1)
-    return d.replace(hour=8, minute=30)
+    return d.replace(hour=8, minute=30) + timedelta(minutes=config.late(d.strftime("%Y-%m-%d")))
 
 
 def chance(r: dict, row: list, k: str) -> float | None:
@@ -76,23 +77,24 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
     if r["mode"] != "close" or now >= deadline(r["asof"]):
         return False
     names, step = {s[0]: s for s in r["stocks"]}, dict(w=list(config.SWING_STEPS))      # 추천할 때의 팔 가격 일정도 함께 적어, 규칙이 바뀌어도 그때 규칙으로 채점
+    told = bool(late) and late["day"] == r["asof"] and "rows" in late      # 쉬라고 알린 날(빈 목록)도 알린 것
+    kept = not told and r["asof"] in rec.get("late", {})      # 알린 표시가 사라진 뒤 다시 계산해도, 이미 적어 둔 알린 목록은 그대로
     if r["asof"] in rec["days"]:                              # 급등 후보는 저녁에 한 번 정한 것을 그대로 둠
-        rec["rows"] = [x for x in rec["rows"] if x["d"] != r["asof"] or (x["k"] in JUMP and not r.get("surge"))]
+        rec["rows"] = [x for x in rec["rows"] if x["d"] != r["asof"] or (x["k"] in JUMP and not r.get("surge")) or (kept and x["k"] in ("overnight", "night0"))]
     else:
         rec["days"].append(r["asof"])
     sent = [x for x in (late or {}).get("rows", []) if x[0] in names] if late and late["day"] == r["asof"] else []
-    told = bool(late) and late["day"] == r["asof"] and "rows" in late      # 쉬라고 알린 날(빈 목록)도 알린 것
     if told:
         rec.setdefault("late", {})[r["asof"]] = dict(sent=[x[0] for x in sent], close=r["gate"]["overnight"][:r["cfg"]["pick"]], pre=late.get("pre", {}))
         for rank, (c, pr, s, t) in enumerate(sent, 1):
             px = names[c][3]
             rec["rows"].append(dict(d=r["asof"], at=late["at"], k="overnight", r=rank, c=c, n=names[c][1], px=px, e=px, s=s, t=t, pr=pr, st="대기", **(dict(by=2) if late.get("by") == 2 else {})))
     for k in KINDS:
-        if k == "overnight" and told:
+        if k == "overnight" and (told or kept):
             continue
         for rank, c in enumerate(r["gate"][k][:r["cfg"]["lead"] if k == "lead" else r["cfg"]["pick"]], 1):
             e, s, t = r["detail"][c][k]["p"]
-            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기", **(dict(cm=int(c in r["calm"])) if k == "lead" and "calm" in r else {}), **(dict(by=2) if (k == "lead" and r.get("by") == 2) or (k == "overnight" and r.get("nby") == 2) else {}), **({} if k == "overnight" else step)))
+            rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="nightc" if k == "overnight" else k, r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, pr=chance(r, names[c], k), st="대기", **(dict(cm=int(c in r["calm"])) if k == "lead" and "calm" in r else {}), **(dict(by=2) if (k == "lead" and r.get("by") == 2) or (k == "overnight" and r.get("nby") == 2) else {}), **({} if k == "overnight" else step)))
     # 스윙 예비 후보: 추천 성적과 섞지 않고 따로 적습니다
     for rank, c in enumerate(r.get("spare", {}).get("swing", []), 3):
         e, s, t = r["detail"][c]["swing"]["p"]
@@ -118,15 +120,52 @@ def add(rec: dict, r: dict, now: datetime, late: dict | None = None) -> bool:
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k=k, r=rank, c=c, n=names[c][1], px=names[c][3], st="대기"))
     # 오버나잇도 예전 순서로 골랐을 종목(2026-12-28부터). 알림을 보낸 날은 보낸 때의 것으로
     src = late if told else r
-    for rank, c in enumerate(src.get("night0", []) if src.get("by" if told else "nby") == 2 else [], 1):
+    for rank, c in enumerate(src.get("night0", []) if not kept and src.get("by" if told else "nby") == 2 else [], 1):
         if "overnight" in r["detail"].get(c, {}):
             e, s, t = r["detail"][c]["overnight"]["p"]
             rec["rows"].append(dict(d=r["asof"], at=now.strftime("%Y-%m-%d %H:%M"), k="night0", r=rank, c=c, n=names[c][1], px=names[c][3], e=e, s=s, t=t, st="대기"))
     return True
 
 
+def nasdaq(rec: dict, closes: list, told: dict | None = None) -> None:
+    """추천한 날(d) 다음 아침 전에 끝난 마지막 나스닥의 등락률(%)을 rec["us"][d]에 적습니다. 크게 빠진 아침의 스윙은 시가에 산 것으로 채점하려는 것입니다.
+
+    told: 그날 아침 앱과 알림에 실제로 보여 준 값(us.json). closes: [[날짜, 종가]](FRED). 아직 다 나오지 않았으면 다음에 적습니다."""
+    out = rec.setdefault("us", {})
+    for d in rec["days"][-10:]:
+        if d in out:
+            continue
+        if told and told.get("d") == d and told.get("v") is not None:
+            out[d] = round(float(told["v"]), 2)
+            continue
+        n = surge.next_open(d)
+        q = max((i for i, x in enumerate(closes) if d <= x[0] < n), default=0)
+        full = closes and (closes[-1][0] >= n or closes[-1][0] == str(datetime.strptime(n, "%Y-%m-%d") - timedelta(days=1))[:10])
+        if q and full:
+            out[d] = round((closes[q][1] / closes[q - 1][1] - 1) * 100, 2)
+
+
+def tidy(rec: dict) -> int:
+    """2026-12-31 전에 채점한 것 가운데 호가 단위에 없는 판 값을 실제로 낼 수 있는 값으로 바로잡음. 여러 번 해도 같습니다."""
+    n = 0
+    for x in (y for z in rec["rows"] for y in (z, z.get("z")) if y):
+        if x.get("st") in ("목표", "손절") and x.get("b") and x.get("x") and risk.to_tick(x["x"]) != x["x"]:
+            x["x"] = risk.to_tick(x["x"])
+            x["ret"] = round(x["x"] / x["b"] - 1 - config.ROUND_TRIP, 4)
+            n += 1
+    return n
+
+
 def score(rec: dict, m: Market) -> None:
     """끝나지 않은 추천을 실제 시세로 채점. 결과 칸만 채우고 추천 내용은 건드리지 않습니다."""
+    tidy(rec)
+    for x in rec["rows"]:                                    # 나스닥이 크게 빠진 아침의 스윙: 앱이 안내한 대로 시가에 산 것으로
+        v = rec.get("us", {}).get(x["d"])
+        if x["k"] in MARKET and v is not None and v <= config.US_DROP and not x.get("mo"):
+            x["mo"] = 1
+            if x["st"] == "미체결":
+                x["st"] = "대기"
+                x.pop("z", None)
     O, H, L, C = (m.px[k].to_numpy() for k in ("Open", "High", "Low", "Close"))
     col, day, last = {c: j for j, c in enumerate(m.px["Close"].columns)}, {d: i for i, d in enumerate(m.dates)}, len(m.dates) - 1
     for x in rec["rows"]:
@@ -142,7 +181,8 @@ def score(rec: dict, m: Market) -> None:
             if not np.isfinite(O[n, j]):
                 x["st"] = "미체결"
                 continue
-            done, buy = surge.result(O, H, L, C, j, n, last, surge.rule(x)), O[n, j]
+            snap = lambda v: risk.to_tick(v / f) * f
+            done, buy = surge.result(O, H, L, C, j, n, last, surge.rule(x), snap), O[n, j]
             c = C[n:last + 1, j]
             c = c[np.isfinite(c)]
             x["b"] = round(float(buy / f))
@@ -151,19 +191,23 @@ def score(rec: dict, m: Market) -> None:
             else:
                 x.update(st="보유", ret=round(float(c[-1] / buy - 1 - config.ROUND_TRIP), 4) if len(c) else 0.)
             continue
-        o = O[n, j] / f
-        buy = x["px"] if x["k"] in NIGHT else o
+        if x["k"] in NIGHT:                                 # 이미 종가에 샀으므로, 다음 날 거래가 멈췄으면 다시 열릴 때까지 들고 있는 것
+            q = next((d for d in range(n, last + 1) if np.isfinite(O[d, j])), None)
+            x["b"] = round(float(x["px"]))
+            if q is None:
+                x.update(st="보유", ret=round(-config.ROUND_TRIP, 4))
+            else:
+                x.update(st="시가", x=round(float(O[q, j] / f)), xd=m.dates[q], ret=round(float(O[q, j] / f / x["px"] - 1 - config.ROUND_TRIP), 4))
+            continue
+        o = buy = O[n, j] / f
         y = x                                               # 결과를 적을 곳
-        if not np.isfinite(o) or (x["k"] not in NIGHT and o > x["e"]):
+        if not np.isfinite(o) or (o > x["e"] and not x.get("mo")):
             x["st"] = "미체결"
             if not np.isfinite(o) or o > x["e"] * (1 + config.SWING_ZONE):
                 x["z"] = 0                                  # 변동 구간보다도 높게 시작
                 continue
             y = x["z"] = {}                                 # 살 가격 위 1% 안에서 시작: 샀다면 어땠는지 따로 채점
-        if x["k"] in NIGHT:
-            done = (O[n, j], "시가", n)
-        else:
-            done = backtest.swing_exit(O, H, L, j, n, last, buy * f * x["s"] / x["e"], buy * f * x["t"] / x["e"], buy * f, x.get("w"))
+        done = backtest.swing_exit(O, H, L, j, n, last, buy * f * x["s"] / x["e"], buy * f * x["t"] / x["e"], buy * f, x.get("w"), lambda v: risk.to_tick(v / f) * f)
         y["b"] = round(float(buy))
         if done:
             y.update(st=done[1], x=round(float(done[0] / f)), xd=m.dates[done[2]], ret=round(float(done[0] / f / buy - 1 - config.ROUND_TRIP), 4))
@@ -171,6 +215,59 @@ def score(rec: dict, m: Market) -> None:
             c = C[n:last + 1, j]
             c = c[np.isfinite(c)]
             y.update(st="보유", ret=round(float(c[-1] / f / buy - 1 - config.ROUND_TRIP), 4) if len(c) else 0.)
+
+
+def account(rec: dict, m: Market, cap: float = 10_000_000, most: float = .3, lose: float = .01) -> dict:
+    """한 계좌로 앱 추천을 모두 따라 했다면: 앱 설정의 기본값(운용금 1,000만원, 한 번에 잃을 돈 1%, 한 종목 30%까지)의 수량으로 사고, 현금이 모자라면 살 수 있는 만큼만 삽니다.
+
+    같은 종목을 이미 들고 있으면 더 사지 않습니다. 그날 판 돈은 그날 아침 주문에는 쓰지 못하는 것으로 봅니다. 화면에 참고로 보일 뿐 채점과 확률에는 쓰지 않습니다."""
+    C, col, at = m.px["Close"].ffill().to_numpy(), {c: j for j, c in enumerate(m.px["Close"].columns)}, {d: i for i, d in enumerate(m.dates)}
+    due = {}
+    for x in rec["rows"]:
+        if x["k"] in SHOWN and x.get("b") and x.get("ret") is not None:
+            due.setdefault((x["d"], 1) if x["k"] == "overnight" else (surge.next_open(x["d"]), 0), []).append(x)
+    first = min((d for d, _ in due), default=None)
+    out = dict(cap=int(cap), now=int(cap), ret=0., mdd=0., n=0, hold=0, short=0, same=0, cash=int(cap), curve=[])
+    if not first:
+        return out
+    cash, have, top = float(cap), [], float(cap)
+
+    def buy(day, late):
+        nonlocal cash
+        for x in sorted(due.get((day, late), []), key=lambda x: (SHOWN.index(x["k"]), x["r"])):
+            if any(h["c"] == x["c"] for h, _ in have):
+                out["same"] += 1
+                continue
+            b = x["b"]
+            stop = b * (1 - surge.rule(x)[1]) if x["k"] == "surge" else b * x["s"] / x["e"]
+            loss = (b - stop) * (config.SWING_SIZE if x["k"] in ("lead", "swing") else 1) + b * config.ROUND_TRIP
+            want = int(min(cap * lose / loss, cap * most / b)) if loss > 0 else 0
+            q = min(want, int(cash // b))
+            out["short"] += q < want or not want
+            if q > 0:
+                cash -= q * b
+                out["n"] += 1
+                have.append((x, q))
+
+    for day in sorted({d for d in m.dates if d >= first} | {d for d, _ in due}):
+        buy(day, 0)
+        for x, q in [h for h in have if h[0].get("xd") and h[0]["xd"] <= day]:
+            cash += q * x["b"] * (1 + x["ret"])
+            have.remove((x, q))
+        buy(day, 1)
+        value = cash
+        for x, q in have:
+            i, j, p = at.get(day), col.get(x["c"]), x["b"]
+            if i is not None and j is not None and np.isfinite(C[i, j]):
+                k = at.get(x["d"])
+                f = C[k, j] / x["px"] if k is not None and np.isfinite(C[k, j]) else 1.
+                p = C[i, j] / (f if abs(f - 1) > .15 else 1.)
+            value += q * (p - x["b"] * config.ROUND_TRIP)
+        top = max(top, value)
+        out["mdd"] = min(out["mdd"], value / top - 1)
+        out["curve"].append([day, int(round(value))])
+    out.update(now=out["curve"][-1][1], ret=round(value / cap - 1, 4), mdd=round(out["mdd"], 4), hold=len(have), cash=int(cash), curve=out["curve"][-120:])
+    return out
 
 
 def explain(rec: dict, r: dict, why) -> int:
@@ -207,6 +304,24 @@ def noted(rec: dict, r: dict) -> None:
             x.setdefault("y", {})["nm"] = len({z["t"] for z in news if z["c"] == x["c"] and z["d"] > 0 and z.get("a") is None})
 
 
+def alerted(rec: dict, r: dict) -> None:
+    """장이 끝난 뒤 화면의 오버나잇을 오후 3시 전에 실제로 알린 목록으로 바꿉니다(종가로 다시 고른 목록은 아무도 살 수 없었던 것). r["sent"]: 알린 때와 종목, 알리지 못한 날은 None."""
+    a = rec.get("late", {}).get(r["asof"])
+    r["sent"] = None
+    if a is None:
+        return
+    rows = sorted((x for x in rec["rows"] if x["d"] == r["asof"] and x["k"] == "overnight"), key=lambda x: x["r"])
+    codes, q, S = [x["c"] for x in rows], SCORED.index("overnight"), {s[0]: s for s in r["stocks"]}
+    r["sent"] = dict(at=rows[0]["at"][-5:] if rows else "", c=codes)
+    for x in rows:
+        d = r["detail"].setdefault(x["c"], {}).setdefault("overnight", dict(p=[], why=[]))
+        d["p"] = [x["px"], x["s"], x["t"]]
+        if S[x["c"]][12]:
+            S[x["c"]][12][q] = x["pr"]
+    r["gate"]["overnight"] = codes
+    r["picks"]["overnight"] = codes + [c for c in r["picks"]["overnight"] if c not in codes]
+
+
 def last(rec: dict, k: str = "surge") -> list[dict]:
     """가장 최근 날에 적은 k 추천(순위 순서)."""
     a = [x for x in rec["rows"] if x["k"] == k]
@@ -235,12 +350,22 @@ def view(rec: dict, recent: int = 60) -> dict:
         out["sum"][k] = dict(picks=len(a), wait=sum(x["st"] == "대기" for x in a), hold=sum(x["st"] == "보유" for x in a), miss=sum(x["st"] == "미체결" for x in a), n=len(v),
                              win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                              rest=sum(d >= min((x["d"] for x in a), default="9") for d in rec["days"]) - len({x["d"] for x in a}) if k == "surge" else len(rec["days"]) - len({x["d"] for x in a}))
+    # 고르거나 파는 법이 바뀐 방식은 바뀌기 전과 뒤를 나눠서도 보여 줌: [지금 방식인지, 첫 추천일, 추천, 끝난 매매, 승률, 평균]
+    fresh = dict(surge=lambda x: bool(x.get("ru")), lead=lambda x: x.get("by") == 2, overnight=lambda x: x.get("by") == 2, swing=lambda x: x["d"] >= config.ODDS_FROM)
+    out["ver"] = {}
+    for k, new in fresh.items():
+        for on in (1, 0):
+            a = [x for x in rec["rows"] if x["k"] == k and new(x) == bool(on)]
+            v = np.array([x["ret"] for x in a if x["st"] in DONE])
+            if a:
+                out["ver"].setdefault(k, []).append([on, min(x["d"] for x in a), len(a), len(v), round(float((v > 0).mean()), 4) if len(v) else None, round(float(v.mean()), 4) if len(v) else None])
+    out["acct"] = rec.get("acct")
     # 변동 구간(살 가격 위 1% 안)에서 산 셈 치고 채점한 것. 추천 성적에는 넣지 않음
     z = [(x, x["z"]) for x in rec["rows"] if x["k"] in KINDS and x.get("z")]
     v = np.array([y["ret"] for _, y in z if y["st"] in DONE])
     out["zone"] = dict(n=len(v), hold=sum(y["st"] == "보유" for _, y in z), win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                        rows=[[x["d"], x["k"], x["c"], x["n"], y["b"], y.get("x"), y["ret"], y["st"]] for x, y in z][::-1])
     # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익, 판 날, 상태, 자세한 것
-    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by", "ru") if x.get(k) is not None}
+    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by", "ru", "mo") if x.get(k) is not None}
     out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"], x.get("xd"), x["st"], more(x)] for x in rec["rows"] if x["k"] in SHOWN and x.get("b") and x.get("ret") is not None][::-1]
     return out

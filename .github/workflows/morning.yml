@@ -10,7 +10,7 @@ concurrency: {group: morning, cancel-in-progress: false}
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 230
+    timeout-minutes: 300               # 10시에 여는 날(해마다 첫 거래일)에도 개장까지 기다릴 수 있게
     environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v7
@@ -58,11 +58,12 @@ jobs:
         if: steps.us.outputs.ok == '1'
         continue-on-error: true
         uses: actions/deploy-pages@v5
-      - name: 9시에 실시간 가격과 장중 계산 켜기(GitHub 예약이 늦거나 안 켜지는 날 대비)
+      - name: 장이 열리면 실시간 가격과 장중 계산 켜기(GitHub 예약이 늦거나 안 켜지는 날 대비)
         if: always() && !cancelled()
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          now=$(date +%s); open=$(TZ=Asia/Seoul date -d "09:00:20" +%s)
-          [ "$now" -lt "$open" ] && [ $((open - now)) -lt 7200 ] && sleep $((open - now))
+          now=$(date +%s); day=$(TZ=Asia/Seoul date +%F); at=$(python -c "import sys;from scanner import config;print(config.clock('09:00',sys.argv[1]))" "$day" || echo 09:00)
+          open=$(TZ=Asia/Seoul date -d "$day $at:20" +%s)
+          [ "$now" -lt "$open" ] && [ $((open - now)) -lt 16200 ] && sleep $((open - now))
           t=$(TZ=Asia/Seoul date +%H%M)
-          if [ "$t" -ge 0900 ] && [ "$t" -le 1530 ]; then gh workflow run quotes.yml -R "$GITHUB_REPOSITORY"; gh workflow run intraday.yml -R "$GITHUB_REPOSITORY"; fi
+          if [ "$t" -ge "${at/:/}" ] && [ "$t" -le 1530 ]; then gh workflow run quotes.yml -R "$GITHUB_REPOSITORY"; gh workflow run intraday.yml -R "$GITHUB_REPOSITORY"; fi
