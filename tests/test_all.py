@@ -2597,6 +2597,7 @@ def test_codes_say_what_each_method_does(tmp_path, monkeypatch):
     """코드 세 마디(칸, 하는 일, 거래일)에 모두 뜻이 있고, 코드와 이름이 겹치지 않으며, 앱에 나갈 때 설명까지 붙습니다."""
     from scanner import names, shadow, versus
     codes, called = [v[0] for v in names.ALL.values()], [v[1] for v in names.ALL.values()]
+    assert max(map(len, called)) <= 3   # 이름은 세 글자 안
     assert len(set(codes)) == len(codes) == len(set(called)) == 34 and all(re.fullmatch(r"[A-Z]{2}-[A-Z0-9]{4}-\d\d", c) for c in codes)
     assert {c[:2] for c in codes} == set(names.BOX) and {c[3:7] for c in codes} == set(names.WORD) and names.spell("surge") == [["SG", "급등"], ["NEWS", "호재 나온 종목"], ["05", "5거래일"]] and names.spell("mood")[2] == ["00", "지금 상태"]
     assert {x[0] for x in versus.ARENA} == set(names.DOES) and {x[3] for x in versus.ARENA} - {""} <= set(names.ALL)
@@ -2605,7 +2606,7 @@ def test_codes_say_what_each_method_does(tmp_path, monkeypatch):
     def pull(name, to):
         to.parent.mkdir(parents=True, exist_ok=True); to.write_text(json.dumps(dict(asof="2027-01-08", rows=[row, row | dict(k="모르는 것")])), encoding="utf-8"); return True
     monkeypatch.setattr(shadow, "pull", pull); x = versus.view("2027-01-11")
-    assert len(x["rows"]) == 1 and (x["rows"][0]["c"], x["rows"][0]["n"], x["rows"][0]["foe"], x["rows"][0]["fc"]) == ("ON-STAY-01", "드루바", "셀레네", "ON-SURE-01") and "p" not in x["rows"][0]
+    assert len(x["rows"]) == 1 and (x["rows"][0]["c"], x["rows"][0]["n"], x["rows"][0]["foe"], x["rows"][0]["fc"]) == ("ON-STAY-01", "북신", "엔디", "ON-SURE-01") and "p" not in x["rows"][0]
     assert versus.view("2027-01-25") == {}                                                               # 열흘 넘게 새로 세지 못했으면 칸을 숨김
     monkeypatch.setattr(shadow, "pull", lambda *a: False); assert versus.view("2027-01-11") == {}
 
