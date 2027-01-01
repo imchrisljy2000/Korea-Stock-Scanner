@@ -322,6 +322,63 @@ def load(nos: list[str], titles: dict[str, str], names: dict[str, str], limit: f
     return {n: old[n] for n in nos if n in old}
 
 
+def papers(nos: list[str]) -> dict[str, list[list[str]]]:
+    """접수번호 목록 → {번호: 원문의 표}. 키가 없거나 읽지 못한 것은 빠집니다."""
+    key = os.getenv("DART_API_KEY")
+
+    def one(no):
+        try:
+            r = requests.get("https://opendart.fss.or.kr/api/document.xml", params=dict(crtfc_key=key, rcept_no=no), timeout=40)
+            z = zipfile.ZipFile(io.BytesIO(r.content))
+            return rows(z.read(z.infolist()[0]))
+        except (requests.RequestException, zipfile.BadZipFile, IndexError, KeyError, ValueError) as x:
+            print(f"  계약 공시의 원문을 읽지 못했습니다: {type(x).__name__}")      # 주소에 키가 있어 내용은 적지 않음
+            return None
+    if not key or not nos:
+        return {}
+    with ThreadPoolExecutor(4) as ex:
+        return {n: g for n, g in zip(nos, ex.map(one, nos)) if g}
+
+
+def deal(R: list[list[str]]) -> tuple[str, str, list[str]]:
+    """계약(또는 해지) 공시의 (계약 이름, 금액, '관련공시'가 가리키는 계약 공시의 날들 YYYYMMDD)."""
+    name, money, days = "", "", []
+    for c in R:
+        k = re.sub(r"\s", "", " ".join(c[:-1]))
+        if "관련공시" in k:
+            days += [a + b + d for a, b, d, t in re.findall(r"(\d{4})-(\d\d)-(\d\d)\s*([^\d]*)", " ".join(c[1:])) if "공급계약" in t and "해지" not in t]
+        elif not name and re.search(r"(계약명|세부물건|세부내용|공급계약(해지)?내용)$", k):
+            name = re.sub(r"\s", "", c[-1])
+        elif not money and re.search(r"(계약|해지)금액(총액)?\(원\)$", k):
+            money = re.sub(r"\D", "", c[-1])
+    return name, money, days
+
+
+def undone(f, since: str, read=papers) -> set[str]:
+    """since(YYYYMMDD)부터 맺은 공급계약 가운데 그 뒤에 해지된 것의 접수번호. f: 공시 목록(d, c, t, no).
+
+    해지 공시는 대부분 오래전 계약의 것입니다(새 계약과 한 달 안에 겹친 2018~2026년 133건 가운데 그 새 계약을 해지한 것은 3건).
+    그래서 제목만 보고 빼지 않고, 해지 공시의 원문이 가리키는 날의 계약만 고릅니다. 그날 맺은 계약이 여럿이면 계약 이름이나 금액이 같은 것."""
+    if "no" not in f:
+        return set()
+    a = f[(f.d >= since) & f.t.str.contains(r"^(?:\[[^\]]+\]\s*)*단일판매", regex=True) & ~f.t.str.contains("정정")]
+    end = a.t.str.contains("해지|철회|취소")
+    made = a[~end]
+    gone = a[end & a.c.isin(made.c)]
+    docs, out = read(list(gone.no)), set()
+    for c, no in zip(gone.c, gone.no):
+        name, money, days = deal(docs.get(no) or [])
+        m = list(made.no[(made.c == c) & made.d.isin(days)])
+        if len(m) > 1:                                         # 같은 날 맺은 계약이 여럿: 이름이 같은 것, 없으면 금액이 같은 것
+            d = {n: deal(r) for n, r in read(m).items()}
+            m = [n for n, x in d.items() if name and x[0] == name] or [n for n, x in d.items() if money and x[1] == money]
+        if len(m) == 1:
+            out.add(m[0])
+    if len(gone):
+        print(f"  새 계약과 겹친 해지 공시 {len(docs)}/{len(gone)}건을 읽음, 그 새 계약을 해지한 것 {len(out)}건")
+    return out
+
+
 def listed(who, by) -> list[list[str]]:
     """공시에 적힌 이름이 상장사와 정확히 같을 때만 연결. 'LG'가 'LG전자'에 걸리지 않게 온전한 이름만 봅니다."""
     out = []

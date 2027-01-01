@@ -1787,9 +1787,10 @@ def test_surge_skips_stocks_with_fresh_big_bad_filings(monkeypatch):
     f = pd.DataFrame([["20261224", "A", "주요사항보고서(유상증자결정)", "1"], ["20261221", "B", "주요사항보고서(전환사채권발행결정)", "2"], ["20261220", "C", "주요사항보고서(유상증자결정)", "3"], ["20261224", "D", "[기재정정]주요사항보고서(유상증자결정)", "4"],
                       ["20261223", "E", "최대주주변경", "5"], ["20261223", "F", "단일판매ㆍ공급계약체결", "6"], ["20261225", "G", "횡령ㆍ배임혐의발생", "7"], ["20261228", "H", "주요사항보고서(유상증자결정)", "8"]], columns=["d", "c", "t", "no"])
     codes = list("ABCDEFGH"); days = pd.bdate_range("2026-05-01", "2026-12-24")
-    monkeypatch.setattr(surge.cells, "load", lambda n: dict(models={})); monkeypatch.setattr(surge.good, "features", lambda f, d, c, x: (pd.DataFrame(index=c), pd.Series(True, c), {}))
+    monkeypatch.setattr(surge.cells, "load", lambda n: dict(models={})); seen = []; monkeypatch.setattr(surge.good, "features", lambda f, d, c, x, void=(): seen.append(void) or (pd.DataFrame(index=c), pd.Series(True, c), {}))
+    monkeypatch.setattr(surge.filing, "undone", lambda f, since: {"6"} if since == f"{days[-20]:%Y%m%d}" else set())      # 맺었다가 해지한 계약은 최근 20거래일 안의 것만 찾아 넘김
     g = surge.prepare(pd.DataFrame(index=codes), f, SimpleNamespace(dates=[f"{d:%Y-%m-%d}" for d in days], px=dict(Close=pd.DataFrame(1., days, codes))))["gate"]
-    assert list(g.index[g]) == list("CDEFH") and surge.hurt(f, "2026-12-24") >= {"A", "B", "G"}
+    assert list(g.index[g]) == list("CDEFH") and surge.hurt(f, "2026-12-24") >= {"A", "B", "G"} and seen == [{"6"}]
 
 
 def test_evening_surge_message_goes_out_once(monkeypatch, tmp_path):
@@ -1853,6 +1854,35 @@ def test_good_news_features():
     off = pd.DataFrame([[days[95], codes[0], "단일판매ㆍ공급계약해지", "1"], [days[95], codes[1], "주요사항보고서(자기주식취득신탁계약해지결정)", "2"], [days[95], codes[2], "단일판매ㆍ공급계약체결", "3"], [days[97], codes[2], "단일판매ㆍ공급계약해지", "4"]], columns=["d", "c", "t", "no"])
     X, gate, said = good.features(off, days, codes, c)            # 해지 공시는 호재 조건과 화면에서 빼되, 모델이 보는 변수는 배울 때처럼 셈
     assert list(gate) == [False, False, True, False] and [x[2] for x in said[codes[2]]] == ["3"] and codes[0] not in said and codes[1] not in said and X.loc[codes[0], "h_con5"] == 1 and X.loc[codes[2], "hn_n20"] == 2
+
+
+def test_cancelled_contract_is_not_good_news(monkeypatch):
+    """한 달 안에 맺었다가 해지한 공급계약은 호재로 세지 않되, 오래전 계약을 해지한 회사의 새 계약은 그대로 셉니다."""
+    from types import SimpleNamespace
+    import requests
+    from scanner import filing, good, shadow
+    days = [d.strftime("%Y%m%d") for d in pd.bdate_range("2026-06-01", periods=100)]; codes = ["000010", "000020", "000030", "000040"]
+    made, end = "단일판매ㆍ공급계약체결", "단일판매ㆍ공급계약해지"
+    f = pd.DataFrame([[days[95], codes[0], made + "(자율공시)", "1"], [days[98], codes[0], end, "2"], [days[95], codes[1], made, "3"], [days[98], codes[1], end, "4"],
+                      [days[94], codes[2], made, "5"], [days[94], codes[2], made, "6"], [days[97], codes[2], end, "7"], [days[97], codes[3], end, "8"], [days[96], codes[3], "특허권취득(자율공시)", "9"]], columns=["d", "c", "t", "no"])
+    iso = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"; asked = []
+    off = lambda name, won, d: [["1. 판매ㆍ공급계약 해지 구분", "공사수주"], ["- 해지계약명", name], ["2. 해지내역", "해지금액(원)", won], ["7. 공시유보 관련내용", "유보사유", "-"], ["※ 관련공시", f"{iso(d)} 기타 경영사항(자율공시) {iso(d)} {made}"]]
+    on = lambda name, won: [["1. 판매ㆍ공급계약 구분", "공사수주"], ["- 체결계약명", name], ["2. 계약내역", "계약금액(원)", won]]
+    docs = {"2": off("발전소", "1,000", days[95]), "4": off("옛 공사", "9,000", "20240105"), "7": off("컨테이너선 2척", "700", days[94]), "5": on("LNG선 1척", "700"), "6": on("컨테이너선  2척", "700")}
+    read = lambda nos: asked.extend(nos) or {n: docs[n] for n in nos if n in docs}
+    assert filing.deal(docs["7"]) == ("컨테이너선2척", "700", [days[94]]) and filing.deal([["1. 판매ㆍ공급계약 내용", "공유기 구매"], ["계약금액 총액(원)", "12,586"], ["관련공시", "-"]]) == ("공유기구매", "12586", [])
+    void = filing.undone(f, days[-good.SPAN], read); assert void == {"1", "6"} and sorted(asked) == ["2", "4", "5", "6", "7"]      # 맺은 것이 없는 회사의 해지 공시는 읽지 않음
+    docs["5"], docs["6"] = on("가", "1"), on("나", "700"); assert filing.undone(f, days[-good.SPAN], read) == {"1", "6"}             # 이름이 다르면 금액으로
+    assert filing.undone(f, days[-good.SPAN], lambda nos: {}) == set() == filing.undone(f[["d", "c", "t"]], days[0], read)             # 원문을 못 읽으면 빼지 않음
+    c = np.full((100, 4), 1000.); X, gate, said = good.features(f, days, codes, c, void)
+    assert list(gate) == [False, True, True, True] and codes[0] not in said and [x[2] for x in said[codes[2]]] == ["5"] and X.loc[codes[0], "h_con5"] == 2 and X.loc[codes[0], "hn_age"] == 1      # 모델이 보는 변수는 배울 때처럼
+    monkeypatch.delenv("DART_API_KEY", raising=False); monkeypatch.setattr(requests, "get", lambda *a, **k: 1 / 0); assert filing.papers(["2"]) == {}
+    # 호재 반영 표시도 지움
+    n = 260; rng = np.random.default_rng(3); D = pd.bdate_range("2025-12-29", periods=n); C = 10000 * np.exp(np.cumsum(rng.normal(0, .02, (n, 4)), 0)); T = lambda x: pd.DataFrame(x, index=D, columns=codes)
+    m = SimpleNamespace(dates=[f"{d:%Y-%m-%d}" for d in D], px=dict(Open=T(C), High=T(C * 1.02), Low=T(C * .98), Close=T(C), Volume=T(np.full((n, 4), 1e6)), Amount=T(np.full((n, 4), 1e10))))
+    d = lambda k: f"{D[k]:%Y%m%d}"; f = pd.DataFrame([[d(-4), codes[0], made, "1"], [d(-4), codes[1], made, "3"], [d(-1), codes[0], end, "2"]], columns=["d", "c", "t", "no"]); meta = shadow.models(); kw = dict(themes=[["가", codes]])
+    monkeypatch.setattr(filing, "undone", lambda f, since: set()); r = shadow.reflected(m, kw, f, meta); assert {codes[0], codes[1]} <= set(r["rows"])
+    monkeypatch.setattr(filing, "undone", lambda f, since: {"1"}); assert codes[0] not in shadow.reflected(m, kw, f, meta)["rows"] and set(shadow.reflected(m, kw, f, meta, r)["rows"]) == {codes[1]}      # 지난밤에 붙인 표시도
 
 
 def test_locked_limit_up_cannot_be_bought(market):

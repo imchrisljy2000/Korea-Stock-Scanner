@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import data, finance, trust
+from . import data, filing, finance, trust
 from .flows import KST, push
 
 HERE = Path(__file__).resolve().parent / "assets" / "shadow"
@@ -374,7 +374,7 @@ KEEP = 10                                                # 소식 반영 표시�
 def reflected(m: data.Market, D: dict, f: pd.DataFrame, meta: dict, old: dict | None = None) -> dict:
     """호재 공시가 나온 종목이 '이미 반영'(0)·'중간'(1)·'덜 반영'(2) 중 어디인지. 앱의 참고 표시용이고 추천에는 쓰지 않습니다.
 
-    기준선은 처음 보는 해의 예측에서 정한 하위·상위 20%. {종목: [날짜, 단계]}로 최근 10거래일 것만."""
+    기준선은 처음 보는 해의 예측에서 정한 하위·상위 20%. {종목: [날짜, 단계]}로 최근 10거래일 것만. 그 사이 해지된 계약은 표시를 지웁니다."""
     v = meta.get("read")
     if not v:
         return {}
@@ -386,6 +386,8 @@ def reflected(m: data.Market, D: dict, f: pd.DataFrame, meta: dict, old: dict | 
     px = {k: m.px[k].values for k in ("Open", "High", "Low", "Close", "Volume", "Amount")}
     hit = f.t.str.contains(STRONG, regex=True) & ~f.t.str.contains("정정|해지|철회", regex=True) & f.c.isin(at)
     day = np.searchsorted([d.replace("-", "") for d in dates], f.d.values)      # 쉬는 날 공시는 다음 거래일 것으로
+    gone = f.no.isin(list(filing.undone(f, dates[-KEEP - 1].replace("-", ""))))      # 맺었다가 해지한 계약
+    hit &= ~gone
     for k in range(len(dates) - KEEP, len(dates)):
         rows = np.unique(f.c[hit & (day == k)].map(at).values.astype(int))
         if dates[k] in done or not len(rows):
@@ -399,6 +401,9 @@ def reflected(m: data.Market, D: dict, f: pd.DataFrame, meta: dict, old: dict | 
         if len(rows):
             p = np.mean([b.predict(np.stack([F[c][rows] for c in v["cols"]], 1)) for b in v["m"]["p"]], 0)
             out.update({codes[r]: [dates[k], int(x > v["lo"]) + int(x >= v["hi"])] for r, x in zip(rows, p)})
+    for c, k in zip(f.c[gone], day[gone]):
+        if k < len(dates) and c in out and out[c][0] == dates[k] and not (hit & (f.c == c) & (day == k)).any():
+            del out[c]
     return dict(asof=dates[-1], days=days, rows=out)
 
 

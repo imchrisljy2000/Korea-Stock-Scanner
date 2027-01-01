@@ -1,16 +1,16 @@
 """급등 후보(하루 3종목): 최근 한 달 안에 뚜렷한 호재 공시가 나온 종목 가운데, 5거래일 안에 +15%까지 갈 만하고 덜 떨어질 것.
 
-- 후보: 공급계약·자사주 취득·무상증자·소각·특허·시설투자·기업가치 제고 공시가 20거래일 안에 나온 종목만.
+- 후보: 공급계약·자사주 취득·무상증자·소각·특허·시설투자·기업가치 제고 공시가 20거래일 안에 나온 종목만. 해지 공시와, 그 사이 맺었다가 해지한 공급계약은 세지 않음.
   고르는 날까지 사흘(달력) 안에 큰 악재 공시(유상증자·전환사채·횡령 등, 앱이 '사지 마세요'로 표시하는 것)가 나온 종목은 처음부터 뺌.
 - 점수: 차트·무리·공시와 실적·수급·시장을 한꺼번에 보는 모델의 순위 85 + 호재(공시의 종류, 나온 지 며칠인지, 발표한 날과 그 뒤 시장의 반응) 모델의 순위 15.
   둘 다 '+15% / -10% / 5거래일' 규칙으로 닮은 종목보다 더 번 몫을 맞히도록 배움.
 - 파는 법: 다음 거래일 시가에 사서 +15% 또는 -10%에 먼저 닿는 쪽, 닷새째까지 안 닿으면 그날 종가. 추천할 때의 규칙을 함께 적어(ru), 규칙이 바뀌어도 그때 규칙으로 채점.
-- 과거(하루 3종목, 비용을 뺀 값): 2018~19년 +0.93%, 2020~23년 +1.11%, 2024~26년 +0.70%, 아홉 해 모두 플러스. -10%에 먼저 닿은 것 14·20·25%, 평균 4.2일 보유.
+- 과거(하루 3종목, 비용을 뺀 값): 2018~19년 +0.87%, 2020~23년 +1.10%, 2024~26년 +0.76%, 아홉 해 모두 플러스. -10%에 먼저 닿은 것 13·20·25%, 평균 4.2일 보유.
   예전 방식(+20% / -10% / 10거래일)과 견주면 계좌로 200번 굴렸을 때 전체로는 98%에서 이겼지만, 2024~26년만 보면 63%로 거의 비김.
   장대 양봉을 더 잘 찾는 것은 아니고(닷새 안에 하루 +10%는 둘 다 다섯 번에 한 번쯤), 크게 지는 일이 줄고 빨리 끝나는 것이 이득임.
 - 나란히 적기만 하고 화면에는 넣지 않는 것(규칙은 모두 +20% / -10% / 10거래일):
   surge2 2026-12-30까지 화면에 나오던 방식 그대로(호재 50 + 차트 30 + 수급 20).
-  surge3 그 방식을 지금 방식과 똑같은 자료와 학습법으로 다시 배운 것(정답 넷마다 한꺼번에 보는 모델 85 + 호재 15). 과거 회당 +1.25%·+1.04%·+1.16%로 surge2(+0.61%·+0.93%·+0.88%)보다 나음(이미 든 종목을 또 고른 것은 뺀 값).
+  surge3 그 방식을 지금 방식과 똑같은 자료와 학습법으로 다시 배운 것(정답 넷마다 한꺼번에 보는 모델 85 + 호재 15). 과거 회당 +1.27%·+1.24%·+1.25%로 surge2(+0.42%·+0.75%·+1.12%)보다 나음.
   surge1 앞서 만든 개선안(호재 50 + 한꺼번에 50), surge0 호재 조건 없이 차트 위주로 고르던 처음 방법.
 - 호재만 보고 다음 날 따라 사면 남는 것이 없었음(이미 값에 담김). 그래서 발표 뒤 시장의 반응, 차트, 수급을 함께 봄.
 공시는 저녁 6시까지 나오므로 저녁 계산에서 한 번만 고르고 바꾸지 않습니다.
@@ -23,7 +23,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import cells, config, good, news as wire, risk
+from . import cells, config, filing, good, news as wire, risk
 
 N, BARS, LOOK = 3, 44, 130
 RULE = (.15, .10, 5)                                     # 지금 파는 법: 목표, 손절, 거래일
@@ -69,7 +69,9 @@ def prepare(W: pd.DataFrame, filed: pd.DataFrame, wide) -> dict:
     day = str(wide.dates[-1])[:10]
     close = wide.px["Close"].iloc[-LOOK:]
     f = filed[filed.d < next_open(day).replace("-", "")]          # 쉬는 날 나온 공시까지, 다음 거래일 것은 뺌
-    H, gate, said = good.features(f, [str(d)[:10].replace("-", "") for d in close.index], list(close.columns), close.to_numpy(float))
+    days = [str(d)[:10].replace("-", "") for d in close.index]
+    void = filing.undone(f, days[-good.SPAN])                     # 맺은 지 한 달이 안 돼 해지된 계약은 호재로 세지 않음
+    H, gate, said = good.features(f, days, list(close.columns), close.to_numpy(float), void)
     W = W.join(H)
     lost = lambda m: [c for x in m["models"].values() for c in x["cols"] if c[:2] not in ("t_", "g_") and c not in W]
     if lost(v):
@@ -149,7 +151,6 @@ def pick(more: dict, tech, ok: pd.Series, group: pd.DataFrame, out=()) -> tuple[
 
 def news(rows: list[dict], names: dict[str, str], load=None, n: int = 2) -> None:
     """고른 종목의 호재 공시를 짧은 말과 쉬운 문장으로: nw [[짧은 말, 날짜, 쉬운 문장, 접수번호]...]. 원문을 읽지 못하면 종류와 날짜만."""
-    from . import filing
     use = {x["c"]: x["said"][:n] for x in rows}
     read = (load or filing.load)([s[2] for v in use.values() for s in v if s[2]], {s[2]: s[3] for v in use.values() for s in v if s[2]}, names)
     for x in rows:

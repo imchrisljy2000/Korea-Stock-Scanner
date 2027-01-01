@@ -4,6 +4,7 @@
   그래서 호재가 있는지만 보지 않고 며칠 지났는지, 발표한 날과 그 뒤에 시장보다 얼마나 올랐는지를 함께 배운 점수를 씁니다.
 - 좁은 호재(NARROW)가 20거래일 안에 있는 종목만 급등 후보가 됩니다.
 - 해지·철회·취소 공시(공급계약 해지, 자사주 신탁 해지 등)는 후보 조건과 화면에 보이는 호재에서 뺍니다(2026-12-31). 모델이 보는 h_, hn_ 변수는 배울 때와 같아야 하므로 그대로 셉니다.
+- 20거래일 안에 맺었다가 해지한 공급계약도 같은 곳에서 뺍니다(2027-01-04부터, filing.undone).
 - 정정 공시는 세지 않고, 쉬는 날 나온 공시는 앞 거래일 저녁에 나온 것으로 봅니다(다음 거래일 시가 전에 알 수 있으므로).
 """
 from __future__ import annotations
@@ -38,9 +39,9 @@ def _sum(z: np.ndarray, w: int) -> np.ndarray:
     return z[-w:].sum(0)
 
 
-def features(f: pd.DataFrame, days: list[str], codes: list[str], close: np.ndarray) -> tuple[pd.DataFrame, pd.Series, dict[str, list]]:
+def features(f: pd.DataFrame, days: list[str], codes: list[str], close: np.ndarray, void=()) -> tuple[pd.DataFrame, pd.Series, dict[str, list]]:
     """(종목 × h_ 변수, 좁은 호재가 20거래일 안에 있는지, {종목: [[종류, 날짜, 접수번호, 제목]...]}).
-    f: 공시 목록(d YYYYMMDD, c, t, no), days: 거래일(YYYYMMDD, 오래된 것부터 90일 넘게), close: 날 × 종목 종가."""
+    f: 공시 목록(d YYYYMMDD, c, t, no), days: 거래일(YYYYMMDD, 오래된 것부터 90일 넘게), close: 날 × 종목 종가, void: 맺었다가 해지한 계약의 접수번호."""
     n, m, dn, at = len(days), len(codes), np.array(days), {c: k for k, c in enumerate(codes)}
     f = f[f.c.isin(at) & ~f.t.str.contains("정정") & (f.d >= days[0])]
     x = f.t.str.replace(r"^(\[[^\]]+\]\s*)+", "", regex=True)
@@ -54,7 +55,7 @@ def features(f: pd.DataFrame, days: list[str], codes: list[str], close: np.ndarr
     mid = np.array([np.nanmedian(v) if np.isfinite(v).any() else 0. for v in r])
     ex = np.nan_to_num(r - mid[:, None])
     cum = np.cumsum(ex, 0)
-    off = x.str.contains(OFF, regex=True).to_numpy(bool)
+    off = x.str.contains(OFF, regex=True).to_numpy(bool) | (f.no.isin(list(void)).to_numpy(bool) if "no" in f else False)
     out, wide, narrow, kinds, said, gate = {}, np.zeros((n, m)), np.zeros((n, m)), np.zeros(m), {}, np.zeros(m, bool)
     for name, p in KINDS.items():
         h = x.str.contains(p, regex=True).to_numpy() & keep
