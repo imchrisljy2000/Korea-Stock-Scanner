@@ -335,6 +335,32 @@ def insider(fb: Path) -> None:
         print(u, len(codes), "종목", len(out), "줄", bad, push(fb, f"{u}(연구용)", BRANCH), flush=True)
 
 
+ETF = """069500 102110 229200 122630 233740 114800 251340 252670 091160 396500 091180 305720 364980 244580 143860 102960 102970 091170 117680 117460 117700 139260 139250 139270 139220 266370 266390
+140700 140710 228790 228800 228810 300610 364970 381180 381170 133690 143850 360750 379800 379810 132030 411060 130680 144600 138230 261240 153130 272580 357870 423160 449170 148070 114260 449450 463250 434730 445290
+466920 487240 455850 471990 367380 448290 305540 329200 161510 211560 279530 498400 476550 458730 446720""".split()
+
+
+def etf(fb: Path) -> None:
+    """ETF 일봉(시가·고가·저가·종가·거래량). 상장한 날부터. 네이버 시세라 잠가서 올립니다."""
+    import ast
+    rows, bad = [], []
+    for c in dict.fromkeys(ETF):
+        for k in range(3):
+            try:
+                t = requests.get("https://api.finance.naver.com/siseJson.naver", params=dict(symbol=c, requestType=1, startTime="20080101", endTime=f"{datetime.now(KST):%Y%m%d}", timeframe="day"), headers={"User-Agent": "Mozilla/5.0"}, timeout=30).text
+                L = ast.literal_eval(t.strip().replace("null", "0"))[1:]
+                rows += [(c, str(x[0]), *map(float, x[1:6])) for x in L]
+                print(c, len(L), L[0][0] if L else "", flush=True)
+                break
+            except (requests.RequestException, ValueError, SyntaxError, IndexError):
+                time.sleep(2 + 3 * k)
+        else:
+            bad.append(c)
+        time.sleep(.2)
+    save(fb, "etf", rows, ["c", "d", "o", "h", "l", "p", "v"])
+    print("못 받은 것", bad, "올림", push(fb, f"ETF 일봉 {len(rows)}줄(연구용)", BRANCH))
+
+
 def more() -> None:
     f = os.getenv("GITHUB_OUTPUT")
     if f:
@@ -348,6 +374,8 @@ GROUP = dict(small=["opinion", "nxt", "listing", "deposit", "estimate"], big=["l
 def main(kind: str, fb: Path) -> None:
     if kind == "insider":
         return insider(fb)
+    if kind == "etf":
+        return etf(fb)
     if quiet(datetime.now(KST)):
         print("장중에는 받지 않습니다.")
         return
