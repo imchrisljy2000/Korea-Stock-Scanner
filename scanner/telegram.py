@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 
 import requests
 
-from . import config, risk, surge
+from . import config, dawn, risk, surge
 from .model import KINDS
 
 
@@ -135,7 +135,8 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
         elif k in LIMIT:
             out.append("🛒 오늘 장 마감 때(15:20~15:30) 사려면 아래 가격" if live else f"⏰ 다음 거래일 아침 {_auction(buy)} 주문")
         else:
-            out.append(f"🛒 오늘 장 마감 때(15:20~15:30) 사서 다음 거래일 {_open(buy)}에 팔기" if live else "👀 이미 살 시간이 지난 참고용 목록")
+            out += [f"🛒 {'지금' if r['generated'][-5:] > dawn.BUY else '오늘 3시 5분쯤'} 사서 다음 거래일 {_open(buy)}에 팔기", "⏱ 못 샀으면 마감 동시호가(15:20~15:30)에 사기",
+                    *(["📈 다음 거래일 8시 30분에 1% 넘게 올라 있는 종목은 그때 팔라고 알려 드립니다"] if dawn.early(buy) else [])] if live else ["👀 이미 살 시간이 지난 참고용 목록"]
         for q, code in enumerate(good[:r["cfg"]["pick"]]):
             s, x = S[code], r["detail"][code]
             p = x[k]["p"]
@@ -172,6 +173,17 @@ def message(r: dict, site: str = "", kinds=KINDS) -> str:
     return "\n".join(out)
 
 
+def dawn_note(rows: list[dict], day: str) -> str:
+    """아침 8시 30분, 프리마켓에서 1% 넘게 오른 오버나잇을 지금 팔라는 알림. rows: dawn.look의 결과."""
+    esc, go, rest = html.escape, [x for x in rows if x["go"]], [x for x in rows if not x["go"]]
+    out = ["🌙 <b>오버나잇, 지금 팔 종목</b>", f"📅 {_day(day)} 8시 30분 프리마켓(넥스트레이드) 기준"]
+    for q, x in enumerate(go):
+        out += ["", f"{NUM[q]} <b>【 {esc(x['n'])} 】</b>", f"<blockquote>📈 <b>{x['p']:,}</b>원, 어제 종가보다 {x['up']:+.1%}\n💰 지금 값에 지정가로 팔기\n⏰ 8시 50분까지 안 팔리면 9시 시가에 시장가로</blockquote>"]
+    if rest:
+        out += ["", "🔹 " + ", ".join(f"<b>{esc(x['n'])}</b>" for x in rest) + ": 그대로 9시 시가에 팔기"]
+    return "\n".join(out + ["", "9시 매도 주문을 미리 넣었다면 먼저 취소하세요. 프리마켓 주문이 안 되는 증권사면 9시 시가에 팔면 됩니다."])
+
+
 def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str = "", th: list | None = None) -> str:
     """아침 8시 알림. us: {나스닥: (날짜, %)}, th: 미국 테마 줄(usmarket.line), moved: 밤사이 실적을 낸 회사 [{n, v, c}], sold: 어제 오버나잇 [[코드, 이름]]."""
     esc, S, N = html.escape, {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
@@ -183,7 +195,8 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
     for e in moved:
         out.append(f"⚡ {esc(e['n'])}: " + (f"시간외 <b>{e['v']:+.1f}%</b>" if e["v"] is not None else "시간외 시세를 받지 못했습니다. 뉴스를 확인하세요."))
     if sold:
-        out += ["", "➖➖➖➖➖➖➖➖➖", "🌙 <b>어제 오버나잇을 샀다면</b>", f"⏰ 오늘 아침 동시호가({_auction(day)})에 시장가로 팔기", "🔹 " + ", ".join(f"<b>{esc(n)}</b>" for _, n in sold)]
+        out += ["", "➖➖➖➖➖➖➖➖➖", "🌙 <b>어제 오버나잇을 샀다면</b>", f"⏰ 오늘 아침 동시호가({_auction(day)})에 시장가로 팔기", "🔹 " + ", ".join(f"<b>{esc(n)}</b>" for _, n in sold),
+                *(["📈 8시 30분에 1% 넘게 올라 있는 종목은 그때 팔라고 따로 알려 드립니다"] if dawn.early(day) and r["asof"] >= config.TIMING_FROM else [])]
     if late := leaving(r, now.strftime("%Y-%m-%d")):
         out += ["", "➖➖➖➖➖➖➖➖➖", "🚀 <b>급등을 들고 있다면</b>", f"⏰ 오늘 아침 동시호가({_auction(day)})에 시장가로 팔기", *late]
     g = r.get("surge") or {}

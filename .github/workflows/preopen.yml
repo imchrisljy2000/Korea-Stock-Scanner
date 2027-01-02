@@ -1,6 +1,6 @@
-name: 장 시작 전 예상 체결가(연구용)
+name: 8시 30분 오버나잇 알림과 장 시작 전 예상 체결가
 on:
-  schedule:                        # 예약이 늦는 일이 많아 일찍 켜 두고 8:50까지 기다림. 둘째는 첫째가 빠졌을 때를 위한 것
+  schedule:                        # 예약이 늦는 일이 많아 일찍 켜 두고 8:30까지 기다림. 둘째는 첫째가 빠졌을 때를 위한 것이고, 아침 알림(morning.yml)도 보낸 뒤에 한 번 더 켬
     - cron: "13 22 * * 0-4"        # 한국 7:13
     - cron: "43 22 * * 0-4"        # 한국 7:43
   workflow_dispatch:
@@ -20,16 +20,20 @@ jobs:
         with: {path: cache/kis_token.bin, key: "kistok-${{ github.run_id }}", restore-keys: kistok-}
       - run: sha1sum cache/kis_token.bin 2>/dev/null > "$RUNNER_TEMP/tok0" || true
       - name: 추천과 연구 자료 받기
-        env: {TOKEN: "${{ github.token }}"}
+        env: {TOKEN: "${{ github.token }}", TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}"}
         run: |
           URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git clone -q --depth 1 -b data "$URL" "$RUNNER_TEMP/d"
           git clone -q --depth 1 -b flows "$URL" "$RUNNER_TEMP/f"
+          python -m scanner.access unpack "$RUNNER_TEMP/d" "$RUNNER_TEMP/d"      # 앱 자료를 잠그게 되어도 읽을 수 있게
       - id: scan
         run: if [ -n "${{ github.event.inputs.probe }}" ]; then python -u -m scanner.preopen; else python -u -m scanner.preopen "$RUNNER_TEMP/f" "$RUNNER_TEMP/d"; fi
         env:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
       - id: tokch
         if: always()
         run: if sha1sum cache/kis_token.bin 2>/dev/null | cmp -s - "$RUNNER_TEMP/tok0"; then echo new=0 >> "$GITHUB_OUTPUT"; else echo new=1 >> "$GITHUB_OUTPUT"; fi

@@ -38,6 +38,11 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           SITE_URL: https://imchrisljy2000.github.io/Korea-Stock-Scanner/
+      - name: 8시 30분 오버나잇 확인을 켜 두기(예약이 늦거나 안 켜지는 날 대비. 이미 돌고 있으면 그것이 끝난 뒤 바로 끝남)
+        if: always() && !cancelled()
+        continue-on-error: true
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: if [ "$(TZ=Asia/Seoul date +%H%M)" -le 0836 ]; then gh workflow run preopen.yml -R "$GITHUB_REPOSITORY"; fi
       - name: 간밤 나스닥을 앱에 올리기(크게 빠진 아침엔 스윙을 시가에 사도록 앱이 안내)
         id: us
         if: hashFiles('site/us.json') != ''

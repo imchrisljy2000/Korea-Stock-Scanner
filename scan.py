@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, cells, config, data, digest, events, export, finance, hold, lead, longterm, model, mood, news, night, odds, pace, pine, record, risk, surge, telegram, themes, trust, us, usmarket, versus, years
+from scanner import access, cells, config, data, dawn, digest, events, export, finance, hold, lead, longterm, model, mood, news, night, odds, pace, pine, record, risk, surge, telegram, themes, trust, us, usmarket, versus, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -202,6 +202,8 @@ def run(live=False, final=False):
             print(f"  투자경고 등 {len(found)}개 제외")
             result = export.scan(m, mode, found, fin=fin, earn=earn, **both)
     pin(result, mark("close"))
+    if mode == "live":
+        record.told(result, mark("overnight"))
     if not result["surge"]:                                   # 새로 고르지 않은 때에는 가장 최근에 고른 급등 후보를 그대로 보여 줌
         result["picks"]["surge"] = result["gate"]["surge"] = [x["c"] for x in record.last(rec)]
     if kw:
@@ -230,6 +232,7 @@ def run(live=False, final=False):
         record.nasdaq(rec, closes, json.loads(f.read_text(encoding="utf-8")) if f.exists() else None)
         if (gone := mark("nobuy")).get("day"):                # 아침 8시 알림에서 사지 말라고 한 종목
             record.cancel(rec, gone["day"], gone)
+        dawn.fill(rec, kw if isinstance(kw, Kis) else None, m.dates[-1])      # 오버나잇을 3시 5분에 산 값과 아침에 어떻게 팔았는지
         record.score(rec, m)
         rec["acct"] = record.account(rec, m)
         record.alerted(rec, result)

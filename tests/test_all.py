@@ -2687,3 +2687,104 @@ def test_hidden_methods_are_compared_fairly():
     assert versus.span(v[:10], at[:10], 10) == [None, None] and np.allclose(versus.span(v, at, 10), [.01 - 2.920 * .01 / 3 ** .5, .01 + 2.920 * .01 / 3 ** .5], atol=2e-5)      # 묶음 하나로는 폭을 잴 수 없고, 적을수록 넓게
     last = {days[30]: dict(pick=["g1"], now=["b1", "b2"])}; assert versus.lists("l:last10", {}, {}, {}, last, {}) == {days[30]: ["g1"]} and versus.lists("l:now", {}, {}, {}, last, {})[days[30]] == ["b1", "b2"]
     assert versus.lists("t:alt", {}, {}, {}, {}, dict(rows=[["d", "이슈", "점수", "뉴스", ""]])) == {"d": ["점수"]} and versus.lists("s:try.safe.pick", {}, {days[30]: {"try": {"safe": {"pick": ["a"]}}}}, {}, {}, {}) == {days[30]: ["a"]}
+
+
+def test_overnight_alert_tells_when_to_buy_and_sell(market):
+    """오버나잇 알림: 3시 5분쯤 사서 다음 거래일 시가에 팔기. 늦게 알린 날은 지금. 늦게 여는 날 앞에서는 8시 30분 안내를 뺌."""
+    r = export.scan(market); r |= dict(mode="live", asof="2027-01-05", generated="2027-01-05 14:51"); r["gate"]["overnight"] = r["picks"]["overnight"][:1]
+    x = telegram.message(r, "", ["overnight"]); assert "오늘 3시 5분쯤 사서 다음 거래일 9시에 팔기" in x and "마감 동시호가(15:20~15:30)에 사기" in x and "8시 30분에 1% 넘게" in x
+    assert "지금 사서 다음 거래일" in telegram.message(r | dict(generated="2027-01-05 15:09"), "", ["overnight"])
+    y = telegram.message(r | dict(asof="2026-12-30"), "", ["overnight"]); assert "10시에 팔기" in y and "8시 30분" not in y      # 1월 4일은 10시에 열어 프리마켓이 없음
+    say = lambda asof, now: telegram.morning(r | dict(asof=asof), {}, [], [["1", "가"]], now)
+    assert "따로 알려 드립니다" in say("2027-01-05", datetime(2027, 1, 6, 7, 56)) and "따로 알려 드립니다" not in say("2026-12-30", datetime(2027, 1, 4, 7, 56))
+
+
+class DawnKis:
+    """넥스트레이드 현재가와 1분봉을 흉내 냄. bars: {종목: [(시각, 시, 종, 거래량)]}"""
+    def __init__(self, px, bars, base=1000., broken=()):
+        self.px, self.b, self.base, self.broken, self.asked = px, bars, base, broken, []
+
+    def hello(self): return True
+
+    def quotes(self, codes, log=None, market="J"):
+        assert market == "NX"
+        return pd.DataFrame({c: dict(Close=self.px[c], Volume=10. if self.px[c] else 0., base=self.base) for c in codes if c in self.px}).T
+
+    def get(self, path, q):
+        from scanner.kis import KisError
+        c, at, d = q["FID_INPUT_ISCD"], q["FID_INPUT_HOUR_1"], q["FID_INPUT_DATE_1"]
+        self.asked.append((c, at, q["FID_COND_MRKT_DIV_CODE"]))
+        if c in self.broken:
+            raise KisError("조회 실패")
+        return dict(output2=[dict(stck_bsop_date=d, stck_cntg_hour=t + "00", stck_oprc=str(o), stck_prpr=str(p), cntg_vol=str(v)) for t, o, p, v in self.b.get(c, [])][::-1])
+
+    def expected(self, codes): return pd.DataFrame(dict(chg=pd.Series(.01, codes), vol=1., ask=2., bid=3.))
+
+
+def test_dawn_look_and_later():
+    """8시 30분 확인: 앞 10분 안에 전날 종가보다 1% 넘게 오른 값에 거래된 것만. 알린 뒤 첫 거래 값을 적음."""
+    from scanner import dawn
+    b = dict(A=[("0812", 1000, 1000, 5), ("0828", 1008, 1010, 3), ("0830", 1010, 1012, 1), ("0831", 0, 0, 0), ("0833", 1009, 1011, 2), ("0841", 1030, 1030, 1)], B=[("0829", 1009, 1009, 2)], C=[("0815", 1050, 1050, 9)], D=[])
+    k = DawnKis(dict(A=1012., B=1009., C=1050., D=1020., E=0.), b, broken=("E",)); rows = [dict(c=c, n=c, px=1000) for c in "ABCDE"]
+    L = {x["c"]: x for x in dawn.look(k, rows, "2027-01-06")}
+    assert [L[c]["go"] for c in "ABCDE"] == [1, 0, 0, 1, 0] and L["A"]["p"] == 1012 and L["A"]["up"] == .012 and L["B"]["up"] == .009 and L["C"]["p"] is None and L["D"]["p"] == 1020      # C는 15분 전 거래뿐, D는 분봉을 못 받아 현재가로
+    assert dawn.look(DawnKis(dict(A=520.), dict(A=[("0830", 520, 520, 1)]), base=500.), [dict(c="A", n="A", px=1000)], "2027-01-06")[0] | dict(n="") == dict(c="A", n="", px=1000, p=520, up=.04, go=1, f=.5)       # 기준 값이 바뀐 날
+    M = list(L.values()); dawn.later(k, M, "2027-01-06"); assert L["A"]["s"] == 1009 and L["A"]["st"] == "08:33" and not any("s" in L[c] for c in "BCD") and [c for c in "ABCDE" if "v" in L[c]] == ["D"]
+    k2 = DawnKis(dict(D=1018.), {}); k2.quotes = lambda c, log=None, market="J": pd.DataFrame(dict(D=dict(Close=1018., Volume=25., base=1000.))).T; dawn.later(k2, M, "2027-01-06"); assert L["D"]["s"] == 1018 and L["D"]["st"] == "08:40" and "s" not in L["B"]      # 분봉을 안 주면 8시 40분 현재가
+    x = telegram.dawn_note([L["A"], L["B"]], "2027-01-06"); assert "【 A 】" in x and "+1.2%" in x and "<b>B</b>: 그대로 9시 시가에 팔기" in x
+
+
+def test_dawn_record_and_score(tmp_path, monkeypatch):
+    """새 안내로 산 오버나잇: 3시 5분 값에 사서, 8시 30분에 알린 것은 그 뒤 첫 거래 값에, 나머지는 시가에 판 것으로. 예전 방식도 뒤에서 함께 채점."""
+    from scanner import dawn, record
+    from types import SimpleNamespace
+    days = ["2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-11"]; T = lambda v: pd.DataFrame(v, index=days[:len(v["A"])], dtype=float)
+    mk = lambda n: SimpleNamespace(dates=days[:n], px={k: T(dict(A=[1000, 1030, 1, 1, 1][:n], B=[1000, 990, 1, 1, 1][:n])) for k in ("Open", "High", "Low", "Close")})
+    new = lambda: dict(days=[days[0]], rows=[dict(d=days[0], k="overnight", r=q, c=c, n=c, px=1000, e=1000, s=960, t=1040, pr=55., st="대기", nt=1, by=2) for q, c in enumerate("AB", 1)])
+    k = DawnKis({}, dict(A=[("1459", 990, 990, 1), ("1505", 991, 995, 2)], B=[("1504", 1002, 1002, 1)]))
+    rec = new(); assert dawn.fill(rec, k, days[0]) == 2 and [x["b5"] for x in rec["rows"]] == [995, 1002] and k.asked[0][1:] == ("150500", "J") and "d8" not in rec["rows"][0]
+    file = {days[1]: dict(at="08:30", rows=[dict(c="A", n="A", px=1000, p=1020, up=.02, go=1, f=1., s=1018, st="08:31"), dict(c="B", n="B", px=1000, p=1001, up=.001, go=0, f=1.)])}
+    def pull(name, to): to.parent.mkdir(exist_ok=True); to.write_text(json.dumps(file)); return True
+    monkeypatch.setattr(dawn, "CACHE", tmp_path / "c")
+    record.score(rec, mk(2)); assert {x["st"] for x in rec["rows"]} == {"대기"}                          # 아침 기록을 아직 못 받았으면 기다림
+    dawn.fill(rec, None, days[1], lambda *a: False); assert "d8" not in rec["rows"][0]
+    dawn.fill(rec, None, days[1], pull); record.score(rec, mk(2)); a, b = rec["rows"]
+    assert a["d8"] == 1 and a["e8"] == [1018, "08:31"] and a["b"] == 995 and a["x"] == 1018 and a["ret"] == pytest.approx(1018 / 995 - 1 - config.ROUND_TRIP, abs=1e-4) and a["xd"] == days[1]
+    assert a["o"] == [pytest.approx(1030 / 1000 - 1 - config.ROUND_TRIP, abs=1e-4), pytest.approx(1030 / 995 - 1 - config.ROUND_TRIP, abs=1e-4)]
+    assert b["d8"] == 0 and b["x"] == 990 and b["ret"] == pytest.approx(990 / 1002 - 1 - config.ROUND_TRIP, abs=1e-4) and b["st"] == "시가"
+    v = record.view(rec); assert v["ver"]["overnight"][0][:2] == [1, days[0]] and not {"o", "b5", "d8"} & set(v["rows"][0]) and v["deals"][-1][9].get("e8") and "e8" not in v["deals"][0][9]
+    rec = new(); record.score(rec, mk(4)); assert rec["rows"][0]["st"] == "대기"; record.score(rec, mk(5)); x = rec["rows"][0]; assert x["st"] == "시가" and x["b"] == 1000 and x["x"] == 1030      # 끝내 못 받으면 종가에 사서 시가에 판 것으로
+    rec = new(); dawn.fill(rec, None, days[1], lambda n, to: (to.write_text("{}"), True)[1]); assert rec["rows"][0]["d8"] == 0      # 아침 작업이 못 돈 날은 알리지 못한 것이라 시가
+
+
+def test_new_overnight_rows_are_marked(market, monkeypatch):
+    """새 안내로 바뀐 날부터의 추천에만 표시가 붙고, 다시 적어도 받아 둔 3시 5분 값이 남음. 장중 화면은 알린 목록 그대로."""
+    r = export.scan(market); day = datetime.strptime(r["asof"], "%Y-%m-%d").replace(hour=16); a, b = r["picks"]["overnight"][2:4]; late = dict(day=r["asof"], at=r["asof"] + " 14:50", by=2, rows=[[a, 55., 1, 2]])
+    monkeypatch.setattr(config, "TIMING_FROM", "2099-01-01"); rec = dict(days=[], rows=[]); record.add(rec, r, day, late); assert "nt" not in next(x for x in rec["rows"] if x["k"] == "overnight")
+    monkeypatch.setattr(config, "TIMING_FROM", "2000-01-01"); rec = dict(days=[], rows=[]); record.add(rec, r, day, late); x = next(x for x in rec["rows"] if x["k"] == "overnight"); assert x["nt"] == 1 and "b5" not in x
+    x["b5"] = 777; record.add(rec, r, day, late); assert [(x["nt"], x["b5"]) for x in rec["rows"] if x["k"] == "overnight"] == [(1, 777)]
+    live = dict(r, mode="live"); r["gate"]["overnight"] = [b]; record.told(live, late | dict(day="2000-01-01")); assert live["gate"]["overnight"] == [b] and "sent" not in live
+    record.told(live, late); assert live["gate"]["overnight"] == [a] and live["picks"]["overnight"][0] == a and live["sent"] == dict(at="14:50", c=[a]) and live["detail"][a]["overnight"]["p"][1:] == [1, 2]
+    record.told(live, late | dict(rows=[])); assert live["gate"]["overnight"] == [] and live["sent"]["c"] == []
+
+
+def test_dawn_alert_runs_once_in_the_morning_job(tmp_path, monkeypatch):
+    """아침 작업: 8시 30분에 확인해 오른 것만 한 번 알리고, 새 컴퓨터에서 다시 해도 또 보내지 않음. 늦게 여는 날은 확인하지 않음."""
+    from scanner import dawn, flows, preopen
+    from scanner.kis import KisError
+    D = dict(asof="2027-01-05", stocks=[["A", "가", "Q", 1000, 0, 0, 0, .03]], picks={}, record=dict(rows=[dict(d="2027-01-05", k="overnight", c="A", n="가", px=1000, st="대기", nt=1), dict(d="2026-12-30", k="overnight", c="B", n="나", px=1000, st="대기")]))
+    class Now(datetime):
+        at = datetime(2027, 1, 6, 8, 30)
+        @classmethod
+        def now(cls, tz=None): return cls.at.replace(tzinfo=tz)
+    sent, k = [], DawnKis(dict(A=1020.), dict(A=[("0829", 1020, 1020, 1), ("0832", 1018, 1018, 1)]))
+    monkeypatch.setattr(preopen, "datetime", Now); monkeypatch.setattr(preopen.time, "sleep", lambda s: None); monkeypatch.setattr(preopen, "Kis", lambda: k); monkeypatch.setattr(preopen, "push", lambda *a: True); monkeypatch.setattr(flows, "push", lambda *a: True)
+    monkeypatch.setattr(telegram, "send", lambda x: sent.append(x) or True); (tmp_path / "data.json").write_text(json.dumps(D))
+    assert dawn.picks(D, "2027-01-06") == [dict(c="A", n="가", px=1000)] and preopen.run(tmp_path, tmp_path)
+    x = json.loads((tmp_path / dawn.FILE).read_text())["2027-01-06"]; assert len(sent) == 1 and "【 가 】" in sent[0] and x["rows"][0]["go"] == 1 and x["rows"][0]["s"] == 1018 and x["rows"][0]["st"] == "08:32"
+    (tmp_path / "pre" / "20270106.json").unlink(); Now.at = datetime(2027, 1, 6, 8, 33); assert preopen.run(tmp_path, tmp_path) and len(sent) == 1
+    f = tmp_path / dawn.FILE; f.unlink(); (tmp_path / "pre" / "20270106.json").unlink(); assert preopen.run(tmp_path, tmp_path) and len(sent) == 2                       # 8시 36분까지는 늦게라도 확인
+    f.unlink(); (tmp_path / "pre" / "20270106.json").unlink(); Now.at = datetime(2027, 1, 6, 8, 40); assert preopen.run(tmp_path, tmp_path) and len(sent) == 2 and not f.exists()
+    (tmp_path / "pre" / "20270106.json").unlink(); Now.at = datetime(2027, 1, 6, 8, 30); monkeypatch.setattr(telegram, "send", lambda x: False); preopen.run(tmp_path, tmp_path); y = json.loads(f.read_text())["2027-01-06"]["rows"][0]; assert y["go"] == 0 and y["no"]
+    f.unlink(); (tmp_path / "pre" / "20270106.json").unlink(); monkeypatch.setattr(dawn, "look", lambda *a: (_ for _ in ()).throw(KisError("조회 실패"))); assert preopen.run(tmp_path, tmp_path) and not f.exists()      # 값을 못 받아도 나머지 기록은 그대로
+    D["asof"] = D["record"]["rows"][0]["d"] = "2026-12-30"; (tmp_path / "data.json").write_text(json.dumps(D)); Now.at = datetime(2027, 1, 4, 9, 50); assert preopen.run(tmp_path, tmp_path) and not f.exists()

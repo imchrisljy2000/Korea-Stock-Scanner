@@ -1,4 +1,4 @@
-"""장 시작 전 예상 체결가 기록(연구용, 화면과 알림에는 쓰지 않음).
+"""장 시작 전 예상 체결가 기록(연구용, 화면과 알림에는 쓰지 않음). 8시 30분에는 어제 오버나잇 가운데 프리마켓에서 오른 종목을 알립니다(scanner/dawn.py).
 
 과거 자료에서 '시장보다 하루 평균 움직임의 0.2배 넘게 낮게 시작한' 스윙 후보는 승률 78~80%였습니다. 하지만 9시에 시가를 보고 사면 이미 올라 있어
 이득이 사라집니다. 동시호가(8:30~9:00)의 예상 체결가로 미리 고르면 시가에 살 수 있으므로, 예상이 실제 시가와 얼마나 맞는지부터 모읍니다.
@@ -21,9 +21,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config
+from . import config, dawn, telegram
 from .flows import push
-from .kis import Kis
+from .kis import Kis, KisError, KisSilent
 from .shadow import KST
 
 TIMES = ("08:50", "08:55", "08:58")
@@ -61,13 +61,35 @@ def run(fb: Path, site: Path, times=TIMES) -> bool:
     D, kw = json.loads((site / "data.json").read_text(encoding="utf-8")), Kis()
     kw.hello()                                              # 닿지 않는 컴퓨터면 바로 끝내고 새 컴퓨터에서 다시
     codes, snaps, book = [s[0] for s in D["stocks"]], {}, {}
-    for t in (*(() if slow else ("08:49",)), *times):    # 늦게 여는 날은 넥스트레이드 아침장이 없음
+    mine = [] if slow else dawn.picks(D, today)             # 오늘 아침에 팔 오버나잇
+    told = dawn.read(fb / dawn.FILE).get(today)             # 새 컴퓨터에서 다시 하는 것이면 이미 알린 것을 또 보내지 않음
+    for t in (*(() if slow else ((dawn.CHECK, dawn.AFTER) if mine else ()) + ("08:49",)), *times):    # 늦게 여는 날은 넥스트레이드 아침장이 없음
         wait = (datetime.now(KST).replace(hour=int(t[:2]), minute=int(t[3:]), second=0) - datetime.now(KST)).total_seconds()
-        if wait < -60:
+        if wait < -60 and t != dawn.AFTER and not (t == dawn.CHECK and datetime.now(KST).strftime("%H:%M") <= dawn.LAST):
             continue
         if wait > 0:
             print(f"{t}까지 {wait / 60:.0f}분 기다립니다.", flush=True)
-            time.sleep(wait)
+            time.sleep(wait + (12 if t in (dawn.CHECK, dawn.AFTER) else 0))
+        if t == dawn.CHECK:
+            if not told:
+                try:
+                    told = dict(at=datetime.now(KST).strftime("%H:%M"), rows=dawn.look(kw, mine, today))
+                except KisSilent:
+                    raise                                   # 새 컴퓨터에서 다시
+                except KisError as e:
+                    print("프리마켓 값을 받지 못해 오늘은 확인하지 않음(모두 시가에 팔기):", type(e).__name__, flush=True)
+                    continue
+                go = [x for x in told["rows"] if x["go"]]
+                if go and not telegram.send(telegram.dawn_note(told["rows"], today)):
+                    for x in go:                            # 알리지 못했으면 시가에 판 것으로 채점
+                        x.update(go=0, no="알림 안 됨")
+                print("프리마켓에서 오른 오버나잇", len(go), "/", len(mine), "적음", "됨" if dawn.save(fb, today, told["at"], told["rows"]) else "실패", flush=True)
+            continue
+        if t == dawn.AFTER:
+            if told and not any(x.get("s") for x in told["rows"]):
+                dawn.later(kw, told["rows"], today)
+                dawn.save(fb, today, told["at"], told["rows"])
+            continue
         if t == "08:49":                                    # 넥스트레이드 아침장(8:00~8:50)이 끝나기 직전의 가격과 거래량
             try:
                 n = kw.quotes(codes, market="NX")
