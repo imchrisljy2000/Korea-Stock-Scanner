@@ -1,0 +1,19 @@
+name: 공개 차트 AI 채점
+# 앞 작업의 예상값을 GitHub 안에서 실제 수익과 견주고 요약 숫자만 기록에 적음. 읽기 권한만 쓰고 저장소에는 아무것도 쓰지 않음
+on:
+  workflow_dispatch:
+    inputs:
+      run: {description: "예상값을 만든 실행 번호", required: true}
+permissions: {contents: read, actions: read}
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas pyarrow
+      - uses: actions/download-artifact@v4
+        with: {run-id: "${{ github.event.inputs.run }}", github-token: "${{ github.token }}", path: out, pattern: "kr-*"}
+      - run: python -u lab/kronos_eval.py out
