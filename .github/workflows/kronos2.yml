@@ -1,0 +1,72 @@
+name: 공개 차트 AI 둘째 시험(급등 후보 안에서)
+# 공개 자료로만 계산하고 요약 숫자만 기록에 적음. 읽기 권한만 쓰고 앱과 추천은 그대로
+on:
+  workflow_dispatch:
+    inputs:
+      run: {description: "자료 표(gbrows)를 만든 실행 번호", required: true}
+      cut: {description: "우리 점수를 배우는 마지막 날", default: "2024-06-28"}
+permissions: {contents: read, actions: read}
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix: {job: [sbm_tgqsnlc_lgb, sbm_h_lgb_T_O_W10]}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas lightgbm
+      - uses: actions/download-artifact@v4
+        with: {name: gbrows, path: ., run-id: "${{ inputs.run }}", github-token: "${{ github.token }}"}
+      - run: python -u lab/gb.py "${{ matrix.job }}" 1,2,3,4,5 "@${{ inputs.cut }}"
+      - uses: actions/upload-artifact@v4
+        with: {name: "k2p-${{ matrix.job }}", path: "p_*", retention-days: 7, compression-level: 0}
+  pick:
+    needs: learn
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {name: gbrows, path: ., run-id: "${{ inputs.run }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "k2p-*", path: got}
+      - run: python -u lab/kronos2.py cand got "${{ inputs.cut }}"
+      - uses: actions/upload-artifact@v4
+        with: {name: k2cand, path: cand.csv.gz, retention-days: 7}
+  kron:
+    needs: pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: {n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pandas pyarrow einops huggingface_hub safetensors tqdm
+      - run: git clone -q https://github.com/shiyu-coder/Kronos.git kr && git -C kr checkout -q 67b630e67f6a18c9e9be918d9b4337c960db1e9a
+      - uses: actions/download-artifact@v4
+        with: {name: k2cand, path: .}
+      - run: python -u lab/kronos2.py run ${{ matrix.n }} 12
+      - uses: actions/upload-artifact@v4
+        with: {name: "k2r-${{ matrix.n }}", path: out, retention-days: 7}
+  eval:
+    needs: kron
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas pyarrow
+      - uses: actions/download-artifact@v4
+        with: {name: k2cand, path: .}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "k2r-*", path: out}
+      - run: python -u lab/kronos2.py eval out
