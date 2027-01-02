@@ -567,6 +567,58 @@ def test_one_account_for_all_methods():
     assert record.account(dict(days=[], rows=[]), m)["now"] == 10_000_000
 
 
+def test_one_account_uses_the_new_shares_and_keeps_holding():
+    """2027-01-04부터 산 것은 방식마다 정한 몫으로 사고, 팔기로 한 아침에 또 고른 급등은 팔지 않고 이어 듭니다(주식 수 그대로, 비용 한 번)."""
+    from types import SimpleNamespace
+    days = ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07"]; C = pd.DataFrame({c: [10000., 10000., 12000., 13000.] for c in "ABCD"}, days); m = SimpleNamespace(dates=days, px=dict(Close=C))
+    R, base = list(surge_rule()), dict(at="", px=10000, r=1, st="보유", ret=0.)
+    one = lambda k, c, d, **z: base | dict(d=d, k=k, c=c, n=c, b=10000) | (dict(e=10000, s=7500, t=11000) if k != "surge" else dict(ru=R)) | z
+    a = record.account(dict(days=[], rows=[one("surge", "A", days[0]), one("lead", "B", days[0]), one("swing", "C", days[0]), one("overnight", "D", days[0])]), m)
+    assert a["cash"] == 1e7 - 1e4 * (80 + 100 + 100 + 300) and a["n"] == 4 and a["roll"] == 0
+    old = one("surge", "A", "2026-12-28", st="기간", x=12000, xd=days[2], ret=round(.2 - config.ROUND_TRIP, 4), b=10000); new = one("surge", "A", days[1], b=12000, ret=round(13000 / 12000 - 1 - config.ROUND_TRIP, 4))
+    a = record.account(dict(days=[], rows=[old, new]), m); q = int(100000 / (1200 + 10000 * config.ROUND_TRIP))      # 12월 29일에 산 것은 예전 수량(한 번에 잃을 돈 1%)
+    assert a["roll"] == 1 and a["same"] == 0 and a["n"] == 1 and a["cash"] == int(1e7 - q * 1e4) and a["curve"][-1][1] == round(1e7 - q * 1e4 + q * (13000 - 12000 * config.ROUND_TRIP))
+    v = record.view(dict(days=[], rows=[old, new]))["deals"]; assert v[1][9].get("cn") == 1 and v[0][9].get("cp") == 1 and "cp" not in v[1][9]
+    assert record.account(dict(days=[], rows=[old, new | dict(d="2027-01-04")]), m)["roll"] == 0 and not record.rolled(old | dict(st="목표"), new, days[2]) and record.rolled(old | dict(st="손절", hw="종가"), new, days[2])      # 목표에 닿아 판 것, 다른 날 아침은 이어 드는 것이 아님
+
+
+def surge_rule():
+    from scanner import surge
+    return surge.RULE
+
+
+def test_shield_turns_on_below_and_off_above(tmp_path, monkeypatch):
+    """시장이 20일 평균보다 1% 넘게 낮게 끝나면 켜고 1% 넘게 높으면 끔. 그 사이에서는 그대로."""
+    from datetime import datetime as dt
+    from scanner import shield
+    d = [str(x)[:10] for x in pd.bdate_range("2026-06-01", periods=90)]; up = pd.Series(100. * 1.002 ** np.arange(90), d)
+    v = shield.walk(up, up); assert v["on"] == 0 and v["d"] == d[-1] and .015 < v["gap"] < .025
+    c = up.copy(); c.iloc[-2:] *= .93; v = shield.walk(c, c); assert v["on"] == 1 and v["since"] == d[-2] and v["gap"] < -.01
+    c = up.copy(); c.iloc[-5] *= .93; c.iloc[-4:] = c.rolling(20).mean().iloc[-4:] * 1.003; assert shield.walk(c, c)["on"] == 1                # 살짝 올라온 것만으로는 끄지 않음
+    assert shield.walk(up[:40], up[:40]) is None
+    monkeypatch.setattr(shield, "FILE", tmp_path / "s.json"); now = dt(2026, 10, 2, 19); calls = []
+    day = d[-1]; load = lambda code: calls.append(code) or c[c.index <= day]
+    assert shield.today(day, dt.fromisoformat(day + " 15:45"), load) is None and not calls                                                       # 장이 막 끝난 때의 값은 쓰지 않음
+    assert shield.today(day, dt.fromisoformat(day + " 19:10"), load)["on"] == 1 and shield.read(day)["d"] == day and len(calls) == 2 and shield.today(day, now, load)["on"] == 1 and len(calls) == 2
+    assert shield.read("2030-01-01") is None
+    r = dict(asof=day, shield=dict(d=day, since=day, on=1, gap=-.02)); assert "30%만큼" in "\n".join(telegram.shielded(r)) and telegram.shielded(dict(r, shield=dict(r["shield"], since=d[0]))) == [] and "모두 팝니다" in "\n".join(telegram.shielded(dict(r, shield=dict(r["shield"], on=0)))) and telegram.shielded(dict(asof=day)) == []
+
+
+def test_index_additions_show_only_between_notice_and_change(monkeypatch, tmp_path):
+    from datetime import datetime as dt
+    from types import SimpleNamespace
+    from scanner import joins
+    days = ["2026-11-18", "2026-11-19", "2026-12-09", "2026-12-10", "2026-12-11"]; ev = [{"told": "2026-11-18", "in": "2026-12-11", "K": ["A", "Z"], "Q": ["B"]}]
+    at = lambda n: SimpleNamespace(dates=days[:n], px={k: pd.DataFrame(dict(A=v, B=[x * 2 for x in v])[c][:n] for c in "AB").T.set_axis(list("AB"), axis=1).set_axis(days[:n]) for k, v in dict(Open=[100., 110., 120., 121., 90.], Close=[105., 115., 121., 132., 80.]).items()})
+    see = lambda n: joins.view(days[n - 1], at(n), dict(A="에이", B="비"), ev)
+    j = see(1); assert (j["buy"], j["sell"], j["on"]) == ("2026-11-19", "2026-12-10", "2026-12-11") and [x["c"] for x in j["rows"]] == ["A", "B"] and "b" not in j["rows"][0]
+    j = see(4); assert j["rows"][0]["b"] == 110 and j["rows"][0]["r"] == .2 and see(5) is None and joins.view("2026-11-17", at(1), dict(A="에이"), ev) is None
+    assert joins.events()[0]["told"] == "2026-11-18" and len(joins.events()[0]["Q"]) == 16
+    r = dict(asof="2026-11-18", joins=see(1)); t = telegram.joined(r); assert "11/19(목) 아침 시가" in t and "12/10(목) 종가" in t and "에이" in t and "5번은 손실" in t
+    sent = []; box = {}; monkeypatch.setattr(scan.telegram, "send", lambda t, **k: sent.append(t) or True); monkeypatch.setattr(scan, "mark", lambda n, v=None: box.__setitem__(n, v) if v is not None else box.get(n, {}))
+    scan.send_joins(r, dt(2026, 11, 18, 19, 30)); scan.send_joins(r, dt(2026, 11, 18, 22)); assert len(sent) == 1 and box["joins_sent"]["told"] == "2026-11-18"; box.clear(); scan.send_joins(r, dt(2026, 11, 19, 9, 1)); scan.send_joins(dict(asof="x"), dt(2026, 11, 18, 19)); assert len(sent) == 1
+
+
 def test_holding_alerts(monkeypatch, tmp_path):
     monkeypatch.setattr(hold, "FILE", tmp_path / "h" / "hold.bin"); monkeypatch.setenv("TELEGRAM_TOKEN", "T"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "7")
     msg = lambda i, t, who=7: dict(update_id=i, message=dict(chat=dict(id=who), text=t)); box = []
@@ -1829,8 +1881,13 @@ def test_surge_stop_waits_for_the_close(monkeypatch):
     row = dict(c="E", n="E", px=10000, mix={}, w=[], k=[], nw=[]); r = dict(asof=days[2], themes=[], detail={}, news=dict(stocks=[]), stocks=[["E", "E", "P", 10000, 0., 0., .2, 0.]], surge=dict(day=days[2], buy=days[3], ru=list(R), rows=[row]), record=v, gate=dict(lead=[], swing=[]), cfg=dict(pick=2))
     t = telegram.evening(r); assert "(종가 -10%)" in t and "다음 날 아침 시가" in t and "-12%까지 밀리면 바로" in t and "1/14(목) 아침 시가" in t and "1/7(목) 아침 시가에 팔 종목" in t and "AA</b> (1/5에 산 것): 종가가 손절가 이하로 끝남" in t and "BB" not in t
     t = telegram.morning(r, {}, [], [], dt(2027, 1, 7, 8)); assert "급등을 들고 있다면" in t and "AA</b> (1/5에 산 것)" in t and "종가가 산 값 -10% 이하면 다음 날 아침에, 장중 -12%면 바로" in t and "1/14(목) 아침 시가에 팔기" in t
-    assert "이어 가도" not in t and "AA</b> (1/5에 산 것): 종가가 손절가 이하로 끝남. 다시 고른 종목이라 팔지 않고 이어 가도 됩니다" in telegram.evening(dict(r, stocks=[["A", "AA", "P", 10000, 0., 0., .2, 0.]], surge=dict(r["surge"], rows=[dict(row, c="A", n="AA")])))
-    assert telegram.leaving(r, "2027-01-08") == [] and "들고 있다면" not in telegram.evening(dict(r, record=dict(deals=[]))) and "들고 있다면" not in telegram.morning(dict(r, record={}), {}, [], [], dt(2027, 1, 7, 8))
+    assert "이어 들 종목" not in t and "투자금의 8%" in telegram.evening(r)
+    two = dict(r, stocks=[["A", "AA", "P", 10000, 0., 0., .2, 0.]], surge=dict(r["surge"], rows=[dict(row, c="A", n="AA", px=8900)])); t = telegram.evening(two)      # 팔기로 한 저녁에 또 고르면 팔지 않고 이어 듦
+    assert "시가에 팔 종목" not in t and "팔지 말고 이어 들 종목" in t and "🎯 약 10,230원 · 🛑 약 8,010원" in t and "새로 산 값으로 보고" in t
+    t = telegram.morning(two, {}, [], [], dt(2027, 1, 7, 8)); assert "급등을 들고 있다면" not in t and "이어 들 종목" in t
+    hurt = dict(two, news=dict(stocks=[dict(c="A", d=-1, s=2, a=0, t="유상증자결정", u="u")])); assert telegram.leaving(hurt, days[3])[1] == [] and len(telegram.leaving(hurt, days[3])[0]) == 1      # 큰 악재가 나오면 그대로 팖
+    monkeypatch.setattr(config, "ROLL_FROM", days[3]); assert telegram.leaving(two, days[3])[1] == [] and len(telegram.leaving(two, days[3])[0]) == 1; monkeypatch.undo()
+    assert telegram.leaving(r, "2027-01-08") == ([], []) and "들고 있다면" not in telegram.evening(dict(r, record=dict(deals=[]))) and "들고 있다면" not in telegram.morning(dict(r, record={}), {}, [], [], dt(2027, 1, 7, 8))
     rec, m = scored(7); a, b, c, d = rec["rows"]; assert (a["st"], a["hw"], a["x"], a["xd"], a.get("go")) == ("손절", "종가", 9100, days[3], None) and (c["st"], c["hw"], c["x"]) == ("손절", "시가", 8500) and (d["st"], d["xd"], d["o"][1:]) == ("기간", days[6], ["기간", days[5]])
     assert record.account(rec, m)["n"] == 4 and abs(record.account(rec, m)["curve"][0][1] - 1e7) < 1e5
 

@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scanner import access, cells, config, data, dawn, digest, events, export, finance, hold, lead, longterm, model, mood, news, night, odds, pace, pine, record, risk, surge, telegram, themes, trust, us, usmarket, versus, years
+from scanner import access, cells, config, data, dawn, digest, events, export, finance, hold, joins, lead, longterm, model, mood, news, night, odds, pace, pine, record, risk, shield, surge, telegram, themes, trust, us, usmarket, versus, years
 from scanner.kis import Kis, KisError, KisSilent
 from scanner.kiwoom import Kiwoom, KiwoomError
 
@@ -249,8 +249,16 @@ def run(live=False, final=False):
             result["detail"][x["c"]]["surge"] = dict(p=[b, risk.to_tick(b * (1 - down)), risk.to_tick(b * (1 + up))], hd=hold, why=x["w"])
     result["us"] = us.load() if closes is None else closes
     result["mood"], result["cau"] = side_notes(result, m, seen, kw, mode == "close")
+    day_ = str(m.dates[-1])[:10]
+    for k, f in (("shield", lambda: shield.today(day_) if mode == "close" else shield.read(day_)), ("joins", lambda: joins.view(day_, m, {s[0]: s[1] for s in result["stocks"]}))):
+        try:                                                  # 하락장 방패(선택)와 지수 편입 안내. 실패해도 나머지는 그대로
+            result[k] = f()
+        except Exception as e:
+            result[k] = None
+            print(f"  {k} 안내를 만들지 못했습니다:", type(e).__name__, str(e)[:60])
     if mode == "close":
         step("투심과 공시 기록")
+        print("  방패:", result["shield"], "| 지수 편입:", len((result["joins"] or {}).get("rows", [])), "종목")
     for c, v in finance.insiders(sorted(top_codes(result)), **(dict(limit=0) if live else {})).items():
         if c in result["detail"]:
             result["detail"][c]["ins"] = v
@@ -724,6 +732,16 @@ def send_surge(r, now=None):
         print("급등 후보 알림 전송")
 
 
+def send_joins(r, now=None):
+    """지수 편입 발표가 나온 저녁에 한 번. 살 시간(다음 거래일 9시)이 지나면 보내지 않습니다."""
+    j, now = r.get("joins") or {}, now or now_()
+    if not j.get("rows") or mark("joins_sent").get("told") == j["told"] or now.strftime("%Y-%m-%d %H:%M") >= j["buy"] + " " + config.clock("09:00", j["buy"]):
+        return
+    if telegram.send(telegram.joined(r, os.getenv("SITE_URL", "")), quiet=not 7 <= now.hour < 23):
+        mark("joins_sent", dict(told=j["told"]))
+        print("지수 편입 알림 전송")
+
+
 BRIEF = data.CACHE / "brief" / "sent.json"            # 다른 표시와 따로 보관(장중 실행끼리만 주고받음)
 
 
@@ -789,6 +807,7 @@ def send_daily():
     else:
         print("텔레그램 설정이 없어 전송을 건너뜁니다.")
     send_surge(r)
+    send_joins(r)
     send_long(r)
 
 

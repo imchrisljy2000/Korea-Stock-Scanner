@@ -173,7 +173,7 @@ def check(b: dict, quotes, today: str, say, live: bool = True, shut: bool = Fals
             del b["items"][c]
         elif x["out"] <= today and x.get("told") != today:
             x["told"] = today
-            say(f"📅 <b>정리하는 날입니다</b>\n\n<b>【 {n} 】</b>\n<blockquote>지금 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})</blockquote>\n손절가와 팔 가격에 닿지 않은 채 보유 기간이 끝났습니다. 팔았으면 <b>끄기 {n}</b>이라고 보내 주세요.")
+            say(f"📅 <b>정리하는 날입니다</b>\n\n<b>【 {n} 】</b>\n<blockquote>지금 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})</blockquote>\n손절가와 팔 가격에 닿지 않은 채 보유 기간이 끝났습니다.{' 어제저녁 급등 후보에 또 나온 종목이면 팔지 말고 이어 드세요.' if x.get('c') else ''} 팔았으면 <b>끄기 {n}</b>이라고 보내 주세요.")
         elif k > 1 and x.get("step") != today and x["out"] > today:
             x["step"] = today
             say(f"🎯 <b>팔 가격이 바뀌는 날입니다</b>\n\n<b>【 {n} 】</b> {k}일째\n<blockquote>오늘 팔 가격 <b>{won(t)}</b> (산 가격 대비 {t / x['e'] - 1:+.1%})\n지금 {won(p)}</blockquote>\n걸어 둔 팔기 주문을 이 가격으로 바꾸세요. 손절가 {won(x['s'])}은 그대로입니다.")
@@ -185,11 +185,12 @@ def _shut(x: dict, c: str, n: str, p: float, today: str, say) -> bool:
         return False
     x["shut"], nx = today, surge.next_open(today)
     at = f"<blockquote>종가 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})</blockquote>"
+    more = "\n\n🔁 오늘 저녁 7시 반쯤 나오는 급등 후보에 이 종목이 또 있으면 팔지 말고 이어 드세요. 그때는 일지에서 알림을 다시 켜 주세요." if x.get("c") else ""
     if x.get("c") and p <= x["s"]:
-        say(f"🛑 <b>종가가 손절가 이하로 끝났습니다</b>\n\n<b>【 {n} 】</b>\n{at}\n손절가 {won(x['s'])}. <b>{telegram._day(nx)} 아침 시가</b>에 파세요. {telegram._auction(nx)}에 시장가로 주문을 넣으면 됩니다.\n이 종목 알림은 여기서 끝납니다.")
+        say(f"🛑 <b>종가가 손절가 이하로 끝났습니다</b>\n\n<b>【 {n} 】</b>\n{at}\n손절가 {won(x['s'])}. <b>{telegram._day(nx)} 아침 시가</b>에 파세요. {telegram._auction(nx)}에 시장가로 주문을 넣으면 됩니다.{more}\n이 종목 알림은 여기서 끝납니다.")
         return True
     if x["out"] == nx:
-        say(f"📅 <b>다음 거래일 아침에 정리하는 종목입니다</b>\n\n<b>【 {n} 】</b>\n{at}\n손절가와 팔 가격에 닿지 않은 채 보유 기간을 채웠습니다. <b>{telegram._day(nx)} 아침 시가</b>에 파세요. {telegram._auction(nx)}에 시장가로 주문을 넣으면 됩니다.")
+        say(f"📅 <b>다음 거래일 아침에 정리하는 종목입니다</b>\n\n<b>【 {n} 】</b>\n{at}\n손절가와 팔 가격에 닿지 않은 채 보유 기간을 채웠습니다. <b>{telegram._day(nx)} 아침 시가</b>에 파세요. {telegram._auction(nx)}에 시장가로 주문을 넣으면 됩니다.{more}")
     return False
 
 

@@ -245,31 +245,48 @@ def score(rec: dict, m: Market) -> None:
             y.update(st="보유", ret=round(float(c[-1] / f / buy - 1 - config.ROUND_TRIP), 4) if len(c) else 0.)
 
 
-def account(rec: dict, m: Market, cap: float = 10_000_000, most: float = .3, lose: float = .01) -> dict:
-    """한 계좌로 앱 추천을 모두 따라 했다면: 앱 설정의 기본값(운용금 1,000만원, 한 번에 잃을 돈 1%, 한 종목 30%까지)의 수량으로 사고, 현금이 모자라면 살 수 있는 만큼만 삽니다.
+def rolled(old: dict, x: dict, day: str) -> bool:
+    """day 아침 시가에 팔기로 전날 저녁에 정해졌던 급등 종목(old)을 그 저녁에 또 골랐으면(x) 팔지 않고 이어 든 것."""
+    return old["k"] == x["k"] == "surge" and old["c"] == x["c"] and old.get("xd") == day and x["d"] >= config.ROLL_FROM and (old["st"] == "기간" or old.get("hw") == "종가") and len(surge.rule(old)) > 3
 
-    같은 종목을 이미 들고 있으면 더 사지 않습니다. 그날 판 돈은 그날 아침 주문에는 쓰지 못하는 것으로 봅니다. 화면에 참고로 보일 뿐 채점과 확률에는 쓰지 않습니다."""
+
+def account(rec: dict, m: Market, cap: float = 10_000_000, most: float = .3, lose: float = .01) -> dict:
+    """한 계좌로 앱 추천을 모두 따라 했다면: 앱 설정의 처음 값(투자금 1,000만원, 방식마다 정한 몫 config.SHARE)의 수량으로 사고, 현금이 모자라면 살 수 있는 만큼만 삽니다.
+    2027-01-03까지 산 것은 그때의 수량(한 번에 잃을 돈 1%, 한 종목 30%까지)입니다.
+
+    같은 종목을 이미 들고 있으면 더 사지 않습니다. 팔기로 한 아침에 다시 고른 급등 종목은 팔지 않고 이어 듭니다(비용은 한 번만). 그날 판 돈은 그날 아침 주문에는 쓰지 못하는 것으로 봅니다. 화면에 참고로 보일 뿐 채점과 확률에는 쓰지 않습니다."""
     C, col, at = m.px["Close"].ffill().to_numpy(), {c: j for j, c in enumerate(m.px["Close"].columns)}, {d: i for i, d in enumerate(m.dates)}
     due = {}
     for x in rec["rows"]:
         if x["k"] in SHOWN and x.get("b") and x.get("ret") is not None:
             due.setdefault((x["d"], 1) if x["k"] == "overnight" else (surge.next_open(x["d"]), 0), []).append(x)
     first = min((d for d, _ in due), default=None)
-    out = dict(cap=int(cap), now=int(cap), ret=0., mdd=0., n=0, hold=0, short=0, same=0, cash=int(cap), curve=[])
+    out = dict(cap=int(cap), now=int(cap), ret=0., mdd=0., n=0, hold=0, short=0, same=0, roll=0, cash=int(cap), curve=[])
     if not first:
         return out
     cash, have, top = float(cap), [], float(cap)
 
+    def size(x, day):
+        """살 주식 수(현금이 넉넉할 때)."""
+        b = x["b"]
+        if day >= config.SHARE_FROM:
+            return int(cap * config.SHARE[x["k"]] / b)
+        stop = b * (1 - max(surge.rule(x)[1], *surge.rule(x)[3:], 0)) if x["k"] == "surge" else b * x["s"] / x["e"]      # 종가로 확인하는 손절은 더 깊어지므로 장중에 바로 파는 폭으로
+        loss = (b - stop) * (config.SWING_SIZE if x["k"] in ("lead", "swing") else 1) + b * config.ROUND_TRIP
+        return int(min(cap * lose / loss, cap * most / b)) if loss > 0 else 0
+
     def buy(day, late):
         nonlocal cash
         for x in sorted(due.get((day, late), []), key=lambda x: (SHOWN.index(x["k"]), x["r"])):
-            if any(h["c"] == x["c"] for h, _ in have):
-                out["same"] += 1
+            i = next((i for i, (h, _) in enumerate(have) if h["c"] == x["c"]), None)
+            if i is not None:
+                if rolled(have[i][0], x, day):
+                    have[i] = (x, have[i][1])               # 같은 아침 시가에 팔고 되산 셈이라 주식 수는 그대로, 비용은 마지막에 팔 때 한 번만
+                    out["roll"] += 1
+                else:
+                    out["same"] += 1
                 continue
-            b = x["b"]
-            stop = b * (1 - max(surge.rule(x)[1], *surge.rule(x)[3:], 0)) if x["k"] == "surge" else b * x["s"] / x["e"]      # 종가로 확인하는 손절은 더 깊어지므로 장중에 바로 파는 폭으로
-            loss = (b - stop) * (config.SWING_SIZE if x["k"] in ("lead", "swing") else 1) + b * config.ROUND_TRIP
-            want = int(min(cap * lose / loss, cap * most / b)) if loss > 0 else 0
+            b, want = x["b"], size(x, day)
             q = min(want, int(cash // b))
             out["short"] += q < want or not want
             if q > 0:
@@ -410,6 +427,10 @@ def view(rec: dict, recent: int = 60) -> dict:
     out["zone"] = dict(n=len(v), hold=sum(y["st"] == "보유" for _, y in z), win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                        rows=[[x["d"], x["k"], x["c"], x["n"], y["b"], y.get("x"), y["ret"], y["st"]] for x, y in z][::-1])
     # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익, 판 날, 상태, 자세한 것
-    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by", "ru", "mo", "go", "hw", "nt", "e8") if x.get(k) is not None}
+    # cn: 팔기로 한 아침에 다시 골라 팔지 않고 이어 든 것, cp: 그렇게 이어 들기 시작한 쪽. 채점은 두 번의 매매로 나눠서 함(비용도 두 번 뺌)
+    nxt = {(y["c"], surge.next_open(y["d"])): y for y in rec["rows"] if y["k"] == "surge" and y.get("b")}
+    went = {id(x): nxt[x["c"], x["xd"]] for x in rec["rows"] if x["k"] == "surge" and x.get("xd") and (x["c"], x["xd"]) in nxt and rolled(x, nxt[x["c"], x["xd"]], x["xd"])}
+    came = {id(y) for y in went.values()}
+    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by", "ru", "mo", "go", "hw", "nt", "e8") if x.get(k) is not None} | (dict(cn=1) if id(x) in went else {}) | (dict(cp=1) if id(x) in came else {})
     out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"], x.get("xd"), x["st"], more(x)] for x in rec["rows"] if x["k"] in SHOWN and x.get("b") and x.get("ret") is not None][::-1]
     return out
