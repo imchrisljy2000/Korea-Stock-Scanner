@@ -3,10 +3,13 @@
 - 후보: 공급계약·자사주 취득·무상증자·소각·특허·시설투자·기업가치 제고 공시가 20거래일 안에 나온 종목만. 해지 공시와, 그 사이 맺었다가 해지한 공급계약은 세지 않음.
   고르는 날까지 사흘(달력) 안에 큰 악재 공시(유상증자·전환사채·횡령 등, 앱이 '사지 마세요'로 표시하는 것)가 나온 종목은 처음부터 뺌.
 - 점수: 차트·무리·공시와 실적·수급·시장을 한꺼번에 보는 모델의 순위 85 + 호재(공시의 종류, 나온 지 며칠인지, 발표한 날과 그 뒤 시장의 반응) 모델의 순위 15.
-  둘 다 '+15% / -10% / 5거래일' 규칙으로 닮은 종목보다 더 번 몫을 맞히도록 배움.
-- 파는 법: 다음 거래일 시가에 사서 +15% 또는 -10%에 먼저 닿는 쪽, 닷새째까지 안 닿으면 그날 종가. 추천할 때의 규칙을 함께 적어(ru), 규칙이 바뀌어도 그때 규칙으로 채점.
-- 과거(하루 3종목, 비용을 뺀 값): 2018~19년 +0.87%, 2020~23년 +1.10%, 2024~26년 +0.76%, 아홉 해 모두 플러스. -10%에 먼저 닿은 것 13·20·25%, 평균 4.2일 보유.
-  예전 방식(+20% / -10% / 10거래일)과 견주면 계좌로 200번 굴렸을 때 전체로는 98%에서 이겼지만, 2024~26년만 보면 63%로 거의 비김.
+  둘 다 '+15% / -10% / 5거래일' 규칙(닿자마자 팔기)으로 닮은 종목보다 더 번 몫을 맞히도록 배움.
+- 파는 법(2027-01-04 저녁에 고르는 것부터): 다음 거래일 시가에 사서 +15%에 닿으면 바로. 손절은 종가로 확인해 -10% 이하면 다음 날 시가에, 장중에 -12%까지 밀리면 바로.
+  5거래일을 채우면 그다음 날 시가에 정리. 추천할 때의 규칙을 함께 적어(ru), 규칙이 바뀌어도 그때 규칙으로 채점.
+- 과거(하루 3종목, 비용을 뺀 값): 2018~19년 +1.01%, 2020~23년 +1.27%, 2024~26년 +0.97%, 아홉 해 모두 플러스. 손절로 끝난 것 10·15·20%, 평균 4.3일 보유.
+  닿자마자 손절하고 5일째 종가에 정리하던 법(OLD)은 +0.87·+1.10·+0.81%. 같은 종목끼리 +0.17%p(90% 범위 +0.11~+0.23), 아홉 해 모두 나았지만 2024·2026년은 거의 같음(+0.05, +0.03).
+  까닭: 장중 -10%에 닿은 날의 절반(51%)은 종가가 그 위로 돌아왔음. 손절로 끝나는 것은 20→16%로 줄지만, 한 번 손절할 때 잃는 폭은 평균 -10.3→-12.0%로 커짐.
+  예전 방식(+20% / -10% / 10거래일)과 견주면(닿자마자 손절하던 때) 계좌로 200번 굴렸을 때 전체로는 98%에서 이겼지만, 2024~26년만 보면 63%로 거의 비김.
   장대 양봉을 더 잘 찾는 것은 아니고(닷새 안에 하루 +10%는 둘 다 다섯 번에 한 번쯤), 크게 지는 일이 줄고 빨리 끝나는 것이 이득임.
 - 나란히 적기만 하고 화면에는 넣지 않는 것(규칙은 모두 +20% / -10% / 10거래일):
   surge2 2026-12-30까지 화면에 나오던 방식 그대로(호재 50 + 차트 30 + 수급 20).
@@ -26,16 +29,22 @@ import pandas as pd
 from . import cells, config, filing, good, news as wire, risk
 
 N, BARS, LOOK = 3, 44, 130
-RULE = (.15, .10, 5)                                     # 지금 파는 법: 목표, 손절, 거래일
+RULE = (.15, .10, 5, .12)                                # 지금 파는 법: 목표, 손절(종가로 확인해 다음 날 시가에), 거래일(채우면 다음 날 시가에), 장중에 바로 파는 폭
+OLD = RULE[:3]                                           # 네 번째 값이 없으면 손절에 닿자마자 팔고 마지막 날 종가에 정리. 2027-01-02까지의 파는 법이라 같은 추천을 이것으로도 채점해 둠(record의 o)
 PREV = (.20, .10, 10)                                    # 2026-12-30까지 고른 것(규칙을 따로 적지 않음)과 나란히 적기만 하는 옛 방식들
 SIDE = ("surge0", "surge1", "surge2", "surge3")          # 나란히 적기만 하는 방식
 OPEN = "18:30"                                           # 이 시각부터 그날 공시가 다 나온 것으로 봄
 HURT = 3                                                 # 이 날수(달력) 안에 나온 큰 악재 공시. 앱의 소식이 보여 주는 기간과 같음
 
 
-def rule(x: dict) -> tuple[float, float, int]:
-    """추천 한 줄(또는 화면용 묶음)의 파는 법: (목표, 손절, 거래일)."""
+def rule(x: dict) -> tuple:
+    """추천 한 줄(또는 화면용 묶음)의 파는 법: (목표, 손절, 거래일) 또는 (목표, 손절, 거래일, 장중에 바로 파는 폭)."""
     return tuple(x.get("ru") or PREV)
+
+
+def last_day(buy: str, ru) -> tuple[str, str]:
+    """산 날(buy)과 파는 법 → 목표와 손절에 닿지 않았을 때 파는 날과 때."""
+    return (till(buy, ru[2] + 1), "아침 시가") if len(ru) > 3 else (till(buy, ru[2]), "종가")
 
 
 def till(buy: str, n: int) -> str:
@@ -158,30 +167,53 @@ def news(rows: list[dict], names: dict[str, str], load=None, n: int = 2) -> None
 
 
 def result(O, H, L, C, j: int, n: int, last: int, ru=PREV, tick=None):
-    """n일 시가에 산 뒤 언제 얼마에 팔렸는지: (산 값에 견준 수익, 이유, 날짜 위치). 아직이면 None. ru: 파는 법(목표, 손절, 거래일).
-    tick: 값을 호가 단위에 맞추는 함수(실전 채점과 화면). 마지막 날 거래가 멈춰 있으면 다시 열린 첫 시가에 팝니다."""
-    e, (up, down, hold) = O[n, j], ru
+    """n일 시가에 산 뒤 언제 얼마에 팔렸는지: (산 값에 견준 수익, 이유, 날짜 위치). 아직이면 None.
+
+    ru: 파는 법. (목표, 손절, 거래일)이면 손절에 닿자마자 팔고 마지막 날 종가에 정리합니다.
+    네 번째 값(장중에 바로 파는 폭)이 있으면 손절은 종가로 확인합니다. 종가가 손절선 이하면 다음 날 시가에 팔고, 장중에 네 번째 값까지 밀리면 바로 팔고, 거래일을 채우면 다음 날 시가에 정리합니다.
+    tick: 값을 호가 단위에 맞추는 함수(실전 채점과 화면). 파는 날 거래가 멈춰 있으면 다시 열린 첫 시가에 팝니다."""
+    done, _ = follow(O, H, L, C, j, n, last, ru, tick)
+    return done
+
+
+def due(O, H, L, C, j: int, n: int, last: int, ru=PREV, tick=None) -> str:
+    """last일 장이 끝났을 때 다음 날 시가에 팔기로 정해졌는지: "손절"(종가가 손절선 이하), "기간"(거래일을 채움), 아니면 빈 글."""
+    done, next_ = follow(O, H, L, C, j, n, last, ru, tick)
+    return "" if done else next_
+
+
+def follow(O, H, L, C, j: int, n: int, last: int, ru, tick):
+    """(판 결과 또는 None, 다음 날 시가에 팔 까닭)."""
+    e, (up, down, hold), hard = O[n, j], ru[:3], ru[3] if len(ru) > 3 else None
     if tick:
         up, down = tick(e * (1 + up)) / e - 1, 1 - tick(e * (1 - down)) / e
+        hard = hard and 1 - tick(e * (1 - hard)) / e
+    cut, out = down if hard is None else hard, ""           # 장중에 닿으면 바로 파는 폭, 다음 시가에 팔 까닭
     for d in range(n, last + 1):
         o, h, l, c = (x[d, j] for x in (O, H, L, C))
         if not np.isfinite(o):
+            out = out or ("기간" if hard is not None and d >= n + hold - 1 else "")
             continue
-        if d > n and (o >= e * (1 + up) or o <= e * (1 - down)):
-            return o / e - 1, "목표" if o > e else "손절", d
+        if out:
+            return (o / e - 1, out, d), ""
+        if d > n and (o >= e * (1 + up) or o <= e * (1 - cut)):
+            return (o / e - 1, "목표" if o > e else "손절", d), ""
         if d > n + hold - 1:
-            return o / e - 1, "기간", d
-        if l <= e * (1 - down):
-            return -down, "손절", d
+            return (o / e - 1, "기간", d), ""
+        if l <= e * (1 - cut):
+            return (-cut, "손절", d), ""
         if h >= e * (1 + up):
-            return up, "목표", d
-        if d == n + hold - 1:
-            return c / e - 1, "기간", d
-    return None
+            return (up, "목표", d), ""
+        if hard is None and d == n + hold - 1:
+            return (c / e - 1, "기간", d), ""
+        if hard is not None:
+            out = "손절" if c <= e * (1 - down) else "기간" if d == n + hold - 1 else ""
+    return None, out
 
 
-def view(rows: list[dict], m, seen: dict | None = None) -> dict | None:
-    """기록(record의 k="surge" 줄, 하루치)을 화면용으로: 최근 두 달 봉과, 산 뒤라면 실제 시가·지금 상태까지. seen: 이어서 고른 종목(record.again)."""
+def view(rows: list[dict], m, seen: dict | None = None, final: bool = True) -> dict | None:
+    """기록(record의 k="surge" 줄, 하루치)을 화면용으로: 최근 두 달 봉과, 산 뒤라면 실제 시가·지금 상태까지. seen: 이어서 고른 종목(record.again).
+    final: 장이 끝난 뒤의 시세인지. 장중에는 지금 가격이 종가가 아니므로 '다음 날 아침에 팔기'(go)를 정하지 않습니다."""
     if not rows:
         return None
     day, out = rows[0]["d"], []
@@ -195,6 +227,8 @@ def view(rows: list[dict], m, seen: dict | None = None) -> dict | None:
             z["k"] = [[int(round(v)) for v in b] for b in zip(*(a[-BARS:, j] for a in (O, H, L, C))) if np.isfinite(b).all()]
             if n is not None and np.isfinite(O[n, j]):
                 done = result(O, H, L, C, j, n, len(dates) - 1, rule(x), risk.to_tick)
+                if why := final and due(O, H, L, C, j, n, len(dates) - 1, rule(x), risk.to_tick):
+                    z["go"] = why
                 z |= dict(b=int(round(O[n, j])), st=done[1] if done else "보유", ret=round(float((done[0] if done else C[-1, j] / O[n, j] - 1)), 4) if done or np.isfinite(C[-1, j]) else None)
         out.append(z)
     return dict(day=day, buy=dates[n] if n is not None else next_open(day), ru=list(rule(rows[0])), rows=out)

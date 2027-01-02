@@ -195,14 +195,23 @@ def score(rec: dict, m: Market) -> None:
                 x["st"] = "미체결"
                 continue
             snap = lambda v: risk.to_tick(v / f) * f
-            done, buy = surge.result(O, H, L, C, j, n, last, surge.rule(x), snap), O[n, j]
+            ru, buy = surge.rule(x), O[n, j]
+            done = surge.result(O, H, L, C, j, n, last, ru, snap)
             c = C[n:last + 1, j]
             c = c[np.isfinite(c)]
             x["b"] = round(float(buy / f))
+            x.pop("go", None)
             if done:
                 x.update(st=done[1], x=round(float(buy * (1 + done[0]) / f)), xd=m.dates[done[2]], ret=round(float(done[0] - config.ROUND_TRIP), 4))
+                if len(ru) > 3 and done[1] == "손절":        # 어떻게 손절했는지: 전날 종가로 확인 / 장중에 바로 / 크게 낮게 시작한 아침에
+                    x["hw"] = "종가" if surge.due(O, H, L, C, j, n, done[2] - 1, ru, snap) else "시가" if done[0] == O[done[2], j] / buy - 1 else "장중"
             else:
                 x.update(st="보유", ret=round(float(c[-1] / buy - 1 - config.ROUND_TRIP), 4) if len(c) else 0.)
+                if why := surge.due(O, H, L, C, j, n, last, ru, snap):      # 다음 거래일 아침 시가에 팔기로 정해진 것
+                    x["go"] = why
+            if x["k"] == "surge" and len(ru) > 3 and not x.get("o"):        # 같은 추천을 예전 파는 법(닿자마자 손절, 마지막 날 종가)으로도 채점. 화면에는 안 나가고 나중에 견줌
+                if old := surge.result(O, H, L, C, j, n, last, surge.OLD, snap):
+                    x["o"] = [round(float(old[0] - config.ROUND_TRIP), 4), old[1], m.dates[old[2]]]
             continue
         if x["k"] in NIGHT:                                 # 이미 종가에 샀으므로, 다음 날 거래가 멈췄으면 다시 열릴 때까지 들고 있는 것
             q = next((d for d in range(n, last + 1) if np.isfinite(O[d, j])), None)
@@ -252,7 +261,7 @@ def account(rec: dict, m: Market, cap: float = 10_000_000, most: float = .3, los
                 out["same"] += 1
                 continue
             b = x["b"]
-            stop = b * (1 - surge.rule(x)[1]) if x["k"] == "surge" else b * x["s"] / x["e"]
+            stop = b * (1 - max(surge.rule(x)[1], *surge.rule(x)[3:], 0)) if x["k"] == "surge" else b * x["s"] / x["e"]      # 종가로 확인하는 손절은 더 깊어지므로 장중에 바로 파는 폭으로
             loss = (b - stop) * (config.SWING_SIZE if x["k"] in ("lead", "swing") else 1) + b * config.ROUND_TRIP
             want = int(min(cap * lose / loss, cap * most / b)) if loss > 0 else 0
             q = min(want, int(cash // b))
@@ -356,7 +365,7 @@ def again(rec: dict, k: str = "surge") -> dict[str, dict]:
 
 def view(rec: dict, recent: int = 60) -> dict:
     """앱이 보여 줄 요약."""
-    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[{k: v for k, v in x.items() if k not in ("y", "z", "w")} for x in rec["rows"] if x["k"] in SHOWN][-recent:][::-1])
+    out = dict(since=rec["days"][0] if rec["days"] else None, days=len(rec["days"]), sum={}, rows=[{k: v for k, v in x.items() if k not in ("y", "z", "w", "o")} for x in rec["rows"] if x["k"] in SHOWN][-recent:][::-1])
     for k in (*SHOWN, "spare"):
         a = [x for x in rec["rows"] if x["k"] == k]
         v = np.array([x["ret"] for x in a if x["st"] in DONE])
@@ -379,6 +388,6 @@ def view(rec: dict, recent: int = 60) -> dict:
     out["zone"] = dict(n=len(v), hold=sum(y["st"] == "보유" for _, y in z), win=round(float((v > 0).mean()), 4) if len(v) else None, avg=round(float(v.mean()), 4) if len(v) else None,
                        rows=[[x["d"], x["k"], x["c"], x["n"], y["b"], y.get("x"), y["ret"], y["st"]] for x, y in z][::-1])
     # 실제로 산 추천 전부(성적 맨 위 합계와 매매 목록용): 추천일, 방식, 코드, 이름, 매수가, 매도가(보유 중이면 없음), 손익, 판 날, 상태, 자세한 것
-    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by", "ru", "mo") if x.get(k) is not None}
+    more = lambda x: {k: x[k] for k in ("r", "pr", "e", "s", "t", "w", "y", "by", "ru", "mo", "go", "hw") if x.get(k) is not None}
     out["deals"] = [[x["d"], x["k"], x["c"], x["n"], x["b"], x.get("x"), x["ret"], x.get("xd"), x["st"], more(x)] for x in rec["rows"] if x["k"] in SHOWN and x.get("b") and x.get("ret") is not None][::-1]
     return out

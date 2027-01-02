@@ -50,6 +50,20 @@ def _day(d: str, week=True) -> str:
     return f"{int(d[5:7])}/{int(d[8:10])}" + (f"({'월화수목금토일'[date.fromisoformat(d).weekday()]})" if week else "")
 
 
+def leaving(r: dict, day: str) -> list[str]:
+    """day 아침 시가에 팔 급등 종목(전에 산 것 가운데 종가가 손절가 이하로 끝났거나 거래일을 채운 것). 기록의 go에서 읽음.
+    같은 아침에 다시 살 종목이면 팔고 되사는 비용만 드니, 이어 가도 된다고 적습니다."""
+    if surge.next_open(r["asof"]) != day:
+        return []
+    out, g, N = [], r.get("surge") or {}, (r.get("news") or {}).get("stocks", [])
+    again = {x["c"] for x in g.get("rows") or [] if g.get("buy") == day and not bad(N, x["c"], "surge")}
+    for x in (r.get("record") or {}).get("deals") or []:
+        more = x[9] if len(x) > 9 else {}
+        if x[1] == "surge" and x[8] == "보유" and more.get("go"):
+            out.append(f"🔹 <b>{html.escape(x[3])}</b> ({_day(surge.next_open(x[0]), False)}에 산 것): " + ("종가가 손절가 이하로 끝남" if more["go"] == "손절" else f"{surge.rule(more)[2]}거래일을 채움") + (". 다시 고른 종목이라 팔지 않고 이어 가도 됩니다" if x[2] in again else ""))
+    return out
+
+
 def _theme(r: dict, code: str, S: dict) -> str:
     """종목의 테마 중 최근 20일에 가장 강한 것."""
     best = ("", .05)
@@ -170,12 +184,16 @@ def morning(r: dict, us: dict, moved: list, sold: list, now: datetime, site: str
         out.append(f"⚡ {esc(e['n'])}: " + (f"시간외 <b>{e['v']:+.1f}%</b>" if e["v"] is not None else "시간외 시세를 받지 못했습니다. 뉴스를 확인하세요."))
     if sold:
         out += ["", "➖➖➖➖➖➖➖➖➖", "🌙 <b>어제 오버나잇을 샀다면</b>", f"⏰ 오늘 아침 동시호가({_auction(day)})에 시장가로 팔기", "🔹 " + ", ".join(f"<b>{esc(n)}</b>" for _, n in sold)]
+    if late := leaving(r, now.strftime("%Y-%m-%d")):
+        out += ["", "➖➖➖➖➖➖➖➖➖", "🚀 <b>급등을 들고 있다면</b>", f"⏰ 오늘 아침 동시호가({_auction(day)})에 시장가로 팔기", *late]
     g = r.get("surge") or {}
     jump = g["rows"] if g.get("buy") == now.strftime("%Y-%m-%d") else []           # 오늘 아침 시가에 살 급등 후보. 밤사이 큰 악재가 나온 종목은 뺌
     if jump:
         told = lambda x: esc((x.get("f") or {}).get("e", [x["t"]])[0])
-        up, down, hold = surge.rule(g)
-        stop, good, box = {x["c"]: bad(N, x["c"], "surge") for x in jump}, [], ["🟢 <b>장 시작 동시호가에 시장가</b>로 사기", f"🎯 산 값 +{up:.0%}  🛑 산 값 -{down:.0%}", f"🗓 둘 다 안 닿으면 {_day(surge.till(g['buy'], hold))} 종가에 팔기"]
+        ru, (end, when) = surge.rule(g), surge.last_day(g["buy"], surge.rule(g))
+        stop, good, box = {x["c"]: bad(N, x["c"], "surge") for x in jump}, [], ["🟢 <b>장 시작 동시호가에 시장가</b>로 사기"] + (
+            [f"🎯 산 값 +{ru[0]:.0%}에 닿으면 팔기", f"🛑 종가가 산 값 -{ru[1]:.0%} 이하면 다음 날 아침에, 장중 -{ru[3]:.0%}면 바로", f"🗓 둘 다 아니면 {_day(end)} {when}에 팔기"] if len(ru) > 3 else
+            [f"🎯 산 값 +{ru[0]:.0%}  🛑 산 값 -{ru[1]:.0%}", f"🗓 둘 다 안 닿으면 {_day(end)} {when}에 팔기"])
         for x in jump:
             if stop[x["c"]]:
                 continue
@@ -228,7 +246,8 @@ def evening(r: dict, site: str = "") -> str:
     """저녁에 새로 고른 급등 후보. 다음 거래일 시가에 사는 방식이라, 팔 값은 그날 종가로 어림해 적고 실제로 산 값에 맞추라고 알립니다."""
     esc, g, S, N = html.escape, r["surge"], {s[0]: s for s in r["stocks"]}, (r.get("news") or {}).get("stocks", [])
     told = lambda x: esc((x.get("f") or {}).get("e", [x["t"]])[0])
-    out, count, (up, down, hold) = [], 0, surge.rule(g)
+    ru = surge.rule(g)
+    out, count, (up, down, hold), (end, when) = [], 0, ru[:3], surge.last_day(g["buy"], ru)
     for q, x in enumerate(g["rows"]):
         c, name, b = x["c"], f"<b>【 {esc(x['n'])} 】</b>", bad(N, x["c"], "surge")
         if b:
@@ -238,14 +257,16 @@ def evening(r: dict, site: str = "") -> str:
         fin, theme = (r["detail"].get(c) or {}).get("fin"), _theme(r, c, S)
         tags = ([f"🏷 {esc(theme)}"] if theme else []) + (["💪 영업흑자" if fin[1] > 0 else "⚠️ 영업적자"] if fin and fin[1] else [])
         box = [_again(x), *(["  ".join(tags)] if tags else []), *[f"📣 {esc(w[0])} ({_day(w[1], False)} 공시)" for w in x["nw"][:1]], f"🟢 살 때  <b>아침 시가</b> (종가 {x['px']:,}원)",
-               f"🎯 팔 가격  약 <b>{risk.to_tick(x['px'] * (1 + up)):,}</b>원 (+{up:.0%})", f"🛑 손절  약 <b>{risk.to_tick(x['px'] * (1 - down)):,}</b>원 (-{down:.0%})"]
+               f"🎯 팔 가격  약 <b>{risk.to_tick(x['px'] * (1 + up)):,}</b>원 (+{up:.0%})", f"🛑 손절  약 <b>{risk.to_tick(x['px'] * (1 - down)):,}</b>원 ({'종가 ' if len(ru) > 3 else ''}-{down:.0%})"]
         out += ["", f"{NUM[q]} {name}", "<blockquote>" + "\n".join(box + [f"⚠️ {told(y)}" for y in _soft(N, c)]) + "</blockquote>"]
-    head = ["🚀 <b>KOSCAN 급등 후보</b> 🚀", f"📅 {_day(g['day'])} 저녁에 고른 종목", ""]
+    head, late = ["🚀 <b>KOSCAN 급등 후보</b> 🚀", f"📅 {_day(g['day'])} 저녁에 고른 종목", ""], leaving(r, g["buy"])
+    late = ["", "➖➖➖➖➖➖➖➖➖", f"🔔 <b>들고 있다면 {_day(g['buy'])} 아침 시가에 팔 종목</b>", *late] if late else []
     if not count:
-        return "\n".join(head + ["😴 고른 종목에 모두 큰 악재가 나와 이번에는 쉽니다.", *out])
+        return "\n".join(head + ["😴 고른 종목에 모두 큰 악재가 나와 이번에는 쉽니다.", *out, *late])
     out = head + [f"⏰ <b>{_day(g['buy'])} 아침 시가</b>에 사기", f"{_auction(g['buy'])}에 시장가로 주문을 넣으세요", *_slow(g["buy"]), "", "➖➖➖➖➖➖➖➖➖", *out, "", "➖➖➖➖➖➖➖➖➖",
-                  "💡 <b>파는 방법</b>", "① 🎯와 🛑 가운데 먼저 닿는 쪽에서 팔기", f"② 둘 다 안 닿으면 <b>{_day(surge.till(g['buy'], hold))} 종가</b>에 팔기({hold}거래일째)", "두 값은 실제로 산 가격에 맞춰 다시 계산하세요.",
-                  *(["", "🔁는 이어서 고른 종목입니다. 이미 샀다면 더 사지 않아도 됩니다."] if any(x.get("rep") and not bad(N, x["c"], "surge") for x in g["rows"]) else []),
+                  "💡 <b>파는 방법</b>", *(["① 🎯에 닿으면 바로 팔기", "② 종가가 🛑 이하로 끝나면 <b>다음 날 아침 시가</b>에 팔기", f"③ 장중에 산 값 -{ru[3]:.0%}까지 밀리면 바로 팔기", f"④ 모두 아니면 <b>{_day(end)} {when}</b>에 팔기({hold}거래일을 채운 다음 날)"] if len(ru) > 3 else
+                                        ["① 🎯와 🛑 가운데 먼저 닿는 쪽에서 팔기", f"② 둘 다 안 닿으면 <b>{_day(end)} {when}</b>에 팔기({hold}거래일째)"]), "두 값은 실제로 산 가격에 맞춰 다시 계산하세요.",
+                  *(["", "🔁는 이어서 고른 종목입니다. 이미 샀다면 더 사지 않아도 됩니다."] if any(x.get("rep") and not bad(N, x["c"], "surge") for x in g["rows"]) else []), *late,
                   "", "⚠️ 크게 빠지는 일도 잦으니 한 종목에 많이 넣지 마세요. 수익을 보장하지 않습니다."]
     if site:
         out += ["", f'📱 <a href="{esc(site)}">앱에서 고른 이유 보기</a>']

@@ -586,6 +586,23 @@ def test_holding_alerts(monkeypatch, tmp_path):
     box.append(msg(9, "목록")); box.append(msg(10, "끄기 삼성전자")); hold.listen(b, say); assert "삼성전자" in out[-2] and not b["items"] and "껐습니다" in out[-1]
 
 
+def test_holding_alerts_wait_for_the_close(monkeypatch, tmp_path):
+    """손절을 종가로 확인하는 종목(급등): 장중에는 바로 파는 값(-12%)에서만, 장이 끝난 뒤 종가가 손절가 이하면 다음 거래일 아침에 팔라고 알립니다. 정리할 종목도 전날 저녁에 미리."""
+    monkeypatch.setattr(hold, "FILE", tmp_path / "h" / "hold.bin"); monkeypatch.setenv("TELEGRAM_TOKEN", "T"); monkeypatch.setenv("TELEGRAM_CHAT_ID", "7")
+    box = [dict(update_id=1, message=dict(chat=dict(id=7), text="/start h_005930_10000_9000_11500_270112_c8800"))]; monkeypatch.setattr(telegram, "updates", lambda off: [m for m in box if m["update_id"] >= off])
+    out = []; say = lambda t: out.append(t) or True; Q = lambda hi, lo, p: lambda codes: pd.DataFrame(dict(Name=["삼성전자"], High=[hi], Low=[lo], Close=[p]), index=["005930"])
+    b = dict(off=0, items={}); hold.listen(b, say); x = b["items"]["005930"]; assert x["c"] == 8800 and x["s"] == 9000 and "w" not in x and "f" not in x
+    x["on"] = "2027-01-05"; hold.check(b, Q(10100, 9900, 10000), "2027-01-06", say); assert "9,000원(종가로 확인), 장중 8,800원이면 바로" in out[-1]; n = len(out)
+    hold.check(b, Q(10100, 8900, 9500), "2027-01-06", say); assert len(out) == n and b["items"]                                       # 장중 -11%였다가 돌아온 날은 알리지 않음
+    c = json.loads(json.dumps(b)); hold.check(c, Q(10100, 8800, 9500), "2027-01-06", say); assert "바로 파는 값까지 밀렸습니다" in out[-1] and "장중 손절선 8,800원" in out[-1] and not c["items"]
+    c = json.loads(json.dumps(b)); hold.check(c, Q(11500, 9900, 11400), "2027-01-06", say); assert "팔 가격에 닿았습니다" in out[-1] and not c["items"]; n = len(out)
+    c = json.loads(json.dumps(b)); hold.check(c, Q(10100, 8900, 9000), "2027-01-08", say, True, True); assert "종가가 손절가 이하로 끝났습니다" in out[-1] and "1/11(월) 아침 시가" in out[-1] and not c["items"]; n = len(out)
+    c = json.loads(json.dumps(b)); hold.check(c, Q(10100, 8900, 9010), "2027-01-06", say, False, True); hold.check(c, Q(10100, 8900, 9000), "2027-01-06", say, False, True); assert len(out) == n and c["items"]      # 하루 한 번만 봄
+    hold.check(b, Q(10100, 9900, 10000), "2027-01-11", say, False, True); assert "다음 거래일 아침에 정리하는 종목" in out[-1] and "1/12(화) 아침 시가" in out[-1] and b["items"]; n = len(out)
+    hold.check(b, Q(10100, 9900, 10000), "2027-01-11", say, True, True); assert len(out) == n; hold.check(b, Q(10100, 9900, 10000), "2027-01-12", say); assert "정리하는 날입니다" in out[-1]
+    old = dict(off=0, items={"005930": dict(n="", e=10000, s=9000, t=12000, out="2027-01-14", on="2026-12-31")}); n = len(out); hold.check(old, Q(10100, 9900, 10000), "2027-01-13", say, True, True); assert len(out) == n      # 예전 규칙(마지막 날 종가)은 그대로
+
+
 def test_live_holiday_is_detected(market, monkeypatch):
     n = len(market.dates)
     class B:
@@ -1749,10 +1766,10 @@ def test_surge_candidates_need_good_news_and_are_kept(market):
     # 나란히 적는 방식(surge1~3)은 같은 호재 조건 안에서 따로 골라 적기만 하고, 성적과 화면에는 넣지 않음. 준비하지 못한 것이 있어도 추천은 그대로
     for k in surge.SIDE[1:]:
         side = r[k]; assert len(side) == 3 and all(codes.index(c) >= 30 for c in side) and [x["c"] for x in record.last(rec, k)] == side and k not in record.view(rec)["sum"]
-    assert all("ru" not in x for k in surge.SIDE for x in record.last(rec, k)) and all(x["ru"] == [.15, .10, 5] for x in record.last(rec))      # 화면 추천에만 새 규칙, 나란히 적는 것은 옛 규칙
+    assert all("ru" not in x for k in surge.SIDE for x in record.last(rec, k)) and all(x["ru"] == list(surge.RULE) for x in record.last(rec))      # 화면 추천에만 새 규칙, 나란히 적는 것은 옛 규칙
     for bad in ({}, dict(up["side"], surge1=dict(up["side"]["surge1"], parts={"호재": dict(w=1., use=["없음"])}))): z = export.scan(market, up20=dict(fake_surge(market), side=bad)); assert [x["c"] for x in z["surge"]] == got and z["surge1"] == [] and len(z["surge2"]) == (3 if bad else 0)
     later = export.scan(market); record.add(rec, later, day.replace(hour=23)); assert [x["c"] for x in record.last(rec)] == got and record.view(rec)["sum"]["surge"]["wait"] == 3
-    v = surge.view(record.last(rec), market); assert v["day"] == r["asof"] and v["buy"] == surge.next_open(r["asof"]) and [x["c"] for x in v["rows"]] == got and len(v["rows"][0]["k"]) == surge.BARS and "b" not in v["rows"][0] and v["ru"] == [.15, .10, 5] and surge.view([], market) is None
+    v = surge.view(record.last(rec), market); assert v["day"] == r["asof"] and v["buy"] == surge.next_open(r["asof"]) and [x["c"] for x in v["rows"]] == got and len(v["rows"][0]["k"]) == surge.BARS and "b" not in v["rows"][0] and v["ru"] == list(surge.RULE) and surge.view([], market) is None
     assert surge.ready("2026-12-24", datetime(2026, 12, 25, 9)) and not surge.ready("2026-12-24", datetime(2026, 12, 24, 15, 43)) and surge.ready("2026-12-24", datetime(2026, 12, 24, 19, 7)) and surge.next_open("2026-12-24") == "2026-12-28"
 
 
@@ -1778,6 +1795,44 @@ def test_surge_rule_change_keeps_old_picks_on_their_rule(market):
     assert surge.view([a], market)["ru"] == [.20, .10, 10] and surge.view([b], market)["ru"] == [.15, .10, 5] and surge.till("2026-12-30", 10) == "2027-01-14" and surge.till("2027-01-05", 5) == "2027-01-11"
     row = dict(c="A", n="A", px=10000, mix={}, w=[], k=[], nw=[]); r = dict(asof="2027-01-04", themes=[], detail={}, news=dict(stocks=[]), stocks=[["A", "A", "P", 10000, 0., 0., .2, 0.]], surge=dict(day="2027-01-04", buy="2027-01-05", ru=[.15, .10, 5], rows=[row]))
     t = telegram.evening(r); assert "11,500" in t and "(+15%)" in t and "9,000" in t and "1/11(월) 종가" in t and "5거래일째" in t
+
+
+def test_surge_stop_waits_for_the_close(monkeypatch):
+    """지금 파는 법: 손절은 종가로 확인해 다음 날 시가에, 장중 -12%면 바로, 5거래일을 채우면 다음 날 시가에. 성적과 알림에도 그대로 나갑니다."""
+    from datetime import datetime as dt
+    from types import SimpleNamespace
+    from scanner import surge
+    R, nan = surge.RULE, float("nan"); assert R == (.15, .10, 5, .12) and surge.OLD == (.15, .10, 5)
+    O = H = L = C = None
+    def flat():
+        nonlocal O, H, L, C
+        one = np.ones((15, 1)) * 100.; O, H, L, C = one.copy(), one * 1.05, one * .95, one.copy()
+    res, due = lambda last=14, ru=R: surge.result(O, H, L, C, 0, 1, last, ru), lambda last: surge.due(O, H, L, C, 0, 1, last, R)
+    flat(); assert res() == (0., "기간", 6) and res(5) is None and due(5) == "기간" and due(4) == "" and res(14, surge.OLD) == (0., "기간", 5)
+    L[3] = 89; assert res() == (0., "기간", 6) and res(14, surge.OLD) == (-.10, "손절", 3)                                                # 장중 -11%까지 갔다가 종가에 돌아온 날
+    C[3] = 90; O[4] = 92; assert due(3) == "손절" and res(3) is None and res()[1:] == ("손절", 4) and abs(res()[0] + .08) < 1e-9          # 종가가 -10%면 다음 날 시가에
+    O[4] = nan; assert due(4) == "손절" and res()[1:] == ("손절", 5)                                                                       # 그날 거래가 멈췄으면 다시 열린 첫 시가에
+    L[3] = 88; assert res() == (-.12, "손절", 3)                                                                                          # 장중 -12%면 바로
+    flat(); O[2] = 85; assert res()[1:] == ("손절", 2) and abs(res()[0] + .15) < 1e-9                                                     # 크게 낮게 시작하면 그 시가에
+    flat(); H[4] = 116; assert res() == (.15, "목표", 4)
+    flat(); O[6] = nan; assert due(6) == "기간" and res()[1:] == ("기간", 7)
+    assert surge.last_day("2027-01-05", R) == ("2027-01-12", "아침 시가") and surge.last_day("2027-01-05", surge.OLD) == ("2027-01-11", "종가") and surge.last_day("2026-12-30", surge.PREV) == ("2027-01-14", "종가")
+    # 성적: 다음 날 아침에 팔기로 정해지면 go, 어떻게 손절했는지 hw, 같은 추천을 예전 파는 법으로도 채점(o)
+    days = ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-11", "2027-01-12"]; flat(); O, H, L, C = (np.tile(x[:7] * 100, 4) for x in (O, H, L, C))
+    L[2, 0], C[2, 0], O[3, 0] = 8800 + 50, 8900, 9100; L[2, 1] = 8700; O[3, 2], L[3, 2] = 8500, 8400
+    def scored(n):
+        m = SimpleNamespace(dates=days[:n], px={k: pd.DataFrame(v[:n], days[:n], list("ABCD")) for k, v in dict(Open=O, High=H, Low=L, Close=C).items()})
+        rec = dict(days=[days[0]], rows=[dict(d=days[0], at="", k="surge", r=q, c=c, n=c + c, px=10000., st="대기", ru=list(R)) for q, c in enumerate("ABCD", 1)]); record.score(rec, m); return rec, m
+    rec, m = scored(3); a, b, c, d = rec["rows"]; assert a["st"] == "보유" and a["go"] == "손절" and a["o"][:2] == [round(-.10 - config.ROUND_TRIP, 4), "손절"] and (b["st"], b["hw"], b["x"]) == ("손절", "장중", 8800) and "go" not in c and "o" not in d
+    v = record.view(rec); assert [x[9].get("go") for x in v["deals"]] == [None, None, None, "손절"] and v["deals"][2][9]["hw"] == "장중" and all("o" not in x for x in v["rows"])
+    z = surge.view(rec["rows"], m)["rows"]; assert z[0]["go"] == "손절" and "go" not in z[2] and "go" not in surge.view(rec["rows"], m, None, False)["rows"][0]
+    row = dict(c="E", n="E", px=10000, mix={}, w=[], k=[], nw=[]); r = dict(asof=days[2], themes=[], detail={}, news=dict(stocks=[]), stocks=[["E", "E", "P", 10000, 0., 0., .2, 0.]], surge=dict(day=days[2], buy=days[3], ru=list(R), rows=[row]), record=v, gate=dict(lead=[], swing=[]), cfg=dict(pick=2))
+    t = telegram.evening(r); assert "(종가 -10%)" in t and "다음 날 아침 시가" in t and "-12%까지 밀리면 바로" in t and "1/14(목) 아침 시가" in t and "1/7(목) 아침 시가에 팔 종목" in t and "AA</b> (1/5에 산 것): 종가가 손절가 이하로 끝남" in t and "BB" not in t
+    t = telegram.morning(r, {}, [], [], dt(2027, 1, 7, 8)); assert "급등을 들고 있다면" in t and "AA</b> (1/5에 산 것)" in t and "종가가 산 값 -10% 이하면 다음 날 아침에, 장중 -12%면 바로" in t and "1/14(목) 아침 시가에 팔기" in t
+    assert "이어 가도" not in t and "AA</b> (1/5에 산 것): 종가가 손절가 이하로 끝남. 다시 고른 종목이라 팔지 않고 이어 가도 됩니다" in telegram.evening(dict(r, stocks=[["A", "AA", "P", 10000, 0., 0., .2, 0.]], surge=dict(r["surge"], rows=[dict(row, c="A", n="AA")])))
+    assert telegram.leaving(r, "2027-01-08") == [] and "들고 있다면" not in telegram.evening(dict(r, record=dict(deals=[]))) and "들고 있다면" not in telegram.morning(dict(r, record={}), {}, [], [], dt(2027, 1, 7, 8))
+    rec, m = scored(7); a, b, c, d = rec["rows"]; assert (a["st"], a["hw"], a["x"], a["xd"], a.get("go")) == ("손절", "종가", 9100, days[3], None) and (c["st"], c["hw"], c["x"]) == ("손절", "시가", 8500) and (d["st"], d["xd"], d["o"][1:]) == ("기간", days[6], ["기간", days[5]])
+    assert record.account(rec, m)["n"] == 4 and abs(record.account(rec, m)["curve"][0][1] - 1e7) < 1e5
 
 
 def test_surge_skips_stocks_with_fresh_big_bad_filings(monkeypatch):

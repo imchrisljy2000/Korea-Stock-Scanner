@@ -12,13 +12,13 @@ import os
 import re
 from datetime import datetime, timedelta
 
-from . import config, risk, telegram
+from . import config, risk, surge, telegram
 from .data import CACHE
 from .export import KST
 
 FILE = CACHE / "hold" / "hold.bin"
 USADD = re.compile(r"/start u_([0-9A-Z-]{1,8})_(\d+)_(\d{6})")                 # 미국: 기호, 산 가격(센트), 산 날
-ADD = re.compile(r"/start h_([0-9A-Z]{6})_(\d+)_(\d+)_(\d+)_(\d{6})(?:_(\d{6}))?")
+ADD = re.compile(r"/start h_([0-9A-Z]{6})_(\d+)_(\d+)_(\d+)_(\d{6})(?:_(\d{6}))?(?:_c(\d+))?")      # 코드, 산 값, 손절, 팔 값, 정리하는 날, (산 날), (c 장중에 바로 파는 값: 급등처럼 손절을 종가로 확인하는 것)
 HELP = "일지에서 종목을 열고 <b>텔레그램 알림 받기</b>를 누르면 등록됩니다(한국·미국).\n<b>목록</b> : 지켜보는 종목 보기\n<b>끄기 종목명</b> : 그 종목 알림 끄기"
 ADMIN_HELP = "👥 무료 사용자 관리: <b>/사용자</b> 를 보내면 명령이 나옵니다."
 won = lambda x: f"{int(x):,}원"
@@ -66,7 +66,7 @@ def listen(b: dict, say, admin=None, guest=None) -> None:
                 say("가격이 맞지 않아 등록하지 못했습니다. 일지의 손절가와 목표가를 확인해 주세요.")
                 continue
             day = lambda x: f"20{x[:2]}-{x[2:4]}-{x[4:]}"
-            b["items"][code] = dict(n="", e=buy, s=stop, t=target, out=day(g[5]), on=today, new=1, **(dict(f=day(g[6]), w=list(config.SWING_STEPS)) if g[6] else {}))
+            b["items"][code] = dict(n="", e=buy, s=stop, t=target, out=day(g[5]), on=today, new=1, **(dict(f=day(g[6]), w=list(config.SWING_STEPS)) if g[6] else {}), **(dict(c=min(int(g[7]), stop)) if g[7] and int(g[7]) else {}))
         elif g := USADD.fullmatch(text):
             if not int(g[2]):
                 say("산 가격이 없어 등록하지 못했습니다. 일지의 산 가격을 확인해 주세요.")
@@ -139,8 +139,10 @@ def goal(x: dict, today: str) -> tuple[int, int]:
     return (x["t"] if n == 1 else risk.to_tick(x["e"] + (x["t"] - x["e"]) * x["w"][n - 1] / x["w"][0])), n
 
 
-def check(b: dict, quotes, today: str, say, live: bool = True) -> None:
-    """quotes(codes) → Name, High, Low, Close 표. 등록한 날에는 등록 전에 찍힌 고가·저가에 속지 않게 그 뒤에 새로 찍힌 것만 봅니다."""
+def check(b: dict, quotes, today: str, say, live: bool = True, shut: bool = False) -> None:
+    """quotes(codes) → Name, High, Low, Close 표. 등록한 날에는 등록 전에 찍힌 고가·저가에 속지 않게 그 뒤에 새로 찍힌 것만 봅니다.
+
+    shut: 오늘 정규장이 끝난 뒤인지. 손절을 종가로 확인하는 종목(c)은 이때 하루 한 번 보고, 다음 거래일 아침 시가에 정리할 종목도 전날 저녁에 미리 알립니다."""
     q = quotes(list(b["items"]))
     for c in list(b["items"]):
         if c not in q.index or not q.Close[c] > 0:
@@ -151,18 +153,23 @@ def check(b: dict, quotes, today: str, say, live: bool = True) -> None:
         t, k = goal(x, today)                               # 오늘 팔 가격, 며칠째
         if x.pop("new", 0):
             x.update(hi=float(hi), lo=float(lo), step=today)
-            say(f"🔔 <b>【 {n} 】</b> 알림을 켰습니다.\n<blockquote>지금 {won(p)}\n🛑 손절 {won(x['s'])}\n🎯 {'오늘 ' if k else ''}팔 가격 {won(t)}</blockquote>\n{'팔 가격은 날마다 낮아지고, 바뀌는 날 알려 드립니다. ' if k else ''}장중에 10~40분마다 확인합니다. 늦을 수 있으니 증권사 앱의 자동 주문도 함께 걸어 두세요.")
+            say(f"🔔 <b>【 {n} 】</b> 알림을 켰습니다.\n<blockquote>지금 {won(p)}\n🛑 손절 {won(x['s'])}{'(종가로 확인), 장중 ' + won(x['c']) + '이면 바로' if x.get('c') else ''}\n🎯 {'오늘 ' if k else ''}팔 가격 {won(t)}</blockquote>\n{'팔 가격은 날마다 낮아지고, 바뀌는 날 알려 드립니다. ' if k else ''}장중에 10~40분마다 확인합니다. 늦을 수 있으니 증권사 앱의 자동 주문도 함께 걸어 두세요.")
+        if shut and not live and _shut(x, c, n, p, today, say):
+            del b["items"][c]
+            continue
         if not live:                                        # 장이 열리지 않은 때에는 등록됐다는 답장만
             continue
-        first = x["on"] == today
+        first, now = x["on"] == today, x.get("c") or x["s"]      # now: 장중에 닿으면 바로 파는 값
         low = p if first and not lo < x.get("lo", 0) else lo
         high = p if first and not hi > x.get("hi", 9e15) else hi
-        if low <= x["s"] or high >= t:
-            cut = low <= x["s"]
+        if low <= now or high >= t:
+            cut = low <= now
             both = cut and high >= t
             at = f"오늘 {'저가 ' + won(low) if cut else '고가 ' + won(high)}, 지금 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})"
-            say(f"{'🛑 <b>손절가에 닿았습니다</b>' if cut else '🎯 <b>팔 가격에 닿았습니다</b>'}\n\n<b>【 {n} 】</b>\n<blockquote>{at}\n{'손절가 ' + won(x['s']) if cut else ('오늘 ' if k else '') + '팔 가격 ' + won(t)}</blockquote>"
+            say(f"{'🛑 <b>' + ('바로 파는 값까지 밀렸습니다' if x.get('c') else '손절가에 닿았습니다') + '</b>' if cut else '🎯 <b>팔 가격에 닿았습니다</b>'}\n\n<b>【 {n} 】</b>\n<blockquote>{at}\n{('장중 손절선 ' if x.get('c') else '손절가 ') + won(now) if cut else ('오늘 ' if k else '') + '팔 가격 ' + won(t)}</blockquote>"
                 + ("\n팔 가격에도 닿았습니다. 어느 쪽이 먼저였는지는 차트에서 확인하세요." if both else "") + "\n이 종목 알림은 여기서 끝납니다.")
+            del b["items"][c]
+        elif shut and _shut(x, c, n, p, today, say):
             del b["items"][c]
         elif x["out"] <= today and x.get("told") != today:
             x["told"] = today
@@ -170,6 +177,20 @@ def check(b: dict, quotes, today: str, say, live: bool = True) -> None:
         elif k > 1 and x.get("step") != today and x["out"] > today:
             x["step"] = today
             say(f"🎯 <b>팔 가격이 바뀌는 날입니다</b>\n\n<b>【 {n} 】</b> {k}일째\n<blockquote>오늘 팔 가격 <b>{won(t)}</b> (산 가격 대비 {t / x['e'] - 1:+.1%})\n지금 {won(p)}</blockquote>\n걸어 둔 팔기 주문을 이 가격으로 바꾸세요. 손절가 {won(x['s'])}은 그대로입니다.")
+
+
+def _shut(x: dict, c: str, n: str, p: float, today: str, say) -> bool:
+    """장이 끝난 뒤 하루 한 번: 종가가 손절가 이하면 다음 거래일 아침에 팔라고 알리고 True(지켜보기를 끝냄). 다음 거래일 아침이 정리하는 때면 미리 알림."""
+    if x.get("shut") == today or not (x.get("c") or x.get("w")):
+        return False
+    x["shut"], nx = today, surge.next_open(today)
+    at = f"<blockquote>종가 {won(p)} (산 가격 대비 {p / x['e'] - 1:+.1%})</blockquote>"
+    if x.get("c") and p <= x["s"]:
+        say(f"🛑 <b>종가가 손절가 이하로 끝났습니다</b>\n\n<b>【 {n} 】</b>\n{at}\n손절가 {won(x['s'])}. <b>{telegram._day(nx)} 아침 시가</b>에 파세요. {telegram._auction(nx)}에 시장가로 주문을 넣으면 됩니다.\n이 종목 알림은 여기서 끝납니다.")
+        return True
+    if x["out"] == nx:
+        say(f"📅 <b>다음 거래일 아침에 정리하는 종목입니다</b>\n\n<b>【 {n} 】</b>\n{at}\n손절가와 팔 가격에 닿지 않은 채 보유 기간을 채웠습니다. <b>{telegram._day(nx)} 아침 시가</b>에 파세요. {telegram._auction(nx)}에 시장가로 주문을 넣으면 됩니다.")
+    return False
 
 
 def feedback(m: dict, me: str, say) -> None:

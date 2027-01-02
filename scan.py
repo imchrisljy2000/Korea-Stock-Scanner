@@ -236,13 +236,13 @@ def run(live=False, final=False):
         record.save(rec)
         print(f"실전 채점: {len(rec['days'])}일째" + ("" if new else " (오늘 목록은 이미 적었거나 장 시작 뒤라 적지 않음)"))
     result["record"] = record.view(rec) | dict(cut=record.adjust(rec, result))      # 적어 둔 뒤에 조정(기록에는 조정 전 확률이 남음)
-    result["surge"] = surge.view(record.last(rec), m, record.again(rec))
+    result["surge"] = surge.view(record.last(rec), m, record.again(rec), mode == "close")
     for k in record.JUMP[1:]:                                 # 견주려고 적어만 두는 것은 화면 자료에서 뺌
         result.pop(k, None)
     for x in (result["surge"] or {}).get("rows", []):         # 종목 창의 매매 계획. 산 뒤에는 실제 시가 기준
         if x["c"] in result["detail"]:
             b = x.get("b") or x["px"]
-            up, down, hold = surge.rule(result["surge"])
+            up, down, hold = surge.rule(result["surge"])[:3]
             result["detail"][x["c"]]["surge"] = dict(p=[b, risk.to_tick(b * (1 - down)), risk.to_tick(b * (1 + up))], hd=hold, why=x["w"])
     result["us"] = us.load() if closes is None else closes
     result["mood"], result["cau"] = side_notes(result, m, seen, kw, mode == "close")
@@ -571,9 +571,11 @@ def holdings():
     now = now_()
     today = now.strftime("%Y-%m-%d")
     new = any(x.get("new") for x in b["items"].values())
-    live = now.weekday() < 5 and today not in config.HOLIDAYS and config.clock("09:01", today) <= now.strftime("%H:%M") <= "15:50"
-    if b["items"] and (new or live):
-        hold.check(b, Kis().quotes, today, say, live)
+    day = now.weekday() < 5 and today not in config.HOLIDAYS
+    live = day and config.clock("09:01", today) <= now.strftime("%H:%M") <= "15:50"
+    shut = day and now.strftime("%H:%M") >= "15:32" and any((x.get("c") or x.get("w")) and x.get("shut") != today for x in b["items"].values())      # 장이 끝난 뒤 하루 한 번: 종가로 확인하는 손절과, 다음 날 아침에 정리할 종목
+    if b["items"] and (new or live or shut):
+        hold.check(b, Kis().quotes, today, say, live, shut)
         hold.save(b)
     print("확인했습니다.")
 
