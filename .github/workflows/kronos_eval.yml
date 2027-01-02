@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       run: {description: "예상값을 만든 실행 번호", required: true}
+      step: {description: "1 전 종목 / 2 급등 후보 안", default: "1"}
 permissions: {contents: read, actions: read}
 jobs:
   eval:
@@ -15,5 +16,8 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -q numpy pandas pyarrow
       - uses: actions/download-artifact@v4
-        with: {run-id: "${{ github.event.inputs.run }}", github-token: "${{ github.token }}", path: out, pattern: "kr-*"}
-      - run: python -u lab/kronos_eval.py out
+        with: {run-id: "${{ inputs.run }}", github-token: "${{ github.token }}", path: out, pattern: "k*"}
+      - if: inputs.step == '1'
+        run: python -u lab/kronos_eval.py out
+      - if: inputs.step == '2'
+        run: cp out/k2cand/cand.csv.gz . && python -u lab/kronos2.py eval out

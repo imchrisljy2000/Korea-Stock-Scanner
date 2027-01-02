@@ -64,7 +64,8 @@ def evaluate(path):
     K = pd.read_csv("cand.csv.gz", dtype={"c": str}).merge(pd.concat([pd.read_csv(f, dtype={"c": str}) for f in glob.glob(path + "/**/k2-*.csv.gz", recursive=True)]), on=["d", "c"], how="left"); K = K[K.d.isin(di) & K.c.isin(cj)].reset_index(drop=True); K["t"], K["j"] = K.d.map(di), K.c.map(cj)
     print(f"후보 {len(K)}, {K.d.nunique()}날, 예상이 있는 몫 {K.k.notna().mean():.3f}"); K["r"] = [sell(O, H, L, C, t, j) for t, j in zip(K.t, K.j)]; K["r"] -= COST; K["g"] = [O[t + 1, j] / C[t, j] - 1 if t + 1 < len(O) else np.nan for t, j in zip(K.t, K.j)]
     K["vol"] = pd.DataFrame(np.log(C)).diff().rolling(20, min_periods=15).std().values[K.t, K.j]; K = K[np.isfinite(K.r) & (K.g < .29)].copy(); T = K.t.values; rk = lambda v, t=T: pd.Series(np.asarray(v, float)).groupby(t).rank(pct=True).values
-    K["rs"], K["rk"] = rk(K.s), np.nan_to_num(rk(K.k), nan=.5); blk = lambda d: pd.Index(sorted(K.t.unique())).get_indexer(d) // 10; half = np.where(K.d < "2025-09", 0, 1)
+    K["rs"], K["rk"], K["rv"] = rk(K.s), np.nan_to_num(rk(K.k), nan=.5), np.nan_to_num(rk(K.vol), nan=.5);      # 값이 없으면 가운데로
+    blk = lambda d: pd.Index(sorted(K.t.unique())).get_indexer(d) // 10; half = np.where(K.d < "2025-09", 0, 1)
 
     def rng_(v, t):
         g = pd.Series(v).groupby(blk(t)); a, n = g.sum().values, g.size().values; b = rng.integers(0, len(a), (4000, len(a))); m = a[b].sum(1) / n[b].sum(1); return np.quantile(m, [.05, .95]) * 100
@@ -72,7 +73,7 @@ def evaluate(path):
         x = pd.DataFrame(dict(t=T, v=np.asarray(v, float), r=K.r.values)).groupby("t").apply(lambda g: g.v.rank().corr(g.r.rank()) if len(g) > 19 else np.nan, include_groups=False).dropna(); q = rng_(x.values * .01, x.index.values); print(f"후보 안 순위 상관 {nm}: {x.mean():+.4f} ({q[0]:+.4f}~{q[1]:+.4f})")
     co = []
     for t, g in K.groupby("t"):
-        if len(g) > 19 and g.rk.std() > 0: A = np.column_stack([g.rk - .5, g.rs - .5, g.vol.rank(pct=True) - .5, np.ones(len(g))]); co.append((t, np.linalg.lstsq(A, g.r.rank(pct=True).values - .5, rcond=None)[0][0]))
+        if len(g) > 19 and g.rk.std() > 0: A = np.column_stack([g.rk - .5, g.rs - .5, g.rv - .5, np.ones(len(g))]); co.append((t, np.linalg.lstsq(A, g.r.rank(pct=True).values - .5, rcond=None)[0][0]))
     co = np.array(co); q = rng_(co[:, 1] * .01, co[:, 0].astype(int)); print(f"우리 점수와 변동폭을 빼고 남는 Kronos의 힘: {co[:, 1].mean():+.4f} ({q[0]:+.4f}~{q[1]:+.4f})")
 
     def top(v):
@@ -86,6 +87,7 @@ def evaluate(path):
     for _ in range(200):
         v = K.rk.values.copy(); u = rng.random(len(v)); a, b = np.lexsort((u, T)), np.lexsort((np.arange(len(v)), T)); z = np.empty(len(v)); z[b] = v[a]; F.append((top(K.rs + .5 * z).groupby("t").r.mean() - bd).mean())
     print(f"섞은 가짜 200번: 가운데 {np.median(F) * 100:+.3f}%p, 위 5% {np.quantile(F, .95) * 100:+.3f}%p, 진짜보다 나은 몫 {(np.array(F) >= gap[.5]).mean():.0%}")
+    X = top(K.rs - .5 * K.rv); d = (X.groupby("t").r.mean() - bd).dropna(); q = rng_(d.values, d.index.values); f = np.array([days[t] < "2025-09" for t in d.index]); print(f"참고, 우리 + 0.5×덜 출렁임: {st(X)} | 하루 짝 차이 {d.mean() * 100:+.3f}%p ({q[0]:+.3f}~{q[1]:+.3f}) 앞 {d[f].mean() * 100:+.3f} 뒤 {d[~f].mean() * 100:+.3f}")
     lo = top(K.rs - .5 * K.rk); d = (lo.groupby("t").r.mean() - bd).dropna(); print(f"거꾸로(Kronos가 나쁘게 본 쪽): 하루 짝 차이 {d.mean() * 100:+.3f}%p")
 
 
