@@ -63,8 +63,8 @@ jobs:
         with: {name: gbrows, path: ., run-id: "${{ inputs.rows }}", github-token: "${{ github.token }}"}
       - name: 호재 변수(이름에 h가 있을 때만)
         run: case "$(echo "${{ matrix.job }}" | cut -d_ -f2)_${{ matrix.job }}_" in *h*_*_*_*|*_G_*|*_W[0-9]*|*_co25m*|*_co30m*|*_sa*_|*_sbm*_|*_sc*_) git clone -q --depth 1 -b gbin "https://github.com/${GITHUB_REPOSITORY}.git" gbin;; esac
-      - name: 회사 신뢰도와 이동평균선(이름에 r이나 k가 있을 때만)
-        run: case "$(echo "${{ matrix.job }}" | cut -d_ -f2)" in *[rk]*) [ -d gbin ] || git clone -q --depth 1 -b gbin "https://github.com/${GITHUB_REPOSITORY}.git" gbin;; esac
+      - name: 회사 신뢰도와 이동평균선(이름에 r·k·i가 있을 때만)
+        run: case "$(echo "${{ matrix.job }}" | cut -d_ -f2)" in *[rki]*) [ -d gbin ] || git clone -q --depth 1 -b gbin "https://github.com/${GITHUB_REPOSITORY}.git" gbin;; esac
       - name: 네이버 검색량(이름에 v·w·f가 있을 때만)
         run: |
           case "$(echo "${{ matrix.job }}" | cut -d_ -f2)" in *[vwf]*) pip install -q cryptography requests; git clone -q --depth 1 -b xdata --filter=blob:none --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" xd && git -C xd checkout -q HEAD -- naver;; esac

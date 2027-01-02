@@ -26,11 +26,12 @@ if 'v' in fs:      # 네이버 검색량 변수(2016년부터, 잠긴 파일). �
     if 'VX' in TAG: r_ = np.random.default_rng(11); o1, o0 = np.lexsort((r_.random(len(i)), i)), np.lexsort((np.arange(len(i)), i)); W_ = np.empty_like(VX); W_[o0] = VX[o1]; VX = W_
     if HX is not None: P_ = np.full((len(i), HX.shape[1]), 255, np.uint8); P_[:len(HX)] = HX; VX = np.c_[P_, VX]
     HX, HN = VX, HN + attn.COLS
-if set('rwfk') & set(fs):      # 회사 신뢰도 r, 누가 찾는가 w, 시장 투심 f, 5·25·75일선 k. 꼬리표 RX: 가짜(r·w·k는 같은 날 종목끼리 섞고, f는 1년 반 앞의 것을 붙임)
+if set('rwfki') & set(fs):      # 회사 신뢰도 r, 누가 찾는가 w, 시장 투심 f, 5·25·75일선 k, 임원 매매 i. 꼬리표 RX: 가짜(r·w·k·i는 같은 날 종목끼리 섞고, f는 1년 반 앞의 것을 붙임)
     sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
     import attn; L_, N_ = [], []
     if 'r' in fs: P_ = np.full((len(i), len(json.load(open(f'{D}/gbin/gr_cols.json')))), 255, np.uint8); r_ = np.load(f'{D}/gbin/gr_X.npz')['X'][:len(i)]; P_[:len(r_)] = r_; L_.append(P_); N_ += json.load(open(f'{D}/gbin/gr_cols.json'))
     if 'k' in fs: P_ = np.full((len(i), len(json.load(open(f'{D}/gbin/ma_cols.json')))), 255, np.uint8); r_ = np.load(f'{D}/gbin/ma_X.npz')['X'][:len(i)]; P_[:len(r_)] = r_; L_.append(P_); N_ += json.load(open(f'{D}/gbin/ma_cols.json'))
+    if 'i' in fs: P_ = np.full((len(i), len(json.load(open(f'{D}/gbin/in_cols.json')))), 255, np.uint8); r_ = np.load(f'{D}/gbin/in_X.npz')['X'][:len(i)]; P_[:len(r_)] = r_; L_.append(P_); N_ += json.load(open(f'{D}/gbin/in_cols.json'))
     if 'w' in fs or 'f' in fs: from scanner.extra import unseal
     if 'w' in fs: L_.append(attn.who(f'{D}/xd', M['idx'], M['codes'], i, M['j'], unseal, os.path.join(sys.path[1], 'scanner', 'assets', 'naver_names.csv.gz'))); N_ += attn.WCOLS
     if L_:
