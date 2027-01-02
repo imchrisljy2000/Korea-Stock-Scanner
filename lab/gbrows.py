@@ -17,21 +17,27 @@ RAW = "https://raw.githubusercontent.com/{}/flows/{}".format(os.getenv('GITHUB_R
 cols = ['Date', 'Code', 'Name', 'Market', 'Dept', 'Open', 'High', 'Low', 'Close', 'Volume', 'Amount', 'Changes', 'Marcap']
 
 
-def got(url):
+def got(url, may=False):
+    """may: 아직 없을 수 있는 파일(새해 첫 거래일 전의 올해 시세). 없으면 None"""
     for k in range(5):
         try:
-            r = requests.get(url, timeout=180); r.raise_for_status(); return r.content
+            r = requests.get(url, timeout=180)
+            if may and r.status_code == 404:
+                return None
+            r.raise_for_status(); return r.content
         except requests.RequestException as e:
             print('다시', type(e).__name__); time.sleep(5)
     raise SystemExit('자료를 받지 못함')
 
 
 def year(y):
-    f = Path(f'mc/{y}.parquet'); d = pd.read_parquet(f if f.exists() else io.BytesIO(got(URL.format(y))))
-    return d.reindex(columns=cols)
+    f = Path(f'mc/{y}.parquet'); now = date.today(); b = None if f.exists() else got(URL.format(y), y == now.year and now.month == 1)
+    if b is None and not f.exists():
+        print(f'{y}년 시세는 아직 없어 앞 해까지만 씀(첫 거래일 전)'); return None
+    return pd.read_parquet(f if b is None else io.BytesIO(b)).reindex(columns=cols)
 
 
-raw = pd.concat([year(y) for y in range(Y0, Y1 + 1)]); raw = raw[raw.Market.isin(['KOSPI', 'KOSDAQ', 'KOSDAQ GLOBAL'])].drop_duplicates(['Date', 'Code'])
+raw = pd.concat([d for d in map(year, range(Y0, Y1 + 1)) if d is not None]); raw = raw[raw.Market.isin(['KOSPI', 'KOSDAQ', 'KOSDAQ GLOBAL'])].drop_duplicates(['Date', 'Code'])
 raw['Date'] = pd.to_datetime(raw.Date)
 cd = pd.Categorical(raw.Code); dts = np.sort(raw.Date.unique()); i = np.searchsorted(dts, raw.Date.values); j = cd.codes; S = (len(dts), len(cd.categories))
 idx = pd.Index(pd.to_datetime(dts).strftime('%Y-%m-%d')); C_ = pd.Index(cd.categories).astype(str)
